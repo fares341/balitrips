@@ -151,6 +151,10 @@ export const REAL_MAX_PITCH = 80
 export const WAVES_IMAGE = 'bt-waves'
 /** Beach sand grain texture, drawn at runtime by real-map.ts. */
 export const SAND_IMAGE = 'bt-sand'
+/** The light map's town dot (Apple / Tiqets: a small dark dot beside the name). */
+export const TOWN_DOT_IMAGE = 'bt-town-dot'
+/** The light map's road number shield (a white rounded tag with a grey edge). */
+export const SHIELD_IMAGE = 'bt-shield'
 
 export const RTL_TEXT_PLUGIN_URL =
   'https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js'
@@ -712,7 +716,7 @@ export const LIGHT = {
 const LIGHT_HILLSHADE = {
   'hillshade-illumination-direction': 315,
   'hillshade-illumination-anchor': 'map',
-  'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 8, 0.42, 12, 0.3, 15, 0.16],
+  'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 8, 0.32, 12, 0.24, 15, 0.14],
   'hillshade-shadow-color': 'rgba(52,92,48,0.55)',
   'hillshade-highlight-color': 'rgba(255,255,255,0.45)',
   'hillshade-accent-color': 'rgba(40,80,40,0.25)',
@@ -751,9 +755,9 @@ const LIGHT_SWAP: Record<string, string> = {
 const LIGHT_MINZOOM: Record<string, number> = {
   'osm-peaks': 11,
   'road-minor': 13,
-  'road-tertiary': 13,
-  // Secondary roads join the main ones a little earlier (Tiqets / Apple view).
-  'road-secondary': 10,
+  'road-tertiary': 11,
+  // Secondary roads join the main ones from the island view (Tiqets / Apple).
+  'road-secondary': 9,
 }
 
 /**
@@ -768,7 +772,7 @@ function lightTownLayers(places: Layer | undefined): Layer[] {
     source: 'omt',
     'source-layer': 'place',
     paint: {
-      'text-color': '#3a4a3e',
+      'text-color': '#2b2f38',
       'text-halo-color': 'rgba(255,255,255,0.95)',
       'text-halo-width': 1.6,
     },
@@ -780,6 +784,12 @@ function lightTownLayers(places: Layer | undefined): Layer[] {
     'text-max-width': 8,
     'text-padding': 6,
     'symbol-sort-key': ['get', 'rank'],
+    // Apple / Tiqets: a small dark dot with the name beside it (either side,
+    // whichever fits); dot and name show or hide together.
+    'icon-image': TOWN_DOT_IMAGE,
+    'text-variable-anchor': ['left', 'right'],
+    'text-radial-offset': 0.55,
+    'text-justify': 'auto',
   })
   return [
     {
@@ -799,12 +809,66 @@ function lightTownLayers(places: Layer | undefined): Layer[] {
   ]
 }
 
-/** A soft grey edge under the main roads so they read on the green. */
-function primaryCasing(road: Layer): Layer {
-  const paint = { ...(road.paint as Layer | undefined) }
-  paint['line-color'] = 'rgba(112,124,114,0.7)'
-  paint['line-width'] = ['interpolate', ['exponential', 1.5], ['zoom'], 8.5, 2.6, 12, 5.5, 18, 15]
-  return { ...road, id: 'road-primary-casing', paint }
+/**
+ * Apple / Tiqets roads: a white line on a grey edge, readable on the green
+ * from the island view. Widths per class: [zoom, fill, edge] stops.
+ */
+const ROAD_LOOK: Record<string, { fill: number[]; edge: number[] }> = {
+  'road-primary': { fill: [8, 1.3, 12, 3.6, 18, 12], edge: [8, 2.9, 12, 5.8, 18, 15] },
+  'road-secondary': { fill: [9, 0.8, 12, 2.4, 18, 9], edge: [9, 2, 12, 4, 18, 11.5] },
+}
+const ROAD_EDGE = 'rgba(128,138,130,0.85)'
+
+function zoomStops(stops: number[]): unknown[] {
+  return ['interpolate', ['exponential', 1.5], ['zoom'], ...stops]
+}
+
+/** The road line restyled (white, Apple widths) and its grey edge beneath. */
+function appleRoad(road: Layer, look: { fill: number[]; edge: number[] }): [Layer, Layer] {
+  const minzoom = look.fill[0]
+  const fill = {
+    ...road,
+    minzoom,
+    paint: { 'line-color': '#ffffff', 'line-width': zoomStops(look.fill) },
+  }
+  const edge = {
+    ...road,
+    id: `${String(road.id)}-casing`,
+    minzoom,
+    paint: { 'line-color': ROAD_EDGE, 'line-width': zoomStops(look.edge) },
+  }
+  return [edge, fill]
+}
+
+/** Route numbers on the main roads (2, 3, 4…), like the Apple map. */
+function roadShields(): Layer {
+  return {
+    id: 'light-road-shields',
+    type: 'symbol',
+    source: 'omt',
+    'source-layer': 'transportation_name',
+    minzoom: 8.5,
+    filter: [
+      'all',
+      ['has', 'ref'],
+      ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary']]],
+      ['<=', ['length', ['get', 'ref']], 4],
+    ],
+    layout: {
+      'symbol-placement': 'line',
+      'symbol-spacing': 200,
+      'text-field': ['get', 'ref'],
+      'text-font': ['Noto Sans Bold'],
+      'text-size': 10,
+      'text-rotation-alignment': 'viewport',
+      'icon-rotation-alignment': 'viewport',
+      'icon-image': SHIELD_IMAGE,
+      'icon-text-fit': 'both',
+      'icon-text-fit-padding': [2, 4, 1, 4],
+      'text-padding': 12,
+    },
+    paint: { 'text-color': '#30363f' },
+  }
 }
 
 /** How much larger every label is on the light map (px). */
@@ -839,13 +903,6 @@ export function lightStyle(style: Layer): Layer {
     .map((layer) => {
       const minzoom = LIGHT_MINZOOM[String(layer.id)]
       if (layer.type === 'hillshade') return { ...layer, paint: { ...LIGHT_HILLSHADE } }
-      if (layer.id === 'road-primary') {
-        // The island's main roads read from the first view (Apple / Tiqets).
-        const paint = { ...(layer.paint as Layer | undefined) }
-        paint['line-color'] = '#ffffff'
-        paint['line-width'] = ['interpolate', ['exponential', 1.5], ['zoom'], 8.5, 1, 12, 3, 18, 12]
-        return { ...layer, paint }
-      }
       if (layer.type !== 'symbol') return minzoom !== undefined ? { ...layer, minzoom } : layer
       const layout = { ...(layer.layout as Layer | undefined) }
       if (layout['text-size'] !== undefined) {
@@ -863,10 +920,12 @@ export function lightStyle(style: Layer): Layer {
   for (const [from, to] of Object.entries(LIGHT_SWAP)) json = json.split(from).join(to)
   const out = JSON.parse(json) as Layer[]
   // Added after the colour swap: their colours are final.
-  const road = out.findIndex((layer) => layer.id === 'road-primary')
-  const primary = out[road]
-  if (primary) out.splice(road, 0, primaryCasing(primary))
-  out.push(...lightTownLayers(places))
+  for (const [id, look] of Object.entries(ROAD_LOOK)) {
+    const at = out.findIndex((layer) => layer.id === id)
+    const road = out[at]
+    if (road) out.splice(at, 1, ...appleRoad(road, look))
+  }
+  out.push(roadShields(), ...lightTownLayers(places))
   const sources = { ...(style.sources as Record<string, unknown>) }
   delete sources.terrain
   delete sources.satellite

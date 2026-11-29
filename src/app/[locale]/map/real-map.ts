@@ -6,6 +6,8 @@
 
 import {
   SAND_IMAGE,
+  SHIELD_IMAGE,
+  TOWN_DOT_IMAGE,
   WAVES_IMAGE,
   REAL_BOUNDS,
   REAL_MAX_BOUNDS,
@@ -89,6 +91,21 @@ export function createRealMap(
       const img = sandImage()
       if (img) map.addImage?.(SAND_IMAGE, img, { pixelRatio: 2 })
     }
+    if (id === TOWN_DOT_IMAGE && map.hasImage?.(TOWN_DOT_IMAGE) === false) {
+      const img = townDotImage()
+      if (img) map.addImage?.(TOWN_DOT_IMAGE, img, { pixelRatio: 2 })
+    }
+    if (id === SHIELD_IMAGE && map.hasImage?.(SHIELD_IMAGE) === false) {
+      const img = shieldImage()
+      // 2× image: corners fixed, the middle stretches around the number.
+      if (img)
+        map.addImage?.(SHIELD_IMAGE, img, {
+          pixelRatio: 2,
+          stretchX: [[8, 24]],
+          stretchY: [[8, 16]],
+          content: [6, 5, 26, 19],
+        })
+    }
   })
   return map
 }
@@ -143,4 +160,48 @@ function sandImage(): { width: number; height: number; data: Uint8ClampedArray }
   }
   const data = g.getImageData(0, 0, W, H).data
   return { width: W, height: H, data }
+}
+
+/** Apple / Tiqets town marker: a small dark dot on a thin white ring. */
+function townDotImage(): { width: number; height: number; data: Uint8ClampedArray } | null {
+  const W = 14
+  const c = document.createElement('canvas')
+  c.width = W
+  c.height = W
+  const g = c.getContext('2d')
+  if (!g) return null
+  g.fillStyle = '#ffffff'
+  g.beginPath()
+  g.arc(W / 2, W / 2, 5.5, 0, Math.PI * 2)
+  g.fill()
+  g.fillStyle = '#2b2f38'
+  g.beginPath()
+  g.arc(W / 2, W / 2, 3.8, 0, Math.PI * 2)
+  g.fill()
+  return { width: W, height: W, data: g.getImageData(0, 0, W, W).data }
+}
+
+/** Road number tag: white, rounded, a grey edge (32×24 at 2×, stretchable). */
+function shieldImage(): { width: number; height: number; data: Uint8ClampedArray } | null {
+  const W = 32
+  const H = 24
+  const c = document.createElement('canvas')
+  c.width = W
+  c.height = H
+  const g = c.getContext('2d')
+  if (!g) return null
+  const r = 7
+  g.beginPath()
+  g.moveTo(r + 1, 1)
+  g.arcTo(W - 1, 1, W - 1, H - 1, r)
+  g.arcTo(W - 1, H - 1, 1, H - 1, r)
+  g.arcTo(1, H - 1, 1, 1, r)
+  g.arcTo(1, 1, W - 1, 1, r)
+  g.closePath()
+  g.fillStyle = '#ffffff'
+  g.fill()
+  g.lineWidth = 2
+  g.strokeStyle = '#8f9893'
+  g.stroke()
+  return { width: W, height: H, data: g.getImageData(0, 0, W, H).data }
 }
