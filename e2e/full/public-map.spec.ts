@@ -287,7 +287,9 @@ async function mapCounts(page: Page) {
 }
 
 test.describe('map v3 — Tiqets feel', () => {
-  test('opens on the Tiqets frame: every place in it drawn, no piles of pins', async ({ page }) => {
+  test('opens on the Tiqets frame: every place in it is its own pin, no numbered bubbles', async ({
+    page,
+  }) => {
     await openMap(page)
     await expect(page.locator('.mx3-card').first()).toBeVisible({ timeout: 30_000 })
     await page.waitForSelector('[data-map-ready]', { timeout: 60_000 })
@@ -305,10 +307,9 @@ test.describe('map v3 — Tiqets feel', () => {
     // Every place inside the frame is drawn, as a pin or inside a cluster.
     expect(c.pins + c.inClusters).toBeGreaterThanOrEqual(total)
     expect(c.pins + c.inClusters).toBeLessThanOrEqual(everywhere + c.selected)
-    // Owner, Nov 2026: no piles of pins. Three pins on one spot merge into a
-    // numbered bubble, so no single pin has two others right on top of it.
-    expect(c.piled).toBe(0)
-    expect(c.clusters).toBeLessThanOrEqual(Math.max(1, Math.ceil(total / 4)))
+    // Owner, 29 Nov 2026 (Tiqets): places side by side stay separate pins,
+    // never a numbered bubble.
+    expect(c.clusters).toBe(0)
   })
 
   test.describe('phone', () => {

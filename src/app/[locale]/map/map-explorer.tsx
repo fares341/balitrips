@@ -1811,7 +1811,9 @@ function addLayers(
   map.addSource(SRC, {
     type: 'geojson',
     data: toFeatureCollection(places),
-    cluster: true,
+    // Owner, 29 Nov 2026 (Tiqets): places side by side stay separate pins,
+    // never a numbered bubble; the southern pin draws over the northern one.
+    cluster: false,
     // Tiqets feel: only pins that truly overlap merge (3+ within ~12px), and
     // nothing clusters once the island fills the screen a little closer.
     clusterRadius: CLUSTER_RADIUS,
