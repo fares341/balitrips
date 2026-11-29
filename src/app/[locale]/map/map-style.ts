@@ -137,6 +137,16 @@ export const REAL_BOUNDS: [LngLat, LngLat] = [
   [114.4, -8.88],
   [115.72, -8.05],
 ]
+/**
+ * The public map's opening view on the whole island (owner: «exactly
+ * Tiqets»): the Tiqets frame — Seririt / Mendoyo in the west to Amed, the
+ * north coast to Nusa Penida — so roads, route numbers and towns read at
+ * once. The far west stays one pan away.
+ */
+export const OPENING_VIEW: [LngLat, LngLat] = [
+  [114.97, -8.86],
+  [115.63, -8.1],
+]
 /** Panning stops here. */
 export const REAL_MAX_BOUNDS: [LngLat, LngLat] = [
   [113.6, -9.6],
@@ -757,7 +767,7 @@ const LIGHT_MINZOOM: Record<string, number> = {
   'road-minor': 13,
   'road-tertiary': 11,
   // Secondary roads join the main ones from the island view (Tiqets / Apple).
-  'road-secondary': 9,
+  'road-secondary': 8,
 }
 
 /**
@@ -823,7 +833,7 @@ const ROAD_LOOK: Record<string, { far: string; fill: number[]; edge: number[] }>
   },
   'road-secondary': {
     far: '#a9b8ad',
-    fill: [9, 0.9, 11, 1.4, 13, 2.6, 18, 9],
+    fill: [8, 0.7, 11, 1.4, 13, 2.6, 18, 9],
     edge: [11, 1.8, 13, 4.2, 18, 11.5],
   },
 }
@@ -868,7 +878,7 @@ function roadShields(): Layer {
     type: 'symbol',
     source: 'omt',
     'source-layer': 'transportation_name',
-    minzoom: 8.5,
+    minzoom: 8,
     filter: [
       'all',
       ['has', 'ref'],
