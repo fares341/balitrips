@@ -154,6 +154,8 @@ describe('light style labels (map v3)', () => {
       expect(style.layers.find((l) => l.id === id)?.paint?.['line-color']).toBe('#ffffff')
     }
     expect(style.layers.find((l) => l.id === 'road-secondary')?.minzoom).toBe(9)
+    expect(style.layers.find((l) => l.id === 'land')?.paint?.['background-color']).toBe(LIGHT.land)
+    expect(JSON.stringify(style.layers.find((l) => l.id === 'water')?.paint)).toContain(LIGHT.sea)
     // Route numbers and town dots draw from images added on demand.
     const shields = style.layers.find((l) => l.id === 'light-road-shields')
     expect(shields?.layout?.['icon-image']).toBe('bt-shield')
