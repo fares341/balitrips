@@ -148,11 +148,16 @@ describe('light style labels (map v3)', () => {
     expect(JSON.stringify(towns?.layout?.['text-field'])).toContain('name:ar')
     expect(style.layers.find((l) => l.id === 'road-minor')?.minzoom).toBe(13)
     expect(style.layers.find((l) => l.id === 'road-tertiary')?.minzoom).toBe(11)
-    // Apple / Tiqets roads: white on a grey edge, the edge right beneath.
+    // Tiqets / Apple roads: one blue-grey line on the island view, white on
+    // a grey edge from zoom 13 (the edge right beneath).
     for (const id of ['road-primary', 'road-secondary']) {
       expect(ids.indexOf(`${id}-casing`)).toBe(ids.indexOf(id) - 1)
-      expect(style.layers.find((l) => l.id === id)?.paint?.['line-color']).toBe('#ffffff')
+      const color = JSON.stringify(style.layers.find((l) => l.id === id)?.paint?.['line-color'])
+      expect(color).toContain('#ffffff')
     }
+    expect(
+      JSON.stringify(style.layers.find((l) => l.id === 'road-primary')?.paint?.['line-color']),
+    ).toContain('#8d9cb3')
     expect(style.layers.find((l) => l.id === 'road-secondary')?.minzoom).toBe(9)
     expect(style.layers.find((l) => l.id === 'land')?.paint?.['background-color']).toBe(LIGHT.land)
     expect(JSON.stringify(style.layers.find((l) => l.id === 'water')?.paint)).toContain(LIGHT.sea)

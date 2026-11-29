@@ -153,7 +153,7 @@ export const WAVES_IMAGE = 'bt-waves'
 export const SAND_IMAGE = 'bt-sand'
 /** The light map's town dot (Apple / Tiqets: a small dark dot beside the name). */
 export const TOWN_DOT_IMAGE = 'bt-town-dot'
-/** The light map's road number shield (a white rounded tag with a grey edge). */
+/** The light map's road number shield (Indonesian route marker: white, red top). */
 export const SHIELD_IMAGE = 'bt-shield'
 
 export const RTL_TEXT_PLUGIN_URL =
@@ -702,9 +702,9 @@ const LIGHT_DROP = new Set([
 export const LIGHT = {
   // Apple-Maps palette (owner reference: the Tiqets app map, Nov 2026),
   // sampled from it: a saturated blue sea, fresh green land, paler lowland.
-  land: '#b6df92',
-  green: '#a8d888',
-  landuse: '#c3e6a0',
+  land: '#c4e896',
+  green: '#b6e08c',
+  landuse: '#cdeba6',
   sea: '#33aef3',
   areaText: '#173a20',
 } as const
@@ -724,7 +724,7 @@ const LIGHT_HILLSHADE = {
 
 const LIGHT_SWAP: Record<string, string> = {
   [C.land]: LIGHT.land,
-  [C.forest]: '#9fd27f',
+  [C.forest]: '#acdb86',
   [C.grass]: LIGHT.green,
   [C.farm]: LIGHT.landuse,
   [C.wetland]: '#b0dca0',
@@ -810,12 +810,22 @@ function lightTownLayers(places: Layer | undefined): Layer[] {
 }
 
 /**
- * Apple / Tiqets roads: a white line on a grey edge, readable on the green
- * from the island view. Widths per class: [zoom, fill, edge] stops.
+ * Apple / Tiqets roads, sampled from the owner's Tiqets video: on the island
+ * view the main roads are a thin blue-grey line (#8d9cb3) and the smaller
+ * ones a faint grey-green; closer in (from zoom 13) they turn into white
+ * roads on a grey edge, like the Apple map. Widths: [zoom, px] stops.
  */
-const ROAD_LOOK: Record<string, { fill: number[]; edge: number[] }> = {
-  'road-primary': { fill: [8, 1.3, 12, 3.6, 18, 12], edge: [8, 2.9, 12, 5.8, 18, 15] },
-  'road-secondary': { fill: [9, 0.8, 12, 2.4, 18, 9], edge: [9, 2, 12, 4, 18, 11.5] },
+const ROAD_LOOK: Record<string, { far: string; fill: number[]; edge: number[] }> = {
+  'road-primary': {
+    far: '#8d9cb3',
+    fill: [8, 1.6, 11, 2.2, 13, 3.6, 18, 12],
+    edge: [11, 2.6, 13, 5.6, 18, 15],
+  },
+  'road-secondary': {
+    far: '#a9b8ad',
+    fill: [9, 0.9, 11, 1.4, 13, 2.6, 18, 9],
+    edge: [11, 1.8, 13, 4.2, 18, 11.5],
+  },
 }
 const ROAD_EDGE = 'rgba(128,138,130,0.85)'
 
@@ -823,24 +833,35 @@ function zoomStops(stops: number[]): unknown[] {
   return ['interpolate', ['exponential', 1.5], ['zoom'], ...stops]
 }
 
-/** The road line restyled (white, Apple widths) and its grey edge beneath. */
-function appleRoad(road: Layer, look: { fill: number[]; edge: number[] }): [Layer, Layer] {
+/** The road line restyled (grey far out, white close in) and its edge beneath. */
+function appleRoad(
+  road: Layer,
+  look: { far: string; fill: number[]; edge: number[] },
+): [Layer, Layer] {
   const minzoom = look.fill[0]
   const fill = {
     ...road,
     minzoom,
-    paint: { 'line-color': '#ffffff', 'line-width': zoomStops(look.fill) },
+    paint: {
+      'line-color': ['interpolate', ['linear'], ['zoom'], 11.5, look.far, 13, '#ffffff'],
+      'line-width': zoomStops(look.fill),
+    },
   }
   const edge = {
     ...road,
     id: `${String(road.id)}-casing`,
-    minzoom,
-    paint: { 'line-color': ROAD_EDGE, 'line-width': zoomStops(look.edge) },
+    minzoom: 11,
+    paint: {
+      'line-color': ROAD_EDGE,
+      'line-width': zoomStops(look.edge),
+      // No edge on the island view (Tiqets draws one grey line there).
+      'line-opacity': ['interpolate', ['linear'], ['zoom'], 11.5, 0, 13, 1],
+    },
   }
   return [edge, fill]
 }
 
-/** Route numbers on the main roads (2, 3, 4…), like the Apple map. */
+/** Route numbers on the main roads (2, 3, 4…), like the Apple / Tiqets map. */
 function roadShields(): Layer {
   return {
     id: 'light-road-shields',
@@ -863,8 +884,7 @@ function roadShields(): Layer {
       'text-rotation-alignment': 'viewport',
       'icon-rotation-alignment': 'viewport',
       'icon-image': SHIELD_IMAGE,
-      'icon-text-fit': 'both',
-      'icon-text-fit-padding': [2, 4, 1, 4],
+      'text-offset': [0, 0.12],
       'text-padding': 12,
     },
     paint: { 'text-color': '#30363f' },

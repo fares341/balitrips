@@ -97,14 +97,7 @@ export function createRealMap(
     }
     if (id === SHIELD_IMAGE && map.hasImage?.(SHIELD_IMAGE) === false) {
       const img = shieldImage()
-      // 2× image: corners fixed, the middle stretches around the number.
-      if (img)
-        map.addImage?.(SHIELD_IMAGE, img, {
-          pixelRatio: 2,
-          stretchX: [[8, 24]],
-          stretchY: [[8, 16]],
-          content: [6, 5, 26, 19],
-        })
+      if (img) map.addImage?.(SHIELD_IMAGE, img, { pixelRatio: 2 })
     }
   })
   return map
@@ -181,27 +174,40 @@ function townDotImage(): { width: number; height: number; data: Uint8ClampedArra
   return { width: W, height: W, data: g.getImageData(0, 0, W, W).data }
 }
 
-/** Road number tag: white, rounded, a grey edge (32×24 at 2×, stretchable). */
+/**
+ * Indonesian route marker as on the Apple / Tiqets map: a white hexagon
+ * (pointed sides) with a grey edge and a red band on top. 22×20px at 2×.
+ */
 function shieldImage(): { width: number; height: number; data: Uint8ClampedArray } | null {
-  const W = 32
-  const H = 24
+  const W = 44
+  const H = 40
   const c = document.createElement('canvas')
   c.width = W
   c.height = H
   const g = c.getContext('2d')
   if (!g) return null
-  const r = 7
-  g.beginPath()
-  g.moveTo(r + 1, 1)
-  g.arcTo(W - 1, 1, W - 1, H - 1, r)
-  g.arcTo(W - 1, H - 1, 1, H - 1, r)
-  g.arcTo(1, H - 1, 1, 1, r)
-  g.arcTo(1, 1, W - 1, 1, r)
-  g.closePath()
+  const hex = () => {
+    g.beginPath()
+    g.moveTo(11, 2)
+    g.lineTo(W - 11, 2)
+    g.lineTo(W - 2, H / 2)
+    g.lineTo(W - 11, H - 2)
+    g.lineTo(11, H - 2)
+    g.lineTo(2, H / 2)
+    g.closePath()
+  }
+  hex()
   g.fillStyle = '#ffffff'
   g.fill()
-  g.lineWidth = 2
-  g.strokeStyle = '#8f9893'
+  g.save()
+  hex()
+  g.clip()
+  g.fillStyle = '#c8102e'
+  g.fillRect(0, 0, W, 7)
+  g.restore()
+  hex()
+  g.lineWidth = 2.5
+  g.strokeStyle = '#59606b'
   g.stroke()
   return { width: W, height: H, data: g.getImageData(0, 0, W, H).data }
 }
