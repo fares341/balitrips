@@ -785,7 +785,7 @@ function lightTownLayers(places: Layer | undefined): Layer[] {
     {
       ...base,
       id: 'light-towns',
-      minzoom: 8.5,
+      minzoom: 8,
       filter: ['in', ['get', 'class'], ['literal', ['city', 'town']]],
       layout: text(12),
     },
@@ -802,8 +802,8 @@ function lightTownLayers(places: Layer | undefined): Layer[] {
 /** A soft grey edge under the main roads so they read on the green. */
 function primaryCasing(road: Layer): Layer {
   const paint = { ...(road.paint as Layer | undefined) }
-  paint['line-color'] = 'rgba(96,120,100,0.45)'
-  paint['line-width'] = ['interpolate', ['exponential', 1.5], ['zoom'], 8.5, 2.2, 12, 5, 18, 15]
+  paint['line-color'] = 'rgba(112,124,114,0.7)'
+  paint['line-width'] = ['interpolate', ['exponential', 1.5], ['zoom'], 8.5, 2.6, 12, 5.5, 18, 15]
   return { ...road, id: 'road-primary-casing', paint }
 }
 
@@ -842,7 +842,7 @@ export function lightStyle(style: Layer): Layer {
       if (layer.id === 'road-primary') {
         // The island's main roads read from the first view (Apple / Tiqets).
         const paint = { ...(layer.paint as Layer | undefined) }
-        paint['line-color'] = 'rgba(255,255,255,0.92)'
+        paint['line-color'] = '#ffffff'
         paint['line-width'] = ['interpolate', ['exponential', 1.5], ['zoom'], 8.5, 1, 12, 3, 18, 12]
         return { ...layer, paint }
       }

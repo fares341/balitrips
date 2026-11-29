@@ -2831,6 +2831,7 @@
   "mx3_list_view": "List view",
   "mx3_map_view": "Map view",
   "mx6_title": "Bali Interactive Map",
+  "mx7_title": "Bali",
   "mx6_places_n": "{n, plural, =0 {No places} one {# place} other {# places}}",
   "mx6_places_in": "{area} · {n, plural, =0 {no places} one {# place} other {# places}}",
   "mx6_list": "List",

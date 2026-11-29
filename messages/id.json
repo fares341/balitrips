@@ -2831,6 +2831,7 @@
   "mx3_list_view": "Tampilan daftar",
   "mx3_map_view": "Tampilan peta",
   "mx6_title": "Peta Interaktif Bali",
+  "mx7_title": "Bali",
   "mx6_places_n": "{n, plural, =0 {Tidak ada tempat} other {# tempat}}",
   "mx6_places_in": "{area} · {n, plural, =0 {tidak ada tempat} other {# tempat}}",
   "mx6_list": "Daftar",

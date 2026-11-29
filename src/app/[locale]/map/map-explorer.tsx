@@ -64,7 +64,7 @@ import {
 import type { AreaLabelPoint } from '@/lib/map/area-labels'
 import { sweepOrder } from '@/lib/map/carousel-order'
 import { formatDistance, haversineMeters, type LatLon } from '@/lib/map/distance'
-import { PIN_KINDS, PIN_LOOK, pinImageId, pinKindFor } from '@/lib/map/pins'
+import { PIN_KINDS, pinImageId, pinKindFor } from '@/lib/map/pins'
 import {
   CLUSTER_MAX_ZOOM,
   CLUSTER_MIN_POINTS,
@@ -169,6 +169,8 @@ const NO_PLACES: ResultPlace[] = []
 
 /** Brand forest-deep: the selected pin and clusters (navy clashed with the palette). */
 const PIN_ON = '#1b3f22'
+/** The selected pin: Tiqets navy with the same white dot (owner: «exactly Tiqets»). */
+const PIN_PICK = '#1e2a47'
 /** Resting pins and clusters: Apple-Maps slate (Tiqets reference). */
 const PIN_REST = '#5f7480'
 /** The resting pin's solid white dot (24×24 glyph box, filled by `drawPin`). */
@@ -725,7 +727,7 @@ export function MapExplorer(props: Props) {
             <Icon name="chevronr" size={20} />
           </button>
           <div className="mx6-titles">
-            <h1 className="mx3-title">{t('mx6_title')}</h1>
+            <h1 className="mx3-title">{t('mx7_title')}</h1>
             <p className="mx6-sub" aria-live="polite">
               {fresh && !loading
                 ? area === ALL_AREA
@@ -1372,7 +1374,7 @@ function Attribution({ settings }: { settings: MapSettings }) {
   return (
     <p className="mx-attr">
       {attributionsFor({ ...settings, satellite: 'none', satelliteKey: '' })
-        .filter((line) => !line.startsWith('Terrain'))
+        .map((line) => (line.startsWith('Terrain') ? 'Relief: USGS, NOAA' : line))
         .join(' · ')}
     </p>
   )
@@ -1753,14 +1755,13 @@ function addLayers(
   const ratio = Math.min(window.devicePixelRatio || 1, 2)
   // Tiqets look (owner reference, Nov 2026): every resting pin is the same
   // calm slate teardrop with a white dot, so the island reads as one clean
-  // layer; the selected pin grows in the brand forest with its category glyph.
+  // layer; the selected pin grows in Tiqets navy with the same white dot.
   for (const kind of PIN_KINDS) {
-    const look = PIN_LOOK[kind]
     for (const selected of [false, true]) {
       const id = pinImageId(kind, selected)
       if (map.hasImage?.(id)) continue
       const image = selected
-        ? drawPin(PIN_ON, look.path, PIN_W_ON, ratio)
+        ? drawPin(PIN_PICK, PIN_DOT, PIN_W_ON, ratio, true)
         : drawPin(PIN_REST, PIN_DOT, PIN_W, ratio, true)
       if (image) map.addImage?.(id, image, { pixelRatio: ratio })
     }
@@ -1788,30 +1789,22 @@ function addLayers(
       minzoom: z,
       filter: ['==', ['get', 'z'], z],
       layout: {
-        // Owner pick A (Nov 2026): local name bold and white, the English name
-        // small and spaced underneath, a dark halo so both read on the green map.
-        'text-field': [
-          'format',
-          ['get', 'n'],
-          {},
-          '\n',
-          {},
-          ['upcase', ['get', 's']],
-          { 'font-scale': 0.6, 'text-font': ['literal', ['Noto Sans Regular']] },
-        ],
+        // Tiqets / Apple look (owner, 29 Nov 2026: «exactly Tiqets»): one
+        // line in the page language, dark ink on a white halo, a little
+        // bolder than the town names under it.
+        'text-field': ['get', 'n'],
         'text-font': ['Noto Sans Bold'],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 8, 13, 12, 17],
-        'text-letter-spacing': 0.04,
-        'text-line-height': 1.15,
+        'text-size': ['interpolate', ['linear'], ['zoom'], 8, 13, 12, 16],
+        'text-letter-spacing': 0.02,
         'text-anchor': 'top',
         'text-offset': [0, 0.5],
         'text-padding': 2,
       },
       paint: {
-        'text-color': '#ffffff',
-        'text-halo-color': 'rgba(12,32,18,0.65)',
-        'text-halo-width': 1.2,
-        'text-halo-blur': 0.5,
+        'text-color': '#1e2a47',
+        'text-halo-color': 'rgba(255,255,255,0.95)',
+        'text-halo-width': 1.6,
+        'text-halo-blur': 0.3,
       },
     })
   }
@@ -1895,12 +1888,13 @@ function addLayers(
     type: 'circle',
     source: SRC_ON,
     paint: {
+      // Tiqets: no ring under the chosen pin (kept as a layer, drawn empty).
       'circle-radius': 11,
       'circle-color': PIN_ON,
-      'circle-opacity': 0.22,
-      'circle-stroke-width': 2,
+      'circle-opacity': 0,
+      'circle-stroke-width': 0,
       'circle-stroke-color': PIN_ON,
-      'circle-stroke-opacity': 0.55,
+      'circle-stroke-opacity': 0,
       'circle-pitch-alignment': 'map',
     },
   })
