@@ -752,7 +752,59 @@ const LIGHT_MINZOOM: Record<string, number> = {
   'osm-peaks': 11,
   'road-minor': 13,
   'road-tertiary': 13,
-  'road-secondary': 13,
+  // Secondary roads join the main ones a little earlier (Tiqets / Apple view).
+  'road-secondary': 10,
+}
+
+/**
+ * Town names on the light map (Tiqets / Apple reference): small dark ink with
+ * a white halo, under the curated area names (which are placed first and win
+ * any overlap). Towns from the island view, villages once closer.
+ */
+function lightTownLayers(places: Layer | undefined): Layer[] {
+  const layout = (places?.layout as Layer | undefined) ?? {}
+  const base = {
+    type: 'symbol',
+    source: 'omt',
+    'source-layer': 'place',
+    paint: {
+      'text-color': '#3a4a3e',
+      'text-halo-color': 'rgba(255,255,255,0.95)',
+      'text-halo-width': 1.6,
+    },
+  }
+  const text = (size: number) => ({
+    'text-field': layout['text-field'],
+    'text-font': layout['text-font'],
+    'text-size': size,
+    'text-max-width': 8,
+    'text-padding': 6,
+    'symbol-sort-key': ['get', 'rank'],
+  })
+  return [
+    {
+      ...base,
+      id: 'light-towns',
+      minzoom: 8.5,
+      filter: ['in', ['get', 'class'], ['literal', ['city', 'town']]],
+      layout: text(12),
+    },
+    {
+      ...base,
+      id: 'light-villages',
+      minzoom: 11,
+      filter: ['==', ['get', 'class'], 'village'],
+      layout: text(11),
+    },
+  ]
+}
+
+/** A soft grey edge under the main roads so they read on the green. */
+function primaryCasing(road: Layer): Layer {
+  const paint = { ...(road.paint as Layer | undefined) }
+  paint['line-color'] = 'rgba(96,120,100,0.45)'
+  paint['line-width'] = ['interpolate', ['exponential', 1.5], ['zoom'], 8.5, 2.2, 12, 5, 18, 15]
+  return { ...road, id: 'road-primary-casing', paint }
 }
 
 /** How much larger every label is on the light map (px). */
@@ -780,7 +832,9 @@ export function bumpSize(size: unknown, by: number): unknown {
 }
 
 export function lightStyle(style: Layer): Layer {
-  const layers = ((style.layers as Layer[] | undefined) ?? [])
+  const source = (style.layers as Layer[] | undefined) ?? []
+  const places = source.find((layer) => layer.id === 'osm-places')
+  const layers = source
     .filter((layer) => !LIGHT_DROP.has(String(layer.id)))
     .map((layer) => {
       const minzoom = LIGHT_MINZOOM[String(layer.id)]
@@ -807,11 +861,17 @@ export function lightStyle(style: Layer): Layer {
   if (shade > sea && sea >= 0) layers.splice(sea, 0, ...layers.splice(shade, 1))
   let json = JSON.stringify(layers)
   for (const [from, to] of Object.entries(LIGHT_SWAP)) json = json.split(from).join(to)
+  const out = JSON.parse(json) as Layer[]
+  // Added after the colour swap: their colours are final.
+  const road = out.findIndex((layer) => layer.id === 'road-primary')
+  const primary = out[road]
+  if (primary) out.splice(road, 0, primaryCasing(primary))
+  out.push(...lightTownLayers(places))
   const sources = { ...(style.sources as Record<string, unknown>) }
   delete sources.terrain
   delete sources.satellite
   const { terrain: _terrain, sky: _sky, ...rest } = style
   void _terrain
   void _sky
-  return { ...rest, sources, layers: JSON.parse(json) as Layer[] }
+  return { ...rest, sources, layers: out }
 }

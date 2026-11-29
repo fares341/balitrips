@@ -17,8 +17,9 @@ import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 
 import { Breadcrumbs, LinkButton } from '@/components/bt'
+import { Icon } from '@/components/ui'
 import { defaultLocale, isLocale, locales, type Locale } from '@/i18n/config'
-import { getPathname } from '@/i18n/routing'
+import { getPathname, Link } from '@/i18n/routing'
 import { parseBudgetTier } from '@/lib/budget-tier'
 import { pick } from '@/lib/content/localize'
 import { isNusaPenida, NUSA_PENIDA_PATH } from '@/lib/content/nusa-penida'
@@ -226,6 +227,17 @@ export default async function ActivitiesPage({ params, searchParams }: PageProps
           </div>
         </div>
       </section>
+
+      {/* Tiqets-style floating «Map» pill (owner reference, Nov 2026): the
+          same activities, one tap away on the island map. */}
+      <Link
+        href={{ pathname: '/map', query: { cat: 'activities' } }}
+        className="act-map-fab"
+        aria-label={t('act_map_fab_aria')}
+      >
+        <Icon name="map" size={18} />
+        <span>{t('act_map_fab')}</span>
+      </Link>
     </main>
   )
 }

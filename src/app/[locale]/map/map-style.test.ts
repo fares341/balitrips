@@ -112,7 +112,7 @@ describe('light style labels (map v3)', () => {
       bumpSize(['match', ['get', 'class'], ['city', 'town'], 13, ['village'], 12, 11], 2),
     ).toEqual(['match', ['get', 'class'], ['city', 'town'], 15, ['village'], 14, 13])
   })
-  it('green base: no OSM POIs or place labels, soft relief, roads from 13, curated colours', async () => {
+  it('green base: no OSM POIs, town names only, soft relief, curated colours', async () => {
     const { lightStyle, LIGHT } = await import('./map-style')
     const style = lightStyle(
       buildStyle(mapViewSettings(STORED_MAP_DEFAULTS), { locale: 'ar' }),
@@ -136,12 +136,21 @@ describe('light style labels (map v3)', () => {
     expect(
       (style as unknown as { sources: Record<string, unknown> }).sources.hillshade,
     ).toBeTruthy()
-    for (const sl of ['poi', 'place', 'building', 'housenumber', 'aerodrome_label']) {
+    for (const sl of ['poi', 'building', 'housenumber', 'aerodrome_label']) {
       expect(style.layers.some((l) => l['source-layer'] === sl)).toBe(false)
     }
-    for (const id of ['road-minor', 'road-tertiary', 'road-secondary']) {
+    // Tiqets / Apple view: only town and village names from OSM, dark on white.
+    const placeIds = style.layers.filter((l) => l['source-layer'] === 'place').map((l) => l.id)
+    expect(placeIds).toEqual(['light-towns', 'light-villages'])
+    const towns = style.layers.find((l) => l.id === 'light-towns')
+    expect(towns?.minzoom).toBe(8.5)
+    expect(towns?.paint?.['text-color']).toBe('#3a4a3e')
+    expect(JSON.stringify(towns?.layout?.['text-field'])).toContain('name:ar')
+    for (const id of ['road-minor', 'road-tertiary']) {
       expect(style.layers.find((l) => l.id === id)?.minzoom).toBe(13)
     }
+    expect(style.layers.find((l) => l.id === 'road-secondary')?.minzoom).toBe(10)
+    expect(ids.indexOf('road-primary-casing')).toBe(ids.indexOf('road-primary') - 1)
     expect(style.layers.find((l) => l.id === 'land')?.paint?.['background-color']).toBe(LIGHT.land)
     expect(JSON.stringify(style.layers.find((l) => l.id === 'water')?.paint)).toContain(LIGHT.sea)
     expect(
