@@ -3104,9 +3104,11 @@ ul.mx4-near small {
     border-color 0.18s,
     box-shadow 0.18s;
 }
+/* Tiqets look: the chosen card stays a clean white card (no dark frame);
+   the big forest pin on the map already says which one it is. */
 .mx3-card.is-on {
-  border-color: var(--forest-deep, #1b3f22);
-  box-shadow: 0 10px 26px rgba(19, 48, 26, 0.24);
+  border-color: transparent;
+  box-shadow: 0 10px 28px rgba(19, 48, 26, 0.22);
 }
 .mx3-card-desc {
   font-size: 13px;

@@ -112,7 +112,7 @@ describe('light style labels (map v3)', () => {
       bumpSize(['match', ['get', 'class'], ['city', 'town'], 13, ['village'], 12, 11], 2),
     ).toEqual(['match', ['get', 'class'], ['city', 'town'], 15, ['village'], 14, 13])
   })
-  it('green base: no OSM POIs or place labels, roads from 13, curated colours', async () => {
+  it('green base: no OSM POIs or place labels, soft relief, roads from 13, curated colours', async () => {
     const { lightStyle, LIGHT } = await import('./map-style')
     const style = lightStyle(
       buildStyle(mapViewSettings(STORED_MAP_DEFAULTS), { locale: 'ar' }),
@@ -127,15 +127,15 @@ describe('light style labels (map v3)', () => {
       }[]
     }
     const ids = style.layers.map((l) => l.id)
-    for (const gone of [
-      'osm-poi',
-      'osm-places',
-      'osm-waterway-names',
-      'buildings-3d',
-      'hillshade',
-    ]) {
+    for (const gone of ['osm-poi', 'osm-places', 'osm-waterway-names', 'buildings-3d']) {
       expect(ids).not.toContain(gone)
     }
+    // Apple-style soft relief stays (Tiqets reference), with its DEM source.
+    expect(ids).toContain('hillshade')
+    expect(ids.indexOf('hillshade')).toBeLessThan(ids.indexOf('water'))
+    expect(
+      (style as unknown as { sources: Record<string, unknown> }).sources.hillshade,
+    ).toBeTruthy()
     for (const sl of ['poi', 'place', 'building', 'housenumber', 'aerodrome_label']) {
       expect(style.layers.some((l) => l['source-layer'] === sl)).toBe(false)
     }

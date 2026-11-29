@@ -43,6 +43,8 @@ export function drawPin(
   path: string,
   cssW: number,
   ratio: number,
+  /** Fill the glyph instead of stroking it (the resting pin's solid dot). */
+  solid = false,
 ): { width: number; height: number; data: Uint8ClampedArray } | null {
   const cssH = Math.round(cssW * 1.3)
   const W = Math.round(cssW * ratio)
@@ -80,7 +82,12 @@ export function drawPin(
     g.lineWidth = 2.2
     g.lineCap = 'round'
     g.lineJoin = 'round'
-    g.stroke(new Path2D(path))
+    if (solid) {
+      g.fillStyle = '#ffffff'
+      g.fill(new Path2D(path))
+    } else {
+      g.stroke(new Path2D(path))
+    }
     g.restore()
   }
   return { width: W, height: H, data: g.getImageData(0, 0, W, H).data }
