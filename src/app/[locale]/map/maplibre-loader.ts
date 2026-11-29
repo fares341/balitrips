@@ -82,7 +82,13 @@ export interface MapLike {
   addImage?(
     id: string,
     image: { width: number; height: number; data: Uint8Array | Uint8ClampedArray },
-    options?: { pixelRatio?: number },
+    options?: {
+      pixelRatio?: number
+      /** Stretchable bands and the text box, for `icon-text-fit` images. */
+      stretchX?: [number, number][]
+      stretchY?: [number, number][]
+      content?: [number, number, number, number]
+    },
   ): unknown
 }
 

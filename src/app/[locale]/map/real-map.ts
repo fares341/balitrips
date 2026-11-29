@@ -6,6 +6,8 @@
 
 import {
   SAND_IMAGE,
+  SHIELD_IMAGE,
+  TOWN_DOT_IMAGE,
   WAVES_IMAGE,
   REAL_BOUNDS,
   REAL_MAX_BOUNDS,
@@ -89,6 +91,14 @@ export function createRealMap(
       const img = sandImage()
       if (img) map.addImage?.(SAND_IMAGE, img, { pixelRatio: 2 })
     }
+    if (id === TOWN_DOT_IMAGE && map.hasImage?.(TOWN_DOT_IMAGE) === false) {
+      const img = townDotImage()
+      if (img) map.addImage?.(TOWN_DOT_IMAGE, img, { pixelRatio: 2 })
+    }
+    if (id === SHIELD_IMAGE && map.hasImage?.(SHIELD_IMAGE) === false) {
+      const img = shieldImage()
+      if (img) map.addImage?.(SHIELD_IMAGE, img, { pixelRatio: 2 })
+    }
   })
   return map
 }
@@ -143,4 +153,61 @@ function sandImage(): { width: number; height: number; data: Uint8ClampedArray }
   }
   const data = g.getImageData(0, 0, W, H).data
   return { width: W, height: H, data }
+}
+
+/** Apple / Tiqets town marker: a small dark dot on a thin white ring. */
+function townDotImage(): { width: number; height: number; data: Uint8ClampedArray } | null {
+  const W = 14
+  const c = document.createElement('canvas')
+  c.width = W
+  c.height = W
+  const g = c.getContext('2d')
+  if (!g) return null
+  g.fillStyle = '#ffffff'
+  g.beginPath()
+  g.arc(W / 2, W / 2, 5.5, 0, Math.PI * 2)
+  g.fill()
+  g.fillStyle = '#2b2f38'
+  g.beginPath()
+  g.arc(W / 2, W / 2, 3.8, 0, Math.PI * 2)
+  g.fill()
+  return { width: W, height: W, data: g.getImageData(0, 0, W, W).data }
+}
+
+/**
+ * Indonesian route marker as on the Apple / Tiqets map: a white hexagon
+ * (pointed sides) with a grey edge and a red band on top. 22×20px at 2×.
+ */
+function shieldImage(): { width: number; height: number; data: Uint8ClampedArray } | null {
+  const W = 44
+  const H = 40
+  const c = document.createElement('canvas')
+  c.width = W
+  c.height = H
+  const g = c.getContext('2d')
+  if (!g) return null
+  const hex = () => {
+    g.beginPath()
+    g.moveTo(11, 2)
+    g.lineTo(W - 11, 2)
+    g.lineTo(W - 2, H / 2)
+    g.lineTo(W - 11, H - 2)
+    g.lineTo(11, H - 2)
+    g.lineTo(2, H / 2)
+    g.closePath()
+  }
+  hex()
+  g.fillStyle = '#ffffff'
+  g.fill()
+  g.save()
+  hex()
+  g.clip()
+  g.fillStyle = '#c8102e'
+  g.fillRect(0, 0, W, 7)
+  g.restore()
+  hex()
+  g.lineWidth = 2.5
+  g.strokeStyle = '#59606b'
+  g.stroke()
+  return { width: W, height: H, data: g.getImageData(0, 0, W, H).data }
 }

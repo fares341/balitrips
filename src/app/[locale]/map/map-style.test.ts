@@ -144,18 +144,27 @@ describe('light style labels (map v3)', () => {
     expect(placeIds).toEqual(['light-towns', 'light-villages'])
     const towns = style.layers.find((l) => l.id === 'light-towns')
     expect(towns?.minzoom).toBe(8)
-    expect(towns?.paint?.['text-color']).toBe('#3a4a3e')
+    expect(towns?.paint?.['text-color']).toBe('#2b2f38')
     expect(JSON.stringify(towns?.layout?.['text-field'])).toContain('name:ar')
-    for (const id of ['road-minor', 'road-tertiary']) {
-      expect(style.layers.find((l) => l.id === id)?.minzoom).toBe(13)
+    expect(style.layers.find((l) => l.id === 'road-minor')?.minzoom).toBe(13)
+    expect(style.layers.find((l) => l.id === 'road-tertiary')?.minzoom).toBe(11)
+    // Tiqets / Apple roads: one blue-grey line on the island view, white on
+    // a grey edge from zoom 13 (the edge right beneath).
+    for (const id of ['road-primary', 'road-secondary']) {
+      expect(ids.indexOf(`${id}-casing`)).toBe(ids.indexOf(id) - 1)
+      const color = JSON.stringify(style.layers.find((l) => l.id === id)?.paint?.['line-color'])
+      expect(color).toContain('#ffffff')
     }
-    expect(style.layers.find((l) => l.id === 'road-secondary')?.minzoom).toBe(10)
-    expect(ids.indexOf('road-primary-casing')).toBe(ids.indexOf('road-primary') - 1)
+    expect(
+      JSON.stringify(style.layers.find((l) => l.id === 'road-primary')?.paint?.['line-color']),
+    ).toContain('#8d9cb3')
+    expect(style.layers.find((l) => l.id === 'road-secondary')?.minzoom).toBe(9)
     expect(style.layers.find((l) => l.id === 'land')?.paint?.['background-color']).toBe(LIGHT.land)
     expect(JSON.stringify(style.layers.find((l) => l.id === 'water')?.paint)).toContain(LIGHT.sea)
-    expect(
-      String(style.layers.find((l) => l.id === 'road-primary')?.paint?.['line-color']),
-    ).toMatch(/^(#ffffff|rgba\(255,255,255,)/)
+    // Route numbers and town dots draw from images added on demand.
+    const shields = style.layers.find((l) => l.id === 'light-road-shields')
+    expect(shields?.layout?.['icon-image']).toBe('bt-shield')
+    expect(towns?.layout?.['icon-image']).toBe('bt-town-dot')
     const peaks = style.layers.find((l) => l.id === 'osm-peaks')
     expect(peaks?.minzoom).toBe(11)
     expect(peaks?.paint?.['text-halo-width']).toBe(1.8)

@@ -4,12 +4,13 @@
  */
 
 /**
- * Tiqets feel (client, Nov 2026). Measured on the Tiqets frames (384px wide):
- * pins ≈ 20–22px wide at whole-island zoom, the selected one ≈ 30px.
- * Ours: 28 / 38px images, drawn at 0.75× on the island and 1× from zoom 12.
+ * Tiqets (owner: «exactly Tiqets», 29 Nov 2026). Measured on the owner's
+ * Tiqets video (390pt-wide iPhone): resting pins 20–21 × 26–27px at the
+ * island view, the selected one 31 × 39px. Ours: 28 / 39px images, drawn at
+ * 0.75× on the island (21 × 27 / 29 × 38) and 1× from zoom 12.
  */
 export const PIN_W = 28
-export const PIN_W_ON = 38
+export const PIN_W_ON = 39
 export const PIN_SIZE_BY_ZOOM: unknown[] = ['interpolate', ['linear'], ['zoom'], 9, 0.75, 12, 1]
 /**
  * Owner, Nov 2026 (iPhone video): at island zoom dozens of pins sat on top of
