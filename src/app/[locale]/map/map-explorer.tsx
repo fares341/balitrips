@@ -169,6 +169,10 @@ const NO_PLACES: ResultPlace[] = []
 
 /** Brand forest-deep: the selected pin and clusters (navy clashed with the palette). */
 const PIN_ON = '#1b3f22'
+/** Resting pins and clusters: Apple-Maps slate (Tiqets reference). */
+const PIN_REST = '#5f7480'
+/** The resting pin's solid white dot (24×24 glyph box, filled by `drawPin`). */
+const PIN_DOT = 'M19 12a7 7 0 1 1-14 0 7 7 0 0 1 14 0z'
 /** Desktop side panel width (px), mirrored in bt-map.css. */
 const PANEL_W = 400
 const GEO_KEY = 'mx-geo'
@@ -1747,12 +1751,17 @@ function addLayers(
   labels: readonly AreaLabelPoint[],
 ) {
   const ratio = Math.min(window.devicePixelRatio || 1, 2)
+  // Tiqets look (owner reference, Nov 2026): every resting pin is the same
+  // calm slate teardrop with a white dot, so the island reads as one clean
+  // layer; the selected pin grows in the brand forest with its category glyph.
   for (const kind of PIN_KINDS) {
     const look = PIN_LOOK[kind]
     for (const selected of [false, true]) {
       const id = pinImageId(kind, selected)
       if (map.hasImage?.(id)) continue
-      const image = drawPin(look.color, look.path, selected ? PIN_W_ON : PIN_W, ratio)
+      const image = selected
+        ? drawPin(PIN_ON, look.path, PIN_W_ON, ratio)
+        : drawPin(PIN_REST, PIN_DOT, PIN_W, ratio, true)
       if (image) map.addImage?.(id, image, { pixelRatio: ratio })
     }
   }
@@ -1824,8 +1833,8 @@ function addLayers(
     source: SRC,
     filter: ['has', 'point_count'],
     paint: {
-      'circle-color': PIN_ON,
-      'circle-opacity': 0.94,
+      'circle-color': PIN_REST,
+      'circle-opacity': 0.96,
       // A clear, tappable bubble that reads as «N places here».
       'circle-radius': ['step', ['get', 'point_count'], 14, 10, 16, 30, 19],
       'circle-stroke-width': 2.5,

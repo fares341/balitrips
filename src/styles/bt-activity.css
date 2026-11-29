@@ -2993,3 +2993,48 @@ html:has(.act3 .anav) {
     min-height: 44px;
   }
 }
+
+/* --- Floating «Map» pill on the activities hub (Tiqets reference) ------- */
+.act-map-fab {
+  position: fixed;
+  z-index: calc(var(--z-tabbar) - 1);
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(24px + var(--safe-b, 0px));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--forest-deep, #1b3f22);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(19, 48, 26, 0.32);
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+.act-map-fab:hover {
+  background: var(--forest, #26552e);
+  color: #fff;
+}
+.act-map-fab:active {
+  transform: translateX(-50%) scale(0.97);
+}
+.act-map-fab:focus-visible {
+  outline: 3px solid var(--orange, #ff9000);
+  outline-offset: 3px;
+}
+@media (max-width: 1023px) {
+  .act-map-fab {
+    bottom: calc(var(--tabbar-h) + 16px + var(--safe-b, 0px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .act-map-fab {
+    transition: none;
+  }
+}

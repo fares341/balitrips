@@ -682,7 +682,6 @@ export function buildStyle(settings: MapSettings, options: StyleOptions = {}): L
  * (`@/lib/map/area-labels`, added by the explorer).
  */
 const LIGHT_DROP = new Set([
-  'hillshade',
   'buildings-3d',
   'water-texture',
   'beach-grain',
@@ -697,31 +696,46 @@ const LIGHT_DROP = new Set([
 
 /** The light base's colours (exported for tests and the page background). */
 export const LIGHT = {
-  land: '#c9e3ad',
-  green: '#bcdca4',
-  landuse: '#c2dea5',
-  sea: '#86cdea',
+  // Apple-Maps palette (owner reference: the Tiqets app map, Nov 2026),
+  // sampled from it: a saturated blue sea, fresh green land, paler lowland.
+  land: '#b6df92',
+  green: '#a8d888',
+  landuse: '#c3e6a0',
+  sea: '#33aef3',
   areaText: '#173a20',
 } as const
 
+/**
+ * Soft relief on the light map (Apple-style): the volcanoes read as shape,
+ * never as dark patches on the green.
+ */
+const LIGHT_HILLSHADE = {
+  'hillshade-illumination-direction': 315,
+  'hillshade-illumination-anchor': 'map',
+  'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 8, 0.42, 12, 0.3, 15, 0.16],
+  'hillshade-shadow-color': 'rgba(52,92,48,0.55)',
+  'hillshade-highlight-color': 'rgba(255,255,255,0.45)',
+  'hillshade-accent-color': 'rgba(40,80,40,0.25)',
+}
+
 const LIGHT_SWAP: Record<string, string> = {
   [C.land]: LIGHT.land,
-  [C.forest]: '#b2d698',
+  [C.forest]: '#9fd27f',
   [C.grass]: LIGHT.green,
   [C.farm]: LIGHT.landuse,
-  [C.wetland]: '#b8dcac',
-  [C.sand]: '#efe8c4',
-  [C.town]: LIGHT.landuse,
+  [C.wetland]: '#b0dca0',
+  [C.sand]: '#eee7bf',
+  [C.town]: '#d6ebb8',
   [C.park]: LIGHT.green,
   [C.ocean]: LIGHT.sea,
   '#16658f': LIGHT.sea,
   '#2386b5': LIGHT.sea,
   '#2f9bc9': LIGHT.sea,
-  [C.shallow]: '#9ad6ee',
-  [C.surf]: '#a9ddf1',
+  [C.shallow]: '#5cbdee',
+  [C.surf]: '#7ccbf0',
   [C.river]: LIGHT.sea,
   [C.inland]: LIGHT.sea,
-  [C.shore]: '#74bfdf',
+  [C.shore]: '#4fb6ea',
   // Labels that stay (roads up close, seas, peaks): dark ink, white halo.
   '#fff7e8': '#2b332e',
   '#bff1f8': '#1d6b8f',
@@ -738,7 +752,59 @@ const LIGHT_MINZOOM: Record<string, number> = {
   'osm-peaks': 11,
   'road-minor': 13,
   'road-tertiary': 13,
-  'road-secondary': 13,
+  // Secondary roads join the main ones a little earlier (Tiqets / Apple view).
+  'road-secondary': 10,
+}
+
+/**
+ * Town names on the light map (Tiqets / Apple reference): small dark ink with
+ * a white halo, under the curated area names (which are placed first and win
+ * any overlap). Towns from the island view, villages once closer.
+ */
+function lightTownLayers(places: Layer | undefined): Layer[] {
+  const layout = (places?.layout as Layer | undefined) ?? {}
+  const base = {
+    type: 'symbol',
+    source: 'omt',
+    'source-layer': 'place',
+    paint: {
+      'text-color': '#3a4a3e',
+      'text-halo-color': 'rgba(255,255,255,0.95)',
+      'text-halo-width': 1.6,
+    },
+  }
+  const text = (size: number) => ({
+    'text-field': layout['text-field'],
+    'text-font': layout['text-font'],
+    'text-size': size,
+    'text-max-width': 8,
+    'text-padding': 6,
+    'symbol-sort-key': ['get', 'rank'],
+  })
+  return [
+    {
+      ...base,
+      id: 'light-towns',
+      minzoom: 8.5,
+      filter: ['in', ['get', 'class'], ['literal', ['city', 'town']]],
+      layout: text(12),
+    },
+    {
+      ...base,
+      id: 'light-villages',
+      minzoom: 11,
+      filter: ['==', ['get', 'class'], 'village'],
+      layout: text(11),
+    },
+  ]
+}
+
+/** A soft grey edge under the main roads so they read on the green. */
+function primaryCasing(road: Layer): Layer {
+  const paint = { ...(road.paint as Layer | undefined) }
+  paint['line-color'] = 'rgba(96,120,100,0.45)'
+  paint['line-width'] = ['interpolate', ['exponential', 1.5], ['zoom'], 8.5, 2.2, 12, 5, 18, 15]
+  return { ...road, id: 'road-primary-casing', paint }
 }
 
 /** How much larger every label is on the light map (px). */
@@ -766,10 +832,20 @@ export function bumpSize(size: unknown, by: number): unknown {
 }
 
 export function lightStyle(style: Layer): Layer {
-  const layers = ((style.layers as Layer[] | undefined) ?? [])
+  const source = (style.layers as Layer[] | undefined) ?? []
+  const places = source.find((layer) => layer.id === 'osm-places')
+  const layers = source
     .filter((layer) => !LIGHT_DROP.has(String(layer.id)))
     .map((layer) => {
       const minzoom = LIGHT_MINZOOM[String(layer.id)]
+      if (layer.type === 'hillshade') return { ...layer, paint: { ...LIGHT_HILLSHADE } }
+      if (layer.id === 'road-primary') {
+        // The island's main roads read from the first view (Apple / Tiqets).
+        const paint = { ...(layer.paint as Layer | undefined) }
+        paint['line-color'] = 'rgba(255,255,255,0.92)'
+        paint['line-width'] = ['interpolate', ['exponential', 1.5], ['zoom'], 8.5, 1, 12, 3, 18, 12]
+        return { ...layer, paint }
+      }
       if (layer.type !== 'symbol') return minzoom !== undefined ? { ...layer, minzoom } : layer
       const layout = { ...(layer.layout as Layer | undefined) }
       if (layout['text-size'] !== undefined) {
@@ -779,14 +855,23 @@ export function lightStyle(style: Layer): Layer {
       if (paint['text-halo-width'] !== undefined) paint['text-halo-width'] = 1.8
       return { ...layer, layout, paint, ...(minzoom !== undefined ? { minzoom } : {}) }
     })
+  // Relief on land only: drawn under the sea so the sea floor stays a clean blue.
+  const shade = layers.findIndex((layer) => layer.type === 'hillshade')
+  const sea = layers.findIndex((layer) => layer.id === 'water')
+  if (shade > sea && sea >= 0) layers.splice(sea, 0, ...layers.splice(shade, 1))
   let json = JSON.stringify(layers)
   for (const [from, to] of Object.entries(LIGHT_SWAP)) json = json.split(from).join(to)
+  const out = JSON.parse(json) as Layer[]
+  // Added after the colour swap: their colours are final.
+  const road = out.findIndex((layer) => layer.id === 'road-primary')
+  const primary = out[road]
+  if (primary) out.splice(road, 0, primaryCasing(primary))
+  out.push(...lightTownLayers(places))
   const sources = { ...(style.sources as Record<string, unknown>) }
   delete sources.terrain
   delete sources.satellite
-  delete sources.hillshade
   const { terrain: _terrain, sky: _sky, ...rest } = style
   void _terrain
   void _sky
-  return { ...rest, sources, layers: JSON.parse(json) as Layer[] }
+  return { ...rest, sources, layers: out }
 }

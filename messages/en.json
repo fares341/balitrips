@@ -453,6 +453,8 @@
   "act_map_card_b_any": "Places, food and tips all over Bali.",
   "act_map_card_btn": "View the full map",
   "act_map_card_t": "Explore the area on the map",
+  "act_map_fab": "Map",
+  "act_map_fab_aria": "Show the activities on the map",
   "act_meet_map": "View on Google Maps",
   "act_meet_t": "Meeting point",
   "act_meet_time": "Meeting time",
