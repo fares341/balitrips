@@ -3195,3 +3195,187 @@ ul.mx4-near small {
     padding-bottom: 6px;
   }
 }
+
+/* ==========================================================================
+   Map v7 — «exactly Tiqets» (owner, 29 Nov 2026; reference: the Tiqets app,
+   Bali → Map). Same structure as v6; only the look follows Tiqets: a white
+   header with round icon buttons and a short centred title, soft grey filter
+   pills, a clean white card (photo · name · line · rating · «from» price ·
+   heart). All three languages; RTL mirrors the card.
+   ========================================================================== */
+.mx3 {
+  --tq-navy: #1e2a47;
+  --tq-grey: #5b6275;
+  --tq-pill: #eef0f4;
+  --tq-pill-on: #dfe3ec;
+  --mx3-ink: var(--tq-navy);
+  --mx3-pin-on: var(--tq-navy);
+}
+
+/* ---- header ------------------------------------------------------------ */
+.mx3 .mx3-head {
+  background: #fff;
+  box-shadow: none;
+}
+.mx3 .mx3-bar {
+  min-height: 60px;
+  padding: 8px 14px 4px;
+}
+.mx3 .mx3-back,
+.mx3 .mx6-view {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--tq-navy);
+  box-shadow:
+    0 1px 3px rgba(30, 42, 71, 0.12),
+    0 4px 12px rgba(30, 42, 71, 0.08);
+}
+.mx3 .mx3-back:hover,
+.mx3 .mx6-view:hover {
+  background: #f7f8fa;
+}
+.mx3 .mx6-view[aria-pressed='true'] {
+  background: var(--tq-navy);
+  color: #fff;
+}
+/* Icon-only list / map button; the word stays for screen readers. */
+.mx3 .mx6-view span,
+.mx3 .mx6-sub {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.mx3 .mx3-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--tq-navy);
+}
+
+/* ---- filter pills ------------------------------------------------------ */
+.mx3 .mx3-chips {
+  padding: 6px 14px 10px;
+  gap: 8px;
+  background: #fff;
+}
+.mx3 .mx3-chip {
+  min-height: 40px;
+  padding: 0 16px;
+  gap: 8px;
+  border: 0;
+  background: var(--tq-pill);
+  color: var(--tq-navy);
+  font-size: 14px;
+  font-weight: 600;
+}
+.mx3 .mx3-chip.is-on {
+  background: var(--tq-pill-on);
+  color: var(--tq-navy);
+  box-shadow: inset 0 0 0 1.5px var(--tq-navy);
+}
+.mx3 .mx3-chip.is-vip {
+  background: var(--tq-pill);
+  color: var(--tq-navy);
+}
+.mx3 .mx3-caret {
+  width: 8px;
+  height: 8px;
+  border-width: 0 2px 2px 0;
+}
+
+/* ---- the card ---------------------------------------------------------- */
+.mx3 .mx3-card {
+  height: 140px;
+  grid-template-columns: 34% minmax(0, 1fr);
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(30, 42, 71, 0.16);
+}
+.mx3 .mx3-card.is-on {
+  border: 0;
+  box-shadow: 0 6px 22px rgba(30, 42, 71, 0.22);
+}
+.mx3 .mx3-card .mx3-thumb {
+  width: 100%;
+}
+.mx3 .mx3-skeleton {
+  height: 140px;
+  border-radius: 14px;
+}
+/* Tiqets shows the photo alone: no category badge, no «details» tag
+   (the whole card already opens the place). */
+.mx3 .mx4-card-glyph,
+.mx3 .mx6-more {
+  display: none;
+}
+.mx3 .mx3-card-body {
+  padding: 14px 14px 12px;
+  padding-inline-end: 44px;
+}
+.mx3 .mx3-card-name {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--tq-navy);
+}
+.mx3 .mx3-card-desc {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--tq-grey);
+}
+.mx3 .mx3-card-foot {
+  align-items: flex-end;
+}
+.mx3 .mx3-rating {
+  font-size: 14px;
+  color: var(--tq-navy);
+}
+.mx3 .mx3-rating b {
+  font-weight: 700;
+}
+.mx3 .mx3-star {
+  color: #f5b301;
+}
+.mx3 .mx3-rating small {
+  color: var(--tq-grey);
+}
+.mx3 .mx3-price small {
+  font-size: 13px;
+  color: var(--tq-grey);
+}
+.mx3 .mx3-price b {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--tq-navy);
+}
+.mx3 .mx3-fav {
+  top: 4px;
+  inset-inline-end: 4px;
+}
+.mx3 .mx3-fav .mp-heart {
+  color: var(--tq-navy);
+}
+
+/* ---- the map credit: small, out of the way ----------------------------- */
+.mx3 .mx-attr {
+  font-size: 9px;
+  opacity: 0.8;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .mx3 .mx3-card {
+    height: 96px;
+  }
+  .mx3 .mx3-back,
+  .mx3 .mx6-view {
+    width: 38px;
+    height: 38px;
+  }
+}

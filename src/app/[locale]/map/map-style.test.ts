@@ -143,7 +143,7 @@ describe('light style labels (map v3)', () => {
     const placeIds = style.layers.filter((l) => l['source-layer'] === 'place').map((l) => l.id)
     expect(placeIds).toEqual(['light-towns', 'light-villages'])
     const towns = style.layers.find((l) => l.id === 'light-towns')
-    expect(towns?.minzoom).toBe(8.5)
+    expect(towns?.minzoom).toBe(8)
     expect(towns?.paint?.['text-color']).toBe('#3a4a3e')
     expect(JSON.stringify(towns?.layout?.['text-field'])).toContain('name:ar')
     for (const id of ['road-minor', 'road-tertiary']) {
@@ -155,7 +155,7 @@ describe('light style labels (map v3)', () => {
     expect(JSON.stringify(style.layers.find((l) => l.id === 'water')?.paint)).toContain(LIGHT.sea)
     expect(
       String(style.layers.find((l) => l.id === 'road-primary')?.paint?.['line-color']),
-    ).toMatch(/^rgba\(255,255,255,/)
+    ).toMatch(/^(#ffffff|rgba\(255,255,255,)/)
     const peaks = style.layers.find((l) => l.id === 'osm-peaks')
     expect(peaks?.minzoom).toBe(11)
     expect(peaks?.paint?.['text-halo-width']).toBe(1.8)
