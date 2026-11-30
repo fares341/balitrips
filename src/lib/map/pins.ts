@@ -41,7 +41,7 @@ export interface PinLook {
 
 export const PIN_LOOK: Record<PinKind, PinLook> = {
   // Lucide «mountain»
-  sights: { color: '#8a5a2b', path: 'M8 3 4 8 5-5 5 15H2L8 3z' },
+  sights: { color: '#8a5a2b', path: 'M8 3l4 8 5-5 5 15H2L8 3z' },
   // Lucide «ticket»
   activities: {
     color: '#e07400',
@@ -55,7 +55,7 @@ export const PIN_LOOK: Record<PinKind, PinLook> = {
   // Lucide «store»
   markets: {
     color: '#7b1fa2',
-    path: 'M2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4M2 7h20M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7',
+    path: 'M2 7l4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4M2 7h20M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7',
   },
   // Lucide «utensils»
   restaurants: {
@@ -92,7 +92,7 @@ export const PIN_LOOK: Record<PinKind, PinLook> = {
   // Lucide «pill»
   pharmacies: {
     color: '#3f7d20',
-    path: 'M10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Zm8.5 8.5 7 7',
+    path: 'M10.5 20.5l10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7ZM8.5 8.5l7 7',
   },
   // Lucide «flower-2»
   spa: {
@@ -102,7 +102,7 @@ export const PIN_LOOK: Record<PinKind, PinLook> = {
   // Lucide «ferris-wheel»
   'kids-care': {
     color: '#c28500',
-    path: 'M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM12 2v4m6.8 15-3.5 2m20.7 7-3.5 2M6.8 9 3.3 7m20.7 17-3.5-2m9 22 3-8 3 8M8 22h8M18 18.7a9 9 0 1 0-12 0',
+    path: 'M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM12 2v4M6.8 15l-3.5 2M20.7 7l-3.5 2M6.8 9 3.3 7M20.7 17l-3.5-2M9 22l3-8 3 8M8 22h8M18 18.7a9 9 0 1 0-12 0',
   },
   // Lucide «sparkles»
   beauty: {
