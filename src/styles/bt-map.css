@@ -3426,3 +3426,55 @@ ul.mx4-near small {
 .mx3 input {
   font-family: 'Tajawal', var(--font-latin, system-ui), var(--font-arabic, system-ui), sans-serif;
 }
+
+/* ==========================================================================
+   Map v8 — owner's map notes (30 Nov 2026), note 7: «the map runs to the
+   bottom of the screen» (Tiqets / ChatGPT): no strip under the cards. On a
+   phone the map fills the whole screen; the cards and the tab bar float on
+   it, the tab bar as a rounded glass bar with the map around it.
+   ========================================================================== */
+@media (max-width: 1023px) {
+  .mx3 {
+    bottom: 0;
+  }
+  body:has(.mx3) > .tabbar {
+    /* Above the map screen (which sits over the normal tab bar layer). */
+    z-index: calc(var(--z-header, 60) + 1);
+    inset-inline: 10px;
+    bottom: calc(8px + var(--safe-b, 0px));
+    padding-bottom: 0;
+    border: 0;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow:
+      0 6px 22px rgba(16, 24, 40, 0.18),
+      0 0 0 1px rgba(16, 24, 40, 0.06);
+    transition:
+      transform 0.24s var(--ease, ease),
+      opacity 0.18s ease;
+  }
+  body:has(.mx3) > .tabbar a {
+    padding-block: 7px 6px;
+  }
+  /* Sheets (filters, paywall, a place) still cover the tab bar, as before. */
+  body:has(.mx3 .mx-scrim) > .tabbar,
+  body:has(.mx3 .mx4-sheet:not([data-stop='closed'])) > .tabbar {
+    transform: translateY(calc(100% + 16px + var(--safe-b, 0px)));
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* The cards clear the floating tab bar. */
+  .mx3 .mx3-bottom {
+    padding-bottom: calc(var(--tabbar-h, 64px) + 8px + var(--safe-b, 0px) + 10px);
+  }
+}
+@media (max-width: 1023px) and (orientation: landscape) and (max-height: 500px) {
+  .mx3 .mx3-bottom {
+    padding-bottom: calc(var(--tabbar-h, 64px) + 8px + var(--safe-b, 0px) + 6px);
+  }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+  body:has(.mx3) > .tabbar {
+    transition: none;
+  }
+}

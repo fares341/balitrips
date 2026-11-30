@@ -20,6 +20,7 @@ export const MAP_FREE_CATEGORY_KEYS = [
 export const MAP_VIP_CATEGORY_KEYS = [
   'restaurants',
   'cafes',
+  'desserts',
   'spa',
   'kids-care',
   'beauty',

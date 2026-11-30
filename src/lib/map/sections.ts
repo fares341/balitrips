@@ -9,19 +9,24 @@
 /** The parent category the sections were seeded under. */
 export const RESTAURANTS_KEY = 'restaurants'
 
-/** The client's sections, in his order (unprefixed keys, as in the CSV). */
+/**
+ * The client's sections, in his order. Owner's map notes (30 Nov 2026): his
+ * six first — Italian, Indian, Arabic, burger, steak, fine dining — then
+ * breakfast places (new), then the rest of his Google Maps lists.
+ */
 export const RESTAURANT_SECTIONS = [
+  'italian',
+  'indian',
   'arabic',
   'burgers',
-  'italian',
+  'steak',
+  'fine-dining',
+  'breakfast',
   'greek',
   'mexican',
-  'indian',
   'japanese',
   'indonesian',
   'seafood',
-  'steak',
-  'fine-dining',
 ] as const
 
 export type RestaurantSection = (typeof RESTAURANT_SECTIONS)[number]

@@ -17,6 +17,7 @@ export const PIN_KINDS = [
   'markets',
   'restaurants',
   'cafes',
+  'desserts',
   'waterfalls',
   'mosques',
   'malls',
@@ -65,6 +66,11 @@ export const PIN_LOOK: Record<PinKind, PinLook> = {
   cafes: {
     color: '#6d4226',
     path: 'M10 2v2M14 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1M6 2v2',
+  },
+  // Lucide «ice-cream-cone» (owner's map notes, 30 Nov 2026: desserts & ice cream)
+  desserts: {
+    color: '#4f5fbf',
+    path: 'M7 11l4.08 10.35a1 1 0 0 0 1.84 0L17 11M17 7A5 5 0 0 0 7 7M17 7a2 2 0 0 1 0 4H7a2 2 0 0 1 0-4',
   },
   // Lucide «waves»
   waterfalls: {
@@ -127,6 +133,9 @@ const ALIASES: Record<string, PinKind> = {
   restaurant: 'restaurants',
   food: 'restaurants',
   cafe: 'cafes',
+  dessert: 'desserts',
+  sweets: 'desserts',
+  'ice-cream': 'desserts',
   waterfall: 'waterfalls',
   mosque: 'mosques',
   mall: 'malls',

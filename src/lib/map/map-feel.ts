@@ -10,7 +10,13 @@
  * 0.75× on the island (21 × 27 / 29 × 38) and 1× from zoom 12.
  */
 export const PIN_W = 28
-export const PIN_W_ON = 39
+/**
+ * Owner, 30 Nov 2026 (map notes, 8): the chosen place stands out clearly —
+ * a larger navy teardrop, one colour no category uses, drawn at full size at
+ * every zoom (about 2× a resting pin on the island view).
+ */
+export const PIN_W_ON = 40
+export const PIN_ON_COLOR = '#13233f'
 export const PIN_SIZE_BY_ZOOM: unknown[] = ['interpolate', ['linear'], ['zoom'], 9, 0.75, 12, 1]
 /**
  * Owner, Nov 2026 (iPhone video): at island zoom dozens of pins sat on top of
