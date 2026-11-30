@@ -11,6 +11,7 @@ describe('category → pin', () => {
       'markets',
       'restaurants',
       'cafes',
+      'desserts',
       'waterfalls',
       'mosques',
       'malls',

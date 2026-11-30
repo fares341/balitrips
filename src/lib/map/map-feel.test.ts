@@ -38,10 +38,11 @@ describe('map feel (Tiqets reference)', () => {
     expect(sizeAt(11)).toBeGreaterThan(sizeAt(10))
   })
 
-  it('the selected pin stays about 1.3–1.4× larger', () => {
-    const ratio = PIN_W_ON / PIN_W
-    expect(ratio).toBeGreaterThanOrEqual(1.3)
-    expect(ratio).toBeLessThanOrEqual(1.4)
+  it('the selected pin is clearly larger (owner, 30 Nov 2026)', () => {
+    // Drawn at full size at every zoom; resting pins shrink on the island.
+    expect(PIN_W_ON / (PIN_W * sizeAt(8.5))).toBeGreaterThanOrEqual(1.8)
+    expect(PIN_W_ON / PIN_W).toBeGreaterThanOrEqual(1.4)
+    expect(PIN_W_ON).toBeLessThanOrEqual(48)
   })
 
   it('clusters merge pins that overlap (about a pin wide), and stop before street zoom', () => {

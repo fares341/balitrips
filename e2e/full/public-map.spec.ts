@@ -328,6 +328,10 @@ test.describe('map v3 — Tiqets feel', () => {
         const tab = await page.locator('nav.tabbar').first().boundingBox()
         expect(box).not.toBeNull()
         expect(box!.y + box!.height).toBeLessThanOrEqual(tab ? tab.y + 1 : height)
+        // Owner's map notes, 30 Nov 2026: the map runs to the bottom of the
+        // screen, under the cards and the floating tab bar.
+        const screen = await page.locator('.mx3').boundingBox()
+        expect(Math.round(screen!.y + screen!.height)).toBeGreaterThanOrEqual(height - 1)
         // The first place is preselected: its pin is the selected (larger) one.
         await page.waitForSelector('[data-map-ready]', { timeout: 60_000 })
         await expect

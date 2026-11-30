@@ -71,6 +71,7 @@ import {
   CLUSTER_RADIUS,
   FIT_MS,
   PIN_SIZE_BY_ZOOM,
+  PIN_ON_COLOR,
   PIN_W,
   PIN_W_ON,
   SYMBOL_FADE_MS,
@@ -106,7 +107,7 @@ import {
 } from './map-style'
 import { loadMapLibre, type MapLike } from './maplibre-loader'
 import { FavoriteHeart } from './place-actions'
-import { drawCirclePin, PinGlyph } from './pin-glyph'
+import { drawCirclePin, drawPin, PinGlyph } from './pin-glyph'
 import { PlaceSheet, type NearbyItem } from './place-sheet'
 import { createRealMap } from './real-map'
 
@@ -1756,14 +1757,17 @@ function addLayers(
 ) {
   const ratio = Math.min(window.devicePixelRatio || 1, 2)
   // Style «C» (owner's choice, 30 Nov 2026 — Apple Maps look): a round
-  // badge in the category colour with its white icon; the selected place gets
-  // the same badge, larger.
+  // badge in the category colour with its white icon. The selected place
+  // (owner's map notes, 8) is a larger navy teardrop with the same icon, so
+  // it reads apart from every category colour.
   for (const kind of PIN_KINDS) {
     const look = PIN_LOOK[kind]
     for (const selected of [false, true]) {
       const id = pinImageId(kind, selected)
       if (map.hasImage?.(id)) continue
-      const image = drawCirclePin(look.color, look.path, selected ? PIN_W_ON : PIN_W, ratio)
+      const image = selected
+        ? drawPin(PIN_ON_COLOR, look.path, PIN_W_ON, ratio)
+        : drawCirclePin(look.color, look.path, PIN_W, ratio)
       if (image) map.addImage?.(id, image, { pixelRatio: ratio })
     }
   }
@@ -1907,7 +1911,7 @@ function addLayers(
     source: SRC_ON,
     layout: {
       'icon-image': ['concat', 'mx-on-', ['get', 'k']],
-      'icon-size': PIN_SIZE_BY_ZOOM,
+      'icon-size': 1,
       'icon-anchor': 'bottom',
       'icon-offset': [0, 1.5],
       'icon-allow-overlap': true,
