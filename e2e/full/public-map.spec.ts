@@ -69,7 +69,8 @@ test.describe('map v3', () => {
     await page.locator('[data-chip=cats]').click()
     const dialog = page.getByRole('dialog', { name: 'Categories' })
     await expect(dialog).toBeVisible()
-    const free = dialog.locator('.mx-cat:not(.is-locked)')
+    // The map opens on the activities (owner, 30 Nov 2026): add another type.
+    const free = dialog.locator('.mx-cat:not(.is-locked)[aria-checked=false]')
     await expect(free.first()).toBeVisible()
     await Promise.all([
       page.waitForResponse((r) => r.url().includes('/api/map/places') && r.ok()),
@@ -296,7 +297,8 @@ test.describe('map v3 — Tiqets feel', () => {
     // The opening view is the Tiqets frame (OPENING_VIEW in map-style.ts):
     // the far west of the island is one pan away.
     const { total, everywhere } = await page.evaluate(async () => {
-      const r = await fetch('/api/map/places?locale=en')
+      // The map opens on the activities alone (owner, 30 Nov 2026).
+      const r = await fetch('/api/map/places?locale=en&cat=activities')
       const all = ((await r.json()) as { places: { lat: number; lon: number }[] }).places
       const inFrame = all.filter(
         (p) => p.lon >= 114.97 && p.lon <= 115.63 && p.lat >= -8.86 && p.lat <= -8.1,
@@ -390,7 +392,8 @@ test.describe('map v3 — Tiqets feel', () => {
       // Open the sheet on a place, then pick another category without it.
       const id = await page.locator('.mx3-card.is-on').getAttribute('data-id')
       const own = await page.evaluate(async (placeId) => {
-        const r = await fetch('/api/map/places?locale=en')
+        // The map opens on the activities alone (owner, 30 Nov 2026).
+        const r = await fetch('/api/map/places?locale=en&cat=activities')
         const data = (await r.json()) as { places: { id: string; categoryKey: string }[] }
         return data.places.find((one) => one.id === placeId)?.categoryKey ?? ''
       }, id)

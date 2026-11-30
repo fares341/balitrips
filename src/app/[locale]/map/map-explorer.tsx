@@ -47,11 +47,14 @@ import {
   ALL_AREA,
   boundsOf,
   categoryCounts,
+  defaultCategories,
   lockedCounts,
   mapQuery,
+  MAX_CATEGORIES,
   parseFactFilter,
   parseSelection,
   toFeatureCollection,
+  toggleCategory,
   windowRange,
   type CountRow,
   type DurationBucket,
@@ -227,6 +230,8 @@ export function MapExplorer(props: Props) {
 
   const areaKeys = useMemo(() => new Set(areas.map((one) => one.key)), [areas])
   const catKeys = useMemo(() => new Set(categories.map((one) => one.key)), [categories])
+  /** What «clear» goes back to: the activities (owner, 30 Nov 2026). */
+  const openingCats = useMemo(() => defaultCategories(categories), [categories])
   const catByKey = useMemo(() => new Map(categories.map((one) => [one.key, one])), [categories])
   const areaByKey = useMemo(() => new Map(areas.map((one) => [one.key, one])), [areas])
 
@@ -581,7 +586,7 @@ export function MapExplorer(props: Props) {
   }
 
   const resetAll = () => {
-    apply({ area: ALL_AREA, categories: [] }, { travelers: [], durations: [] })
+    apply({ area: ALL_AREA, categories: openingCats }, { travelers: [], durations: [] })
   }
 
   /** Asks for the position — only ever from a tap (or a grant this session). */
@@ -644,12 +649,12 @@ export function MapExplorer(props: Props) {
       setPaywall(category)
       return
     }
-    const has = applied.categories.includes(category.key)
-    const next = has
-      ? applied.categories.filter((one) => one !== category.key)
-      : [...applied.categories, category.key]
+    // Owner, 30 Nov 2026: three types at most; a fourth shows the hint.
+    const { next, full } = toggleCategory(applied.categories, category.key)
+    if (full) return
     apply({ area: applied.area, categories: next }, facts)
   }
+  const catsFull = applied.categories.length >= MAX_CATEGORIES
 
   // Distance: from the viewer (opted in), else from the chosen area's centre,
   // else none. Never a made-up origin.
@@ -935,14 +940,17 @@ export function MapExplorer(props: Props) {
           foot={
             <SheetFoot
               onClear={
-                applied.categories.length > 0
-                  ? () => apply({ area: applied.area, categories: [] }, facts)
+                applied.categories.join() !== openingCats.join()
+                  ? () => apply({ area: applied.area, categories: openingCats }, facts)
                   : null
               }
               onDone={() => setSheet(null)}
             />
           }
         >
+          <p className={catsFull ? 'mx3-max is-full' : 'mx3-max'} role="status">
+            {catsFull ? t('mx_max_hint') : t('mx_what_s')}
+          </p>
           <ul className="mx3-opts">
             {categories
               .filter((one) => (countsHere.get(one.key) ?? 0) > 0)
@@ -968,7 +976,8 @@ export function MapExplorer(props: Props) {
                       role={isLocked ? undefined : 'checkbox'}
                       aria-checked={isLocked ? undefined : on}
                       aria-haspopup={isLocked ? 'dialog' : undefined}
-                      className={`mx-cat${on ? ' is-on' : ''}${isLocked ? ' is-locked' : ''}`}
+                      aria-disabled={!isLocked && !on && catsFull ? true : undefined}
+                      className={`mx-cat${on ? ' is-on' : ''}${isLocked ? ' is-locked' : ''}${!isLocked && !on && catsFull ? ' is-full' : ''}`}
                       onClick={() => toggleCat(cat)}
                       data-cat={cat.key}
                     >
