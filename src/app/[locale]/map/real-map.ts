@@ -7,6 +7,7 @@
 import {
   SAND_IMAGE,
   SHIELD_IMAGE,
+  MAP_GLYPHS_PATH,
   TOWN_DOT_IMAGE,
   WAVES_IMAGE,
   REAL_BOUNDS,
@@ -53,7 +54,10 @@ export function createRealMap(
   const map = new engine.Map({
     container,
     style: options.light
-      ? lightStyle(buildStyle(settings, { locale: options.locale }))
+      ? lightStyle(buildStyle(settings, { locale: options.locale }), {
+          // MapLibre needs an absolute glyph URL; ours lives next to the page.
+          glyphs: `${window.location.origin}${MAP_GLYPHS_PATH}`,
+        })
       : buildStyle(settings, { freeZone: options.freeZone ?? null, locale: options.locale }),
     ...(options.center
       ? {

@@ -64,7 +64,7 @@ import {
 import type { AreaLabelPoint } from '@/lib/map/area-labels'
 import { sweepOrder } from '@/lib/map/carousel-order'
 import { formatDistance, haversineMeters, type LatLon } from '@/lib/map/distance'
-import { PIN_KINDS, pinImageId, pinKindFor } from '@/lib/map/pins'
+import { PIN_KINDS, PIN_LOOK, pinImageId, pinKindFor } from '@/lib/map/pins'
 import {
   CLUSTER_MAX_ZOOM,
   CLUSTER_MIN_POINTS,
@@ -97,10 +97,16 @@ import {
 
 import { CategoryGlyph } from './category-glyph'
 import { MapWatermark, protectionHandlers } from './map-protect'
-import { attributionsFor, OPENING_VIEW, REAL_MAX_ZOOM, type MapSettings } from './map-style'
+import {
+  attributionsFor,
+  MAP_FONT_BOLD,
+  OPENING_VIEW,
+  REAL_MAX_ZOOM,
+  type MapSettings,
+} from './map-style'
 import { loadMapLibre, type MapLike } from './maplibre-loader'
 import { FavoriteHeart } from './place-actions'
-import { drawPin, PinGlyph } from './pin-glyph'
+import { drawCirclePin, PinGlyph } from './pin-glyph'
 import { PlaceSheet, type NearbyItem } from './place-sheet'
 import { createRealMap } from './real-map'
 
@@ -169,12 +175,8 @@ const NO_PLACES: ResultPlace[] = []
 
 /** Brand forest-deep: the selected pin and clusters (navy clashed with the palette). */
 const PIN_ON = '#1b3f22'
-/** The selected pin: Tiqets navy with the same white dot (owner: «exactly Tiqets»). */
-const PIN_PICK = '#1e2a47'
-/** Resting pins and clusters: Apple-Maps slate (Tiqets reference). */
+/** Clusters (if ever turned back on): Apple-Maps slate. */
 const PIN_REST = '#5f7480'
-/** The resting pin's solid white dot (24×24 glyph box, filled by `drawPin`). */
-const PIN_DOT = 'M19 12a7 7 0 1 1-14 0 7 7 0 0 1 14 0z'
 /** Desktop side panel width (px), mirrored in bt-map.css. */
 const PANEL_W = 400
 const GEO_KEY = 'mx-geo'
@@ -1753,16 +1755,15 @@ function addLayers(
   labels: readonly AreaLabelPoint[],
 ) {
   const ratio = Math.min(window.devicePixelRatio || 1, 2)
-  // Tiqets look (owner reference, Nov 2026): every resting pin is the same
-  // calm slate teardrop with a white dot, so the island reads as one clean
-  // layer; the selected pin grows in Tiqets navy with the same white dot.
+  // Style «C» (owner's choice, 30 Nov 2026 — Apple Maps look): a round
+  // badge in the category colour with its white icon; the selected place gets
+  // the same badge, larger.
   for (const kind of PIN_KINDS) {
+    const look = PIN_LOOK[kind]
     for (const selected of [false, true]) {
       const id = pinImageId(kind, selected)
       if (map.hasImage?.(id)) continue
-      const image = selected
-        ? drawPin(PIN_PICK, PIN_DOT, PIN_W_ON, ratio, true)
-        : drawPin(PIN_REST, PIN_DOT, PIN_W, ratio, true)
+      const image = drawCirclePin(look.color, look.path, selected ? PIN_W_ON : PIN_W, ratio)
       if (image) map.addImage?.(id, image, { pixelRatio: ratio })
     }
   }
@@ -1793,7 +1794,7 @@ function addLayers(
         // line in the page language, dark ink on a white halo, a little
         // bolder than the town names under it.
         'text-field': ['get', 'n'],
-        'text-font': ['Noto Sans Bold'],
+        'text-font': MAP_FONT_BOLD,
         'text-size': ['interpolate', ['linear'], ['zoom'], 8, 13, 12, 16],
         'text-letter-spacing': 0.02,
         'text-anchor': 'top',
@@ -1802,9 +1803,9 @@ function addLayers(
       },
       paint: {
         'text-color': '#1e2a47',
-        'text-halo-color': 'rgba(255,255,255,0.95)',
-        'text-halo-width': 1.6,
-        'text-halo-blur': 0.3,
+        // Light halo (owner: «lighten the white shadow behind the names»).
+        'text-halo-color': 'rgba(255,255,255,0.7)',
+        'text-halo-width': 0.9,
       },
     })
   }
@@ -1843,7 +1844,7 @@ function addLayers(
     filter: ['has', 'point_count'],
     layout: {
       'text-field': ['get', 'point_count_abbreviated'],
-      'text-font': ['Noto Sans Bold'],
+      'text-font': MAP_FONT_BOLD,
       'text-size': 13,
       'text-allow-overlap': true,
       'text-ignore-placement': true,

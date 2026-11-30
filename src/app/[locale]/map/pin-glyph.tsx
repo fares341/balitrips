@@ -92,3 +92,66 @@ export function drawPin(
   }
   return { width: W, height: H, data: g.getImageData(0, 0, W, H).data }
 }
+
+/**
+ * Canvas pin, style «C» (owner, 30 Nov 2026 — Apple Maps look): a round
+ * badge in the category colour with a white ring, the white line icon in the
+ * middle and a small white pointer under it. `cssD` is the badge diameter;
+ * the image is a little wider and taller for the shadow and the pointer, so
+ * anchor it at the bottom.
+ */
+export function drawCirclePin(
+  color: string,
+  path: string,
+  cssD: number,
+  ratio: number,
+): { width: number; height: number; data: Uint8ClampedArray } | null {
+  const pad = 3
+  const tip = 7
+  const cssW = cssD + pad * 2
+  const cssH = cssD + pad + tip + 2
+  const W = Math.round(cssW * ratio)
+  const H = Math.round(cssH * ratio)
+  const c = document.createElement('canvas')
+  c.width = W
+  c.height = H
+  const g = c.getContext('2d')
+  if (!g) return null
+  g.scale(ratio, ratio)
+  const cx = cssW / 2
+  const r = cssD / 2
+  const cy = pad + r
+  const ring = Math.max(2, cssD / 13)
+  // Pointer under the badge (white), then the white ring, then the colour.
+  g.shadowColor = 'rgba(0,0,0,0.32)'
+  g.shadowBlur = 4
+  g.shadowOffsetY = 1.5
+  g.fillStyle = '#ffffff'
+  g.beginPath()
+  g.moveTo(cx - 5, cy + r - 3)
+  g.lineTo(cx + 5, cy + r - 3)
+  g.lineTo(cx, cy + r + tip)
+  g.closePath()
+  g.fill()
+  g.beginPath()
+  g.arc(cx, cy, r, 0, Math.PI * 2)
+  g.fill()
+  g.shadowColor = 'transparent'
+  g.fillStyle = color
+  g.beginPath()
+  g.arc(cx, cy, r - ring, 0, Math.PI * 2)
+  g.fill()
+  if (typeof Path2D !== 'undefined') {
+    const k = (cssD * 0.52) / 24
+    g.save()
+    g.translate(cx - 12 * k, cy - 12 * k)
+    g.scale(k, k)
+    g.strokeStyle = '#ffffff'
+    g.lineWidth = 2.2
+    g.lineCap = 'round'
+    g.lineJoin = 'round'
+    g.stroke(new Path2D(path))
+    g.restore()
+  }
+  return { width: W, height: H, data: g.getImageData(0, 0, W, H).data }
+}

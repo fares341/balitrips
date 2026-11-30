@@ -995,7 +995,21 @@ export function bumpSize(size: unknown, by: number): unknown {
   return size
 }
 
-export function lightStyle(style: Layer): Layer {
+/**
+ * The light (public) map's label face: Tajawal (owner's choice, 30 Nov 2026),
+ * served as glyph ranges from /public/fonts/glyphs (see the README there).
+ */
+export const MAP_FONT = ['Tajawal Medium']
+export const MAP_FONT_BOLD = ['Tajawal Bold']
+export const MAP_GLYPHS_PATH = '/fonts/glyphs/{fontstack}/{range}.pbf'
+
+/**
+ * Labels on the light map: Tajawal, and a light halo (owner: «lighten the
+ * white shadow behind the map names»).
+ */
+const LIGHT_HALO = { color: 'rgba(255,255,255,0.7)', width: 0.9 }
+
+export function lightStyle(style: Layer, options: { glyphs?: string } = {}): Layer {
   const source = (style.layers as Layer[] | undefined) ?? []
   const places = source.find((layer) => layer.id === 'osm-places')
   const layers = source
@@ -1009,7 +1023,10 @@ export function lightStyle(style: Layer): Layer {
         layout['text-size'] = bumpSize(layout['text-size'], LIGHT_LABEL_BUMP)
       }
       const paint = { ...(layer.paint as Layer | undefined) }
-      if (paint['text-halo-width'] !== undefined) paint['text-halo-width'] = 1.8
+      if (paint['text-halo-width'] !== undefined) {
+        paint['text-halo-width'] = LIGHT_HALO.width
+        paint['text-halo-color'] = LIGHT_HALO.color
+      }
       return { ...layer, layout, paint, ...(minzoom !== undefined ? { minzoom } : {}) }
     })
   // Relief on land only: drawn under the sea so the sea floor stays a clean blue.
@@ -1047,5 +1064,23 @@ export function lightStyle(style: Layer): Layer {
   const { terrain: _terrain, sky: _sky, ...rest } = style
   void _terrain
   void _sky
-  return { ...rest, sources: { ...sources, [builtUpId]: builtUpSource }, layers: out }
+  // Every label in Tajawal: bold stacks stay bold, the rest medium.
+  for (const layer of out) {
+    const layout = layer.layout as Layer | undefined
+    const font = layout?.['text-font']
+    if (layout && Array.isArray(font)) {
+      layout['text-font'] = font.some((f) => /Bold/.test(String(f))) ? MAP_FONT_BOLD : MAP_FONT
+    }
+    const paint = layer.paint as Layer | undefined
+    if (layer.type === 'symbol' && paint && paint['text-halo-width'] !== undefined) {
+      paint['text-halo-width'] = LIGHT_HALO.width
+      paint['text-halo-color'] = LIGHT_HALO.color
+    }
+  }
+  return {
+    ...rest,
+    glyphs: options.glyphs ?? MAP_GLYPHS_PATH,
+    sources: { ...sources, [builtUpId]: builtUpSource },
+    layers: out,
+  }
 }

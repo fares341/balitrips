@@ -1,8 +1,10 @@
 /**
- * Map v3 pins (owner, Nov 2026): every map category gets its own colour and
- * a white line-icon glyph inside a teardrop with a white ring. The glyphs are
- * 24×24 stroke paths (no emoji, no sprite file): the same path is drawn into
- * the MapLibre pin (canvas `Path2D`) and as inline SVG on chips and cards.
+ * Map pins, style «C» (owner's choice, 30 Nov 2026 — Apple Maps look): every
+ * map category gets its own colour and a white line icon inside a round
+ * badge with a white ring and a small pointer. The icons are Lucide
+ * (lucide.dev, ISC licence) converted to single 24×24 stroke paths (no
+ * emoji, no sprite file): the same path is drawn into the MapLibre pin
+ * (canvas `Path2D`) and as inline SVG on chips and cards.
  *
  * Keys are the real `categories.key` values the map uses. Plural / singular
  * variants (`hospitals`, `cafe`) resolve through `pinKindFor`.
@@ -36,76 +38,80 @@ export interface PinLook {
   path: string
 }
 
-const CIRCLE = (cx: number, cy: number, r: number) =>
-  `M${cx + r} ${cy}a${r} ${r} 0 1 1-${2 * r} 0 ${r} ${r} 0 0 1 ${2 * r} 0z`
-
 export const PIN_LOOK: Record<PinKind, PinLook> = {
-  // monument / landmark
-  sights: {
-    color: '#a0561a',
-    path: 'M12 2l-6 4h12zM5 10h14M7 6v4M17 6v4M4 14h16M6 10v4M18 10v4M7 14v7M17 14v7M3 21h18M10 21v-4h4v4',
-  },
-  // activity: a raft on waves
+  // Lucide «mountain»
+  sights: { color: '#8a5a2b', path: 'M8 3 4 8 5-5 5 15H2L8 3z' },
+  // Lucide «ticket»
   activities: {
-    color: '#c26a00',
-    path: 'M3 18c3 0 3-2 6-2s3 2 6 2 3-2 6-2M5 13h14l-2 3H7zM12 13V5M12 5l5 4h-5',
+    color: '#e07400',
+    path: 'M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2ZM13 5v2M13 17v2M13 11v2',
   },
+  // Lucide «tree-palm»
   beaches: {
-    color: '#1f74b8',
-    path: 'M12 4a8 8 0 0 0-8 8h16a8 8 0 0 0-8-8zM12 12l3 9M2 21h20M12 4V3',
+    color: '#1a8fd6',
+    path: 'M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3M5.89 9.71c-2.15 2.15-2.3 5.47-.35 7.43l4.24-4.25.7-.7.71-.71 2.12-2.12c-1.95-1.96-5.27-1.8-7.42.35M11 15.5c.5 2.5-.17 4.5-1 6.5h4c2-5.5-.5-12-1-14',
   },
+  // Lucide «store»
   markets: {
     color: '#7b1fa2',
-    path: 'M4 8l2-5h12l2 5M4 8h16v2a3 3 0 0 1-6 0 3 3 0 0 1-4 0 3 3 0 0 1-6 0zM5 13v8h14v-8M10 21v-5h4v5',
+    path: 'M2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4M2 7h20M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7',
   },
-  // fork and knife
-  restaurants: { color: '#d9412b', path: 'M7 2v8a2 2 0 0 0 4 0V2M9 10v12M17 2c-2 1-3 4-3 7h3v13' },
-  // cup
+  // Lucide «utensils»
+  restaurants: {
+    color: '#d9412b',
+    path: 'M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7',
+  },
+  // Lucide «coffee»
   cafes: {
     color: '#6d4226',
-    path: 'M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 11h2a2 2 0 0 1 0 4h-2M8 2v3M12 2v3',
+    path: 'M10 2v2M14 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1M6 2v2',
   },
+  // Lucide «waves»
   waterfalls: {
-    color: '#0b7f8c',
-    path: 'M4 3h16M7 3v4c0 3 2 3 2 6s-2 3-2 6M12 3v5c0 3 2 3 2 6s-2 2-2 5M17 3v4c0 3-2 3-2 6M3 21h18',
+    color: '#0a9396',
+    path: 'M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1',
   },
-  mosques: {
-    color: '#0f7a5c',
-    path: 'M12 3c-3 2.2-5 4.3-5 7h10c0-2.7-2-4.8-5-7zM6 10v10h12V10M10 20v-4a2 2 0 0 1 4 0v4M12 1v2M3 20h18M3 20V8M21 20V8',
+  // Lucide «moon-star»
+  mosques: { color: '#0f7a5c', path: 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9M20 3v4M22 5h-4' },
+  // Lucide «shopping-bag»
+  malls: {
+    color: '#c2185b',
+    path: 'M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0',
   },
-  // shopping bag
-  malls: { color: '#c2185b', path: 'M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2' },
-  // medical cross
-  hospital: { color: '#d32f2f', path: 'M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z' },
-  // capsule pill
+  // Lucide «hospital»
+  hospital: {
+    color: '#d32f2f',
+    path: 'M12 6v4M14 14h-4M14 18h-4M14 8h-4M18 12h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2M18 22V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v18',
+  },
+  // Lucide «pill»
   pharmacies: {
     color: '#3f7d20',
-    path: 'M10.6 3.6a5 5 0 0 1 7.1 7.1l-7 7a5 5 0 0 1-7.1-7.1zM7.1 7.1l7.1 7.1',
+    path: 'M10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Zm8.5 8.5 7 7',
   },
-  // lotus
+  // Lucide «flower-2»
   spa: {
-    color: '#8e5bb5',
-    path: 'M12 20c-2-2-3-5-3-8 0-3 1.5-5.5 3-7 1.5 1.5 3 4 3 7 0 3-1 6-3 8zM12 20c-4 0-8-2-9-7 3 0 5 1 6.5 2.5M12 20c4 0 8-2 9-7-3 0-5 1-6.5 2.5',
+    color: '#b05aa8',
+    path: 'M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1M14 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM12 10v12M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5ZM12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z',
   },
-  // child
+  // Lucide «ferris-wheel»
   'kids-care': {
-    color: '#3949ab',
-    path: `${CIRCLE(12, 5, 2.5)}M7 11h10M12 10v5M12 15l-3 6M12 15l3 6`,
+    color: '#c28500',
+    path: 'M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM12 2v4m6.8 15-3.5 2m20.7 7-3.5 2M6.8 9 3.3 7m20.7 17-3.5-2m9 22 3-8 3 8M8 22h8M18 18.7a9 9 0 1 0-12 0',
   },
-  // sparkle
+  // Lucide «sparkles»
   beauty: {
     color: '#ad1457',
-    path: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 1.6 1.6.7-1.6.7L19 21l-.7-1.6-1.6-.7 1.6-.7z',
+    path: 'M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0zM20 3v4M22 5h-4M4 17v2M5 18H3',
   },
-  // scissors
+  // Lucide «scissors»
   barbers: {
     color: '#37474f',
-    path: `${CIRCLE(6, 6, 3)}${CIRCLE(6, 18, 3)}M8.5 7.8L20 19M8.5 16.2L20 5`,
+    path: 'M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM8.12 8.12 12 12M20 4 8.12 15.88M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM14.8 14.8 20 20',
   },
-  // pin with a dot
+  // Lucide «map-pin»
   generic: {
     color: '#2e5e4e',
-    path: `M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z${CIRCLE(12, 10, 2.5)}`,
+    path: 'M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
   },
 }
 
