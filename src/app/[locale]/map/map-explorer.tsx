@@ -97,7 +97,7 @@ import {
 
 import { CategoryGlyph } from './category-glyph'
 import { MapWatermark, protectionHandlers } from './map-protect'
-import { attributionsFor, REAL_MAX_ZOOM, type MapSettings } from './map-style'
+import { attributionsFor, OPENING_VIEW, REAL_MAX_ZOOM, type MapSettings } from './map-style'
 import { loadMapLibre, type MapLike } from './maplibre-loader'
 import { FavoriteHeart } from './place-actions'
 import { drawPin, PinGlyph } from './pin-glyph'
@@ -1811,7 +1811,9 @@ function addLayers(
   map.addSource(SRC, {
     type: 'geojson',
     data: toFeatureCollection(places),
-    cluster: true,
+    // Owner, 29 Nov 2026 (Tiqets): places side by side stay separate pins,
+    // never a numbered bubble; the southern pin draws over the northern one.
+    cluster: false,
     // Tiqets feel: only pins that truly overlap merge (3+ within ~12px), and
     // nothing clusters once the island fills the screen a little closer.
     clusterRadius: CLUSTER_RADIUS,
@@ -2267,9 +2269,11 @@ function ResultsMap({
     }
     if (!bounds) return
     if (first) {
-      // Whole island first, without animating.
-      map.fitBounds(bounds, { padding: pad, maxZoom: 14, duration: 0 })
-      islandZoom.current ??= map.getZoom()
+      // Whole island first, without animating: the Tiqets frame when the
+      // results cover the island, the results' own box for one area.
+      const view = areaOfKey(resultKey) === ALL_AREA ? OPENING_VIEW : bounds
+      map.fitBounds(view, { padding: pad, maxZoom: 14, duration: 0 })
+      islandZoom.current = Math.min(islandZoom.current ?? Infinity, map.getZoom())
       return
     }
     // A filter change keeps the view while any new pin is already on screen

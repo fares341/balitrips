@@ -137,6 +137,16 @@ export const REAL_BOUNDS: [LngLat, LngLat] = [
   [114.4, -8.88],
   [115.72, -8.05],
 ]
+/**
+ * The public map's opening view on the whole island (owner: «exactly
+ * Tiqets»): the Tiqets frame — Seririt / Mendoyo in the west to Amed, the
+ * north coast to Nusa Penida — so roads, route numbers and towns read at
+ * once. The far west stays one pan away.
+ */
+export const OPENING_VIEW: [LngLat, LngLat] = [
+  [114.97, -8.86],
+  [115.63, -8.1],
+]
 /** Panning stops here. */
 export const REAL_MAX_BOUNDS: [LngLat, LngLat] = [
   [113.6, -9.6],
@@ -757,7 +767,7 @@ const LIGHT_MINZOOM: Record<string, number> = {
   'road-minor': 13,
   'road-tertiary': 11,
   // Secondary roads join the main ones from the island view (Tiqets / Apple).
-  'road-secondary': 9,
+  'road-secondary': 8,
 }
 
 /**
@@ -823,7 +833,7 @@ const ROAD_LOOK: Record<string, { far: string; fill: number[]; edge: number[] }>
   },
   'road-secondary': {
     far: '#a9b8ad',
-    fill: [9, 0.9, 11, 1.4, 13, 2.6, 18, 9],
+    fill: [8, 0.7, 11, 1.4, 13, 2.6, 18, 9],
     edge: [11, 1.8, 13, 4.2, 18, 11.5],
   },
 }
@@ -861,6 +871,76 @@ function appleRoad(
   return [edge, fill]
 }
 
+/**
+ * Bali's built-up areas, drawn by hand from the map (OSM has almost no town
+ * outlines here): the southern metro (Canggu → Seminyak → Kuta → Denpasar →
+ * Sanur), Jimbaran, Nusa Dua and central Ubud. The sea is drawn on top, so
+ * the outlines only need to be right on land.
+ */
+const BUILT_UP: [number, number][][] = [
+  [
+    [115.118, -8.632],
+    [115.145, -8.618],
+    [115.175, -8.612],
+    [115.205, -8.596],
+    [115.235, -8.594],
+    [115.262, -8.622],
+    [115.272, -8.66],
+    [115.268, -8.705],
+    [115.235, -8.722],
+    [115.2, -8.738],
+    [115.172, -8.74],
+    [115.16, -8.722],
+    [115.15, -8.69],
+    [115.128, -8.662],
+  ],
+  [
+    [115.152, -8.758],
+    [115.19, -8.758],
+    [115.19, -8.795],
+    [115.155, -8.8],
+  ],
+  [
+    [115.205, -8.776],
+    [115.24, -8.776],
+    [115.24, -8.818],
+    [115.205, -8.818],
+  ],
+  [
+    [115.248, -8.497],
+    [115.276, -8.497],
+    [115.276, -8.522],
+    [115.248, -8.522],
+  ],
+]
+
+/** Pale built-up land (see `lightStyle`), like the Apple / Tiqets map. */
+function builtUp(): [string, Layer, Layer] {
+  const source = {
+    type: 'geojson',
+    data: {
+      type: 'FeatureCollection',
+      features: BUILT_UP.map((ring) => ({
+        type: 'Feature',
+        properties: {},
+        geometry: { type: 'Polygon', coordinates: [[...ring, ring[0]]] },
+      })),
+    },
+  }
+  const layer = {
+    id: 'light-built-up',
+    type: 'fill',
+    source: 'bt-built-up',
+    minzoom: 8.5,
+    paint: {
+      'fill-color': '#eeefe9',
+      'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8.5, 0, 9.5, 0.6, 11, 0.85],
+      'fill-antialias': true,
+    },
+  }
+  return ['bt-built-up', source, layer]
+}
+
 /** Route numbers on the main roads (2, 3, 4…), like the Apple / Tiqets map. */
 function roadShields(): Layer {
   return {
@@ -868,7 +948,7 @@ function roadShields(): Layer {
     type: 'symbol',
     source: 'omt',
     'source-layer': 'transportation_name',
-    minzoom: 8.5,
+    minzoom: 8,
     filter: [
       'all',
       ['has', 'ref'],
@@ -940,6 +1020,21 @@ export function lightStyle(style: Layer): Layer {
   for (const [from, to] of Object.entries(LIGHT_SWAP)) json = json.split(from).join(to)
   const out = JSON.parse(json) as Layer[]
   // Added after the colour swap: their colours are final.
+  // Towns and city areas (Denpasar, Kuta, Sanur…) read as built-up land, a
+  // pale grey-white like the Apple / Tiqets map, not as more green
+  // (owner, 29 Nov 2026: «where there is no nature, a residential area»).
+  const town = out.find((layer) => layer.id === 'landuse-town')
+  if (town) {
+    town.paint = {
+      'fill-color': '#eeefe9',
+      'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8, 0.55, 11, 0.85, 14, 0.95],
+    }
+  }
+  // OSM has few town outlines in Bali, so the main built-up areas are drawn
+  // in too: Denpasar, Kuta, Sanur read as city, not field.
+  const [builtUpId, builtUpSource, builtUpLayer] = builtUp()
+  const below = out.findIndex((layer) => layer.type === 'hillshade')
+  if (below >= 0) out.splice(below, 0, builtUpLayer)
   for (const [id, look] of Object.entries(ROAD_LOOK)) {
     const at = out.findIndex((layer) => layer.id === id)
     const road = out[at]
@@ -952,5 +1047,5 @@ export function lightStyle(style: Layer): Layer {
   const { terrain: _terrain, sky: _sky, ...rest } = style
   void _terrain
   void _sky
-  return { ...rest, sources, layers: out }
+  return { ...rest, sources: { ...sources, [builtUpId]: builtUpSource }, layers: out }
 }

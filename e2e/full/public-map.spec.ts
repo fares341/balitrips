@@ -287,22 +287,29 @@ async function mapCounts(page: Page) {
 }
 
 test.describe('map v3 — Tiqets feel', () => {
-  test('opens on the whole island: every place framed, no piles of pins', async ({ page }) => {
+  test('opens on the Tiqets frame: every place in it is its own pin, no numbered bubbles', async ({
+    page,
+  }) => {
     await openMap(page)
     await expect(page.locator('.mx3-card').first()).toBeVisible({ timeout: 30_000 })
     await page.waitForSelector('[data-map-ready]', { timeout: 60_000 })
-    const total = await page.evaluate(async () => {
+    // The opening view is the Tiqets frame (OPENING_VIEW in map-style.ts):
+    // the far west of the island is one pan away.
+    const { total, everywhere } = await page.evaluate(async () => {
       const r = await fetch('/api/map/places?locale=en')
-      return ((await r.json()) as { places: unknown[] }).places.length
+      const all = ((await r.json()) as { places: { lat: number; lon: number }[] }).places
+      const inFrame = all.filter(
+        (p) => p.lon >= 114.97 && p.lon <= 115.63 && p.lat >= -8.86 && p.lat <= -8.1,
+      ).length
+      return { total: inFrame, everywhere: all.length }
     })
     const c = await mapCounts(page)
-    // fitBounds on all pins: every place is drawn, as a pin or inside a cluster.
+    // Every place inside the frame is drawn, as a pin or inside a cluster.
     expect(c.pins + c.inClusters).toBeGreaterThanOrEqual(total)
-    expect(c.pins + c.inClusters).toBeLessThanOrEqual(total + c.selected)
-    // Owner, Nov 2026: no piles of pins. Three pins on one spot merge into a
-    // numbered bubble, so no single pin has two others right on top of it.
-    expect(c.piled).toBe(0)
-    expect(c.clusters).toBeLessThanOrEqual(Math.max(1, Math.ceil(total / 4)))
+    expect(c.pins + c.inClusters).toBeLessThanOrEqual(everywhere + c.selected)
+    // Owner, 29 Nov 2026 (Tiqets): places side by side stay separate pins,
+    // never a numbered bubble.
+    expect(c.clusters).toBe(0)
   })
 
   test.describe('phone', () => {

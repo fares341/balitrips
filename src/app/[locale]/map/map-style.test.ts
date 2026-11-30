@@ -158,7 +158,13 @@ describe('light style labels (map v3)', () => {
     expect(
       JSON.stringify(style.layers.find((l) => l.id === 'road-primary')?.paint?.['line-color']),
     ).toContain('#8d9cb3')
-    expect(style.layers.find((l) => l.id === 'road-secondary')?.minzoom).toBe(9)
+    expect(style.layers.find((l) => l.id === 'road-secondary')?.minzoom).toBe(8)
+    // Built-up land (Denpasar, Kuta…) is pale grey-white, not green.
+    expect(style.layers.find((l) => l.id === 'landuse-town')?.paint?.['fill-color']).toBe('#eeefe9')
+    expect(JSON.stringify(style.layers.find((l) => l.id === 'light-built-up'))).toContain(
+      '"source":"bt-built-up"',
+    )
+    expect(ids.indexOf('light-built-up')).toBeLessThan(ids.indexOf('water'))
     expect(style.layers.find((l) => l.id === 'land')?.paint?.['background-color']).toBe(LIGHT.land)
     expect(JSON.stringify(style.layers.find((l) => l.id === 'water')?.paint)).toContain(LIGHT.sea)
     // Route numbers and town dots draw from images added on demand.
