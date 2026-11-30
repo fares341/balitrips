@@ -3,6 +3,21 @@ import { describe, expect, it } from 'vitest'
 import { PIN_KINDS, PIN_LOOK, pinImageId, pinKindFor, pinLookFor } from './pins'
 
 describe('category → pin', () => {
+  it('draws every glyph inside its 24×24 box (absolute M/L points)', () => {
+    // Regression (owner, 30 Nov 2026): Lucide's «m8 3 4 8 5-5…» became
+    // «M8 3 4 8 5-5…», which turns the relative points absolute (5,-5…) and
+    // drew the sights mountain as a stray slash.
+    for (const kind of PIN_KINDS) {
+      for (const [, nums] of PIN_LOOK[kind].path.matchAll(/[ML]([^A-Za-z]*)/g)) {
+        const values = (nums ?? '').match(/-?\d*\.?\d+/g) ?? []
+        for (const v of values) {
+          expect(Number(v), `${kind}: ${nums}`).toBeGreaterThanOrEqual(0)
+          expect(Number(v), `${kind}: ${nums}`).toBeLessThanOrEqual(24)
+        }
+      }
+    }
+  })
+
   it('maps every real map category key to its own kind', () => {
     const keys = [
       'sights',
