@@ -12,11 +12,33 @@ import { pinKindFor, type PinKind } from './pins'
 import type { IconName } from '@/components/ui/icon'
 
 /**
- * How many categories one search may hold. Map v3 (reference UX, Nov 2026):
- * the map opens on every open type and the Categories sheet is a plain
- * multi-select, so this is only a sanity bound for URLs.
+ * How many categories one search may hold. Owner, 30 Nov 2026: «choose
+ * what you want, about 3 at most» — everything at once piled the pins up.
  */
-export const MAX_CATEGORIES = 24
+export const MAX_CATEGORIES = 3
+
+/**
+ * What the map shows when it opens with no type chosen (owner, 30 Nov 2026:
+ * «open the map on the activities», not every place at once).
+ */
+export const DEFAULT_MAP_CATEGORY = 'activities'
+
+/**
+ * Regions left out of the Area sheet (owner, 30 Nov 2026): North, East and
+ * the islands. Their places stay on the map under «all of Bali».
+ */
+export const HIDDEN_AREA_KEYS: ReadonlySet<string> = new Set(['north', 'east', 'islands'])
+
+/**
+ * The opening selection: the default type when this viewer can open it,
+ * else nothing chosen (every open type).
+ */
+export function defaultCategories(
+  categories: readonly { key: string; locked: boolean }[],
+): string[] {
+  const hit = categories.find((one) => one.key === DEFAULT_MAP_CATEGORY)
+  return hit && !hit.locked ? [hit.key] : []
+}
 
 /** The "whole island" area. */
 export const ALL_AREA = 'all'

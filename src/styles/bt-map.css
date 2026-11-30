@@ -3478,3 +3478,23 @@ ul.mx4-near small {
     transition: none;
   }
 }
+
+/* Owner, 30 Nov 2026: three types at most. The line over the Categories
+   list says so; once three are on, the others dim and the line turns into
+   the hint. */
+.mx3-max {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tq-grey, #5b6275);
+}
+.mx3-max.is-full {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff4e0;
+  color: #7a4a00;
+}
+.mx-cat.is-full {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

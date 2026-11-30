@@ -19,6 +19,8 @@ import {
   mapQuery,
   matchesFacts,
   MAX_CATEGORIES,
+  defaultCategories,
+  HIDDEN_AREA_KEYS,
   nearestChain,
   parseFactFilter,
   parseSelection,
@@ -52,10 +54,10 @@ const PLACES = [
 ]
 
 describe('parseSelection', () => {
-  it('reads area and every known category (map v3: no three-type cap)', () => {
+  it('reads area and up to three known categories (owner, 30 Nov 2026)', () => {
     expect(
       parseSelection({ area: 'seminyak', cat: 'restaurants,cafes,beaches,malls' }, AREAS, CATS),
-    ).toEqual({ area: 'seminyak', categories: ['restaurants', 'cafes', 'beaches', 'malls'] })
+    ).toEqual({ area: 'seminyak', categories: ['restaurants', 'cafes', 'beaches'] })
   })
   it('resolves aliases and drops unknown or unsafe keys', () => {
     expect(parseSelection({ area: 'mars', cat: 'rest,cafe,<x>' }, AREAS, CATS)).toEqual({
@@ -85,6 +87,25 @@ describe('parseSelection', () => {
     expect(stepOf({ area: null, categories: [] })).toBe(1)
     expect(stepOf({ area: 'all', categories: [] })).toBe(2)
     expect(stepOf({ area: 'all', categories: ['malls'] })).toBe(3)
+  })
+})
+
+describe('opening selection (owner, 30 Nov 2026)', () => {
+  it('opens on the activities when this viewer can open them', () => {
+    expect(
+      defaultCategories([
+        { key: 'sights', locked: false },
+        { key: 'activities', locked: false },
+      ]),
+    ).toEqual(['activities'])
+    expect(defaultCategories([{ key: 'activities', locked: true }])).toEqual([])
+    expect(defaultCategories([{ key: 'sights', locked: false }])).toEqual([])
+  })
+  it('keeps three types at most and hides North, East and the islands', () => {
+    expect(MAX_CATEGORIES).toBe(3)
+    expect(toggleCategory(['a', 'b', 'c'], 'd')).toEqual({ next: ['a', 'b', 'c'], full: true })
+    for (const key of ['north', 'east', 'islands']) expect(HIDDEN_AREA_KEYS.has(key)).toBe(true)
+    expect(HIDDEN_AREA_KEYS.has('south')).toBe(false)
   })
 })
 

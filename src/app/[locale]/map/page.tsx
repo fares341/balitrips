@@ -50,6 +50,8 @@ import { parseSection } from '@/lib/map/sections'
 import { centroid } from '@/lib/map/distance'
 import {
   ALL_AREA,
+  defaultCategories,
+  HIDDEN_AREA_KEYS,
   areaOptions,
   countRows,
   facetOptions,
@@ -187,7 +189,7 @@ export default async function MapPage({ params, searchParams }: PageProps) {
     taxonomy.regions,
     rows,
     categories.map((one) => one.key),
-  )
+  ).filter((one) => !HIDDEN_AREA_KEYS.has(one.key))
   const unlocked = held.has('map_access')
   // Area centres (distance fallback): the region's own, else its sub-areas'.
   const centreOf = (key: string) => {
@@ -215,8 +217,7 @@ export default async function MapPage({ params, searchParams }: PageProps) {
       .map((one) => one.key),
   )
   selection.categories = selection.categories.filter((key) => !lockedKeys.has(key))
-  // Map v3: the map is the landing — no area means the whole island, no
-  // category means every type.
+  // Map v3: the map is the landing — no area means the whole island.
   if (selection.area === null) selection.area = ALL_AREA
   // Filters offered only for values some place really has (aggregate only).
   const facets = facetOptions(places)
@@ -231,12 +232,20 @@ export default async function MapPage({ params, searchParams }: PageProps) {
     if (hit && hit.categoryKey && (hit.isFree || held.has(hit.requiredEntitlement))) {
       initialPlace = hit.slug
       selection.area = ALL_AREA
-      if (selection.categories.length > 0 && !selection.categories.includes(hit.categoryKey)) {
-        selection.categories = []
+      if (!selection.categories.includes(hit.categoryKey)) {
+        selection.categories = [hit.categoryKey]
       }
       facts.travelers = []
       facts.durations = []
     }
+  }
+
+  // Owner, 30 Nov 2026: no type chosen (or only locked ones) opens on the
+  // activities, not every type at once (a place link opens on its type).
+  if (selection.categories.length === 0) {
+    selection.categories = defaultCategories(
+      categories.map((one) => ({ key: one.key, locked: lockedKeys.has(one.key) })),
+    )
   }
 
   // The plans that open the locked categories, cheapest first (paywall sheet).
