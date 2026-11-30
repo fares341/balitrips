@@ -173,6 +173,15 @@ describe('light style labels (map v3)', () => {
     expect(towns?.layout?.['icon-image']).toBe('bt-town-dot')
     const peaks = style.layers.find((l) => l.id === 'osm-peaks')
     expect(peaks?.minzoom).toBe(11)
-    expect(peaks?.paint?.['text-halo-width']).toBe(1.8)
+    // Owner, 30 Nov 2026: Tajawal for every label, and a light halo.
+    expect(peaks?.paint?.['text-halo-width']).toBe(0.9)
+    expect(peaks?.paint?.['text-halo-color']).toBe('rgba(255,255,255,0.7)')
+    const fonts = new Set(
+      style.layers.flatMap((l) => (l.layout?.['text-font'] as string[] | undefined) ?? []),
+    )
+    expect([...fonts].sort()).toEqual(['Tajawal Bold', 'Tajawal Medium'])
+    expect((style as unknown as { glyphs: string }).glyphs).toBe(
+      '/fonts/glyphs/{fontstack}/{range}.pbf',
+    )
   })
 })
