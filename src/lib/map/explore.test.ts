@@ -357,3 +357,33 @@ describe('safeMapUrl', () => {
     expect(safeMapUrl(null)).toBeNull()
   })
 })
+
+describe('places in two of the owner’s lists (migration 0061)', () => {
+  const penny = {
+    id: 'p',
+    regionKey: 'canggu',
+    parentRegionKey: 'south',
+    categoryKey: 'restaurants',
+    extraCategoryKeys: ['breakfast'],
+    lat: -8.65,
+    lon: 115.13,
+  }
+  it('shows under an extra category, as that category', () => {
+    const { open } = selectPlaces([penny], { area: 'all', categories: ['breakfast'] }, () => true)
+    expect(open.map((p) => p.categoryKey)).toEqual(['breakfast'])
+    const both = selectPlaces(
+      [penny],
+      { area: 'all', categories: ['breakfast', 'restaurants'] },
+      () => true,
+    )
+    expect(both.open.map((p) => p.categoryKey)).toEqual(['restaurants'])
+    expect(selectPlaces([penny], { area: 'all', categories: ['cafes'] }, () => true).open).toEqual(
+      [],
+    )
+  })
+  it('counts in every list it is on', () => {
+    const rows = countRows([penny], () => false)
+    expect(rows.map((r) => r[2]).sort()).toEqual(['breakfast', 'restaurants'])
+    expect(rows.every((r) => r[4] === 1)).toBe(true)
+  })
+})

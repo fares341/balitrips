@@ -201,6 +201,15 @@ export interface PlaceKeys {
   regionKey: string | null
   parentRegionKey: string | null
   categoryKey: string | null
+  /** More main categories the place is listed under (migration 0061). */
+  extraCategoryKeys?: readonly string[]
+}
+
+/** Every category a place shows under: its own first, then the extra ones. */
+export function categoriesOf(place: PlaceKeys): string[] {
+  const out = place.categoryKey === null ? [] : [place.categoryKey]
+  for (const key of place.extraCategoryKeys ?? []) if (!out.includes(key)) out.push(key)
+  return out
 }
 
 export function inArea(place: PlaceKeys, area: string): boolean {
@@ -240,19 +249,21 @@ export function countRows<T extends PlaceKeys>(
 ): CountRow[] {
   const map = new Map<string, CountRow>()
   for (const place of places) {
-    if (place.categoryKey === null) continue
     const region = place.regionKey ?? place.parentRegionKey ?? NO_REGION
     const parent = place.regionKey === null ? null : place.parentRegionKey
-    const id = `${region}|${parent ?? ''}|${place.categoryKey}`
     const locked = canOpen !== undefined && !canOpen(place) ? 1 : 0
-    const row = map.get(id)
-    if (row) {
-      row[3] += 1
-      if (canOpen !== undefined) row[4] = (row[4] ?? 0) + locked
-    } else if (canOpen !== undefined) {
-      map.set(id, [region, parent, place.categoryKey, 1, locked])
-    } else {
-      map.set(id, [region, parent, place.categoryKey, 1])
+    // A place in two lists counts in both (migration 0061).
+    for (const category of categoriesOf(place)) {
+      const id = `${region}|${parent ?? ''}|${category}`
+      const row = map.get(id)
+      if (row) {
+        row[3] += 1
+        if (canOpen !== undefined) row[4] = (row[4] ?? 0) + locked
+      } else if (canOpen !== undefined) {
+        map.set(id, [region, parent, category, 1, locked])
+      } else {
+        map.set(id, [region, parent, category, 1])
+      }
     }
   }
   return [...map.values()]
@@ -545,10 +556,13 @@ export function selectPlaces<
   const open: T[] = []
   let lockedCount = 0
   for (const place of places) {
-    if (place.categoryKey === null || !wanted.has(place.categoryKey)) continue
+    // Its own category first; else the first chosen extra one, which the
+    // result then shows (its pin and card label) — migration 0061.
+    const shown = categoriesOf(place).find((key) => wanted.has(key))
+    if (shown === undefined) continue
     if (!inArea(place, selection.area)) continue
-    if (canOpen(place)) open.push(place)
-    else lockedCount += 1
+    if (!canOpen(place)) lockedCount += 1
+    else open.push(shown === place.categoryKey ? place : { ...place, categoryKey: shown })
   }
   return { open, lockedCount }
 }

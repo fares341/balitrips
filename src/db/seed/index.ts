@@ -164,29 +164,26 @@ const SPEC_PLACE_CATEGORIES: readonly { key: string; label: Localized; tier: 'fr
     tier: 'free',
   },
   { key: 'restaurants', label: { en: 'Restaurants', ar: 'المطاعم', id: 'Restoran' }, tier: 'vip' },
-  { key: 'cafes', label: { en: 'Cafés', ar: 'المقاهي', id: 'Kafe' }, tier: 'vip' },
+  {
+    key: 'cafes',
+    label: { en: 'Specialty coffee', ar: 'القهوة المختصة', id: 'Kopi spesialti' },
+    tier: 'vip',
+  },
+  { key: 'breakfast', label: { en: 'Breakfast', ar: 'الفطور', id: 'Sarapan' }, tier: 'vip' },
   {
     key: 'desserts',
-    label: { en: 'Desserts & ice cream', ar: 'الحلويات والآيسكريم', id: 'Pencuci mulut & es krim' },
+    label: { en: 'Chocolate & ice cream', ar: 'الشوكولاتة والآيس كريم', id: 'Cokelat & es krim' },
     tier: 'vip',
   },
   { key: 'spa', label: { en: 'Spa', ar: 'السبا', id: 'Spa' }, tier: 'vip' },
   {
     key: 'kids-care',
-    label: {
-      en: "Kids' play & nurseries",
-      ar: 'ألعاب الأطفال والحضانات',
-      id: 'Permainan & penitipan anak',
-    },
+    label: { en: "Kids' play", ar: 'ألعاب الأطفال', id: 'Permainan anak' },
     tier: 'vip',
   },
   {
     key: 'beauty',
-    label: {
-      en: "Beauty & ladies' salons",
-      ar: 'مراكز التجميل والصالونات النسائية',
-      id: 'Salon kecantikan',
-    },
+    label: { en: "Ladies' salons", ar: 'الصوالين النسائية', id: 'Salon wanita' },
     tier: 'vip',
   },
   {

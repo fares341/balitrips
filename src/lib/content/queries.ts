@@ -44,6 +44,7 @@ import {
   itineraryRegions,
   landmarks,
   mapPlaces,
+  mapPlaceExtraCategories,
   mapPlaceSubcategories,
   media,
   packageActivities,
@@ -1739,6 +1740,32 @@ export async function listMapPlaces(): Promise<MapPlaceRecord[]> {
               rows.map((row) => row.place.id),
             ),
           )
+  // More main categories a place is listed under (migration 0061).
+  const extraRows =
+    rows.length === 0
+      ? []
+      : await db
+          .select({ placeId: mapPlaceExtraCategories.placeId, key: categories.key })
+          .from(mapPlaceExtraCategories)
+          .innerJoin(
+            categories,
+            and(
+              eq(categories.id, mapPlaceExtraCategories.categoryId),
+              eq(categories.status, 'active'),
+            ),
+          )
+          .where(
+            inArray(
+              mapPlaceExtraCategories.placeId,
+              rows.map((row) => row.place.id),
+            ),
+          )
+  const extrasByPlace = new Map<string, string[]>()
+  for (const row of extraRows) {
+    const list = extrasByPlace.get(row.placeId) ?? []
+    list.push(row.key)
+    extrasByPlace.set(row.placeId, list)
+  }
   const sectionsByPlace = new Map<string, string[]>()
   for (const row of sectionRows) {
     const list = sectionsByPlace.get(row.placeId) ?? []
@@ -1881,6 +1908,9 @@ export async function listMapPlaces(): Promise<MapPlaceRecord[]> {
         sortOrder: place.sortOrder,
         popularity: popularity.get(place.id) ?? 0,
         sectionKeys: (sectionsByPlace.get(place.id) ?? []).sort(),
+        extraCategoryKeys: (extrasByPlace.get(place.id) ?? [])
+          .filter((key) => key !== categoryKey)
+          .sort(),
       }
     },
   )
@@ -1904,6 +1934,8 @@ export type MapPlaceRecord = FullMapPlace & {
   durationMinutes: number | null
   /** Restaurant section keys (`restaurants-arabic`…; migration 0054). */
   sectionKeys: string[]
+  /** More main categories the place is listed under (migration 0061). */
+  extraCategoryKeys: string[]
   /** الترتيب اليدوي من لوحة التحكم (الأقل أولاً). */
   sortOrder: number
   /** "الأكثر مشاهدة أو حفظاً": مفضلة + رحلتي + مشاهدات (آخر سنة). */

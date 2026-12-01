@@ -17,6 +17,7 @@ export const PIN_KINDS = [
   'markets',
   'restaurants',
   'cafes',
+  'breakfast',
   'desserts',
   'waterfalls',
   'mosques',
@@ -66,6 +67,11 @@ export const PIN_LOOK: Record<PinKind, PinLook> = {
   cafes: {
     color: '#6d4226',
     path: 'M10 2v2M14 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1M6 2v2',
+  },
+  // Lucide «croissant» (owner's lists, 1 Dec 2026: breakfast)
+  breakfast: {
+    color: '#b07d12',
+    path: 'M4.6 13.11l5.79-3.21c1.89-1.05 4.79 1.78 3.71 3.71l-3.22 5.81C8.8 23.16.79 15.23 4.6 13.11ZM10.5 9.5l-1-2.29C9.2 6.48 8.8 6 8 6H4.5C2.79 6 2 6.5 2 8.5a7.71 7.71 0 0 0 2 4.83M8 6c0-1.55.24-4-2-4-2 0-2.5 2.17-2.5 4M14.5 13.5l2.29 1c.73.3 1.21.7 1.21 1.5v3.5c0 1.71-.5 2.5-2.5 2.5a7.71 7.71 0 0 1-4.83-2M18 16c1.55 0 4-.24 4 2 0 2-2.17 2.5-4 2.5',
   },
   // Lucide «ice-cream-cone» (owner's map notes, 30 Nov 2026: desserts & ice cream)
   desserts: {
@@ -133,6 +139,7 @@ const ALIASES: Record<string, PinKind> = {
   restaurant: 'restaurants',
   food: 'restaurants',
   cafe: 'cafes',
+  brunch: 'breakfast',
   dessert: 'desserts',
   sweets: 'desserts',
   'ice-cream': 'desserts',
