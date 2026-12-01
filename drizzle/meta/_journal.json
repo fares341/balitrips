@@ -428,6 +428,13 @@
       "when": 1795600000000,
       "tag": "0060_map_notes_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1795700000000,
+      "tag": "0061_owner_lists",
+      "breakpoints": true
     }
   ]
 }

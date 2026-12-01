@@ -1082,6 +1082,28 @@ export const mapPlaceSubcategories = pgTable(
   ],
 )
 
+/**
+ * More top-level map categories a place is listed under (migration 0061,
+ * owner's Google Maps lists, Dec 2026): Penny Lane is a burger place AND a
+ * breakfast place. The place keeps one main category (`category_id`, its pin
+ * and its page); it also shows when any of these categories is chosen.
+ */
+export const mapPlaceExtraCategories = pgTable(
+  'map_place_extra_categories',
+  {
+    placeId: uuid('place_id')
+      .notNull()
+      .references(() => mapPlaces.id, { onDelete: 'cascade' }),
+    categoryId: uuid('category_id')
+      .notNull()
+      .references(() => categories.id, { onDelete: 'cascade' }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.placeId, t.categoryId] }),
+    index('map_place_extra_categories_category_idx').on(t.categoryId),
+  ],
+)
+
 // ---------------------------------------------------------------------------
 // Landmarks, articles, reviews
 // ---------------------------------------------------------------------------

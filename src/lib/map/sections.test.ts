@@ -25,16 +25,15 @@ const places = [
 ]
 
 describe('restaurant sections', () => {
-  it('has the client’s 12 sections, his six first, then breakfast', () => {
-    expect(RESTAURANT_SECTIONS).toHaveLength(12)
-    expect(RESTAURANT_SECTIONS.slice(0, 7)).toEqual([
+  it('has the client’s 11 sections, his six first', () => {
+    expect(RESTAURANT_SECTIONS).toHaveLength(11)
+    expect(RESTAURANT_SECTIONS.slice(0, 6)).toEqual([
       'italian',
       'indian',
       'arabic',
       'burgers',
       'steak',
       'fine-dining',
-      'breakfast',
     ])
     expect(sectionCategoryKey('fine-dining')).toBe('restaurants-fine-dining')
   })
