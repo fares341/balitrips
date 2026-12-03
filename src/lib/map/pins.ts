@@ -43,10 +43,11 @@ export interface PinLook {
 export const PIN_LOOK: Record<PinKind, PinLook> = {
   // Lucide «mountain»
   sights: { color: '#8a5a2b', path: 'M8 3l4 8 5-5 5 15H2L8 3z' },
-  // Lucide «ticket»
+  // Lucide «compass» — activities & sights, one type since 1 Dec 2026
+  // (owner: merge them and change the activities icon).
   activities: {
     color: '#e07400',
-    path: 'M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2ZM13 5v2M13 17v2M13 11v2',
+    path: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0zM16.24 7.76l-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z',
   },
   // Lucide «tree-palm»
   beaches: {

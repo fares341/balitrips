@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Role } from '@/lib/auth/roles'
+import { MAP_FREE_CATEGORY_KEYS } from '@/lib/content/map-access'
 
 import { runTool } from './engine'
 import {
@@ -236,7 +237,7 @@ describe('Adding a map place from a location', () => {
       lon: 115.2625,
       area: 'Ubud',
       regionKey: 'ubud',
-      freeCategories: ['activities', 'sights', 'malls', 'beaches', 'hospital'],
+      freeCategories: [...MAP_FREE_CATEGORY_KEYS],
       warnings: [],
       categories: [{ key: 'cafes' }, { key: 'temples' }],
     })
