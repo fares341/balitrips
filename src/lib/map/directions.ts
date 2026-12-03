@@ -1,10 +1,11 @@
 /**
  * «Get directions» to the place itself, not a spot next to it (owner, 3 Dec
- * 2026). Best first:
+ * 2026). It opens the place on Google Maps (the app on a phone), Directions
+ * one tap away: a ready-made route from where the visitor is now (often not
+ * Bali yet) only spun «loading» in the app. Best first:
  *
- *  1. the owner's own Google Maps list entry (its CID): opens that exact
- *     business on Google Maps, Directions one tap away;
- *  2. a usable Google Places match: directions to that place ID;
+ *  1. the owner's own Google Maps list entry (its CID): that exact business;
+ *  2. a usable Google Places match: that place ID;
  *  3. the coordinates.
  */
 
@@ -23,9 +24,9 @@ export interface DirectionsTarget {
 export function directionsUrl(target: DirectionsTarget): string {
   const cid = target.googleCid?.trim() ?? ''
   if (CID.test(cid)) return `https://maps.google.com/?cid=${cid}`
-  const destination = `${target.lat},${target.lon}`
+  const query = `${target.lat},${target.lon}`
   const placeId = target.googlePlaceId?.trim() ?? ''
   if (PLACE_ID.test(placeId))
-    return `https://www.google.com/maps/dir/?api=1&destination=${destination}&destination_place_id=${encodeURIComponent(placeId)}`
-  return `https://www.google.com/maps/dir/?api=1&destination=${destination}`
+    return `https://www.google.com/maps/search/?api=1&query=${query}&query_place_id=${encodeURIComponent(placeId)}`
+  return `https://www.google.com/maps/search/?api=1&query=${query}`
 }

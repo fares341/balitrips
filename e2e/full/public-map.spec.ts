@@ -170,7 +170,9 @@ test.describe('map v3', () => {
     await expect(sheet.locator('.mx4-name')).toHaveText(name)
     await expect(page).toHaveURL(/\/en\/map/)
     await expect(sheet.locator('a[href*="/places/"]')).toBeVisible()
-    await expect(sheet.locator('a[href^="https://www.google.com/maps/dir/"]')).toBeVisible()
+    await expect(
+      sheet.locator('a[href*="google.com/maps"], a[href^="https://maps.google.com/"]'),
+    ).toBeVisible()
 
     await page.goBack()
     await expect(page.locator('.mx4-sheet[data-stop=closed]')).toHaveCount(1)
@@ -357,6 +359,8 @@ test.describe('map v3 — Tiqets feel', () => {
       const first = await page.locator('.mx3-card.is-on').getAttribute('data-id')
       await page.locator('.mx3-carousel').evaluate((el) => {
         const dir = getComputedStyle(el).direction === 'rtl' ? -1 : 1
+        // A swipe starts with a touch: only the visitor's own moves select.
+        el.dispatchEvent(new Event('pointerdown'))
         el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'instant' })
       })
       await expect(page.locator('.mx3-card.is-on')).not.toHaveAttribute('data-id', first ?? '')

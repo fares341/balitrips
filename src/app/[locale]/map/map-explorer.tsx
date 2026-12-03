@@ -1164,16 +1164,10 @@ function AreaPicker({
 }) {
   const t = useTranslations()
   const directions = areas.filter((one) => one.parentKey === null)
-  const currentArea = areas.find((one) => one.key === value)
-  const openDirection =
-    currentArea === undefined
-      ? null
-      : currentArea.parentKey === null
-        ? currentArea.key
-        : currentArea.parentKey
-  const subAreas = areas.filter(
-    (one) => one.parentKey !== null && (openDirection === null || one.parentKey === openDirection),
-  )
+  // Every area stays on offer whatever is chosen (owner, 3 Dec 2026: with
+  // Ubud chosen only Ubud's own chips showed, so another area needed «All»
+  // first).
+  const subAreas = areas.filter((one) => one.parentKey !== null)
   const chip = (key: string, label: string) => (
     <button
       key={key}
@@ -1407,6 +1401,8 @@ interface CarouselHandle {
 
 /** Cards rendered on each side of the current one. */
 const WINDOW = 10
+/** A settle this long after the visitor last moved the rail is not theirs. */
+const USER_SETTLE_MS = 2500
 const GAP = 10
 
 function Carousel({
@@ -1431,6 +1427,14 @@ function Carousel({
   const [cardW, setCardW] = useState(320)
   /** Programmatic scroll in flight: its settle must not echo back to the map. */
   const driving = useRef<string | null>(null)
+  /**
+   * When the visitor last moved the rail (touch, wheel, key, arrow, a tap on
+   * a side card). A settle long after that is the browser re-snapping on its
+   * own (iOS, as the rendered window shifts), never a choice: it must not
+   * select a card or move the map (owner, 3 Dec 2026: the map «froze» and
+   * kept jumping from place to place by itself).
+   */
+  const touchedAt = useRef(0)
   const [center, setCenter] = useState(index)
   const latest = useRef({ places, onSettle, cardW })
   useLayoutEffect(() => {
@@ -1482,6 +1486,9 @@ function Carousel({
     },
     [scrollNow],
   )
+  const markUser = useCallback(() => {
+    touchedAt.current = Date.now()
+  }, [])
 
   // The window around a far card is rendered: now jump to it.
   useLayoutEffect(() => {
@@ -1497,10 +1504,11 @@ function Carousel({
       scrollToId(id, behavior = 'smooth', announce = false) {
         const i = latest.current.places.findIndex((one) => one.id === id)
         if (i < 0) return
+        if (announce) markUser()
         scrollToIndex(i, behavior, !announce)
       },
     }),
-    [scrollToIndex],
+    [scrollToIndex, markUser],
   )
 
   // Card width follows the box (one card + the neighbours peeking).
@@ -1535,7 +1543,10 @@ function Carousel({
     const settle = () => {
       window.clearTimeout(timer)
       const i = Math.min(latest.current.places.length - 1, indexAt())
-      setCenter(i)
+      // Shift the rendered window only near its edge: each shift changes the
+      // snap points, and iOS re-snaps (a new settle) — one card every time.
+      const [from, to] = windowRange(latest.current.places.length, centerRef.current, WINDOW)
+      if (i < from + 3 || i >= to - 3) setCenter(i)
       const place = latest.current.places[i]
       if (!place) return
       // Our own scroll never echoes back to the map, even if it ended a
@@ -1544,7 +1555,12 @@ function Carousel({
         driving.current = null
         return
       }
+      // Only a settle the visitor caused selects (momentum included).
+      if (Date.now() - touchedAt.current > USER_SETTLE_MS) return
       latest.current.onSettle(place.id)
+    }
+    const onUser = () => {
+      touchedAt.current = Date.now()
     }
     const supportsEnd = 'onscrollend' in window
     const onScroll = () => {
@@ -1552,10 +1568,13 @@ function Carousel({
       window.clearTimeout(timer)
       timer = window.setTimeout(settle, 120)
     }
+    const userEvents = ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'wheel', 'keydown']
+    for (const name of userEvents) el.addEventListener(name, onUser, { passive: true })
     el.addEventListener('scroll', onScroll, { passive: true })
     if (supportsEnd) el.addEventListener('scrollend', settle)
     return () => {
       window.clearTimeout(timer)
+      for (const name of userEvents) el.removeEventListener(name, onUser)
       el.removeEventListener('scroll', onScroll)
       el.removeEventListener('scrollend', settle)
     }
@@ -1572,6 +1591,7 @@ function Carousel({
         aria-label={t('c_prev')}
         disabled={index <= 0}
         onClick={() => {
+          markUser()
           scrollToIndex(Math.max(0, index - 1), 'smooth', false)
         }}
       >
@@ -1600,7 +1620,10 @@ function Carousel({
         className="mx3-nav is-next"
         aria-label={t('c_next')}
         disabled={index >= places.length - 1}
-        onClick={() => scrollToIndex(Math.min(places.length - 1, index + 1), 'smooth', false)}
+        onClick={() => {
+          markUser()
+          scrollToIndex(Math.min(places.length - 1, index + 1), 'smooth', false)
+        }}
       >
         <Icon name="chevronr" size={18} className="flip" />
       </button>

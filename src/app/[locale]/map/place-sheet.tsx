@@ -20,6 +20,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type PointerEvent,
 } from 'react'
@@ -27,6 +28,7 @@ import { useTranslations } from 'next-intl'
 
 import { Icon, Photo, SafeImg } from '@/components/ui'
 import { Link } from '@/i18n/routing'
+import { directionsUrl } from '@/lib/map/directions'
 import type { ResultPlace } from '@/lib/map/explore'
 import { smallestRung } from '@/lib/media/fallback'
 import {
@@ -90,6 +92,7 @@ export function PlaceSheet({
   onOpen: (id: string) => void
 }) {
   const t = useTranslations()
+  const touch = useSyncExternalStore(subscribeTouch, isTouch, () => false)
   const sheet = useRef<HTMLDivElement>(null)
   const body = useRef<HTMLDivElement>(null)
   const [viewport, setViewport] = useState(800)
@@ -333,9 +336,9 @@ export function PlaceSheet({
     info?.images.length ? info.images : p.images.length ? p.images : p.thumb ? [p.thumb] : []
   ).filter((src) => !broken.includes(src))
   const description = info?.description ?? p.desc
-  // An activity marker uses the activity's own map link; others route to the pin.
-  const directions =
-    p.mapUrl ?? `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`
+  // An activity marker uses the activity's own map link; others open the
+  // place itself on Google Maps (`@/lib/map/directions`).
+  const directions = p.mapUrl ?? directionsUrl({ lat: p.lat, lon: p.lon })
 
   return (
     <div
@@ -410,7 +413,9 @@ export function PlaceSheet({
           <a
             className="mx4-btn is-primary"
             href={directions}
-            target="_blank"
+            // Phones: same tab, so iOS / Android open the Google Maps app
+            // straight away (a new tab only offered «Open in Google Maps?»).
+            target={touch ? undefined : '_blank'}
             rel="noopener noreferrer"
           >
             <Icon name="map" size={16} />
@@ -418,8 +423,8 @@ export function PlaceSheet({
           </a>
           {p.activitySlug && (
             <Link className="mx4-btn" href={`/activities/${p.activitySlug}`}>
-              <Icon name="bolt" size={16} />
-              {t('mx4_details')}
+              <Icon name="ticket" size={16} />
+              {t('mx4_book')}
             </Link>
           )}
           {p.canFavorite && (
@@ -506,4 +511,15 @@ export function PlaceSheet({
       </div>
     </div>
   )
+}
+
+/** Phones and tablets (a coarse pointer): links open the maps app in place. */
+const TOUCH = '(pointer: coarse)'
+function isTouch(): boolean {
+  return window.matchMedia(TOUCH).matches
+}
+function subscribeTouch(onChange: () => void): () => void {
+  const query = window.matchMedia(TOUCH)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
 }
