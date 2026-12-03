@@ -300,12 +300,7 @@ export default async function PlacePage({ params }: PageProps) {
             canAddToTrip={place.canAddToTrip}
             layout="stack"
           />
-          <LinkButton
-            href={`https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`}
-            target="_blank"
-            variant="ghost"
-            icon="route"
-          >
+          <LinkButton href={full.directionsUrl} target="_blank" variant="ghost" icon="route">
             {t('mp3_directions')}
           </LinkButton>
           {place.activitySlug !== null && !infoOnly && (

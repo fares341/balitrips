@@ -1044,6 +1044,8 @@ export const mapPlaces = pgTable(
      *   status: none | auto | confirmed | rejected | review
      */
     googlePlaceId: text('google_place_id'),
+    /** CID of the owner's Google Maps list entry: «Get directions» opens it (0063). */
+    googleMapsCid: varchar('google_maps_cid', { length: 24 }),
     googleMatchStatus: varchar('google_match_status', { length: 16 }).notNull().default('none'),
     googleMatchScore: real('google_match_score'),
     googleCheckedAt: timestamp('google_checked_at', { withTimezone: true }),

@@ -669,9 +669,7 @@ export function distanceMeters(a: { lat: number; lon: number }, b: { lat: number
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
-export function directionsUrl(place: { lat: number; lon: number }): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`
-}
+export { directionsUrl } from './directions'
 
 /** The remembered selection (localStorage), validated like a URL. */
 export const STORAGE_KEY = 'bt-map-v2'

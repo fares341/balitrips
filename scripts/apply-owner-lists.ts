@@ -111,6 +111,7 @@ async function main(): Promise<number> {
       categoryId: mapPlaces.categoryId,
       isHidden: mapPlaces.isHidden,
       description: mapPlaces.description,
+      googleMapsCid: mapPlaces.googleMapsCid,
     })
     .from(mapPlaces)
     .where(isNull(mapPlaces.deletedAt))
@@ -182,6 +183,9 @@ async function main(): Promise<number> {
       )
     const desc = mergeLocalized(place.description, row.short, false)
     if (desc.changed) changes.push('description')
+    // The list entry's CID: «Get directions» opens that exact place (0063).
+    const cidChanged = row.cid !== '' && place.googleMapsCid !== row.cid
+    if (cidChanged) changes.push('google maps link')
     if (changes.length === 0) {
       counts.unchanged++
       return { slug: row.slug, outcome: 'unchanged', detail: '' }
@@ -195,6 +199,7 @@ async function main(): Promise<number> {
             category: cat.label,
             isHidden: false,
             ...(desc.changed ? { description: desc.next } : {}),
+            ...(cidChanged ? { googleMapsCid: row.cid } : {}),
             updatedAt: new Date(),
           })
           .where(eq(mapPlaces.id, place.id))
@@ -278,6 +283,7 @@ async function main(): Promise<number> {
             regionId: region?.id ?? null,
             categoryId: cat.id,
             requiredEntitlement: 'map_access',
+            googleMapsCid: row.cid || null,
             internalNotes: [
               `Imported by ${SOURCE}`,
               row.list && `Owner's Google Maps list: ${row.list}`,
