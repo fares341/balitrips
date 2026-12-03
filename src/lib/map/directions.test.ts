@@ -11,14 +11,14 @@ describe('directionsUrl', () => {
     ).toBe('https://maps.google.com/?cid=824139615676825421')
   })
 
-  it('then routes to a usable Google place ID', () => {
+  it('then opens a usable Google place ID', () => {
     expect(directionsUrl({ ...at, googlePlaceId: 'ChIJN1t_tDeuEmsRUsoyG83frY4' })).toBe(
-      'https://www.google.com/maps/dir/?api=1&destination=-8.65,115.13&destination_place_id=ChIJN1t_tDeuEmsRUsoyG83frY4',
+      'https://www.google.com/maps/search/?api=1&query=-8.65,115.13&query_place_id=ChIJN1t_tDeuEmsRUsoyG83frY4',
     )
   })
 
   it('falls back to the coordinates and ignores junk', () => {
-    const plain = 'https://www.google.com/maps/dir/?api=1&destination=-8.65,115.13'
+    const plain = 'https://www.google.com/maps/search/?api=1&query=-8.65,115.13'
     expect(directionsUrl(at)).toBe(plain)
     expect(directionsUrl({ ...at, googleCid: 'abc', googlePlaceId: 'x y' })).toBe(plain)
   })
