@@ -91,7 +91,8 @@ export async function GET(request: NextRequest) {
     priceMinor: place.fromPriceMinor,
     currency: place.fromCurrency,
     activitySlug: place.activitySlug,
-    mapUrl: safeMapUrl(place.activityMapUrl ?? null),
+    // The linked activity's meeting point, else the place itself (exact).
+    mapUrl: safeMapUrl(place.activityMapUrl ?? null) ?? place.directionsUrl,
     canFavorite: place.canFavorite,
     // Sections ride with open places only: a locked place is a count above.
     sections: place.sectionKeys,

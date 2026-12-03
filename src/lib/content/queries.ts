@@ -113,6 +113,7 @@ import { imageFileKey } from './image-dedupe'
 import { googlePhotosEnabled } from '@/lib/google-places/config'
 import { googleCapReached } from '@/lib/google-places/usage'
 import { isUsableMatch, resolvePlaceImages, type OwnImage } from '@/lib/google-places/photo-urls'
+import { directionsUrl } from '@/lib/map/directions'
 import { widelySharedMediaIds } from '@/lib/map/shared-media'
 import { unlessShared } from '@/lib/map/shared-media-rule'
 
@@ -1888,6 +1889,14 @@ export async function listMapPlaces(): Promise<MapPlaceRecord[]> {
         durationMinutes: place.durationMinutes ?? null,
         ...placeAccess(place),
         isHiddenGem: place.isHiddenGem,
+        directionsUrl: directionsUrl({
+          lat: place.lat,
+          lon: place.lon,
+          googleCid: place.googleMapsCid,
+          googlePlaceId: isUsableMatch(place.googleMatchStatus, place.googlePlaceId)
+            ? place.googlePlaceId
+            : null,
+        }),
         regionKey,
         regionLabel,
         parentRegionKey,
@@ -1936,6 +1945,8 @@ export type MapPlaceRecord = FullMapPlace & {
   sectionKeys: string[]
   /** More main categories the place is listed under (migration 0061). */
   extraCategoryKeys: string[]
+  /** «Get directions» to the place itself (`@/lib/map/directions`). */
+  directionsUrl: string
   /** الترتيب اليدوي من لوحة التحكم (الأقل أولاً). */
   sortOrder: number
   /** "الأكثر مشاهدة أو حفظاً": مفضلة + رحلتي + مشاهدات (آخر سنة). */
