@@ -12,21 +12,23 @@ import { sql, type SQL } from 'drizzle-orm'
 /** The map categories, in chip order (keys of the `categories` rows). */
 export const MAP_FREE_CATEGORY_KEYS = [
   'activities',
-  'sights',
   'malls',
+  'markets',
   'beaches',
+  'waterfalls',
+  'desserts',
+  'mosques',
   'hospital',
+  'barbers',
 ] as const
+/** Owner, 1 Dec 2026: «everything open except» these six. */
 export const MAP_VIP_CATEGORY_KEYS = [
   'restaurants',
   'cafes',
   'breakfast',
-  'desserts',
   'spa',
   'kids-care',
   'beauty',
-  'waterfalls',
-  'barbers',
 ] as const
 
 export const MAP_TIERS = ['free', 'vip'] as const

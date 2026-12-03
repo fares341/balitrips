@@ -150,7 +150,11 @@ const SPEC_AREAS: readonly {
 const SPEC_PLACE_CATEGORIES: readonly { key: string; label: Localized; tier: 'free' | 'vip' }[] = [
   {
     key: 'activities',
-    label: { en: 'Activities', ar: 'الأنشطة والفعاليات', id: 'Aktivitas' },
+    label: {
+      en: 'Activities & sights',
+      ar: 'الأنشطة والمزارات السياحية',
+      id: 'Aktivitas & wisata',
+    },
     tier: 'free',
   },
   {
@@ -173,7 +177,7 @@ const SPEC_PLACE_CATEGORIES: readonly { key: string; label: Localized; tier: 'fr
   {
     key: 'desserts',
     label: { en: 'Chocolate & ice cream', ar: 'الشوكولاتة والآيس كريم', id: 'Cokelat & es krim' },
-    tier: 'vip',
+    tier: 'free',
   },
   { key: 'spa', label: { en: 'Spa', ar: 'السبا', id: 'Spa' }, tier: 'vip' },
   {
@@ -189,7 +193,7 @@ const SPEC_PLACE_CATEGORIES: readonly { key: string; label: Localized; tier: 'fr
   {
     key: 'waterfalls',
     label: { en: 'Bali waterfalls', ar: 'شلالات بالي', id: 'Air terjun Bali' },
-    tier: 'vip',
+    tier: 'free',
   },
   {
     key: 'beaches',
@@ -237,11 +241,11 @@ const PLACE_AREA: Record<string, string> = {
 /** التصنيف الرئيسي لكل مكان من التصميم — كي تعمل فلترة التصنيف من أول تنصيب. */
 const PLACE_CATEGORY: Record<string, string> = {
   batur: 'activities',
-  tega: 'sights',
-  ubud: 'sights',
+  tega: 'activities',
+  ubud: 'activities',
   canggu: 'beaches',
-  uluwatu: 'sights',
-  lempuyang: 'sights',
+  uluwatu: 'activities',
+  lempuyang: 'activities',
   penida: 'beaches',
   diamond: 'beaches',
   sekumpul: 'waterfalls',
@@ -400,7 +404,8 @@ async function seed(): Promise<Map<string, number>> {
           sortOrder: 20 + index,
           // market / shopping / events stay filters of their own (folded into
           // malls and activities on the map), so only the first 12 are chips.
-          mapTier: index < 12 ? cat.tier : null,
+          // Tourist sites are part of «activities» on the map (0062).
+          mapTier: index < 12 && cat.key !== 'sights' ? cat.tier : null,
           mapOrder: index + 1,
         })),
       )

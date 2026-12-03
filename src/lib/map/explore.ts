@@ -122,7 +122,9 @@ const CATEGORY_ALIASES: Record<string, string[]> = {
   cafe: ['cafes'],
   beach: ['beaches'],
   mall: ['malls'],
-  sight: ['sights'],
+  // Tourist sites are part of «activities» since 1 Dec 2026.
+  sight: ['sights', 'activities'],
+  sights: ['activities'],
   waterfall: ['waterfalls'],
 }
 

@@ -111,6 +111,7 @@ import {
 import { loadMapLibre, type MapLike } from './maplibre-loader'
 import { FavoriteHeart } from './place-actions'
 import { drawCirclePin, drawPin, PinGlyph } from './pin-glyph'
+import { LANDMARKS, landmarkImageId, landmarkPoints, type LandmarkPoint } from '@/lib/map/landmarks'
 import { PlaceSheet, type NearbyItem } from './place-sheet'
 import { createRealMap } from './real-map'
 
@@ -1738,6 +1739,8 @@ const L_ON_RING = 'mx-pin-on-ring'
 const L_ME = 'mx-me'
 const L_ME_HALO = 'mx-me-halo'
 const SRC_AREAS = 'mx-areas'
+const SRC_MARKS = 'mx-landmarks'
+const L_MARKS = 'mx-landmarks'
 const L_AREAS = 'mx-area-labels'
 
 type GeoSource = {
@@ -1763,6 +1766,7 @@ function addLayers(
   map: MapLike,
   places: readonly ResultPlace[],
   labels: readonly AreaLabelPoint[],
+  marks: readonly LandmarkPoint[],
 ) {
   const ratio = Math.min(window.devicePixelRatio || 1, 2)
   // Style «C» (owner's choice, 30 Nov 2026 — Apple Maps look): a round
@@ -1779,6 +1783,12 @@ function addLayers(
         : drawCirclePin(look.color, look.path, PIN_W, ratio)
       if (image) map.addImage?.(id, image, { pixelRatio: ratio })
     }
+  }
+  for (const mark of LANDMARKS) {
+    const id = landmarkImageId(mark.key)
+    if (map.hasImage?.(id)) continue
+    const image = drawCirclePin(mark.color, mark.path, PIN_W, ratio)
+    if (image) map.addImage?.(id, image, { pixelRatio: ratio })
   }
   const empty = { type: 'FeatureCollection', features: [] }
   // Curated area names under the pins, anchored at the top (below the point)
@@ -1863,6 +1873,43 @@ function addLayers(
       'text-ignore-placement': true,
     },
     paint: { 'text-color': '#ffffff' },
+  })
+  // Fixed landmarks (the airport), whatever the categories: under the place
+  // pins, name under the badge from a closer zoom.
+  map.addSource(SRC_MARKS, {
+    type: 'geojson',
+    data: {
+      type: 'FeatureCollection',
+      features: marks.map((one) => ({
+        type: 'Feature',
+        properties: { i: landmarkImageId(one.key), n: one.name },
+        geometry: { type: 'Point', coordinates: [one.lon, one.lat] },
+      })),
+    },
+  })
+  map.addLayer({
+    id: L_MARKS,
+    type: 'symbol',
+    source: SRC_MARKS,
+    layout: {
+      'icon-image': ['get', 'i'],
+      'icon-size': PIN_SIZE_BY_ZOOM,
+      'icon-anchor': 'bottom',
+      'icon-offset': [0, 1.5],
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
+      'text-field': ['step', ['zoom'], '', 10, ['get', 'n']],
+      'text-font': MAP_FONT_BOLD,
+      'text-size': 12,
+      'text-anchor': 'top',
+      'text-offset': [0, 0.3],
+      'text-optional': true,
+    },
+    paint: {
+      'text-color': '#1e2a47',
+      'text-halo-color': 'rgba(255,255,255,0.85)',
+      'text-halo-width': 1.2,
+    },
   })
   map.addLayer({
     id: L_PIN,
@@ -2199,7 +2246,7 @@ function ResultsMap({
         const init = () => {
           if (!live || added) return
           added = true
-          addLayers(m, latest.current.places, latest.current.labels)
+          addLayers(m, latest.current.places, latest.current.labels, landmarkPoints(locale))
           setStyled(true)
         }
         if (m.isStyleLoaded?.()) init()
