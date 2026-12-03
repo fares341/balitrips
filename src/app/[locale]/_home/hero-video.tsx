@@ -14,9 +14,11 @@
  *
  * Plays only while the hero is on screen (IntersectionObserver), with the
  * poster first (`preload="none"`: no video bytes until it plays). On phones
- * the clip starts only after the first interaction or once the page has been
- * loaded and idle for ~6 s (never on Save-Data / 2G / 3G), and only the
- * current and next posters are fetched. With
+ * the clip starts right after the page has loaded and the browser is idle
+ * (~1 s; owner, 1 Dec 2026: «the background stays still until I tap»), never
+ * on Save-Data / 2G / 3G, and only the current and next posters are fetched.
+ * A browser that refuses autoplay (iOS Low Power Mode) gets another try on
+ * the visitor's first tap, and on coming back to the tab. With
  * `prefers-reduced-motion` nothing plays or rotates: the first poster stays.
  * A pause button stops the videos and the rotation (WCAG 2.2.2); the tabs
  * jump to a clip.
@@ -60,6 +62,10 @@ export type HeroVideoProps = {
 
 const REDUCED = '(prefers-reduced-motion: reduce)'
 const WIDE = '(min-width: 1000px)'
+/** Phones: start the clip this long after `load` (then on browser idle). */
+const PHONE_START_MS = 900
+/** Gestures that let a refused autoplay start (user activation). */
+const GESTURES = ['touchend', 'click', 'keydown'] as const
 
 function subscribeReduced(onChange: () => void) {
   const query = window.matchMedia(REDUCED)
@@ -106,6 +112,8 @@ export function HeroVideo({
   const [pageLoaded, setPageLoaded] = useState(false)
   const currentRef = useRef(0)
   const pausedRef = useRef(false)
+  /** The browser refused play() (Low Power Mode…): retry on the next gesture. */
+  const retryArmedRef = useRef(false)
 
   /** Play/pause each video for the current state (no React re-render). */
   const apply = useCallback(() => {
@@ -118,8 +126,24 @@ export function HeroVideo({
       const active = index === currentRef.current
       if (run && (wide || active)) {
         const playing = video.play()
-        // Autoplay can be refused (data saver, power mode); the poster stays.
-        if (playing !== undefined) playing.catch(() => undefined)
+        // Autoplay can be refused (iOS Low Power Mode, data saver): the poster
+        // stays, and the visitor's next tap starts it (a user gesture may).
+        if (playing !== undefined)
+          playing.catch(() => {
+            if (retryArmedRef.current) return
+            retryArmedRef.current = true
+            // Inside the gesture: play the clip that is current by then.
+            const retry = () => {
+              retryArmedRef.current = false
+              GESTURES.forEach((name) => window.removeEventListener(name, retry))
+              const current = videosRef.current[currentRef.current]
+              if (current && visibleRef.current && !pausedRef.current)
+                current.play()?.catch(() => undefined)
+            }
+            GESTURES.forEach((name) =>
+              window.addEventListener(name, retry, { once: true, passive: true }),
+            )
+          })
       } else {
         video.pause()
       }
@@ -179,7 +203,7 @@ export function HeroVideo({
       timer = window.setTimeout(() => {
         if ('requestIdleCallback' in window) idleId = window.requestIdleCallback(ready)
         else ready()
-      }, 6000)
+      }, PHONE_START_MS)
     }
     const onLoad = () => setPageLoaded(true)
     if (!frugal) {
@@ -216,9 +240,17 @@ export function HeroVideo({
     observer.observe(root)
     const wide = window.matchMedia(WIDE)
     wide.addEventListener('change', apply)
+    // iOS pauses inline video in a background tab; resume on the way back.
+    const onShow = () => {
+      if (document.visibilityState === 'visible') apply()
+    }
+    document.addEventListener('visibilitychange', onShow)
+    window.addEventListener('pageshow', onShow)
     return () => {
       observer.disconnect()
       wide.removeEventListener('change', apply)
+      document.removeEventListener('visibilitychange', onShow)
+      window.removeEventListener('pageshow', onShow)
     }
   }, [apply])
 
