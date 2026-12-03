@@ -24,7 +24,7 @@ import { googleClient } from './server'
  *  - review   plausible → waits in Studio → Places → Google photos
  *  - none     nothing plausible (checked_at set; «Re-check» looks again)
  *
- * Idempotent and resumable: only places with no place ID, status `none` and
+ * Idempotent and resumable: only visible places with no place ID, status `none` and
  * (unless `recheck`) never checked are taken; each result is written as soon
  * as it is known, so a stop — the daily cap, a deploy, an error — loses at
  * most the place in flight and the next run continues from there. Rejected,
@@ -116,6 +116,9 @@ export async function pendingPlaces(recheck: boolean) {
     .where(
       and(
         isNull(mapPlaces.deletedAt),
+        // Hidden places are not on the map: no Google call for them (owner,
+        // 3 Dec 2026). Unhiding one makes it pending again.
+        eq(mapPlaces.isHidden, false),
         isNull(mapPlaces.googlePlaceId),
         eq(mapPlaces.googleMatchStatus, 'none'),
         recheck ? sql`true` : isNull(mapPlaces.googleCheckedAt),
