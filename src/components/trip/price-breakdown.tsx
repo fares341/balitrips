@@ -22,7 +22,29 @@ export type BreakdownPart = {
   time?: string | null
   quantity: number
   totalMinor: number
+  /** Charged per unit, and the list price behind it (shown in other currencies). */
+  unitMinor?: number
+  listUnitMinor?: number | null
   included?: boolean
+}
+
+/**
+ * A row as unit × quantity for `<Money parts>`, so a converted row (and a
+ * converted total of rows) equals the list price times the count; none when
+ * the row is not a plain product.
+ */
+export function partsOf(
+  rows: readonly Pick<BreakdownPart, 'quantity' | 'totalMinor' | 'unitMinor' | 'listUnitMinor'>[],
+): [number, number][] | undefined {
+  const out: [number, number][] = []
+  for (const row of rows) {
+    if (row.totalMinor <= 0) continue
+    if (row.unitMinor === undefined || row.unitMinor * row.quantity !== row.totalMinor) {
+      return undefined
+    }
+    out.push([row.listUnitMinor ?? row.unitMinor, row.quantity])
+  }
+  return out.length > 0 ? out : undefined
 }
 
 export async function PriceBreakdown({
@@ -90,7 +112,7 @@ export async function PriceBreakdown({
               {part.included ? (
                 t('act_included')
               ) : convert ? (
-                <Money minor={part.totalMinor} currency={currency} />
+                <Money minor={part.totalMinor} currency={currency} parts={partsOf([part])} />
               ) : (
                 formatPrice(part.totalMinor, currency, locale)
               )}

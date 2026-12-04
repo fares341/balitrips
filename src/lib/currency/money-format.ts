@@ -8,16 +8,19 @@
 
 /* eslint-disable no-var -- serialised into a pre-hydration inline script */
 /**
- * `approx` puts «≈ » in front, inside the same direction run as the amount.
+ * `catalog` (every public price, Dec 2026): a whole amount, always rounded
+ * UP — the owner: «no price may go down» — with no «≈» in front ($86.67 →
+ * $87, 187.50 ر.س → 188 ر.س). Without it the amount is exact (checkout,
+ * invoices, Studio). The Arabic riyal sign loses its trailing dot in catalog
+ * mode («188 ر.س», not «188 ر.س.»).
  *
  * Direction (site audit, Nov 2026). In Arabic, Intl prints a foreign amount
  * as number-then-symbol with a right-to-left mark ("‏26.67 US$"), which the
- * page then drew mirrored: «US$ 26.67 ≈». So in Arabic:
- *  - a currency with an Arabic symbol (ر.س. / د.إ. / ج.م.) keeps Intl's Arabic
- *    form, which starts with a right-to-left mark: «≈ 98 د.إ.»;
+ * page then drew mirrored: «US$ 26.67». So in Arabic:
+ *  - a currency with an Arabic symbol (ر.س / د.إ / ج.م) keeps Intl's Arabic
+ *    form, which starts with a right-to-left mark;
  *  - any other currency is written the way that currency is written
- *    everywhere ("$26.67", "€24.53", "Rp 435,000"), isolated left-to-right,
- *    with «≈» before the amount.
+ *    everywhere ("$27", "€25", "Rp 435,000"), isolated left-to-right.
  * The isolate (U+2066 … U+2069) makes the amount read the same wherever it
  * lands: a <bdi>, a sentence, an attribute. English and
  * Indonesian text is left-to-right throughout and needs none.
@@ -26,16 +29,19 @@ export function formatMoneyText(
   amount: number,
   currency: string,
   locale: string,
-  approx?: boolean,
+  catalog?: boolean,
 ): string {
   var code = String(currency).toUpperCase()
   var whole = { IDR: 1, JPY: 1, EGP: 1, INR: 1, TRY: 1, CNY: 1 } as Record<string, number>
   var value = amount
-  if (code === 'IDR') {
+  if (catalog) {
+    // Up, never down; the epsilon keeps float noise (50.000000001) at 50.
+    value = Math.ceil(amount - 1e-9)
+    if (code === 'IDR' && value >= 10000) value = Math.ceil(value / 1000 - 1e-9) * 1000
+  } else if (code === 'IDR') {
     value = amount >= 10000 ? Math.round(amount / 1000) * 1000 : Math.round(amount)
   } else if (whole[code] === 1 || (amount >= 100 && code !== 'SAR')) {
-    // SAR is the charged currency: shown exactly (246.90, not 247). Only the
-    // «≈» conversions are rounded for readability.
+    // SAR is the charged currency: shown exactly (246.90, not 247).
     value = Math.round(amount)
   } else {
     value = Math.round(amount * 100) / 100
@@ -47,7 +53,6 @@ export function formatMoneyText(
       ? 'id-ID'
       : 'en-US'
   var isWhole = Math.round(value) === value
-  var prefix = approx ? '≈ ' : ''
   function format(tag: string, display: 'symbol' | 'narrowSymbol'): string {
     return new Intl.NumberFormat(tag, {
       style: 'currency',
@@ -64,15 +69,18 @@ export function formatMoneyText(
   }
   try {
     if (!arabic) {
-      return prefix + (code === 'USD' && intl !== 'en-US' ? format(intl, 'symbol') : plain(intl))
+      return code === 'USD' && intl !== 'en-US' ? format(intl, 'symbol') : plain(intl)
     }
     // EGP's narrow symbol is the Latin «E£»; its full Arabic symbol is «ج.م.».
     var local = format(intl, code === 'EGP' ? 'symbol' : 'narrowSymbol')
     // Arabic symbol: Intl's own right-to-left form (it carries the marks).
-    if (/[\u0600-\u06FF]/.test(local)) return prefix + local
-    return '\u2066' + prefix + plain('en-US') + '\u2069'
+    if (/[\u0600-\u06FF]/.test(local)) {
+      // «ر.س.» → «ر.س» (the dot before the closing marks).
+      return catalog ? local.replace(/\.([\u200e\u200f\s]*)$/, '$1') : local
+    }
+    return '\u2066' + plain('en-US') + '\u2069'
   } catch {
-    return prefix + code + ' ' + value
+    return code + ' ' + value
   }
 }
 /* eslint-enable no-var */

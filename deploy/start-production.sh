@@ -165,6 +165,9 @@ say "One-time data jobs"
 "${COMPOSE[@]}" run --rm --no-deps worker node_modules/.bin/tsx \
   --require ./scripts/data-jobs/server-only-shim.cjs scripts/data-jobs/whatsapp-number-dec2026.ts ||
   echo "  ! whatsapp-number data job failed — see the log above; it retries on the next deploy"
+"${COMPOSE[@]}" run --rm --no-deps worker node_modules/.bin/tsx \
+  --require ./scripts/data-jobs/server-only-shim.cjs scripts/data-jobs/min-guests-one.ts ||
+  echo "  ! min-guests-one data job failed — see the log above; it retries on the next deploy"
 
 # --- App image --------------------------------------------------------------
 # `next build` reads the database (prerendered pages). The build container

@@ -129,8 +129,9 @@ export function formatDisplay(amount: number, currency: DisplayCurrency, locale:
 }
 
 /**
- * Stored amount → display string in `to`; «≈ » in front when `to` is not
- * SAR (an approximation). Falls back to SAR when there is no rate.
+ * Stored amount → display string in `to`. A foreign currency is a catalog
+ * figure (whole, rounded up — see `formatMoneyText`); SAR stays exact, as
+ * charged (checkout, invoices). Falls back to SAR when there is no rate.
  */
 export function formatInCurrency(
   minor: number,
@@ -156,4 +157,45 @@ export function formatSar(
   rates: Readonly<Record<string, number>> = DEFAULT_FX.rates,
 ): string {
   return formatInCurrency(minor, from, BASE_CURRENCY, locale, rates)
+}
+
+/**
+ * A public catalogue price in `to`, SAR included: whole and rounded up
+ * («188 ر.س», «$87»), as the money runtime shows it and as an activity is
+ * charged (`priceBooking` rounds each unit price up to a whole riyal).
+ */
+export function formatCatalog(
+  minor: number,
+  from: string,
+  to: DisplayCurrency,
+  locale: string,
+  rates: Readonly<Record<string, number>> = DEFAULT_FX.rates,
+): string {
+  const target = to.toUpperCase()
+  const amount = convertMinor(minor, from, target, rates)
+  if (amount === null) {
+    const sar = toSarMinor(minor, from, rates)
+    return formatMoneyText((sar ?? minor) / 100, BASE_CURRENCY, locale, true)
+  }
+  return formatMoneyText(amount, target, locale, true)
+}
+
+/**
+ * The catalogue total of priced parts (unit × quantity): each unit rounded
+ * up first, then multiplied, so the total always equals what the rows say
+ * (3 × $27 = $81, never the $80 of 300 ر.س converted at once).
+ */
+export function catalogPartsTotal(
+  parts: readonly (readonly [number, number])[],
+  from: string,
+  to: DisplayCurrency,
+  rates: Readonly<Record<string, number>> = DEFAULT_FX.rates,
+): number | null {
+  let sum = 0
+  for (const [unitMinor, qty] of parts) {
+    const unit = convertMinor(unitMinor, from, to.toUpperCase(), rates)
+    if (unit === null) return null
+    sum += Math.ceil(unit - 1e-9) * qty
+  }
+  return sum
 }

@@ -31,7 +31,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { Breadcrumbs, formatPrice, LinkButton } from '@/components/bt'
 import { CART_HREF, HOME_HREF } from '@/components/layout/routes'
 import { TRIP_KIND_ICON } from '@/components/trip'
-import { PriceBreakdown } from '@/components/trip/price-breakdown'
+import { partsOf, PriceBreakdown } from '@/components/trip/price-breakdown'
 import { Icon, Photo } from '@/components/ui'
 import { db } from '@/db'
 import { driverVehicles } from '@/db/schema'
@@ -45,6 +45,7 @@ import {
   getSessionUser,
   mergeAnonymousCartOnSignIn,
   type CartLineView,
+  type CartView,
 } from '@/lib/cart'
 import { pick, pickOptional } from '@/lib/content/localize'
 import { readSetting } from '@/app/(admin)/_lib/settings'
@@ -204,7 +205,8 @@ export default async function CheckoutPage({
   const money = (minor: number, currency: string) => formatPrice(minor, currency, locale)
 
   // The card is always debited in SAR (the base currency). Say so plainly,
-  // with the visitor's «≈» approximation under it when they browse in another currency.
+  // with the visitor's own amount under it when they browse in another currency
+  // (built from the same rows the trip showed, so it matches them).
   const chargeLabel = await (async () => {
     try {
       const sarPerUsd = await readSarPerUsd()
@@ -217,7 +219,7 @@ export default async function CheckoutPage({
   const chargeNote = (
     <div className="ck-charge-note" data-testid="charge-note" role="note">
       <b>{t('pay_charge_sar', { amount: chargeLabel })}</b>
-      <LocalPrice minor={cart.totalMinor} currency={cart.currency} />
+      <LocalPrice minor={cart.totalMinor} currency={cart.currency} parts={chargeParts(cart)} />
     </div>
   )
   const titleOf = (line: CartLineView) => {
@@ -538,4 +540,28 @@ function LineThumb({
       style={{ width: size, height: size, flexShrink: 0 }}
     />
   )
+}
+
+/**
+ * The visitor-currency rows behind the charge: each activity line as its
+ * priced rows (list unit × qty), any other line whole. None when a discount,
+ * fee or tax sits between the rows and the charge.
+ */
+function chargeParts(cart: CartView): [number, number][] | undefined {
+  if (cart.adjustments.length > 0) return undefined
+  const lines = cart.groups.flatMap((group) => group.lines)
+  const out: [number, number][] = []
+  let sum = 0
+  for (const line of lines) {
+    const total = line.lineTotalMinor ?? 0
+    if (total <= 0) continue
+    sum += total
+    const rows =
+      line.breakdown && line.breakdown.reduce((s, p) => s + p.totalMinor, 0) === total
+        ? partsOf(line.breakdown)
+        : undefined
+    if (rows) out.push(...rows)
+    else out.push([total, 1])
+  }
+  return sum === cart.totalMinor && out.length > 0 ? out : undefined
 }

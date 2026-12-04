@@ -1293,6 +1293,8 @@ export interface CartBreakdownLine {
   unitMinor: number
   quantity: number
   totalMinor: number
+  /** The list price when whole-riyal rounding changed it (see PriceLine). */
+  listUnitMinor: number | null
   /** Comes with the package: listed, not charged. */
   included: boolean
 }
@@ -1432,6 +1434,7 @@ export async function getCartWithTotals(): Promise<CartView | null> {
           unitMinor: part.unitMinor,
           quantity: part.quantity,
           totalMinor: part.totalMinor,
+          listUnitMinor: part.listUnitMinor ?? null,
           included: part.included === true,
         })) ?? null,
       confirmation: (() => {

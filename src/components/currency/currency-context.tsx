@@ -11,10 +11,12 @@ import { createContext, useCallback, useContext, useMemo, useSyncExternalStore }
 import { useLocale, useTranslations } from 'next-intl'
 
 import { BASE_CURRENCY } from '@/lib/currency/fx'
+import { formatMoneyText } from '@/lib/currency/money-format'
 import {
   CURRENCY_COOKIE,
+  catalogPartsTotal,
   DEFAULT_DISPLAY_CURRENCY,
-  formatSar,
+  formatCatalog,
   isDisplayCurrency,
   type DisplayCurrency,
 } from '@/lib/currency/shared'
@@ -89,7 +91,7 @@ export function useDisplayCurrency(): State {
 }
 
 /**
- * «≈ X» in the visitor's currency next to a SAR amount (checkout). Empty
+ * The visitor's amount next to a SAR charge (checkout), whole and rounded up. Empty
  * for SAR visitors. Rendered empty and filled by the runtime, so the markup
  * is identical on the server and the client.
  */
@@ -97,10 +99,13 @@ export function LocalPrice({
   minor,
   currency,
   className,
+  parts,
 }: {
   minor: number
   currency: string
   className?: string
+  /** Unit × quantity rows, so it equals the prices shown on the way (see Money). */
+  parts?: readonly (readonly [number, number])[]
 }) {
   return (
     <small
@@ -111,6 +116,9 @@ export function LocalPrice({
         data-money={minor}
         data-from={currency}
         data-money-mode="approx"
+        data-money-parts={
+          parts && parts.length > 0 ? parts.map(([u, q]) => `${u}*${q}`).join(',') : undefined
+        }
         suppressHydrationWarning
       />
     </small>
@@ -120,21 +128,38 @@ export function LocalPrice({
 /**
  * A catalogue price — the primary price everywhere public. Rendered as SAR
  * (identical HTML for every visitor, cache-friendly); the inline runtime
- * shows it in the visitor's currency with «≈» before first paint.
+ * shows it in the visitor's currency before first paint. Whole and rounded
+ * up, never «≈» (owner, Dec 2026).
+ *
+ * `parts` (a total of unit × quantity rows): each unit is rounded up before
+ * it is multiplied, so the total always matches the rows above it.
  */
 export function Money({
   minor,
   currency,
   className,
+  parts,
 }: {
   minor: number
   currency: string
   className?: string
+  parts?: readonly (readonly [number, number])[]
 }) {
   const locale = useLocale()
+  const sum = parts && parts.length > 0 ? catalogPartsTotal(parts, currency, BASE_CURRENCY) : null
   return (
-    <bdi className={className} data-money={minor} data-from={currency} suppressHydrationWarning>
-      {formatSar(minor, currency, locale)}
+    <bdi
+      className={className}
+      data-money={minor}
+      data-from={currency}
+      data-money-parts={
+        parts && parts.length > 0 ? parts.map(([u, q]) => `${u}*${q}`).join(',') : undefined
+      }
+      suppressHydrationWarning
+    >
+      {sum !== null
+        ? formatMoneyText(sum, BASE_CURRENCY, locale, true)
+        : formatCatalog(minor, currency, BASE_CURRENCY, locale)}
     </bdi>
   )
 }
