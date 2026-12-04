@@ -122,7 +122,16 @@ export default async function ActivitiesPage({ params, searchParams }: PageProps
     <main className="act-hub">
       <section className="banner">
         {/* eslint-disable-next-line @next/next/no-img-element -- decorative banner, CSS-cropped */}
-        <img className="bg" src="/brand/jeep.webp" alt="" style={{ objectPosition: '50% 60%' }} />
+        {/* The jeep banner, now a sharp 1920px Batur sunrise shot (owner, Dec 2026). */}
+        <img
+          className="bg"
+          src="/brand/activities-jeep.webp"
+          srcSet="/brand/activities-jeep-960.webp 960w, /brand/activities-jeep.webp 1920w"
+          sizes="100vw"
+          alt=""
+          fetchPriority="high"
+          style={{ objectPosition: '50% 60%' }}
+        />
         <div className="wrap">
           <Breadcrumbs
             light
