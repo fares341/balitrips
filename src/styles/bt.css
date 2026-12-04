@@ -1290,17 +1290,30 @@ body:has(> .tabbar) {
   justify-content: space-between;
   font-size: 13px;
 }
-.pay-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+/* Payment marks (components/ui/pay-marks.tsx), bare: no tile or frame
+   (owner, 4 Dec 2026). Footer and /payment-methods. */
+.paymarks {
+  display: grid;
+  grid-template-columns: repeat(4, var(--pm-w, 72px));
+  gap: 14px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.pay-row span {
-  font: 700 11px var(--f-en);
-  padding: 5px 9px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+/* Every mark the same height, centred in the same box. */
+.paymark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--pm-w, 72px);
+  height: var(--pm-h, 22px);
+}
+.paymark img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
 }
 .soc {
   display: flex;
@@ -2073,7 +2086,9 @@ body:has(> .tabbar) {
 .ftr-pay-label {
   font-size: 13px;
 }
-.ftr .pay-row {
+.ftr ul.paymarks {
+  display: grid;
+  gap: 14px 12px;
   margin-top: 8px;
 }
 .ftr .soc a {

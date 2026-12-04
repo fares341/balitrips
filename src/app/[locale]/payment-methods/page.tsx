@@ -12,6 +12,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 
 import { policyLink } from '@/components/layout/routes'
 import { Icon, type IconName } from '@/components/ui'
+import { PayMarks, type PayMarkId } from '@/components/ui/pay-marks'
 import { locales } from '@/i18n/config'
 import { Link } from '@/i18n/routing'
 
@@ -22,9 +23,14 @@ import { PageBanner } from '../_ui/page-banner'
 
 const PATH = '/payment-methods'
 
-const METHODS: readonly { icon: IconName; title: string; body: string; marks?: string[] }[] = [
-  { icon: 'tag', title: 'pm_card_t', body: 'pm_card_b', marks: ['VISA', 'Mastercard', 'Amex'] },
-  { icon: 'phone', title: 'pm_wallet_t', body: 'pm_wallet_b', marks: ['Apple Pay', 'Google Pay'] },
+const METHODS: readonly {
+  icon: IconName
+  title: string
+  body: string
+  marks?: PayMarkId[]
+}[] = [
+  { icon: 'tag', title: 'pm_card_t', body: 'pm_card_b', marks: ['visa', 'mastercard', 'amex'] },
+  { icon: 'phone', title: 'pm_wallet_t', body: 'pm_wallet_b', marks: ['applepay', 'googlepay'] },
   { icon: 'shield', title: 'pm_secure_t', body: 'pm_secure_b' },
   { icon: 'globe', title: 'pm_currency_t', body: 'pm_currency_b' },
 ]
@@ -72,13 +78,9 @@ export default async function PaymentMethodsPage({ params }: PageProps) {
                   <h2 className="bt-inc-t">{t(method.title)}</h2>
                   <p className="bt-inc-b">{t(method.body)}</p>
                   {method.marks !== undefined && (
-                    <p className="bt-pm-marks">
-                      {method.marks.map((mark) => (
-                        <span key={mark} className="bt-pm-mark">
-                          {mark}
-                        </span>
-                      ))}
-                    </p>
+                    <div className="bt-pm-marks">
+                      <PayMarks ids={method.marks} label={t(method.title)} />
+                    </div>
                   )}
                 </div>
               </li>

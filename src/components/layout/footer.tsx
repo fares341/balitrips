@@ -19,6 +19,7 @@
 import { getLocale, getTranslations } from 'next-intl/server'
 
 import { Icon, Logo, type IconName } from '@/components/ui'
+import { PayMarks } from '@/components/ui/pay-marks'
 import { Link } from '@/i18n/routing'
 
 import { whatsappHref } from './contact-config'
@@ -35,18 +36,29 @@ import {
   policyLink,
 } from './routes'
 
-/** What Stripe Checkout accepts on this account — see /payment-methods. */
-const PAYMENT_METHODS = ['VISA', 'Mastercard', 'Amex', 'Apple Pay', 'Google Pay']
-
 /** Studio → «محتوى الموقع» → الفوتر sets these; the env values are the fallback. */
-const SOCIAL_LINKS: { id: string; label: string; icon: IconName; env: string | undefined }[] = [
+const SOCIAL_LINKS: {
+  id: string
+  label: string
+  icon: IconName
+  env: string | undefined
+  /** Bali Trips' own account (owner, 4 Dec 2026), when neither is set. */
+  own?: string
+}[] = [
   {
     id: 'instagram',
     label: 'Instagram',
     icon: 'instagram',
     env: process.env.NEXT_PUBLIC_SOCIAL_INSTAGRAM,
+    own: 'https://www.instagram.com/balitrips.sa',
   },
-  { id: 'tiktok', label: 'TikTok', icon: 'tiktok', env: process.env.NEXT_PUBLIC_SOCIAL_TIKTOK },
+  {
+    id: 'tiktok',
+    label: 'TikTok',
+    icon: 'tiktok',
+    env: process.env.NEXT_PUBLIC_SOCIAL_TIKTOK,
+    own: 'https://www.tiktok.com/@balitrips.sa',
+  },
   { id: 'youtube', label: 'YouTube', icon: 'youtube', env: process.env.NEXT_PUBLIC_SOCIAL_YOUTUBE },
   { id: 'facebook', label: 'Facebook', icon: 'globe', env: undefined },
   { id: 'x', label: 'X', icon: 'globe', env: undefined },
@@ -74,7 +86,9 @@ export async function Footer({ hidden = [] }: { hidden?: readonly string[] } = {
   const CONTACT_EMAIL = contact.email
   const content = await readPageContent()
   const social = SOCIAL_LINKS.flatMap((link) => {
-    const href = safeHref(content.social[link.id as keyof typeof content.social] ?? '') ?? link.env
+    const href =
+      (safeHref(content.social[link.id as keyof typeof content.social] ?? '') ?? link.env) ||
+      link.own
     return href ? [{ label: link.label, icon: link.icon, href }] : []
   })
   const shown = (section: string) => sectionShown(content, 'footer', section)
@@ -165,13 +179,8 @@ export async function Footer({ hidden = [] }: { hidden?: readonly string[] } = {
                   <Link href="/payment-methods" className="ftr-pay-label">
                     {t('pm_title')}
                   </Link>
-                  <div className="pay-row" aria-label={t('ft_pay')} role="list">
-                    {PAYMENT_METHODS.map((method) => (
-                      <span key={method} role="listitem" dir="ltr">
-                        {method}
-                      </span>
-                    ))}
-                  </div>
+                  {/* Owner, Dec 2026: the brands' marks, with Tabby and Tamara. */}
+                  <PayMarks label={t('ft_pay')} ground="dark" />
                 </li>
                 <li className="ftr-contact" style={{ marginTop: 8 }}>
                   {wa !== null && WHATSAPP_DISPLAY !== null && (
