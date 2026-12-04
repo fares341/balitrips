@@ -11,6 +11,7 @@
  */
 
 export { Icon, iconNames, isIconName, type IconName, type IconProps } from './icon'
+export { BrandIcon, type BrandIconName } from './brand-icon'
 export { Photo, type PhotoProps } from './photo'
 export { SafeImg, type SafeImgProps } from './safe-img'
 export { GooglePhotoCredit, GooglePhotoCreditView } from './google-photo-credit'

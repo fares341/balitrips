@@ -28,6 +28,7 @@ import { Modal } from '@/components/shared/modal'
 import { useToast } from '@/components/shared/toast'
 import { CART_CHANGED_EVENT, CART_HREF } from '@/components/layout/routes'
 import { useFabAside } from '@/components/layout/fab-aside'
+import { BrandIcon } from '@/components/ui/brand-icon'
 import { Icon, type IconName } from '@/components/ui/icon'
 import { useContact, useWhatsappLink } from '@/components/layout/contact-context'
 import type { Locale } from '@/i18n/config'
@@ -74,6 +75,7 @@ import { bookActivityAction, loadBookingFactsAction, loadTripBookingAction } fro
 import { alertPrefillAction, subscribeAlertAction } from './alert-actions'
 import type { BookingFacts, BookingField } from './booking-contract'
 import { capFor, couplesOnly, isPriced, minFor } from './party'
+import { SeeMore } from './detail-client'
 
 // ---------------------------------------------------------------------------
 // Data handed over by the server (already localized)
@@ -1852,30 +1854,62 @@ export function InfoBoxes() {
   ]
   const shown = boxes.filter((box) => box.items.length > 0)
   if (shown.length === 0) return null
+  // Owner, Dec 2026: «تشمل الباقة» stays open (its start, then «عرض المزيد»);
+  // the other lists fold away like the rows under them.
+  const [first, ...rest] = shown[0]?.key === 'inc' ? shown : [null, ...shown]
+  const icon = (box: (typeof boxes)[number]): IconName =>
+    box.key === 'suit' ? 'users' : box.key === 'notes' ? 'alert' : box.icon
   return (
-    <div className={`iboxes4 n${shown.length}`}>
-      {shown.map((box) => (
-        <div key={box.key} className={`panel ibox4 ibox-${box.tone}`}>
-          <b className="ibox-h">
-            <span className="ibox-ico" aria-hidden="true">
-              <Icon
-                name={box.key === 'suit' ? 'users' : box.key === 'notes' ? 'alert' : box.icon}
-                size={18}
-              />
-            </span>{' '}
-            {box.title}
-          </b>
-          <ul>
-            {box.items.map((line) => (
-              <li key={line}>
-                <Icon name={box.icon} size={15} stroke={2.4} />
-                <span>{line}</span>
-              </li>
-            ))}
-          </ul>
+    <>
+      {first ? (
+        <div className="iboxes4 n1">
+          <div className={`panel ibox4 ibox-${first.tone}`}>
+            <b className="ibox-h">
+              <span className="ibox-ico" aria-hidden="true">
+                <Icon name={icon(first)} size={18} />
+              </span>{' '}
+              {first.title}
+            </b>
+            <SeeMore height={128}>
+              <ul className="ibox-cols">
+                {first.items.map((line) => (
+                  <li key={line}>
+                    <BrandIcon name="check" size={17} />
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </SeeMore>
+          </div>
         </div>
-      ))}
-    </div>
+      ) : null}
+      {rest.length > 0 ? (
+        <div className="a4-folds a4-folds-info">
+          {rest.map((box) =>
+            box ? (
+              <details key={box.key} className={`a4-fold ibox-fold ibox-${box.tone}`}>
+                <summary>
+                  <span className="a4-ic" aria-hidden="true">
+                    <Icon name={icon(box)} size={17} />
+                  </span>
+                  {box.title}
+                </summary>
+                <div className="a4-fold-body">
+                  <ul className="clist">
+                    {box.items.map((line) => (
+                      <li key={line}>
+                        <Icon name={box.icon} size={15} stroke={2.4} />
+                        <span>{line}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </details>
+            ) : null,
+          )}
+        </div>
+      ) : null}
+    </>
   )
 }
 

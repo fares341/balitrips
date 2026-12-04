@@ -34,6 +34,8 @@ import {
 } from '@/components/bt/card'
 import { Tag } from '@/components/bt/chip'
 import { FavButton } from '@/components/bt/fav-button'
+import { BrandIcon } from '@/components/ui/brand-icon'
+import { Link } from '@/i18n/routing'
 import type { Locale } from '@/i18n/config'
 import { placeLine } from '@/lib/content/area'
 import { cardLine } from '@/lib/content/card-line'
@@ -49,9 +51,20 @@ export type ActivityCardProps = {
   action?: ReactNode
   /** Set on above-the-fold cards so the image is preloaded. */
   priority?: boolean
+  /**
+   * The activities list (owner, Dec 2026): a medium card — on a phone the
+   * photo sits beside the text, about three cards a screen — with the title,
+   * one short line, the place and the price; «+» adds it to the trip.
+   */
+  compact?: boolean
 }
 
-export function ActivityCard({ activity, action, priority = false }: ActivityCardProps) {
+export function ActivityCard({
+  activity,
+  action,
+  priority = false,
+  compact = false,
+}: ActivityCardProps) {
   const t = useTranslations()
   const locale = useLocale() as Locale
 
@@ -78,6 +91,71 @@ export function ActivityCard({ activity, action, priority = false }: ActivityCar
         {activity.unavailable === true && <Tag variant="warn">{t('act_unavailable_tag')}</Tag>}
       </>
     ) : null
+
+  if (compact) {
+    const canAdd = activity.priceMinor > 0 && activity.unavailable !== true
+    return (
+      <Card className="act-card act-card-c">
+        <CardMedia
+          src={activity.hero?.url}
+          alt={pickAlt(activity.hero?.alt, locale, name)}
+          srcSetAvif={activity.hero?.srcSetAvif}
+          srcSetWebp={activity.hero?.srcSetWebp}
+          priority={priority}
+          badges={
+            activity.mostPopular === true || activity.unavailable === true ? (
+              <>
+                {activity.mostPopular === true && (
+                  <Tag variant="sun" icon="star">
+                    {t('act_badge_popular')}
+                  </Tag>
+                )}
+                {activity.unavailable === true && (
+                  <Tag variant="warn">{t('act_unavailable_tag')}</Tag>
+                )}
+              </>
+            ) : null
+          }
+          fav={<FavButton kind="activity" refId={activity.id} />}
+        />
+        <CardBody>
+          <CardTitle href={activity.href}>{name}</CardTitle>
+          {blurb !== null && <CardText>{blurb}</CardText>}
+          {area !== null && (
+            <span className="acc-loc">
+              <BrandIcon name="pin" size={14} />
+              <span>{area}</span>
+            </span>
+          )}
+          <CardFoot>
+            {activity.priceMinor > 0 ? (
+              <PriceFrom
+                label={t('bt_from')}
+                amount={formatPrice(activity.priceMinor, activity.currency, locale)}
+                minor={activity.priceMinor}
+                currency={activity.currency}
+                unit={fromUnit(t, activity.from)}
+              />
+            ) : (
+              <div className="from from-ask">
+                <b>{t('bt_price_on_request')}</b>
+              </div>
+            )}
+            {action ??
+              (canAdd ? (
+                <Link
+                  href={`${activity.href}#book`}
+                  className="acc-add"
+                  aria-label={`${t('bt_add_trip')} · ${name}`}
+                >
+                  <BrandIcon name="plus" size={20} />
+                </Link>
+              ) : null)}
+          </CardFoot>
+        </CardBody>
+      </Card>
+    )
+  }
 
   const meta: CardMetaItem[] = []
   if (area !== null) meta.push({ icon: 'pin', label: area })
