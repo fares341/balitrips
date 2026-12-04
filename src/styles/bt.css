@@ -1294,26 +1294,25 @@ body:has(> .tabbar) {
    (owner, 4 Dec 2026). Footer and /payment-methods. */
 .paymarks {
   display: grid;
-  grid-template-columns: repeat(4, var(--pm-w, 64px));
-  gap: 10px 16px;
+  grid-template-columns: repeat(4, var(--pm-w, 72px));
+  gap: 14px 12px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-/* Every mark gets the same box; the image fits inside it. */
+/* Every mark the same height, centred in the same box. */
 .paymark {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--pm-w, 64px);
-  height: var(--pm-h, 32px);
+  width: var(--pm-w, 72px);
+  height: var(--pm-h, 22px);
 }
 .paymark img {
   display: block;
+  height: 100%;
   width: auto;
-  height: auto;
-  max-width: calc(100% * var(--pm-fill, 1));
-  max-height: calc(100% * var(--pm-fill, 1));
+  max-width: 100%;
   object-fit: contain;
 }
 .soc {
@@ -2089,6 +2088,7 @@ body:has(> .tabbar) {
 }
 .ftr ul.paymarks {
   display: grid;
+  gap: 14px 12px;
   margin-top: 8px;
 }
 .ftr .soc a {

@@ -23,9 +23,10 @@ type Mark = {
 }
 
 /**
- * Each file's size, and `scale`: how much of the 64 × 32 box the mark may
- * fill, chosen so every mark ends up 20–23 px tall. Apple Pay and Google Pay
- * are their marks without the outline (owner, 4 Dec 2026).
+ * Each file's size. Every mark is drawn at exactly the same height (owner,
+ * 4 Dec 2026: «حرفيا … كلهم نفس الحجم»); Apple Pay and Google Pay are their
+ * marks without the outline. `scale` is kept at 1 (a per-brand tweak if a
+ * mark ever needs one).
  */
 const MARKS = {
   visa: {
@@ -34,21 +35,21 @@ const MARKS = {
     onDark: '/payments/visa-on-dark.webp',
     width: 296,
     height: 96,
-    scale: 0.95,
+    scale: 1,
   },
   mastercard: {
     label: 'Mastercard',
     src: '/payments/mastercard.webp',
     width: 154,
     height: 96,
-    scale: 0.72,
+    scale: 1,
   },
   amex: {
     label: 'American Express',
     src: '/payments/amex.webp',
     width: 158,
     height: 96,
-    scale: 0.69,
+    scale: 1,
   },
   mada: {
     label: 'mada',
@@ -56,7 +57,7 @@ const MARKS = {
     onDark: '/payments/mada-on-dark.webp',
     width: 288,
     height: 96,
-    scale: 0.94,
+    scale: 1,
   },
   applepay: {
     label: 'Apple Pay',
@@ -64,7 +65,7 @@ const MARKS = {
     onDark: '/payments/applepay-on-dark.webp',
     width: 233,
     height: 96,
-    scale: 0.84,
+    scale: 1,
   },
   googlepay: {
     label: 'Google Pay',
@@ -72,10 +73,10 @@ const MARKS = {
     onDark: '/payments/googlepay-on-dark.webp',
     width: 239,
     height: 96,
-    scale: 0.86,
+    scale: 1,
   },
-  tabby: { label: 'Tabby', src: '/payments/tabby.svg', width: 262, height: 103, scale: 0.875 },
-  tamara: { label: 'Tamara', src: '/payments/tamara.webp', width: 303, height: 96, scale: 0.98 },
+  tabby: { label: 'Tabby', src: '/payments/tabby.svg', width: 262, height: 103, scale: 1 },
+  tamara: { label: 'Tamara', src: '/payments/tamara.webp', width: 303, height: 96, scale: 1 },
 } satisfies Record<string, Mark>
 
 export type PayMarkId = keyof typeof MARKS
