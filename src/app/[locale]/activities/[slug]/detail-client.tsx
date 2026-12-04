@@ -263,6 +263,29 @@ export function Gallery({
         ) : null}
       </div>
 
+      {/* Wide screens, three photos or more and no video: one large photo and
+          two beside it (owner's reference, Dec 2026); the phone keeps the
+          main photo with its thumbnails. */}
+      {images.length >= 3 && !video ? (
+        <div className="dgal" role="group" aria-label={t('act_gal_thumbs')}>
+          {images.slice(0, 3).map((image, i) => (
+            <button
+              key={image.id}
+              type="button"
+              className="dgal-cell"
+              onClick={() => setOpen(i)}
+              aria-label={`${t('act_gal_view')} ${i + 1}`}
+            >
+              <Picture image={image} eager={i === 0} alt={image.alt} />
+            </button>
+          ))}
+          <button type="button" className="all btn btn-light btn-sm" onClick={() => setOpen(0)}>
+            <Icon name="grid" size={16} /> {t('act_gal_all')}{' '}
+            <span dir="ltr">{`(${images.length})`}</span>
+          </button>
+        </div>
+      ) : null}
+
       {current ? (
         <div
           className="lb"
@@ -365,6 +388,25 @@ export function SectionNav({
   const [current, setCurrent] = useState(sections[0]?.id ?? '')
   const [stuck, setStuck] = useState(false)
   const barRef = useRef<HTMLElement>(null)
+  const inRef = useRef<HTMLDivElement>(null)
+  const [bar, setBar] = useState<{ left: number; width: number } | null>(null)
+
+  // The underline slides to the tab being read (and the row scrolls it into
+  // view on a phone, where the tabs run wider than the screen).
+  useEffect(() => {
+    const row = inRef.current
+    const tab = row?.querySelector<HTMLElement>('[aria-current="location"]')
+    if (!row || !tab) return
+    const place = () => setBar({ left: tab.offsetLeft, width: tab.offsetWidth })
+    place()
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const start = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2
+    if (row.scrollWidth > row.clientWidth) {
+      row.scrollTo({ left: start, behavior: reduce ? 'auto' : 'smooth' })
+    }
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
+  }, [current])
 
   useEffect(() => {
     let frame = 0
@@ -400,7 +442,14 @@ export function SectionNav({
 
   return (
     <nav ref={barRef} className={stuck ? 'anav stuck' : 'anav'} aria-label={label}>
-      <div className="anav-in">
+      <div className="anav-in" ref={inRef}>
+        {bar ? (
+          <span
+            className="anav-bar"
+            aria-hidden="true"
+            style={{ insetInlineStart: 'auto', left: bar.left, width: bar.width }}
+          />
+        ) : null}
         {sections.map((s) => (
           <a
             key={s.id}
@@ -422,6 +471,75 @@ export function SectionNav({
       </div>
     </nav>
   )
+}
+
+// ---------------------------------------------------------------------------
+// Motion
+// ---------------------------------------------------------------------------
+
+/**
+ * The page's entrance (owner, Dec 2026: «خليها فيها motion»): each block
+ * rises into place the first time it scrolls into view. Without JavaScript,
+ * or with reduced motion asked for, everything is simply there (the hidden
+ * state is only applied once this runs). Also opens a folded section that a
+ * link points at (`#acc-cancel` from the cancellation line).
+ */
+export function Reveal() {
+  useEffect(() => {
+    const root = document.querySelector('.act4')
+    if (!root) return
+    const openTarget = () => {
+      const id = window.location.hash.slice(1)
+      const target = id ? document.getElementById(id) : null
+      if (target instanceof HTMLDetailsElement) target.open = true
+    }
+    openTarget()
+    window.addEventListener('hashchange', openTarget)
+    // The booking column on a wide screen: a form taller than the screen
+    // sticks by its foot instead of its head, so «Book now» stays reachable.
+    const aside = root.querySelector<HTMLElement>('.a4-aside')
+    const wide = window.matchMedia('(min-width: 1024px)')
+    const stick = () => {
+      if (!aside) return
+      if (!wide.matches) {
+        aside.style.top = ''
+        return
+      }
+      const room = window.innerHeight - aside.offsetHeight - 16
+      aside.style.top = `${Math.min(72, room)}px`
+    }
+    stick()
+    const sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(stick)
+    if (aside) sized?.observe(aside)
+    window.addEventListener('resize', stick)
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const stop = () => {
+      window.removeEventListener('hashchange', openTarget)
+      window.removeEventListener('resize', stick)
+      sized?.disconnect()
+    }
+    if (reduce || typeof IntersectionObserver === 'undefined') return stop
+    const blocks = [...root.querySelectorAll<HTMLElement>('.a4-rv')]
+    // Already on screen at load: shown at once, never hidden then revealed.
+    const below = blocks.filter((el) => el.getBoundingClientRect().top > window.innerHeight)
+    below.forEach((el) => el.classList.add('a4-pre'))
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          entry.target.classList.add('a4-in')
+          observer.unobserve(entry.target)
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+    )
+    below.forEach((el) => observer.observe(el))
+    return () => {
+      observer.disconnect()
+      stop()
+    }
+  }, [])
+  return null
 }
 
 // ---------------------------------------------------------------------------

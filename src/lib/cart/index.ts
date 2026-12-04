@@ -1284,7 +1284,7 @@ export interface CartLineView {
 }
 
 export interface CartBreakdownLine {
-  kind: 'package' | 'child' | 'addon' | 'driver' | 'included'
+  kind: 'package' | 'child' | 'single' | 'addon' | 'driver' | 'included'
   refId: string | null
   /** Included activity with its own slot: the time picked. */
   time: string | null

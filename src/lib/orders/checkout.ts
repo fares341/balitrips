@@ -140,6 +140,7 @@ async function loadCatalog(
           maxGuests: activityTiers.maxGuests,
           minGuests: activityTiers.minGuests,
           childPriceMinor: activityTiers.childPriceMinor,
+          singlePriceMinor: activityTiers.singlePriceMinor,
           groupMax: activityTiers.groupMax,
           includesAddons: activityTiers.includesAddons,
           available: activityTiers.available,
@@ -268,6 +269,7 @@ async function loadCatalog(
             includesAddons: r.includesAddons ?? [],
             available: r.available,
             childPriceMinor: r.childPriceMinor,
+            singlePriceMinor: r.singlePriceMinor,
             includedActivities: includedByTier.get(r.id) ?? [],
           },
         ]),
@@ -709,7 +711,10 @@ function orderItemOptions(
       .filter((part) => part.kind !== 'driver')
       .map((part) => ({
         kind:
-          part.kind === 'package' || part.kind === 'included' || part.kind === 'child'
+          part.kind === 'package' ||
+          part.kind === 'included' ||
+          part.kind === 'child' ||
+          part.kind === 'single'
             ? part.kind
             : 'addon',
         refId: part.refId,

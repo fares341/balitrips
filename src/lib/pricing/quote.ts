@@ -150,6 +150,8 @@ export interface CatalogSnapshot {
       available?: boolean
       /** Price per child, per_person only (phase 2). Null/absent = adult price. */
       childPriceMinor?: number | null
+      /** Price for one person alone, per_couple only. Null/absent = the couple price. */
+      singlePriceMinor?: number | null
       /** Seasonal prices; the travel date picks one (phase 2). */
       seasons?: SeasonalPrice[]
     }
@@ -792,6 +794,7 @@ function priceActivityTier(
       groupMax: tier.groupMax ?? null,
       includesAddons: tier.includesAddons ?? [],
       childPriceMinor: tier.childPriceMinor ?? null,
+      singlePriceMinor: tier.singlePriceMinor ?? null,
       seasons: tier.seasons ?? [],
     },
     cap,

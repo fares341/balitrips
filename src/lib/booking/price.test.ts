@@ -292,6 +292,69 @@ describe('per_couple packages ("للزوجين")', () => {
     })
     expect(price.addonsMinor).toBe(1500 * 4)
   })
+
+  // Owner, 4 Dec 2026: one person alone pays less than a couple but more
+  // than half of it (Nusa Penida west: SAR 187.50 alone, SAR 325 for two).
+  describe('with a single price', () => {
+    const west: PackageRule = {
+      ...couples,
+      id: 'west',
+      currency: 'SAR',
+      priceMinor: 32500,
+      singlePriceMinor: 18750,
+    }
+
+    it('charges one person the single price', () => {
+      expect(packageCostMinor(west, 1)).toBe(18750)
+      const price = priceBooking({ pkg: west, addons: [], picks: [], people: 1 })
+      expect(price.lines).toEqual([
+        { kind: 'single', refId: 'west', unitMinor: 18750, quantity: 1, totalMinor: 18750 },
+      ])
+      expect(price.totalMinor).toBe(18750)
+    })
+
+    it('charges two people the couple price', () => {
+      expect(packageCostMinor(west, 2)).toBe(32500)
+      const price = priceBooking({ pkg: west, addons: [], picks: [], people: 2 })
+      expect(price.lines).toHaveLength(1)
+      expect(price.lines[0]).toMatchObject({ kind: 'package', quantity: 1, totalMinor: 32500 })
+    })
+
+    it('charges an odd party couples plus one single', () => {
+      expect(packageCostMinor(west, 3)).toBe(32500 + 18750)
+      const price = priceBooking({ pkg: west, addons: [], picks: [], people: 5 })
+      expect(price.lines).toEqual([
+        { kind: 'package', refId: 'west', unitMinor: 32500, quantity: 2, totalMinor: 65000 },
+        { kind: 'single', refId: 'west', unitMinor: 18750, quantity: 1, totalMinor: 18750 },
+      ])
+      expect(price.totalMinor).toBe(65000 + 18750)
+    })
+
+    it('ignores a single price that is not a positive integer', () => {
+      expect(packageCostMinor({ ...west, singlePriceMinor: 0 }, 1)).toBe(32500)
+      expect(packageCostMinor({ ...west, singlePriceMinor: null }, 3)).toBe(65000)
+      expect(packageCostMinor({ ...west, singlePriceMinor: 12.5 }, 1)).toBe(32500)
+    })
+
+    it('means nothing on a package that is not per couple', () => {
+      const perPerson: PackageRule = { ...west, pricing: 'per_person' }
+      expect(packageCostMinor(perPerson, 1)).toBe(32500)
+      expect(
+        priceBooking({ pkg: perPerson, addons: [], picks: [], people: 1 }).lines[0],
+      ).toMatchObject({ kind: 'package' })
+    })
+
+    it('per-person add-ons count the lone traveller once', () => {
+      const price = priceBooking({
+        pkg: west,
+        addons: [{ ...banana, currency: 'SAR' }],
+        picks: [{ id: 'banana', qty: 1 }],
+        people: 1,
+      })
+      expect(price.addonsMinor).toBe(1500)
+      expect(price.totalMinor).toBe(18750 + 1500)
+    })
+  })
 })
 
 describe('required library add-ons', () => {

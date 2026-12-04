@@ -174,7 +174,8 @@ test('activity package: choose, date, time, pay, confirmation', async ({ page })
 
   await signUp(page, 'act')
   await page.goto(`/en/activities/${row?.slug}`)
-  await page.getByRole('button', { name: 'Choose package' }).first().click()
+  // The packages are a list of choices (activity page v4, Dec 2026).
+  await page.locator('#packages [role="radio"]:not([disabled])').first().click()
   await pickDate(page.locator('body'))
   const groups = page.locator('.slots')
   for (let index = 0; index < (await groups.count()); index += 1) {

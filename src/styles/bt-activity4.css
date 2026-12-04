@@ -1,0 +1,942 @@
+/* ==========================================================================
+   Activity page v4 (owner, Dec 2026 — the approved HTML, «activity page v4»)
+   --------------------------------------------------------------------------
+   Gallery first (main photo + thumbnails on a phone, a three-photo grid on a
+   wide screen), then two columns: the content on the reading side and the
+   booking form beside it, sticky. On a phone the form follows the packages.
+   Loaded after bt-activity.css; every rule is scoped to `.act4`.
+   ========================================================================== */
+
+.act4 {
+  --a4-r: 20px;
+  --a4-mint: #eef6ef;
+  --a4-sun: #fff4e4;
+  --a4-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ---------- Gallery ---------- */
+.act4 .a4-gal {
+  margin-top: 4px;
+}
+.act4 .mgal-main {
+  border-radius: var(--a4-r);
+  aspect-ratio: 4 / 3;
+}
+.act4 .mgal-main img {
+  animation: a4-kb 1.8s var(--a4-ease) both;
+}
+.act4 .mgal-thumbs {
+  gap: 8px;
+}
+.act4 .mgal-thumbs button {
+  border-radius: 12px;
+  transition:
+    transform var(--d-base) var(--ease),
+    opacity var(--d-base),
+    border-color var(--d-base);
+}
+.act4 .mgal-thumbs button[aria-pressed='true'] {
+  transform: translateY(-2px);
+}
+.act4 .dgal {
+  display: none;
+}
+@media (min-width: 960px) {
+  .act4 .a4-gal:has(.dgal) .mgal {
+    display: none;
+  }
+  .act4 .dgal {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 10px;
+    height: clamp(360px, 34vw, 460px);
+    border-radius: 24px;
+    overflow: hidden;
+  }
+  .act4 .dgal-cell {
+    border: 0;
+    padding: 0;
+    overflow: hidden;
+    background: var(--ivory-3);
+    cursor: zoom-in;
+  }
+  .act4 .dgal-cell:first-child {
+    grid-row: 1 / 3;
+  }
+  .act4 .dgal-cell picture,
+  .act4 .dgal-cell img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .act4 .dgal-cell img {
+    object-fit: cover;
+    animation: a4-kb 1.8s var(--a4-ease) both;
+    transition: transform 0.6s var(--a4-ease);
+  }
+  .act4 .dgal-cell:nth-child(2) img {
+    animation-delay: 0.12s;
+  }
+  .act4 .dgal-cell:nth-child(3) img {
+    animation-delay: 0.24s;
+  }
+  .act4 .dgal-cell:hover img {
+    transform: scale(1.03);
+  }
+  .act4 .dgal .all {
+    position: absolute;
+    inset-inline-end: 16px;
+    inset-block-end: 16px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+  }
+}
+
+/* ---------- Columns ---------- */
+.act4 .a4-cols {
+  display: flex;
+  flex-direction: column;
+  margin-top: 16px;
+}
+/* Phone: one column, the booking form right after the packages. */
+.act4 .a4-main {
+  display: contents;
+}
+.act4 .a4-aside {
+  order: 2;
+  margin-top: 14px;
+  scroll-margin-top: 64px;
+}
+.act4 .a4-after {
+  order: 3;
+}
+@media (min-width: 1024px) {
+  .act4 .a4-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 32px;
+    align-items: start;
+    margin-top: 24px;
+  }
+  .act4 .a4-main {
+    display: block;
+    min-width: 0;
+  }
+  .act4 .a4-aside {
+    position: sticky;
+    top: 72px;
+    margin-top: 0;
+    /* A form taller than the screen sticks by its foot (<Reveal> sets
+       `top`), so «Book now» stays in view while the page is read. */
+    transition: top 0.2s;
+  }
+}
+/* Phone: the package list sits right above the form, so the form's own
+   package step (and the step numbers that counted it) is not repeated. */
+@media (max-width: 1023px) {
+  .act4 #bk-s-pkg {
+    display: none;
+  }
+  .act4 .bstep .lbl .n {
+    display: none;
+  }
+}
+
+/* ---------- Title, facts ---------- */
+.act4 .a4-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.act4 .a4-head > * {
+  animation: a4-up 0.8s var(--a4-ease) both;
+}
+.act4 .a4-head > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.act4 .a4-head > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+.act4 .a4-head > :nth-child(n + 4) {
+  animation-delay: 0.24s;
+}
+.act4 .a4-head .h1 {
+  margin: 4px 0 0;
+  font-size: clamp(26px, 3.4vw, 36px);
+  line-height: 1.25;
+  color: var(--forest);
+}
+.act4 .a4-head-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+.act4 .ahero-actions {
+  margin: 0;
+}
+.act4 .a4-facts {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.act4 .a4-facts li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--white);
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  min-width: 0;
+  animation: a4-up 0.8s var(--a4-ease) both;
+  animation-delay: calc(0.3s + var(--i, 0) * 70ms);
+  transition:
+    transform 0.3s var(--a4-ease),
+    box-shadow 0.3s;
+}
+.act4 .a4-facts li:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 22px -18px rgba(19, 48, 26, 0.6);
+}
+.act4 .a4-facts li > span:last-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.act4 .a4-facts b {
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.act4 .a4-facts small {
+  font-size: 12px;
+}
+.act4 .a4-ic {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--a4-mint);
+  color: var(--forest-soft);
+  transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.act4 li:hover > .a4-ic {
+  transform: rotate(-8deg) scale(1.1);
+}
+@media (min-width: 1024px) {
+  .act4 .a4-facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .act4 .a4-facts.n3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .act4 .a4-facts.n2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.act4 .a4-lede {
+  margin: 14px 0 0;
+  animation: a4-up 0.8s var(--a4-ease) 0.45s both;
+}
+
+/* ---------- Section tabs: a sliding underline ---------- */
+.act4 .anav {
+  margin-top: 18px;
+}
+.act4 .anav-in {
+  position: relative;
+}
+.act4 .anav a,
+.act4 .anav a[aria-current='location'] {
+  border-bottom-color: transparent;
+}
+.act4 .anav a[aria-current='location'] {
+  color: var(--orange-deep);
+}
+.act4 .anav-bar {
+  position: absolute;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--orange);
+  transition:
+    left 0.4s var(--a4-ease),
+    width 0.4s var(--a4-ease);
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  .act4 .anav {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+.act4 #packages,
+.act4 #highlights,
+.act4 #details,
+.act4 #meet,
+.act4 #reviews {
+  scroll-margin-top: 64px;
+}
+
+/* ---------- Blocks ---------- */
+.act4 .a4-blk {
+  margin-top: 14px;
+  padding: 18px 16px;
+  background: var(--white);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--a4-r);
+}
+@media (min-width: 640px) {
+  .act4 .a4-blk {
+    padding: 22px;
+  }
+}
+.act4 .a4-h,
+.act4 .a4-blk > h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.act4 .a4-h::before {
+  content: '';
+  flex: 0 0 5px;
+  height: 20px;
+  border-radius: 3px;
+  background: var(--orange);
+}
+.act4 .a4-in .a4-h::before {
+  animation: a4-grow 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 0.25s both;
+}
+.act4 #packages .sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.act4 #packages .sec-head .a4-h {
+  margin: 0;
+}
+.act4 .a4-lbl {
+  margin: 14px 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* Scroll reveal (applied by <Reveal> to blocks below the first screen only). */
+.act4 .a4-rv.a4-pre {
+  opacity: 0;
+  transform: translateY(26px);
+}
+.act4 .a4-rv.a4-pre.a4-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.8s var(--a4-ease),
+    transform 0.8s var(--a4-ease);
+}
+
+/* ---------- Date chips ---------- */
+.act4 .dchips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 2px 4px;
+  margin-inline: -2px;
+}
+.act4 .dchips::-webkit-scrollbar {
+  display: none;
+}
+.act4 .dchip {
+  flex: 0 0 auto;
+  min-width: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    transform 0.2s,
+    border-color 0.2s,
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.act4 .dchip small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.act4 .dchip b {
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.act4 .dchip:hover {
+  border-color: #e9c48c;
+}
+.act4 .dchip:active {
+  transform: scale(0.95);
+}
+.act4 .dchip[aria-pressed='true'] {
+  border-color: var(--orange);
+  background: var(--a4-sun);
+  color: var(--orange-deep);
+  box-shadow: 0 8px 18px -10px rgba(255, 144, 0, 0.7);
+}
+.act4 .dchip[aria-pressed='true'] small {
+  color: var(--orange-deep);
+}
+.act4 .dchip-all {
+  flex-direction: row;
+  gap: 6px;
+}
+@media (min-width: 1024px) {
+  .act4 .dchip {
+    flex: 1 1 0;
+    min-width: 84px;
+    padding-inline: 8px;
+  }
+  .act4 .dchip-all {
+    flex: 1.2 1 0;
+  }
+}
+.act4 .a4-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: var(--forest-soft);
+}
+
+/* ---------- Package list ---------- */
+.act4 .plist {
+  display: grid;
+  gap: 10px;
+}
+@media (min-width: 1200px) {
+  .act4 .plist {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.act4 .prow {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  background: var(--white);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    transform 0.25s var(--a4-ease),
+    box-shadow 0.25s;
+}
+.act4 .prow:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 26px -18px rgba(19, 48, 26, 0.6);
+}
+.act4 .prow:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.act4 .prow.on {
+  border-color: var(--orange);
+  background: var(--a4-sun);
+}
+.act4 .prow.off {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.act4 .prow .pbadge {
+  position: absolute;
+  top: -10px;
+  inset-inline-start: 44px;
+  inset-inline-end: auto;
+  width: max-content;
+  margin: 0;
+  font-size: 11px;
+  padding: 1px 10px;
+  border-radius: 999px;
+}
+.act4 .prow-ck {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.act4 .prow.on .prow-ck {
+  background: var(--orange);
+  border-color: var(--orange);
+}
+.act4 .prow.on .prow-ck svg {
+  animation: a4-pop 0.4s ease-out;
+}
+.act4 .prow-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.act4 .prow-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.act4 .prow-tag {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.act4 .prow-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.act4 .prow-chips > span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #4c544f;
+  background: var(--ivory-2);
+  border-radius: 6px;
+  padding: 1px 7px;
+}
+.act4 .prow-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: end;
+  gap: 2px;
+}
+.act4 .prow-price .pprice {
+  margin: 0;
+}
+.act4 .prow-price .price {
+  font-size: 17px;
+}
+.act4 .pprice2 {
+  display: grid;
+  gap: 2px;
+  justify-items: end;
+}
+.act4 .pp-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--muted);
+}
+.act4 .pp-row small {
+  font-size: 11.5px;
+}
+.act4 .pp-row .price {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.act4 .pp-row.pp-best .price {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--forest);
+}
+
+/* ---------- The chosen package ---------- */
+.act4 .ppanel {
+  margin-top: 14px;
+  padding: 16px;
+  background: var(--ivory);
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  animation: a4-zoom 0.5s var(--a4-ease);
+}
+.act4 .ppanel-h {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.act4 .ppanel-text {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+.act4 .ppanel-sub {
+  display: block;
+  margin: 10px 0 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.act4 .pstops {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.act4 .pstops li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: var(--white);
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  animation: a4-up 0.5s var(--a4-ease) both;
+  animation-delay: calc(0.1s + var(--i, 0) * 70ms);
+}
+.act4 .pstops svg {
+  color: var(--orange);
+}
+.act4 .ppanel .pchecks {
+  margin: 8px 0 0;
+}
+.act4 .ppanel .pmore {
+  margin-top: 8px;
+}
+.act4 .ppanel-qty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+.act4 .ppanel-qty > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+}
+.act4 .ppanel-qty small {
+  font-size: 12px;
+}
+.act4 .ppanel-cancel {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  background: var(--a4-sun);
+  border-radius: 12px;
+}
+.act4 .ppanel-cancel.ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.act4 .ppanel-cancel svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+.act4 .ppanel-book {
+  margin-top: 14px;
+}
+@media (min-width: 1024px) {
+  .act4 .ppanel-book {
+    display: none;
+  }
+}
+
+/* ---------- Highlights ---------- */
+.act4 .a4-hl {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+@media (min-width: 640px) {
+  .act4 .a4-hl {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.act4 .a4-hl li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 13px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--a4-mint);
+  border-radius: 14px;
+  transition:
+    transform 0.3s var(--a4-ease),
+    box-shadow 0.3s;
+}
+.act4 .a4-hl li:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 22px -18px rgba(19, 48, 26, 0.6);
+}
+.act4 .a4-hl .a4-ic {
+  width: 30px;
+  height: 30px;
+  background: var(--white);
+}
+.act4 .a4-in .a4-hl li {
+  animation: a4-up 0.6s var(--a4-ease) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+/* ---------- Details: what is included, then folding rows ---------- */
+.act4 #details .iboxes4 {
+  margin: 0;
+}
+@media (min-width: 640px) {
+  .act4 #details .iboxes4 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.act4 .a4-folds {
+  margin-top: 10px;
+}
+.act4 .a4-fold {
+  border-bottom: 1px solid var(--line-soft);
+  scroll-margin-top: 72px;
+}
+.act4 .a4-fold:last-child {
+  border-bottom: 0;
+}
+.act4 .a4-fold > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 0;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.act4 .a4-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.act4 .a4-fold > summary:hover {
+  color: var(--forest);
+}
+.act4 .a4-fold > summary .a4-ic {
+  width: 30px;
+  height: 30px;
+  background: var(--ivory-2);
+}
+.act4 .a4-fold > summary::after {
+  content: '';
+  margin-inline-start: auto;
+  width: 9px;
+  height: 9px;
+  border-inline-end: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform 0.25s var(--a4-ease);
+}
+.act4 .a4-fold[open] > summary::after {
+  transform: rotate(-135deg);
+}
+.act4 .a4-fold-body {
+  padding: 0 0 16px;
+  font-size: 14.5px;
+}
+.act4 .a4-fold[open] .a4-fold-body {
+  animation: a4-up 0.45s var(--a4-ease);
+}
+.act4 .a4-policy {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 14px;
+  background: var(--a4-sun);
+  border-radius: 12px;
+}
+
+/* ---------- Meeting point ---------- */
+.act4 .a4-meet {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.act4 .a4-meet p {
+  margin: 0;
+}
+.act4 .a4-pin {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--a4-sun);
+  color: var(--orange-deep);
+}
+.act4 .a4-meet-btn {
+  margin-top: 12px;
+}
+
+/* ---------- Booking form ---------- */
+.act4 .bk {
+  border-radius: 22px;
+  box-shadow: 0 18px 40px -26px rgba(31, 75, 44, 0.45);
+}
+.act4 .bk .btn-primary,
+.act4 .ppanel-book,
+.act4 .mbar .btn-primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    transform 0.15s,
+    box-shadow 0.25s;
+}
+.act4 .bk .btn-primary::after,
+.act4 .ppanel-book::after,
+.act4 .mbar .btn-primary::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  animation: a4-shine 3.4s ease-in-out 1.4s infinite;
+  z-index: -1;
+  pointer-events: none;
+}
+.act4 .bk .btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--sh-orange);
+}
+.act4 .btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* ---------- Phone bar ---------- */
+.act4 .mbar .from {
+  min-width: 0;
+}
+.act4 .mbar-pkg {
+  max-width: 52vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.act4 .mbar-total {
+  animation: a4-bump 0.45s ease-out;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes a4-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes a4-kb {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes a4-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes a4-pop {
+  0% {
+    transform: scale(0.3);
+  }
+  60% {
+    transform: scale(1.3);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes a4-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes a4-bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes a4-shine {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  55%,
+  100% {
+    transform: translateX(320%) skewX(-20deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .act4 *,
+  .act4 *::before,
+  .act4 *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .act4 .a4-rv.a4-pre {
+    opacity: 1;
+    transform: none;
+  }
+}

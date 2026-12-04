@@ -254,6 +254,9 @@ const section: Section = {
     'av.child_price': 'Child price',
     'av.child_price_hint':
       'Per-person packages only. Empty = children pay the adult price. Needs child ages above.',
+    'av.single_price': 'Price for one person',
+    'av.single_price_hint':
+      '"Per couple" packages only. What one person travelling alone pays (the odd person of a bigger party too). Empty = one person pays the couple price.',
 
     'av.seasons_title': 'Season prices',
     'av.seasons_hint':
@@ -509,6 +512,9 @@ const section: Section = {
     'av.child_price': 'سعر الطفل',
     'av.child_price_hint':
       'لباقات "للفرد" فقط. فارغ = الطفل يدفع سعر البالغ. يحتاج أعمار الأطفال بالأعلى.',
+    'av.single_price': 'سعر الشخص الواحد',
+    'av.single_price_hint':
+      'لباقات "للشخصين" فقط. ما يدفعه شخص واحد بمفرده (والشخص الزائد في مجموعة فردية). فارغ = الشخص الواحد يدفع سعر الشخصين.',
 
     'av.seasons_title': 'الأسعار الموسمية',
     'av.seasons_hint':

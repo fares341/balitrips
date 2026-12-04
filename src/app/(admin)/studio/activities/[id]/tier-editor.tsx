@@ -49,6 +49,8 @@ export interface TierRow {
   status: string
   /** Phase 2: price per child (per-person packages). Null = adult price. */
   childPriceMinor: number | null
+  /** Couples packages: the price for one person alone. Null = the couple price. */
+  singlePriceMinor: number | null
   /** v2: reference price, ribbon, picture, duration, longer text. */
   compareAtPriceMinor: number | null
   badgeLabel: Localized | null
@@ -257,6 +259,24 @@ export async function TierEditor({
                   tier.childPriceMinor === null
                     ? ''
                     : formatMoneyInput(tier.childPriceMinor, tier.currency)
+                }
+                {...priceInputProps(locked)}
+              />
+            </Field>
+            <Field
+              label={t('av.single_price')}
+              htmlFor={`singlePrice_${tier.id}`}
+              hint={t('av.single_price_hint')}
+            >
+              <TextInput
+                id={`singlePrice_${tier.id}`}
+                name="singlePrice"
+                inputMode="decimal"
+                dir="ltr"
+                defaultValue={
+                  tier.singlePriceMinor === null
+                    ? ''
+                    : formatMoneyInput(tier.singlePriceMinor, tier.currency)
                 }
                 {...priceInputProps(locked)}
               />

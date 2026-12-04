@@ -3,7 +3,7 @@
  * (drafts, in review). Everything shown is read from the database.
  */
 
-import type { ReactElement, ReactNode } from 'react'
+import type { CSSProperties, ReactElement, ReactNode } from 'react'
 import { getTranslations } from 'next-intl/server'
 
 import { Breadcrumbs, LinkButton, Tag } from '@/components/bt'
@@ -29,17 +29,18 @@ import { ART_H, ART_SMALL_URL, ART_SMALL_W, ART_W, geoToArt } from '../../map/ar
 import {
   BookingBox,
   BookingProvider,
+  DateChips,
   HeroPrice,
   InfoBoxes,
   MobileBookBar,
   PackageCards,
+  PackagePanel,
   PartyLimitLines,
   PartySizeText,
-  TierDetail,
   type BookingData,
 } from './booking'
 import { partyRange } from './party'
-import { Gallery, InfoTabs, RelatedRow, SaveButton, SectionNav, ShareButton } from './detail-client'
+import { Gallery, Reveal, RelatedRow, SaveButton, SectionNav, ShareButton } from './detail-client'
 import { dedupeImages } from '@/lib/content/image-dedupe'
 import { Money } from '@/components/currency/currency-context'
 import { DEFAULT_FX, toSarMinor } from '@/lib/currency/fx'
@@ -47,6 +48,7 @@ import { JsonLd } from '@/components/seo/json-ld'
 import { shareUrl } from '@/lib/seo/site-origin'
 
 import '@/styles/bt-activity.css'
+import '@/styles/bt-activity4.css'
 
 const HUB_PATH = ENTITY_PATHS.activity
 
@@ -144,6 +146,7 @@ export async function ActivityView({
         timing: inc.timing,
       })),
       childPriceMinor: tier.pricing === 'per_person' ? tier.childPriceMinor : null,
+      singlePriceMinor: tier.pricing === 'per_couple' ? tier.singlePriceMinor : null,
       seasons: tier.seasons,
       compareAtPriceMinor: tier.compareAtPriceMinor,
       badge:
@@ -233,148 +236,97 @@ export async function ActivityView({
 
   const packageName = new Map(booking.packages.map((p) => [p.id, p.name]))
 
-  // «معلومات مهمة»: the description, then four cards — more information,
-  // ages & conditions, what to bring, meeting point. Empty cards are left out.
+  // «التفاصيل»: what is included (the boxes), then one folding row per
+  // subject — about, more information, ages, what to bring, cancellation,
+  // questions. A subject without data is left out.
   const moreInfo = [
     ...(activity.leadTimeHours > 0 ? [t('act_info_lead', { n: activity.leadTimeHours })] : []),
   ]
   const showsParty = showsGroupSize(party.max, min)
   const hasMeeting =
     meetingAddress !== null || meetingTime !== null || activity.meeting.mapUrl !== null
-  const infoCards: { key: string; icon: IconName; title: string; body: ReactElement }[] = []
-  if (moreInfo.length > 0 || showsParty) {
-    infoCards.push({
-      key: 'more',
+  const folds: { id: string; icon: IconName; title: string; body: ReactElement }[] = []
+  if (description) {
+    folds.push({
+      id: 'acc-about',
       icon: 'info',
+      title: t('act_about_t'),
+      body: <Markdown source={description} className="act-desc" />,
+    })
+  }
+  if (moreInfo.length > 0 || showsParty) {
+    folds.push({
+      id: 'acc-more',
+      icon: 'list',
       title: t('act_more_info_t'),
       // The party limits are the chosen package's, as in the booking box.
       body: <CheckList items={moreInfo}>{showsParty ? <PartyLimitLines /> : null}</CheckList>,
     })
   }
   if (ageConditions.length > 0) {
-    infoCards.push({
-      key: 'age',
+    folds.push({
+      id: 'acc-age',
       icon: 'users',
       title: t('act_age_t'),
       body: <CheckList items={ageConditions} />,
     })
   }
   if (whatToBring.length > 0) {
-    infoCards.push({
-      key: 'bring',
+    folds.push({
+      id: 'acc-bring',
       icon: 'bag',
       title: t('act_bring_t'),
       body: <CheckList items={whatToBring} />,
     })
   }
-  if (hasMeeting) {
-    infoCards.push({
-      key: 'meet',
-      icon: 'pin',
-      title: t('act_meet_t'),
+  folds.push({
+    id: 'acc-cancel',
+    icon: 'shield',
+    title: t('act_tab_cancel'),
+    body: (
+      <div className="stack" style={{ gap: 10 }}>
+        {activity.freeCancellationHours !== null ? (
+          <p className="ok-line">
+            <Icon name="shield" size={18} />{' '}
+            {t('act_detail_free_cancel', { n: activity.freeCancellationHours })}
+          </p>
+        ) : null}
+        <p className="pre a4-policy">{cancellation}</p>
+        <Link
+          className="link"
+          href={policyLink('/refund', lang)}
+          style={{ alignSelf: 'flex-start' }}
+        >
+          {t('act_cancel_general')}
+        </Link>
+      </div>
+    ),
+  })
+  if (faq.length > 0) {
+    folds.push({
+      id: 'acc-faq',
+      icon: 'chat',
+      title: t('act_tab_faq'),
       body: (
-        <div className="stack" style={{ gap: 8 }}>
-          {meetingAddress ? <p className="pre">{meetingAddress}</p> : null}
-          {meetingTime ? (
-            <p className="muted">
-              <Icon name="clock" size={15} /> {t('act_meet_time')}: {meetingTime}
-            </p>
-          ) : null}
-          {activity.meeting.mapUrl ? (
-            <a
-              className="btn btn-outline btn-sm"
-              href={activity.meeting.mapUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Icon name="pin" size={16} /> {t('act_meet_map')}
-            </a>
-          ) : null}
+        <div className="acc">
+          {faq.map((entry, index) => (
+            <details key={`${index}-${entry.q}`}>
+              <summary>
+                {entry.q}
+                {entry.pkg && packageName.has(entry.pkg) ? (
+                  <small className="faq-pkg">{packageName.get(entry.pkg)}</small>
+                ) : null}
+                <span className="pm" aria-hidden="true">
+                  <Icon name="plus" size={16} stroke={2.2} />
+                </span>
+              </summary>
+              <div className="acc-body">{entry.a}</div>
+            </details>
+          ))}
         </div>
       ),
     })
   }
-
-  const infoTabs = [
-    description || highlights.length > 0 || infoCards.length > 0
-      ? {
-          id: 'info',
-          title: t('act_tab_info'),
-          content: (
-            <div className="stack" style={{ gap: 16 }}>
-              {description ? <Markdown source={description} className="act-desc" /> : null}
-              {highlights.length > 0 ? (
-                <ul className="hlist">
-                  {highlights.map((line) => (
-                    <li key={line}>
-                      <Icon name="sparkle" size={16} /> {line}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              {infoCards.length > 0 ? (
-                <div className={`icards n${infoCards.length}`}>
-                  {infoCards.map((card) => (
-                    <div key={card.key} className="icard">
-                      <b className="icard-h">
-                        <Icon name={card.icon} size={18} /> {card.title}
-                      </b>
-                      {card.body}
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-          ),
-        }
-      : null,
-    {
-      id: 'cancel',
-      title: t('act_tab_cancel'),
-      content: (
-        <div className="stack" style={{ gap: 10 }}>
-          {activity.freeCancellationHours !== null ? (
-            <p className="ok-line">
-              <Icon name="shield" size={18} />{' '}
-              {t('act_detail_free_cancel', { n: activity.freeCancellationHours })}
-            </p>
-          ) : null}
-          <p className="pre">{cancellation}</p>
-          <Link
-            className="link"
-            href={policyLink('/refund', lang)}
-            style={{ alignSelf: 'flex-start' }}
-          >
-            {t('act_cancel_general')}
-          </Link>
-        </div>
-      ),
-    },
-    faq.length > 0
-      ? {
-          id: 'faq',
-          title: t('act_tab_faq'),
-          content: (
-            <div className="acc">
-              {faq.map((entry, index) => (
-                <details key={`${index}-${entry.q}`} open={index === 0}>
-                  <summary>
-                    {entry.q}
-                    {entry.pkg && packageName.has(entry.pkg) ? (
-                      <small className="faq-pkg">{packageName.get(entry.pkg)}</small>
-                    ) : null}
-                    <span className="pm" aria-hidden="true">
-                      <Icon name="plus" size={16} stroke={2.2} />
-                    </span>
-                  </summary>
-                  <div className="acc-body">{entry.a}</div>
-                </details>
-              ))}
-            </div>
-          ),
-        }
-      : null,
-  ].filter((tab): tab is { id: string; title: string; content: ReactElement } => tab !== null)
 
   // Each picture once (merged activities gathered every source's photos).
   // A photo without its own description is named after the activity and its
@@ -442,8 +394,16 @@ export async function ActivityView({
 
   const lede = pickOptional(activity.shortDescription, lang) ?? headline
 
+  const sections = [
+    ...(activity.bookable || hasPackages ? [{ id: 'packages', label: t('act_nav_packages') }] : []),
+    ...(highlights.length > 0 ? [{ id: 'highlights', label: t('act_nav_highlights') }] : []),
+    { id: 'details', label: t('act_sec_details') },
+    ...(hasMeeting ? [{ id: 'meet', label: t('act_meet_t') }] : []),
+    ...(reviews.length > 0 ? [{ id: 'reviews', label: t('act_rev_t') }] : []),
+  ]
+
   return (
-    <main className="act-detail act2 act3">
+    <main className="act-detail act2 act3 act4">
       <meta property="og:type" content="product" />
       <JsonLd data={productLd} />
       <div className="wrap">
@@ -466,136 +426,200 @@ export async function ActivityView({
         ) : null}
 
         <BookingProvider data={booking}>
-          <section className="ahero">
-            <header className="ahero-info">
-              {activity.mostPopular ? (
-                <Tag variant="sun" icon="star">
-                  {t('act_badge_popular')}
-                </Tag>
-              ) : null}
-              <h1 className="h1">{name}</h1>
-              {place ? (
-                <p className="ahero-place">
-                  <Icon name="pin" size={16} /> {place}
-                </p>
-              ) : null}
-              {reviewAverage !== null ? (
-                <p className="ahero-rating">
-                  <Icon name="star" size={16} />
-                  <b dir="ltr">{reviewAverage.toFixed(1)}</b>
-                  <span className="muted">{t('act_rev_count_paren', { n: reviews.length })}</span>
-                </p>
-              ) : null}
-              <HeroPrice />
-              {lede ? <p className="lede act-lede">{lede}</p> : null}
+          <div className="a4-gal">
+            <Gallery
+              images={galleryImages}
+              mobileHero={
+                activity.mobileHero
+                  ? {
+                      id: activity.mobileHero.id,
+                      url: activity.mobileHero.url,
+                      alt: ownAlt(activity.mobileHero.alt, lang) ?? name,
+                      srcSetAvif: activity.mobileHero.srcSetAvif,
+                      srcSetWebp: activity.mobileHero.srcSetWebp,
+                    }
+                  : null
+              }
+              video={
+                activity.video
+                  ? { provider: activity.video.provider, embedUrl: activity.video.embedUrl }
+                  : null
+              }
+            />
+          </div>
+
+          <div className="a4-cols">
+            <div className="a4-main">
+              <header className="a4-head">
+                {activity.mostPopular ? (
+                  <Tag variant="sun" icon="star">
+                    {t('act_badge_popular')}
+                  </Tag>
+                ) : null}
+                <h1 className="h1">{name}</h1>
+                {place ? (
+                  <p className="ahero-place">
+                    <Icon name="pin" size={16} /> {place}
+                  </p>
+                ) : null}
+                {reviewAverage !== null ? (
+                  <p className="ahero-rating">
+                    <Icon name="star" size={16} />
+                    <b dir="ltr">{reviewAverage.toFixed(1)}</b>
+                    <span className="muted">{t('act_rev_count_paren', { n: reviews.length })}</span>
+                  </p>
+                ) : null}
+                <div className="a4-head-row">
+                  <HeroPrice />
+                  <div className="row ahero-actions">
+                    <ShareButton />
+                    <SaveButton activityId={activity.id} />
+                  </div>
+                </div>
+              </header>
               {quick.length > 0 ? (
-                <ul className={`qfacts2 n${quick.length}`} aria-label={t('act_sec_details')}>
-                  {quick.map((fact) => (
-                    <li key={fact.label}>
-                      <Icon name={fact.icon} size={22} />
-                      <b
-                        className={fact.ltr ? 'num' : undefined}
-                        dir={fact.ltr ? 'ltr' : undefined}
-                      >
-                        {fact.value}
-                      </b>
-                      <small className="muted">{fact.label}</small>
+                <ul className={`a4-facts n${quick.length}`} aria-label={t('act_sec_details')}>
+                  {quick.map((fact, index) => (
+                    <li key={fact.label} style={{ '--i': index } as CSSProperties}>
+                      <span className="a4-ic" aria-hidden="true">
+                        <Icon name={fact.icon} size={18} />
+                      </span>
+                      <span>
+                        <b
+                          className={fact.ltr ? 'num' : undefined}
+                          dir={fact.ltr ? 'ltr' : undefined}
+                        >
+                          {fact.value}
+                        </b>
+                        <small className="muted">{fact.label}</small>
+                      </span>
                     </li>
                   ))}
                 </ul>
               ) : null}
-              <div className="row ahero-actions">
-                <ShareButton />
-                <SaveButton activityId={activity.id} />
-              </div>
-            </header>
-            <div className="ahero-gal">
-              <Gallery
-                images={galleryImages}
-                mobileHero={
-                  activity.mobileHero
-                    ? {
-                        id: activity.mobileHero.id,
-                        url: activity.mobileHero.url,
-                        alt: ownAlt(activity.mobileHero.alt, lang) ?? name,
-                        srcSetAvif: activity.mobileHero.srcSetAvif,
-                        srcSetWebp: activity.mobileHero.srcSetWebp,
-                      }
-                    : null
-                }
-                video={
-                  activity.video
-                    ? { provider: activity.video.provider, embedUrl: activity.video.embedUrl }
-                    : null
-                }
-              />
+              {lede ? <p className="lede act-lede a4-lede">{lede}</p> : null}
+
+              {!activity.bookable ? (
+                <div className="alert alert-warn act-off" role="status">
+                  <Icon name="info" size={18} />
+                  <span>
+                    <b>{t('act_unavailable_t')}</b> {t('act_unavailable_b')}
+                  </span>
+                </div>
+              ) : null}
+
+              <SectionNav label={t('act_sections')} sections={sections} />
+
+              {activity.bookable || hasPackages ? (
+                <section className="a4-blk a4-rv" id="packages">
+                  {hasPackages ? (
+                    <PackageCards />
+                  ) : (
+                    <>
+                      <h2 className="a4-h">{t('act_choose_date')}</h2>
+                      <DateChips />
+                      <PackagePanel />
+                    </>
+                  )}
+                </section>
+              ) : null}
+
+              {highlights.length > 0 ? (
+                <section className="a4-blk a4-rv a4-after" id="highlights">
+                  <h2 className="a4-h">{t('act_highlights_t')}</h2>
+                  <ul className="a4-hl">
+                    {highlights.map((line, index) => (
+                      <li key={line} style={{ '--i': index } as CSSProperties}>
+                        <span className="a4-ic" aria-hidden="true">
+                          <Icon name="sparkle" size={17} />
+                        </span>
+                        {line}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+
+              <section className="a4-blk a4-rv a4-after" id="details">
+                <h2 className="a4-h">{t('act_sec_details')}</h2>
+                <InfoBoxes />
+                <div className="a4-folds">
+                  {folds.map((fold, index) => (
+                    <details key={fold.id} id={fold.id} className="a4-fold" open={index === 0}>
+                      <summary>
+                        <span className="a4-ic" aria-hidden="true">
+                          <Icon name={fold.icon} size={17} />
+                        </span>
+                        {fold.title}
+                      </summary>
+                      <div className="a4-fold-body">{fold.body}</div>
+                    </details>
+                  ))}
+                </div>
+              </section>
+
+              {hasMeeting ? (
+                <section className="a4-blk a4-rv a4-after" id="meet">
+                  <h2 className="a4-h">{t('act_meet_t')}</h2>
+                  <div className="a4-meet">
+                    <span className="a4-pin" aria-hidden="true">
+                      <Icon name="pin" size={20} />
+                    </span>
+                    <div className="stack" style={{ gap: 6 }}>
+                      {meetingAddress ? <p className="pre">{meetingAddress}</p> : null}
+                      {meetingTime ? (
+                        <p className="muted">
+                          <Icon name="clock" size={15} /> {t('act_meet_time')}: {meetingTime}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+                  {activity.meeting.mapUrl ? (
+                    <a
+                      className="btn btn-outline btn-sm a4-meet-btn"
+                      href={activity.meeting.mapUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Icon name="map" size={16} /> {t('act_meet_map')}
+                    </a>
+                  ) : null}
+                </section>
+              ) : null}
+
+              {reviews.length > 0 && reviewAverage !== null ? (
+                <section className="a4-blk a4-rv a4-after" id="reviews">
+                  <h2 className="a4-h">{t('act_rev_t')}</h2>
+                  <div className="row rev-head">
+                    <b className="rev-avg" dir="ltr">
+                      {reviewAverage.toFixed(1)}
+                    </b>
+                    <span className="stack" style={{ gap: 2 }}>
+                      <StarRow value={reviewAverage} />
+                      <small className="muted">{t('act_rev_count', { n: reviews.length })}</small>
+                    </span>
+                  </div>
+                  <div className="grid g2">
+                    {reviews.slice(0, 6).map((review) => (
+                      <figure key={review.id} className="panel rev">
+                        <StarRow value={review.stars} />
+                        {review.body ? <blockquote>{pick(review.body, lang)}</blockquote> : null}
+                        <figcaption className="muted">
+                          {review.authorName}
+                          {review.authorCountry ? ` · ${pick(review.authorCountry, lang)}` : ''}
+                          {review.isVerified ? ` · ${t('act_rev_verified')}` : ''}
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                </section>
+              ) : null}
             </div>
-          </section>
 
-          {!activity.bookable ? (
-            <div className="alert alert-warn act-off" role="status">
-              <Icon name="info" size={18} />
-              <span>
-                <b>{t('act_unavailable_t')}</b> {t('act_unavailable_b')}
-              </span>
-            </div>
-          ) : null}
-
-          <SectionNav
-            label={t('act_sections')}
-            sections={[
-              ...(hasPackages ? [{ id: 'packages', label: t('act_nav_packages') }] : []),
-              { id: 'overview', label: t('act_sec_overview') },
-              ...(infoTabs.length > 0 ? [{ id: 'details', label: t('act_sec_details') }] : []),
-            ]}
-          />
-
-          {hasPackages ? (
-            <section className="blk3" id="packages">
-              <PackageCards />
-            </section>
-          ) : null}
-
-          <section className="blk3" id="overview">
-            <TierDetail schedule={schedule} />
-            <InfoBoxes />
-          </section>
-
-          <section className="blk3 booksec" id="book" aria-label={t('act_book_label')}>
-            <BookingBox />
-          </section>
-
-          <section className="blk3" id="details">
-            {infoTabs.length > 0 ? <InfoTabs label={t('act_tabs_label')} tabs={infoTabs} /> : null}
-          </section>
-
-          {reviews.length > 0 && reviewAverage !== null ? (
-            <section className="blk3" id="reviews">
-              <h2>{t('act_rev_t')}</h2>
-              <div className="row rev-head">
-                <b className="rev-avg" dir="ltr">
-                  {reviewAverage.toFixed(1)}
-                </b>
-                <span className="stack" style={{ gap: 2 }}>
-                  <StarRow value={reviewAverage} />
-                  <small className="muted">{t('act_rev_count', { n: reviews.length })}</small>
-                </span>
-              </div>
-              <div className="grid g2">
-                {reviews.slice(0, 6).map((review) => (
-                  <figure key={review.id} className="panel rev">
-                    <StarRow value={review.stars} />
-                    {review.body ? <blockquote>{pick(review.body, lang)}</blockquote> : null}
-                    <figcaption className="muted">
-                      {review.authorName}
-                      {review.authorCountry ? ` · ${pick(review.authorCountry, lang)}` : ''}
-                      {review.isVerified ? ` · ${t('act_rev_verified')}` : ''}
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-            </section>
-          ) : null}
+            <aside className="a4-aside" id="book" aria-label={t('act_book_label')}>
+              <BookingBox />
+            </aside>
+          </div>
           <MobileBookBar />
         </BookingProvider>
 
@@ -719,6 +743,7 @@ export async function ActivityView({
           </div>
         ) : null}
       </div>
+      <Reveal />
     </main>
   )
 }

@@ -28,6 +28,7 @@ function tier(over: Partial<ActivityTierDto>): ActivityTierDto {
     details: [],
     notes: [],
     childPriceMinor: null,
+    singlePriceMinor: null,
     seasons: [],
     compareAtPriceMinor: null,
     badgeLabel: null,
