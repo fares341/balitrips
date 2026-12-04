@@ -940,3 +940,120 @@
     transform: none;
   }
 }
+
+/* ---------- Prices (owner, Dec 2026) ------------------------------------
+   No «≈», whole amounts rounded up, «From» as a small label above the
+   amount, and one face for the figure and its currency: Arabic pages set the
+   whole amount in Almarai (its Latin digits and «$» included), so «ر.س» no
+   longer sits in a second font beside Jakarta digits. One size scale:
+   26 headline · 28 booking head · 23 total · 22 phone bar · 18/15 package
+   rows · 14 for every small line. */
+html[lang='ar'] .act4 .price,
+html[lang='ar'] .act4 .bk-head b {
+  font-family: var(--f-ar);
+}
+.act4 .ahero-price {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 44px;
+}
+.act4 .ahero-price .ahp-lbl {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--muted);
+}
+.act4 .ahero-price .ahp-line {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 6px;
+}
+.act4 .ahero-price .ahp-line .price {
+  font-size: 26px;
+  line-height: 1.15;
+}
+.act4 .ahero-price .ahp-line small {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.act4 .bk-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.act4 .bk-head > span:first-child {
+  font-size: 14px;
+  font-weight: 700;
+}
+.act4 .bk-head .bk-price {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+}
+.act4 .bk-head .bk-price b {
+  font-size: 28px;
+  line-height: 1.15;
+}
+.act4 .bk-head .bk-price small {
+  font-size: 15px;
+  font-weight: 700;
+}
+.act4 .prow-price .price {
+  font-size: 18px;
+}
+.act4 .pp-row small {
+  font-size: 13px;
+  font-weight: 700;
+}
+.act4 .pp-row .price {
+  font-size: 15px;
+  color: var(--ink);
+}
+.act4 .pp-row.pp-best small {
+  color: var(--forest);
+}
+.act4 .pp-row.pp-best .price {
+  font-size: 18px;
+}
+.act4 .ppanel-qty small {
+  font-size: 14px;
+}
+.act4 .sum-total > span {
+  font-size: 17px;
+  font-weight: 800;
+}
+.act4 .sum-total b.price {
+  font-size: 23px;
+}
+.act4 .bk-paysar {
+  display: block;
+  font-size: 14px;
+  color: var(--muted);
+}
+.act4 .bk-paysar .price {
+  font-weight: 700;
+  color: var(--ink);
+}
+/* The SAR charge line only for a visitor browsing in another currency;
+   «prices and payment in SAR» only for a SAR visitor. */
+html:not([data-cur]) .act4 .bk-paysar,
+html[data-cur='SAR'] .act4 .bk-paysar,
+html[data-cur]:not([data-cur='SAR']) .act4 .bk-sarnote {
+  display: none;
+}
+.act4 .mbar .from b.price {
+  font-size: 22px;
+}
+.act4 .mbar-pkg {
+  font-size: 13px;
+}
+/* «One person $50» and «Two people $87» on lines of their own. */
+.act4 .ppanel-qty small,
+.act4 .bk .row.between > small.muted {
+  white-space: pre-line;
+}

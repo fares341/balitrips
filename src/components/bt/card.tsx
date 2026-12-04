@@ -188,7 +188,12 @@ export function PriceFrom({ label, amount, unit, minor, currency }: PriceFromPro
             amount
           )}
         </bdi>
-        {unit !== undefined && unit !== null && <em> / {unit}</em>}
+        {unit !== undefined && unit !== null && (
+          <em>
+            <span className="from-sep">/ </span>
+            {unit}
+          </em>
+        )}
       </b>
     </div>
   )

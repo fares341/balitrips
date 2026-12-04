@@ -4428,3 +4428,23 @@ html {
   display: grid;
   gap: 18px;
 }
+
+/* Card prices (owner, Dec 2026): «From» above, the amount, then its unit in
+   small type; one face for the figure and its currency on Arabic pages. */
+.from small {
+  font-size: 13px;
+  font-weight: 700;
+}
+.from b {
+  font-size: 20px;
+}
+.from b em {
+  margin-inline-start: 4px;
+}
+html[lang='ar'] .from b,
+html[lang='ar'] .from .price {
+  font-family: var(--f-ar);
+}
+html[lang='ar'] .from .from-sep {
+  display: none;
+}

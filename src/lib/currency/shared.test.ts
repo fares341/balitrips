@@ -3,7 +3,13 @@ import { describe, expect, it } from 'vitest'
 import { formatMoneyText } from './money-format'
 
 import { DEFAULT_FX } from './fx'
-import { convertMinor, currencyForCountry, formatInCurrency } from './shared'
+import {
+  catalogPartsTotal,
+  convertMinor,
+  currencyForCountry,
+  formatCatalog,
+  formatInCurrency,
+} from './shared'
 
 describe('display currency', () => {
   it('maps countries to currencies', () => {
@@ -31,7 +37,7 @@ describe('display currency', () => {
     expect(convertMinor(100, 'SAR', 'XYZ', {})).toBeNull()
   })
 
-  it('marks non-SAR prices as approximate and keeps SAR exact', () => {
+  it('keeps SAR exact and shows other currencies as whole catalog figures, no «≈»', () => {
     expect(formatInCurrency(22_100, 'SAR', 'SAR', 'ar')).toBe(
       new Intl.NumberFormat('ar-SA-u-nu-latn', {
         style: 'currency',
@@ -40,25 +46,58 @@ describe('display currency', () => {
         maximumFractionDigits: 0,
       }).format(221),
     )
-    expect(formatInCurrency(22_100, 'SAR', 'EGP', 'en', DEFAULT_FX.rates)).toMatch(/^≈ /)
+    expect(formatInCurrency(18_750, 'SAR', 'SAR', 'en')).toMatch(/187\.50/)
+    expect(formatInCurrency(22_100, 'SAR', 'EGP', 'en', DEFAULT_FX.rates)).not.toContain('≈')
   })
 
-  it('Arabic: a Latin-symbol amount is one left-to-right run with ≈ in front', () => {
+  it('catalog figures are whole and rounded up, never down', () => {
+    expect(formatMoneyText(26.67, 'USD', 'en', true)).toBe('$27')
+    expect(formatMoneyText(86.01, 'USD', 'en', true)).toBe('$87')
+    expect(formatMoneyText(50.0000000001, 'USD', 'en', true)).toBe('$50')
+    expect(formatMoneyText(187.5, 'SAR', 'en', true)).toMatch(/^SAR\s188$/)
+    expect(formatMoneyText(435_001, 'IDR', 'id', true)).toMatch(/^Rp\s436\.000$/)
+    expect(
+      formatCatalog(18_750, 'SAR', 'SAR', 'ar')
+        .replace(/[\u200f\u00a0]/g, ' ')
+        .trim(),
+    ).toBe('188 ر.س')
+    expect(formatCatalog(18_750, 'SAR', 'USD', 'en', { USD: 1 / 3.75 })).toBe('$50')
+  })
+
+  it('a total of parts rounds each unit up first (3 × $27 = $81)', () => {
+    const rates = { USD: 1 / 3.75 }
+    expect(catalogPartsTotal([[10_000, 3]], 'SAR', 'USD', rates)).toBe(81)
+    expect(
+      catalogPartsTotal(
+        [
+          [32_500, 1],
+          [18_750, 1],
+        ],
+        'SAR',
+        'USD',
+        rates,
+      ),
+    ).toBe(137)
+    expect(catalogPartsTotal([[18_800, 1]], 'SAR', 'SAR', rates)).toBe(188)
+  })
+
+  it('Arabic: a Latin-symbol amount is one left-to-right run', () => {
     const LRI = '\u2066'
     const PDI = '\u2069'
-    expect(formatMoneyText(26.67, 'USD', 'ar', true)).toBe(`${LRI}≈ $26.67${PDI}`)
-    expect(formatMoneyText(24.53, 'EUR', 'ar', true)).toBe(`${LRI}≈ €24.53${PDI}`)
+    expect(formatMoneyText(26.67, 'USD', 'ar', true)).toBe(`${LRI}$27${PDI}`)
+    expect(formatMoneyText(24.53, 'EUR', 'ar', true)).toBe(`${LRI}€25${PDI}`)
     expect(formatMoneyText(435_400, 'IDR', 'ar', true).replace(/\u00a0/g, ' ')).toBe(
-      `${LRI}≈ Rp 435,000${PDI}`,
+      `${LRI}Rp 436,000${PDI}`,
     )
     expect(formatMoneyText(49, 'USD', 'ar')).toBe(`${LRI}$49${PDI}`)
   })
 
-  it('Arabic: an Arabic-symbol amount keeps the Arabic form, ≈ first in reading order', () => {
+  it('Arabic: an Arabic-symbol amount keeps the Arabic form, without the closing dot in catalog', () => {
     const aed = formatMoneyText(98, 'AED', 'ar', true)
-    expect(aed.startsWith('≈ \u200f')).toBe(true)
-    expect(aed.replace(/\u00a0/g, ' ')).toContain('98 د.إ.')
-    expect(formatMoneyText(1293, 'EGP', 'ar', true)).toContain('ج.م.')
+    expect(aed.startsWith('\u200f')).toBe(true)
+    expect(aed.replace(/\u00a0/g, ' ')).toContain('98 د.إ')
+    expect(aed.replace(/\u00a0/g, ' ')).not.toContain('د.إ.')
+    expect(formatMoneyText(1293, 'EGP', 'ar', true)).toContain('ج.م')
     // SAR is byte-identical to Intl's own output (server-rendered everywhere).
     expect(formatMoneyText(150, 'SAR', 'ar')).toBe(
       new Intl.NumberFormat('ar-SA-u-nu-latn', {
@@ -71,10 +110,10 @@ describe('display currency', () => {
   })
 
   it('English and Indonesian need no isolates; other dollars are not shown as «$»', () => {
-    expect(formatMoneyText(26.67, 'USD', 'en', true)).toBe('≈ $26.67')
+    expect(formatMoneyText(26.67, 'USD', 'en')).toBe('$26.67')
     expect(formatMoneyText(150, 'SAR', 'en')).toMatch(/^SAR\s150$/)
     expect(formatMoneyText(40, 'AUD', 'en')).toBe('A$40')
     expect(formatMoneyText(40, 'AUD', 'ar')).toBe('\u2066A$40\u2069')
-    expect(formatMoneyText(435_400, 'IDR', 'id', true)).toMatch(/^≈ Rp\s435\.000$/)
+    expect(formatMoneyText(435_400, 'IDR', 'id')).toMatch(/^Rp\s435\.000$/)
   })
 })

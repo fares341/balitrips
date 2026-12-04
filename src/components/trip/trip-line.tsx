@@ -24,7 +24,7 @@ import { pick } from '@/lib/content/localize'
 import { Money } from '@/components/currency/currency-context'
 import type { CartItemKind } from '@/lib/pricing/quote'
 
-import { PriceBreakdown } from './price-breakdown'
+import { partsOf, PriceBreakdown } from './price-breakdown'
 
 /** Glyph per group, matching the handoff's `bt-cart-grouphead` icon map. */
 export const TRIP_KIND_ICON: Record<CartItemKind, IconName> = {
@@ -228,7 +228,19 @@ export async function TripLine({ line, locale, controls, size = 72 }: TripLinePr
           whiteSpace: 'nowrap',
         }}
       >
-        {priced ? <Money minor={lineTotal} currency={currency} /> : NO_PRICE}
+        {priced ? (
+          <Money
+            minor={lineTotal}
+            currency={currency}
+            parts={
+              line.breakdown && line.breakdown.reduce((s, p) => s + p.totalMinor, 0) === lineTotal
+                ? partsOf(line.breakdown)
+                : undefined
+            }
+          />
+        ) : (
+          NO_PRICE
+        )}
       </div>
     </article>
   )

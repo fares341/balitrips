@@ -3,12 +3,12 @@ import { type Browser } from '@playwright/test'
 import { expect, test } from './support/fixtures'
 
 /**
- * One base currency (SAR) and the visitor's «≈» display currency.
+ * One base currency (SAR) and the visitor's display currency (whole, rounded up, no «≈»).
  *
  *  - the proxy decides the currency on the server (CDN geo header, else IP,
  *    else Accept-Language) and the runtime in <head> applies it before first
  *    paint, so the price is already right in the first frame;
- *  - a Saudi visitor sees exact SAR, an Egyptian visitor «≈ … ج.م»;
+ *  - a Saudi visitor sees SAR, an Egyptian visitor «… ج.م»;
  *  - the switcher cookie wins; JSON-LD stays SAR;
  *  - the itinerary box offers two options with «وفّر», once.
  */
@@ -33,7 +33,7 @@ async function firstActivityHref(browser: Browser): Promise<string> {
   return href!
 }
 
-test('an Egyptian visitor sees ≈ EGP from the first frame; a Saudi visitor sees SAR', async ({
+test('an Egyptian visitor sees EGP from the first frame; a Saudi visitor sees SAR', async ({
   browser,
 }) => {
   const href = await firstActivityHref(browser)
@@ -42,7 +42,7 @@ test('an Egyptian visitor sees ≈ EGP from the first frame; a Saudi visitor see
   await eg.page.goto(href)
   await expect(eg.page.locator('html')).toHaveAttribute('data-cur', 'EGP')
   const egPrice = eg.page.locator('[data-money]').first()
-  await expect(egPrice).toContainText('≈')
+  await expect(egPrice).not.toContainText('≈')
   await expect(egPrice).toContainText('ج.م')
   // SEO stays in SAR whatever the visitor sees.
   const ld = await eg.page.locator('script[type="application/ld+json"]').allTextContents()
@@ -63,7 +63,7 @@ test('the switcher choice (cookie) wins over the country', async ({ browser }) =
   const { context, page } = await pageAs(browser, 'EG', { bt_cur_choice: 'USD' })
   await page.goto(href)
   await expect(page.locator('html')).toHaveAttribute('data-cur', 'USD')
-  await expect(page.locator('[data-money]').first()).toContainText('≈')
+  await expect(page.locator('[data-money]').first()).toContainText('$')
   await context.close()
 })
 

@@ -11,8 +11,13 @@
  * same nodes (`suppressHydrationWarning` on the <bdi>), and later client
  * updates are converted the same way.
  *
- *  - `data-money-mode="approx"`: only «≈ X» when the currency is not SAR,
- *    empty otherwise (the line next to the SAR charge at checkout).
+ *  - every converted price is a catalog figure: whole, rounded up, no «≈»
+ *    (owner, Dec 2026 — see `formatMoneyText`), SAR included.
+ *  - `data-money-parts="<unit minor>*<qty>,…"`: a total of priced parts;
+ *    each unit is rounded up first, then multiplied, so it always equals
+ *    the rows above it (3 × $27 = $81).
+ *  - `data-money-mode="approx"`: the visitor's amount when the currency is
+ *    not SAR, empty otherwise (the line next to the SAR charge at checkout).
  *  - no `data-money`: the text is never touched (SAR at checkout, invoices).
  */
 
@@ -30,7 +35,7 @@ export interface MoneyRuntimeConfig {
 /* eslint-disable no-var */
 function runtime(
   cfg: MoneyRuntimeConfig & { base: string; cookie: string; geoCookie: string },
-  fmt: (amount: number, currency: string, locale: string, approx?: boolean) => string,
+  fmt: (amount: number, currency: string, locale: string, catalog?: boolean) => string,
 ) {
   var doc = document
   var root = doc.documentElement
@@ -65,8 +70,20 @@ function runtime(
     var toRate = cur === cfg.base ? 1 : cfg.rates[cur]
     if (!fromRate || !toRate) return null
     var sarMajor = minor / Math.pow(10, exp(from)) / fromRate
-    if (cur === cfg.base) return mode === 'approx' ? '' : fmt(sarMajor, cfg.base, lang)
-    // «≈» goes inside the amount's own direction run (see formatMoneyText).
+    if (cur === cfg.base && mode === 'approx') return ''
+    var parts = el.getAttribute('data-money-parts')
+    if (parts) {
+      var sum = 0
+      var list = parts.split(',')
+      for (var i = 0; i < list.length; i++) {
+        var pair = list[i]!.split('*')
+        var unit = (Number(pair[0]) / Math.pow(10, exp(from)) / fromRate) * toRate
+        var qty = Number(pair[1])
+        if (!isFinite(unit) || !isFinite(qty)) return null
+        sum += Math.ceil(unit - 1e-9) * qty
+      }
+      return fmt(sum, cur, lang, true)
+    }
     return fmt(sarMajor * toRate, cur, lang, true)
   }
   function apply(el: HTMLElement) {
@@ -107,7 +124,7 @@ function runtime(
     subtree: true,
     characterData: true,
     attributes: true,
-    attributeFilter: ['data-money', 'data-from'],
+    attributeFilter: ['data-money', 'data-from', 'data-money-parts'],
   })
   ;(window as unknown as { __btMoney: unknown }).__btMoney = {
     get: function () {

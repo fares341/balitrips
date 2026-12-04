@@ -11,6 +11,7 @@ import {
   isValidParty,
   payingPartySize,
   priceBooking,
+  wholeUp,
   resolveAddons,
   tierPricing,
   vehicleFor,
@@ -308,9 +309,17 @@ describe('per_couple packages ("للزوجين")', () => {
       expect(packageCostMinor(west, 1)).toBe(18750)
       const price = priceBooking({ pkg: west, addons: [], picks: [], people: 1 })
       expect(price.lines).toEqual([
-        { kind: 'single', refId: 'west', unitMinor: 18750, quantity: 1, totalMinor: 18750 },
+        // 187.50 is charged as a whole 188 (owner, Dec 2026: never round down).
+        {
+          kind: 'single',
+          refId: 'west',
+          unitMinor: 18800,
+          quantity: 1,
+          totalMinor: 18800,
+          listUnitMinor: 18750,
+        },
       ])
-      expect(price.totalMinor).toBe(18750)
+      expect(price.totalMinor).toBe(18800)
     })
 
     it('charges two people the couple price', () => {
@@ -325,9 +334,16 @@ describe('per_couple packages ("للزوجين")', () => {
       const price = priceBooking({ pkg: west, addons: [], picks: [], people: 5 })
       expect(price.lines).toEqual([
         { kind: 'package', refId: 'west', unitMinor: 32500, quantity: 2, totalMinor: 65000 },
-        { kind: 'single', refId: 'west', unitMinor: 18750, quantity: 1, totalMinor: 18750 },
+        {
+          kind: 'single',
+          refId: 'west',
+          unitMinor: 18800,
+          quantity: 1,
+          totalMinor: 18800,
+          listUnitMinor: 18750,
+        },
       ])
-      expect(price.totalMinor).toBe(65000 + 18750)
+      expect(price.totalMinor).toBe(65000 + 18800)
     })
 
     it('ignores a single price that is not a positive integer', () => {
@@ -352,8 +368,28 @@ describe('per_couple packages ("للزوجين")', () => {
         people: 1,
       })
       expect(price.addonsMinor).toBe(1500)
-      expect(price.totalMinor).toBe(18750 + 1500)
+      expect(price.totalMinor).toBe(18800 + 1500)
     })
+  })
+})
+
+describe('whole-riyal unit prices (owner, Dec 2026)', () => {
+  it('rounds a unit up, never down, before multiplying', () => {
+    expect(wholeUp(18_750)).toBe(18_800)
+    expect(wholeUp(18_701)).toBe(18_800)
+    expect(wholeUp(18_800)).toBe(18_800)
+    expect(wholeUp(0)).toBe(0)
+    const pkg: PackageRule = { ...basic, id: 'pp', currency: 'SAR', priceMinor: 9_950 }
+    const price = priceBooking({ pkg, addons: [], picks: [], people: 3 })
+    expect(price.lines[0]).toMatchObject({
+      unitMinor: 10_000,
+      quantity: 3,
+      totalMinor: 30_000,
+      listUnitMinor: 9_950,
+    })
+    expect(price.totalMinor).toBe(30_000)
+    expect(price.packageMinor).toBe(30_000)
+    expect(price.unitPriceMinor).toBe(10_000)
   })
 })
 

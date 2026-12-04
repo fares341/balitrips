@@ -43,10 +43,17 @@
  *     whose add-ons break a rule instead of storing it;
  *   - the activity page's live summary, for display only.
  *
+ * Whole units (owner, Dec 2026: «no decimals, and never round a price
+ * down»): every unit price — package, child, single, add-on, driver day — is
+ * rounded UP to a whole riyal (`wholeUp`) before it is multiplied, so what
+ * is charged is exactly the whole figure the page shows (187.50 → 188).
+ *
  * No I/O, no Date.now(), no floats: amounts are integer minor units.
  */
 
 import { daysBetweenInclusive, vehicleForPassengers, type VehicleClass } from '@/lib/booking-rules'
+
+import { minorUnitExponent } from '@/lib/money'
 
 import { priceOn, type SeasonalPrice } from './seasonal'
 
@@ -190,9 +197,15 @@ export interface PriceLine {
   refId: string | null
   /** Included activity with its own slot: the time picked. */
   time?: string | null
+  /** What is charged per unit: the list price rounded up to a whole unit. */
   unitMinor: number
   quantity: number
   totalMinor: number
+  /**
+   * The list price, when rounding changed it (187.50 → `unitMinor` 188):
+   * other currencies are shown from it ($50, not the $51 of 188 ر.س).
+   */
+  listUnitMinor?: number
   /** An add-on that comes with the package: listed at zero. */
   included?: boolean
   vehicleClass?: VehicleClass
@@ -578,6 +591,12 @@ export function payingPartySize(
   return people - infants
 }
 
+/** A unit price rounded up to a whole major unit (18_750 → 18_800 halalas). */
+export function wholeUp(minor: number, currency = 'SAR'): number {
+  const step = 10 ** minorUnitExponent(currency)
+  return Math.ceil(minor / step) * step
+}
+
 export function priceBooking(input: BookingPriceInput): BookingPrice {
   const { pkg, people } = input
   assertPeople(people)
@@ -718,9 +737,28 @@ export function priceBooking(input: BookingPriceInput): BookingPrice {
     }
   }
 
+  // Whole riyals (owner, Dec 2026): each unit rounded up, then multiplied;
+  // the list price stays on the line for display in other currencies.
+  const up = (minor: number) => wholeUp(minor, pkg.currency)
+  const whole = lines.map((line): PriceLine => {
+    const unitMinor = up(line.unitMinor)
+    if (unitMinor === line.unitMinor) return line
+    return {
+      ...line,
+      unitMinor,
+      totalMinor: unitMinor * line.quantity,
+      listUnitMinor: line.unitMinor,
+    }
+  })
+  const sumOf = (kinds: readonly PriceLine['kind'][]) =>
+    whole.filter((l) => kinds.includes(l.kind)).reduce((s, l) => s + l.totalMinor, 0)
+  packageMinor = sumOf(['package', 'child', 'single'])
+  addonsMinor = sumOf(['addon'])
+  driverMinor = sumOf(['driver'])
+
   return {
-    lines,
-    unitPriceMinor: effective.priceMinor,
+    lines: whole,
+    unitPriceMinor: up(effective.priceMinor),
     seasonLabel: effective.season?.label ?? null,
     packageMinor,
     addonsMinor,

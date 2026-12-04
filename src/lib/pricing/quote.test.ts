@@ -852,9 +852,9 @@ describe('phase 2: places, closed dates, children, seasons', () => {
     })
     const line = (guests: number) =>
       item({ kind: 'activity_tier', refId: 'batur-pair', guests, quantity: guests })
-    expect(buildQuote([line(1)], snapshot, NOW).totalMinor).toBe(18750)
+    expect(buildQuote([line(1)], snapshot, NOW).totalMinor).toBe(18800)
     expect(buildQuote([line(2)], snapshot, NOW).totalMinor).toBe(32500)
-    expect(buildQuote([line(3)], snapshot, NOW).totalMinor).toBe(32500 + 18750)
+    expect(buildQuote([line(3)], snapshot, NOW).totalMinor).toBe(32500 + 18800)
   })
 
   it('uses the season price on the travel date', () => {

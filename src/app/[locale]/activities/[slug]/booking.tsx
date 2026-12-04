@@ -1,7 +1,7 @@
 'use client'
 
 import { Money, useDisplayCurrency } from '@/components/currency/currency-context'
-import { formatInCurrency } from '@/lib/currency/shared'
+import { formatCatalog } from '@/lib/currency/shared'
 
 /**
  * Activity booking — v3 screen 06 (prototype activity.html, booking.js,
@@ -60,6 +60,7 @@ import {
   type AddonRule,
   type PackagePricing,
   type PackageRule,
+  type PriceLine,
 } from '@/lib/booking/price'
 import type { SeasonalPrice } from '@/lib/booking/seasonal'
 import {
@@ -265,7 +266,8 @@ type Ctx = {
   closeModal: () => void
   /** Editing a My Trip line (`?edit=<itemId>`): saving replaces it. */
   editing: boolean
-  money: (minor: number) => React.ReactNode
+  /** A catalogue price; `parts` (unit × qty) for a total that must equal its rows. */
+  money: (minor: number, parts?: readonly (readonly [number, number])[]) => React.ReactNode
   moneyText: (minor: number) => string
 }
 
@@ -538,7 +540,8 @@ export function BookingProvider({ data, children }: { data: BookingData; childre
     date: null,
     endDate: null,
     time: data.timeSlots.length === 1 ? (data.timeSlots[0] ?? null) : null,
-    people: clampPeople(2, firstPkg, data),
+    // One person by default (owner, Dec 2026); a couples package clamps it up.
+    people: clampPeople(1, firstPkg, data),
     children: 0,
     infants: 0,
     addons: {},
@@ -648,12 +651,15 @@ export function BookingProvider({ data, children }: { data: BookingData; childre
   const promise = promiseFor(facts, state.pkg, state.date, state.time)
 
   // Primary prices: SAR in the HTML, shown in the visitor's display currency
-  // («≈») before first paint by the money runtime. `moneyText` is for the few
-  // places that need a plain string (an <option>, a sentence).
+  // before first paint by the money runtime — whole and rounded up, never
+  // «≈» (owner, Dec 2026). `moneyText` is for the few places that need a
+  // plain string (an <option>, a sentence).
   const display = useDisplayCurrency()
-  const money = (minor: number) => <Money minor={minor} currency={data.currency} />
+  const money = (minor: number, parts?: readonly (readonly [number, number])[]) => (
+    <Money minor={minor} currency={data.currency} parts={parts} />
+  )
   const moneyText = (minor: number) =>
-    formatInCurrency(minor, data.currency, display.currency, locale, display.rates)
+    formatCatalog(minor, data.currency, display.currency, locale, display.rates)
 
   /** Every change goes through here: prune add-ons, clamp people, bump the total. */
   function update(patch: Partial<State>, clear?: BookingField) {
@@ -949,16 +955,17 @@ export function HeroPrice() {
   const minor = single ?? from?.priceMinor ?? data.basePriceMinor
   return (
     <a className="ahero-price" href="#book">
-      <small>{t('act_from')}</small>{' '}
+      {/* «From» is a small label above the amount (owner, Dec 2026). */}
+      <small className="ahp-lbl">{t('act_from')}</small>
       {minor > 0 ? (
-        <>
+        <span className="ahp-line">
           <b className="price" dir="ltr">
             {money(minor)}
           </b>{' '}
           <small>
             {single !== null ? t('act_per_person') : from ? perLabel(t, from) : t('act_per_person')}
           </small>
-        </>
+        </span>
       ) : (
         <b className="price price-ask">{t('act_price_on_request')}</b>
       )}
@@ -1864,6 +1871,29 @@ function addonTitle(name: string): { title: string; note: string | null } {
   return { title: match[1].trim(), note: match[2].trim() }
 }
 
+/**
+ * A total as its priced rows (list unit × qty): each unit is rounded up in
+ * the visitor's currency before it is multiplied, so the total equals the
+ * rows ($50, as the package says — not the $51 of the 188 ر.س charged).
+ * None when the rows do not add up to the total (the plain total then).
+ */
+function totalParts(price: {
+  totalMinor: number
+  lines: readonly PriceLine[]
+}): [number, number][] | undefined {
+  const rows = price.lines.filter((l) => l.totalMinor > 0)
+  const sum = rows.reduce((s, l) => s + l.totalMinor, 0)
+  if (sum !== price.totalMinor || rows.some((l) => l.unitMinor * l.quantity !== l.totalMinor)) {
+    return undefined
+  }
+  return rows.map((l) => [lineUnit(l), l.quantity])
+}
+
+/** The unit a line is shown from: its list price, before whole-riyal rounding. */
+function lineUnit(line: PriceLine): number {
+  return line.listUnitMinor ?? line.unitMinor
+}
+
 /** A line the package already contains: listed, never priced. */
 function isFreeInclusion(line: { included?: boolean; totalMinor: number }): boolean {
   return line.included === true && line.totalMinor === 0
@@ -1985,7 +2015,7 @@ export function BookingBox() {
     const addon = line.refId ? addonById.get(line.refId) : undefined
     const name = addon?.name ?? ''
     if (line.included) return `${name} · ${t('act_included')}`
-    return line.quantity > 1 ? `${name} (${line.quantity} × ${moneyText(line.unitMinor)})` : name
+    return line.quantity > 1 ? `${name} (${line.quantity} × ${moneyText(lineUnit(line))})` : name
   }
 
   const selected = new Set(Object.keys(state.addons))
@@ -2367,7 +2397,7 @@ export function BookingBox() {
               <div className="sum-row" key={`${line.kind}-${line.refId ?? ''}`}>
                 <span>{lineLabel(line)}</span>
                 <span className="price" dir="ltr">
-                  {money(line.totalMinor)}
+                  {money(line.totalMinor, [[lineUnit(line), line.quantity]])}
                 </span>
               </div>
             ))}
@@ -2394,9 +2424,17 @@ export function BookingBox() {
           <div className="sum-total">
             <span>{t('act_sum_total')}</span>
             <b key={b.bump} className={b.bump > 0 ? 'price bump' : 'price'} dir="ltr">
-              {money(price.totalMinor)}
+              {money(price.totalMinor, totalParts(price))}
             </b>
           </div>
+          {/* What the card is charged, for a visitor browsing in another
+              currency (hidden for SAR visitors: html[data-cur=SAR]). */}
+          {data.currency === 'SAR' ? (
+            <small className="bk-paysar">
+              {t('act_sum_pay_sar')}{' '}
+              <bdi className="price">{formatCatalog(price.totalMinor, 'SAR', 'SAR', locale)}</bdi>
+            </small>
+          ) : null}
           {price.seasonLabel ? (
             <small className="muted">{t('act_season_price', { label: price.seasonLabel })}</small>
           ) : null}
@@ -2409,10 +2447,12 @@ export function BookingBox() {
             </small>
           ) : null}
           <small className="muted">
-            {data.currency === 'SAR'
-              ? t('act_sum_charged_sar')
-              : t('act_sum_currency', { currency: data.currency })}{' '}
-            · {t('act_sum_note')}
+            {data.currency === 'SAR' ? (
+              <span className="bk-sarnote">{t('act_sum_charged_sar')} · </span>
+            ) : (
+              <>{t('act_sum_currency', { currency: data.currency })} · </>
+            )}
+            {t('act_sum_note')}
           </small>
         </div>
 
@@ -2555,7 +2595,7 @@ export function MobileBookBar() {
           {t('act_people_n', { n: state.people })}
         </small>
         <b key={price.totalMinor} className="price mbar-total" dir="ltr">
-          {money(price.totalMinor)}
+          {money(price.totalMinor, totalParts(price))}
         </b>
       </div>
       <a

@@ -2,14 +2,15 @@ import { describe, expect, it } from 'vitest'
 
 import { DEFAULT_FX } from './fx'
 import { moneyRuntimeScript } from './money-runtime'
-import { formatInCurrency } from './shared'
+import { formatCatalog, formatInCurrency } from './shared'
 
 /** Just enough DOM for the runtime: price nodes, cookies, an observer stub. */
 function run(cookie: string, lang = 'ar', supported: string[] = DEFAULT_FX.presentment) {
   const text = (value: string) => ({ nodeType: 3, nodeValue: value, nextSibling: null })
-  const price = (minor: number, mode?: string) => {
+  const price = (minor: number, mode?: string, parts?: string) => {
     const attrs: Record<string, string> = { 'data-money': String(minor), 'data-from': 'SAR' }
     if (mode) attrs['data-money-mode'] = mode
+    if (parts) attrs['data-money-parts'] = parts
     const node = {
       nodeType: 1,
       firstChild: text(formatInCurrency(minor, 'SAR', 'SAR', lang)) as { nodeValue: string } | null,
@@ -25,7 +26,12 @@ function run(cookie: string, lang = 'ar', supported: string[] = DEFAULT_FX.prese
     }
     return node
   }
-  const nodes = [price(22_100), price(7_500), price(22_100, 'approx')]
+  const nodes = [
+    price(22_100),
+    price(7_500),
+    price(22_100, 'approx'),
+    price(30_000, undefined, '10000*3'),
+  ]
   const rootAttrs: Record<string, string> = {}
   const root = {
     nodeType: 1,
@@ -54,20 +60,20 @@ function run(cookie: string, lang = 'ar', supported: string[] = DEFAULT_FX.prese
 }
 
 describe('money runtime (before first paint)', () => {
-  it('a visitor from Egypt sees ≈ EGP, formatted exactly like the server', () => {
+  it('a visitor from Egypt sees EGP, formatted exactly like the server', () => {
     const { api, nodes, rootAttrs } = run('bt_cur_geo=EGP')
     expect(api.get()).toBe('EGP')
     expect(rootAttrs['data-cur']).toBe('EGP')
     expect(nodes[0]!.textContent).toBe(
       formatInCurrency(22_100, 'SAR', 'EGP', 'ar', DEFAULT_FX.rates),
     )
-    expect(nodes[0]!.textContent.startsWith('≈ ')).toBe(true)
+    expect(nodes[0]!.textContent).not.toContain('≈')
     expect(nodes[2]!.textContent).toBe(nodes[0]!.textContent)
   })
 
   it('a Saudi visitor keeps the SAR text, and the approx line stays empty', () => {
     const { nodes } = run('bt_cur_geo=SAR')
-    expect(nodes[0]!.textContent).toBe(formatInCurrency(22_100, 'SAR', 'SAR', 'ar'))
+    expect(nodes[0]!.textContent).toBe(formatCatalog(22_100, 'SAR', 'SAR', 'ar'))
     expect(nodes[2]!.textContent).toBe('')
   })
 
@@ -93,7 +99,16 @@ describe('money runtime (before first paint)', () => {
     // Settings rows saved before #56 hold ['SAR','USD','IDR','AED','EUR'].
     const { api, nodes } = run('bt_cur_geo=EGP', 'ar', ['SAR', 'USD', 'IDR', 'AED', 'EUR'])
     expect(api.get()).toBe('EGP')
-    expect(nodes[0]!.textContent).toContain('≈')
+    expect(nodes[0]!.textContent).toBe(
+      formatInCurrency(22_100, 'SAR', 'EGP', 'ar', DEFAULT_FX.rates),
+    )
+  })
+
+  it('a total of parts rounds each unit up before multiplying (3 × $27 = $81)', () => {
+    const { api, nodes } = run('bt_cur_choice=USD', 'en')
+    api.set('USD')
+    expect(nodes[3]!.textContent).toBe('$81')
+    expect(nodes[1]!.textContent).toBe('$20')
   })
 
   it('a switcher pick still has to be in the switcher list', () => {
