@@ -122,15 +122,7 @@ export default async function ActivitiesPage({ params, searchParams }: PageProps
     <main className="act-hub">
       <section className="banner">
         {/* eslint-disable-next-line @next/next/no-img-element -- decorative banner, CSS-cropped */}
-        <img
-          className="bg"
-          src="/brand/activities-hero.webp"
-          srcSet="/brand/activities-hero-960.webp 960w, /brand/activities-hero.webp 1920w"
-          sizes="100vw"
-          alt=""
-          fetchPriority="high"
-          style={{ objectPosition: '50% 45%' }}
-        />
+        <img className="bg" src="/brand/jeep.webp" alt="" style={{ objectPosition: '50% 60%' }} />
         <div className="wrap">
           <Breadcrumbs
             light
