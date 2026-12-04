@@ -1305,27 +1305,17 @@ body:has(> .tabbar) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 52px;
-  height: calc(var(--pm-h, 18px) + 14px);
-  padding: 0 10px;
+  height: 32px;
+  padding: 0 6px;
   border-radius: 7px;
   background: #fff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
-.paymark svg {
+.paymark img {
   display: block;
-  max-width: 64px;
-}
-/* Square marks (American Express) read better a little larger. */
-.paymark-sq svg {
-  height: calc(var(--pm-h, 18px) + 8px);
   width: auto;
-}
-.paymark-name {
-  height: 32px;
-  font: 800 15px/1 var(--f-en);
-  letter-spacing: -0.02em;
-  color: #000;
+  max-width: 72px;
+  object-fit: contain;
 }
 .soc {
   display: flex;

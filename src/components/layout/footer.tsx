@@ -37,14 +37,28 @@ import {
 } from './routes'
 
 /** Studio → «محتوى الموقع» → الفوتر sets these; the env values are the fallback. */
-const SOCIAL_LINKS: { id: string; label: string; icon: IconName; env: string | undefined }[] = [
+const SOCIAL_LINKS: {
+  id: string
+  label: string
+  icon: IconName
+  env: string | undefined
+  /** Bali Trips' own account (owner, 4 Dec 2026), when neither is set. */
+  own?: string
+}[] = [
   {
     id: 'instagram',
     label: 'Instagram',
     icon: 'instagram',
     env: process.env.NEXT_PUBLIC_SOCIAL_INSTAGRAM,
+    own: 'https://www.instagram.com/balitrips.sa',
   },
-  { id: 'tiktok', label: 'TikTok', icon: 'tiktok', env: process.env.NEXT_PUBLIC_SOCIAL_TIKTOK },
+  {
+    id: 'tiktok',
+    label: 'TikTok',
+    icon: 'tiktok',
+    env: process.env.NEXT_PUBLIC_SOCIAL_TIKTOK,
+    own: 'https://www.tiktok.com/@balitrips.sa',
+  },
   { id: 'youtube', label: 'YouTube', icon: 'youtube', env: process.env.NEXT_PUBLIC_SOCIAL_YOUTUBE },
   { id: 'facebook', label: 'Facebook', icon: 'globe', env: undefined },
   { id: 'x', label: 'X', icon: 'globe', env: undefined },
@@ -72,7 +86,9 @@ export async function Footer({ hidden = [] }: { hidden?: readonly string[] } = {
   const CONTACT_EMAIL = contact.email
   const content = await readPageContent()
   const social = SOCIAL_LINKS.flatMap((link) => {
-    const href = safeHref(content.social[link.id as keyof typeof content.social] ?? '') ?? link.env
+    const href =
+      (safeHref(content.social[link.id as keyof typeof content.social] ?? '') ?? link.env) ||
+      link.own
     return href ? [{ label: link.label, icon: link.icon, href }] : []
   })
   const shown = (section: string) => sectionShown(content, 'footer', section)
