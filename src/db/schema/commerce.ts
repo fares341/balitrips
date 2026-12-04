@@ -23,6 +23,11 @@ import { activitySupplierOffers, supplierSettlements, suppliers } from './suppli
 export interface BookingOptions {
   addons?: { id: string; qty: number }[]
   /**
+   * A car with a driver from the activity page (Dec 2026): the car picked
+   * and, for an hourly car, the hours. Priced by the server, never the client.
+   */
+  transport?: { vehicleId: string; hours?: number | null } | null
+  /**
    * Phase 2: how many of `guests` are children / infants (ages from the
    * activity). Absent = every guest is an adult, as before.
    */
@@ -79,7 +84,7 @@ export interface OrderItemPriceLine {
    * `child`: the children of a per-person package at the child price.
    * `single`: the odd person of a couples package at its single price.
    */
-  kind: 'package' | 'child' | 'single' | 'addon' | 'included'
+  kind: 'package' | 'child' | 'single' | 'addon' | 'included' | 'transport'
   /** Included activity with its own slot: the time picked. */
   time?: string | null
   refId: string | null

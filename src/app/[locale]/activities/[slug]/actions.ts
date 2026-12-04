@@ -54,8 +54,21 @@ const FIELD_OF: Partial<Record<ActivityBookingIssue, BookingField>> = {
   sold_out: 'date',
   invalid_quantity: 'people',
   invalid_addon: 'addons',
+  transport_unavailable: 'driver',
   driver_full: 'driver',
   currency_mismatch: 'driver',
+}
+
+/** A car with a driver (Dec 2026): the car and, for an hourly car, the hours. */
+function parseTransport(value: unknown): { vehicleId: string; hours: number | null } | null {
+  if (typeof value !== 'object' || value === null) return null
+  const v = value as Record<string, unknown>
+  if (typeof v.vehicleId !== 'string' || !UUID.test(v.vehicleId)) return null
+  const hours =
+    typeof v.hours === 'number' && Number.isInteger(v.hours) && v.hours > 0 && v.hours <= 24
+      ? v.hours
+      : null
+  return { vehicleId: v.vehicleId, hours }
 }
 
 function parse(input: unknown): BookActivityRequest | null {
@@ -110,6 +123,7 @@ function parse(input: unknown): BookActivityRequest | null {
     included,
     // No driver while the service is switched off (lib/features.ts).
     driver: FEATURES.driver && v.driver === true,
+    transport: parseTransport(v.transport),
     replaceItemId:
       typeof v.replaceItemId === 'string' && UUID.test(v.replaceItemId) ? v.replaceItemId : null,
   }

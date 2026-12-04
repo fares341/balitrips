@@ -19,6 +19,7 @@ import {
 import type { SeasonalPrice } from '@/lib/booking/seasonal'
 import { checkAvailability, type AvailabilityRules } from '@/lib/availability/rules'
 import { planTotalMinor } from './plan-devices'
+import { transportLine, type TransportCar } from '@/lib/transport/price'
 
 /**
  * Server-authoritative pricing.
@@ -88,6 +89,8 @@ export interface QuoteRequestItem {
     itineraryBundle?: string
     /** Plan: devices chosen. Clamped to the plan's range and priced here. */
     devices?: number
+    /** Activity: a car with a driver (Dec 2026). Priced here from the catalogue. */
+    transport?: { vehicleId: string; hours?: number | null } | null
   } | null
 }
 
@@ -109,6 +112,8 @@ export interface CatalogSnapshot {
       multiDay?: boolean
       /** Smallest party (`activities.min_guests`). Absent = 1. */
       minGuests?: number
+      /** Where it is, for a car with a driver (`activities.transport_zone`). Null = no car. */
+      transportZone?: string | null
       /**
        * Closed dates and places per departure (phase 2). Absent = unlimited
        * and always open, as before. A read: payment holds the places.
@@ -228,6 +233,8 @@ export interface CatalogSnapshot {
    */
   ownedItineraries?: Map<string, { paidMinor: number; currency: string }>
   vehicles: Map<VehicleClass, { dayRateMinor: number; currency: string; maxPassengers: number }>
+  /** Cars with a driver on the activity page (Dec 2026). Absent = none offered. */
+  transport?: { enabled: boolean; idrPerSar: number; cars: Map<string, TransportCar> }
 }
 
 export interface QuoteLine {
@@ -291,6 +298,8 @@ export type QuoteIssueCode =
   | 'invalid_addon'
   /** The chosen package is switched off. */
   | 'package_unavailable'
+  /** The car with a driver is not offered for this activity / party / length. */
+  | 'transport_unavailable'
   /** The activity does not run on that date (closed day or weekday). */
   | 'date_closed'
   /** Not enough places left on that date / departure. */
@@ -948,6 +957,31 @@ function priceActivityBooking(
     }
   }
 
+  // A car with a driver (Dec 2026): the car, the activity's zone and the
+  // party decide the price here, never the client.
+  let transport: { refId: string; unitMinor: number; cars: number; hours?: number } | null = null
+  const wanted = item.options?.transport
+  if (wanted) {
+    const t = catalog.transport
+    const verdict = transportLine(
+      t?.enabled ? t.cars.get(wanted.vehicleId) : undefined,
+      activity.transportZone ?? null,
+      people,
+      wanted.hours ?? null,
+      t?.idrPerSar ?? 0,
+    )
+    if (!verdict.ok) {
+      issues.push({ itemId: item.id, code: 'transport_unavailable', detail: verdict.reason })
+      return
+    }
+    transport = {
+      refId: wanted.vehicleId,
+      unitMinor: verdict.unitMinor,
+      cars: verdict.cars,
+      ...(verdict.hours > 0 ? { hours: verdict.hours } : {}),
+    }
+  }
+
   const picks = item.options?.addons ?? []
   const price = priceBooking({
     pkg,
@@ -958,6 +992,7 @@ function priceActivityBooking(
     travelDate,
     children,
     infants,
+    transport,
   })
   // Refuse rather than silently drop: the traveller saw these add-ons in the
   // summary, and charging less than shown is as wrong as charging more.

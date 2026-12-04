@@ -188,8 +188,10 @@ export interface PriceLine {
   /**
    * `child`: the children of a per-person package, at the child price.
    * `single`: the odd person of a couples package, at its single price.
+   * `transport`: a car with a driver (Dec 2026): `refId` the car, `quantity`
+   * the cars, `hours` set on an hourly car.
    */
-  kind: 'package' | 'child' | 'single' | 'addon' | 'driver' | 'included'
+  kind: 'package' | 'child' | 'single' | 'addon' | 'driver' | 'included' | 'transport'
   /**
    * Package / add-on id; the included activity's id; null for a base-price
    * activity and for the driver.
@@ -209,6 +211,8 @@ export interface PriceLine {
   /** An add-on that comes with the package: listed at zero. */
   included?: boolean
   vehicleClass?: VehicleClass
+  /** `transport` on an hourly car: the hire length. */
+  hours?: number
 }
 
 function positiveInt(value: number | null | undefined): number | null {
@@ -520,6 +524,11 @@ export interface BookingPriceInput {
   included?: readonly { activityId: string; time: string | null }[]
   /** Omit or null when no driver is wanted. */
   driver?: { vehicles: readonly VehicleRate[]; days: number } | null
+  /**
+   * A car with a driver from the activity page (Dec 2026), already priced
+   * from the catalogue (`lib/transport/price.ts`): one line, `cars` × unit.
+   */
+  transport?: { refId: string; unitMinor: number; cars: number; hours?: number } | null
   /** Travel date (`YYYY-MM-DD`): picks the seasonal price. Absent = the base price. */
   travelDate?: string | null
   /** How many of `people` are children / infants. Absent = all adults. */
@@ -737,6 +746,18 @@ export function priceBooking(input: BookingPriceInput): BookingPrice {
     }
   }
 
+  // A car with a driver (Dec 2026): priced by the caller from the catalogue.
+  if (input.transport) {
+    lines.push({
+      kind: 'transport',
+      refId: input.transport.refId,
+      unitMinor: input.transport.unitMinor,
+      quantity: input.transport.cars,
+      totalMinor: input.transport.unitMinor * input.transport.cars,
+      ...(input.transport.hours ? { hours: input.transport.hours } : {}),
+    })
+  }
+
   // Whole riyals (owner, Dec 2026): each unit rounded up, then multiplied;
   // the list price stays on the line for display in other currencies.
   const up = (minor: number) => wholeUp(minor, pkg.currency)
@@ -754,7 +775,7 @@ export function priceBooking(input: BookingPriceInput): BookingPrice {
     whole.filter((l) => kinds.includes(l.kind)).reduce((s, l) => s + l.totalMinor, 0)
   packageMinor = sumOf(['package', 'child', 'single'])
   addonsMinor = sumOf(['addon'])
-  driverMinor = sumOf(['driver'])
+  driverMinor = sumOf(['driver', 'transport'])
 
   return {
     lines: whole,

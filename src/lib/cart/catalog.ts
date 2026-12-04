@@ -52,6 +52,7 @@ import { applyExtras, loadBookingExtras } from '@/lib/booking/extras'
 import { BOOKABLE_STATUSES } from '@/lib/content/activity-status'
 import type { CatalogSnapshot, QuoteRequestItem } from '@/lib/pricing/quote'
 import { FEATURES } from '@/lib/features'
+import { loadTransport } from '@/lib/transport/store'
 import { applyCoverageFacts } from '@/lib/pricing/coverage-facts'
 
 const PUBLISHED = 'published'
@@ -178,6 +179,7 @@ export async function loadCartCatalog(
             timeSlots: activities.timeSlots,
             multiDay: activities.multiDay,
             minGuests: activities.minGuests,
+            transportZone: activities.transportZone,
             status: activities.status,
             heroImageId: activities.heroImageId,
           })
@@ -401,6 +403,7 @@ export async function loadCartCatalog(
             timeSlots: row.timeSlots ?? [],
             multiDay: row.multiDay,
             minGuests: row.minGuests,
+            transportZone: row.transportZone,
           },
         ]),
     ),
@@ -462,6 +465,13 @@ export async function loadCartCatalog(
         },
       ]),
     ),
+  }
+
+  // Cars with a driver (Dec 2026): only when an activity is in the cart.
+  if (activityRows.length > 0) {
+    const transport = await loadTransport()
+    snapshot.transport = transport
+    for (const car of transport.cars.values()) partNames.set(car.id, car.name)
   }
 
   applyExtras(

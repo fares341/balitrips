@@ -926,6 +926,7 @@ export async function getActivityBySlug(
         ? a.freeCancellationHours
         : null,
     minGuests: Math.max(1, a.minGuests),
+    transportZone: a.transportZone ?? null,
     // Default band 3–11 (infants under 3 free, 12+ adult) unless set per activity.
     childAges: {
       ...resolveChildAges(a.childAgeMin, a.childAgeMax),

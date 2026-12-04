@@ -16,7 +16,7 @@ import { formatPrice } from '@/components/bt/card'
 import { Money } from '@/components/currency/currency-context'
 
 export type BreakdownPart = {
-  kind: 'package' | 'child' | 'single' | 'addon' | 'driver' | 'included'
+  kind: 'package' | 'child' | 'single' | 'addon' | 'driver' | 'included' | 'transport'
   name: Localized | null
   /** Included activity with its own slot. */
   time?: string | null
@@ -90,7 +90,9 @@ export async function PriceBreakdown({
             ? t('bd_children', { name: base })
             : part.kind === 'single'
               ? t('bd_single', { name: base })
-              : base
+              : part.kind === 'transport'
+                ? t('bd_transport', { name: base })
+                : base
         return (
           <li key={index} style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
             <span>

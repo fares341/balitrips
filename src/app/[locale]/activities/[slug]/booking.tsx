@@ -62,6 +62,7 @@ import {
   type PackageRule,
   type PriceLine,
 } from '@/lib/booking/price'
+import { autoPick, carsFor } from '@/lib/transport/price'
 import type { SeasonalPrice } from '@/lib/booking/seasonal'
 import {
   checkAvailability,
@@ -152,6 +153,19 @@ export type BookingVehicle = {
   currency: string
 }
 
+/** A car with a driver offered in the activity's zone (Dec 2026). Prices in SAR halalas. */
+export type BookingCar = {
+  id: string
+  name: string
+  imageUrl: string | null
+  capacity: number
+  pricing: 'day' | 'hours'
+  status: 'active' | 'soon' | 'hidden'
+  dayMinor: number | null
+  hourMinor: Partial<Record<number, number>>
+  overtimeMinor: number | null
+}
+
 export type BookingData = {
   activityId: string
   currency: string
@@ -179,6 +193,8 @@ export type BookingData = {
   packages: BookingPackage[]
   addons: BookingAddon[]
   vehicles: BookingVehicle[]
+  /** Cars with a driver for this activity's zone (Dec 2026). Null = none offered. */
+  transport: { cars: BookingCar[] } | null
   /** Activity-level facts the package panel and the four boxes show. */
   info: BookingInfo
   /** Child age band (e.g. 4–11); younger = infant, free. Null = no child pricing. */
@@ -224,6 +240,42 @@ type State = {
   /** Included activity (own slot) → time picked. */
   included: Record<string, string>
   driver: boolean
+  /** A car with a driver (Dec 2026): on, the car picked (null = picked for the party), hours. */
+  car: CarState
+}
+
+type CarState = { on: boolean; id: string | null; hours: number }
+const NO_CAR: CarState = { on: false, id: null, hours: 2 }
+
+/** The car the booking carries now: the one picked, else the cheapest that fits the party. */
+type CarChoice = { car: BookingCar; cars: number; unitMinor: number; hours: number; auto: boolean }
+
+function carChoice(state: Pick<State, 'car' | 'people'>, data: BookingData): CarChoice | null {
+  if (!state.car.on || !data.transport) return null
+  const people = Math.max(1, state.people)
+  const priced = (car: BookingCar): CarChoice | null => {
+    if (car.status !== 'active') return null
+    const cars = carsFor(car, people)
+    if (cars === null) return null
+    const hours = car.pricing === 'hours' ? state.car.hours : 0
+    const unit = car.pricing === 'hours' ? car.hourMinor[hours] : car.dayMinor
+    if (typeof unit !== 'number') return null
+    return { car, cars, unitMinor: unit, hours, auto: false }
+  }
+  const picked = state.car.id ? data.transport.cars.find((c) => c.id === state.car.id) : undefined
+  const own = picked ? priced(picked) : null
+  if (own) return own
+  const auto = autoPick(
+    data.transport.cars.map((c) => ({
+      ...c,
+      key: c.id,
+      name: { ar: c.name, en: c.name, id: c.name },
+    })),
+    people,
+  )
+  const best = auto ? data.transport.cars.find((c) => c.id === auto.id) : undefined
+  const choice = best ? priced(best) : null
+  return choice ? { ...choice, auto: true } : null
 }
 
 type Errors = Partial<Record<BookingField, string>>
@@ -260,6 +312,9 @@ type Ctx = {
   toggleAddon: (id: string, on: boolean) => void
   setAddonQty: (id: string, qty: number) => void
   setDriver: (on: boolean) => void
+  /** The car with a driver: on/off, the car picked, the hours of an hourly one. */
+  setCar: (patch: Partial<CarState>) => void
+  car: CarChoice | null
   submit: (mode: 'trip' | 'book') => void
   confirmDriver: (withDriver: boolean) => void
   modalOpen: boolean
@@ -465,6 +520,17 @@ function priceOf(state: State, data: BookingData) {
       time: a.timing === 'own_slot' ? (state.included[a.id] ?? null) : null,
     })),
     driver: state.driver ? { vehicles: data.vehicles, days } : null,
+    transport: (() => {
+      const choice = carChoice(state, data)
+      return choice
+        ? {
+            refId: choice.car.id,
+            unitMinor: choice.unitMinor,
+            cars: choice.cars,
+            ...(choice.hours > 0 ? { hours: choice.hours } : {}),
+          }
+        : null
+    })(),
   })
 }
 
@@ -547,6 +613,7 @@ export function BookingProvider({ data, children }: { data: BookingData; childre
     addons: {},
     included: {},
     driver: false,
+    car: NO_CAR,
   }))
   const [errors, setErrors] = useState<Errors>({})
   const [busy, setBusy] = useState(false)
@@ -593,6 +660,9 @@ export function BookingProvider({ data, children }: { data: BookingData; childre
             ),
           ),
           driver: booking.driver,
+          car: booking.transport
+            ? { on: true, id: booking.transport.vehicleId, hours: booking.transport.hours ?? 2 }
+            : NO_CAR,
         }
         setState(prune(loaded, data))
         setEditing(booking.itemId)
@@ -732,6 +802,7 @@ export function BookingProvider({ data, children }: { data: BookingData; childre
     included_invalid_time: 'act_err_included',
     invalid_quantity: 'act_err_people',
     invalid_addon: 'act_err_addon',
+    transport_unavailable: 'act_err_transport',
     package_unavailable: 'act_err_package',
     unknown_item: 'act_err_package',
     driver_full: 'act_err_driver_full',
@@ -758,6 +829,15 @@ export function BookingProvider({ data, children }: { data: BookingData; childre
           time: state.included[a.id] ?? null,
         })),
         driver: withDriver,
+        transport: (() => {
+          const choice = carChoice(state, data)
+          return choice
+            ? {
+                vehicleId: choice.car.id,
+                hours: choice.car.pricing === 'hours' ? choice.hours : null,
+              }
+            : null
+        })(),
         replaceItemId: editing,
       })
       if (!result.ok) {
@@ -896,6 +976,8 @@ export function BookingProvider({ data, children }: { data: BookingData; childre
     },
     setAddonQty: (id, qty) => update({ addons: { ...state.addons, [id]: qty } }, 'addons'),
     setDriver: (on) => update({ driver: on }, 'driver'),
+    setCar: (patch) => update({ car: { ...state.car, ...patch } }, 'driver'),
+    car: carChoice(state, data),
     submit,
     confirmDriver: (withDriver) => {
       setModalOpen(false)
@@ -2012,6 +2094,13 @@ export function BookingBox() {
     if (line.kind === 'driver') {
       return t('act_line_driver', { vehicle: vehicle?.label ?? '', n: line.quantity })
     }
+    if (line.kind === 'transport') {
+      const car = data.transport?.cars.find((c) => c.id === line.refId)
+      const name = `${line.quantity > 1 ? `${line.quantity} × ` : ''}${car?.name ?? ''}`
+      return line.hours
+        ? t('act_line_transport_hours', { car: name, n: line.hours })
+        : t('act_line_transport', { car: name })
+    }
     const addon = line.refId ? addonById.get(line.refId) : undefined
     const name = addon?.name ?? ''
     if (line.included) return `${name} · ${t('act_included')}`
@@ -2371,6 +2460,8 @@ export function BookingBox() {
             <StepError id={`${uid}-drv-err`} message={errors.driver} />
           </div>
         ) : null}
+
+        <TransportStep />
 
         <div className="sum" aria-live="polite">
           <div className="sum-row">
@@ -2750,6 +2841,173 @@ function UnavailableBox() {
           </small>
         </div>
       </div>
+    </div>
+  )
+}
+
+/** The car-with-driver icon: a car with a soft fill and orange lights (owner's pick, Dec 2026). */
+function CarIcon() {
+  return (
+    <svg className="trn-ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        className="trn-ic-fill"
+        d="M3.5 12.6a1.6 1.6 0 0 1 1.6-1.6h13.8a1.6 1.6 0 0 1 1.6 1.6v3.8a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1Z"
+      />
+      <path
+        className="trn-ic-line"
+        d="M4.5 11 6.4 6.6A2 2 0 0 1 8.2 5.4h7.6a2 2 0 0 1 1.8 1.2L19.5 11M3.5 12.6a1.6 1.6 0 0 1 1.6-1.6h13.8a1.6 1.6 0 0 1 1.6 1.6v3.8a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1ZM6 17.4v1.8M18 17.4v1.8"
+      />
+      <circle cx="7.4" cy="14.2" r="1" fill="#ff9000" />
+      <circle cx="16.6" cy="14.2" r="1" fill="#ff9000" />
+    </svg>
+  )
+}
+
+/**
+ * «Transport» (owner, Dec 2026): no driver / with a driver. With one, the
+ * car is picked for the party (the cheapest that seats everyone, more cars
+ * for a bigger group) and priced for the activity's zone; the traveller can
+ * pick another car, or the classic car by the hour.
+ */
+function TransportStep() {
+  const t = useTranslations()
+  const { data, state, setCar, car, money, errors } = useBooking()
+  const transport = data.transport
+  if (!transport || !data.bookable) return null
+  const people = Math.max(1, state.people)
+  const shown = transport.cars.filter(
+    (c) => c.status === 'soon' || (c.status === 'active' && carsFor(c, people) !== null),
+  )
+  const on = state.car.on
+  const pickedHours = car?.car.pricing === 'hours' ? car.hours : null
+  return (
+    <div
+      className={`bstep trn${on ? ' on' : ''}${errors.driver ? ' has-error' : ''}`}
+      id={STEP_ID.driver}
+    >
+      <span className="lbl">{t('act_trn_title')}</span>
+      <div className="trn-switch" role="radiogroup" aria-label={t('act_trn_title')}>
+        <button type="button" role="radio" aria-checked={!on} onClick={() => setCar({ on: false })}>
+          {t('act_trn_none')}
+        </button>
+        <button type="button" role="radio" aria-checked={on} onClick={() => setCar({ on: true })}>
+          <CarIcon /> {t('act_trn_with')}
+        </button>
+      </div>
+      {on && car ? (
+        <div className="trn-body">
+          <div className="trn-car">
+            <span className={`trn-ph${car.car.pricing === 'hours' ? ' photo' : ''}`}>
+              {car.car.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- a small product shot from /public
+                <img key={car.car.id} src={car.car.imageUrl} alt={car.car.name} />
+              ) : null}
+            </span>
+            <div className="trn-t">
+              {car.auto ? <span className="trn-auto">✦ {t('act_trn_auto')}</span> : null}
+              <b>
+                {car.cars > 1 ? `${car.cars} × ` : ''}
+                {car.car.name}
+              </b>
+              <small>{t('act_trn_cap', { n: car.car.capacity })}</small>
+            </div>
+            <div className="trn-p">
+              <b className="price" dir="ltr">
+                {money(car.unitMinor * car.cars, [[car.unitMinor, car.cars]])}
+              </b>
+              <small>
+                {pickedHours ? t('act_trn_hours', { n: pickedHours }) : t('act_trn_per_day')}
+              </small>
+            </div>
+          </div>
+          {car.car.pricing === 'hours' ? (
+            <div>
+              <small className="trn-h">{t('act_trn_duration')}</small>
+              <div className="trn-opts trn-opts3">
+                {([2, 4, 8] as const)
+                  .filter((h) => typeof car.car.hourMinor[h] === 'number')
+                  .map((h) => (
+                    <button
+                      key={h}
+                      type="button"
+                      className="trn-opt"
+                      aria-pressed={pickedHours === h}
+                      onClick={() => setCar({ hours: h })}
+                    >
+                      <b>{t('act_trn_hours', { n: h })}</b>
+                      <span className="price" dir="ltr">
+                        {money(car.car.hourMinor[h] ?? 0)}
+                      </span>
+                    </button>
+                  ))}
+              </div>
+              {car.car.overtimeMinor ? (
+                <small className="trn-note">
+                  {t(pickedHours === 8 ? 'act_trn_overtime_hour' : 'act_trn_overtime_half')}{' '}
+                  <span className="price" dir="ltr">
+                    {money(car.car.overtimeMinor)}
+                  </span>
+                </small>
+              ) : null}
+            </div>
+          ) : null}
+          {shown.length > 1 ? (
+            <div>
+              <small className="trn-h">{t('act_trn_pick')}</small>
+              <div className="trn-opts">
+                {shown.map((c) => {
+                  const n = carsFor(c, people) ?? 1
+                  const from = c.pricing === 'hours' ? (c.hourMinor[2] ?? null) : c.dayMinor
+                  const soon = c.status !== 'active' || from === null
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      className={`trn-opt${soon ? ' wide' : ''}`}
+                      disabled={soon}
+                      aria-pressed={!soon && car.car.id === c.id}
+                      onClick={() => setCar({ id: c.id })}
+                    >
+                      <b>{c.name.split(' — ')[0]}</b>
+                      <span>
+                        {soon ? (
+                          t('act_trn_soon')
+                        ) : (
+                          <>
+                            {c.pricing === 'hours' ? `${t('act_from')} ` : ''}
+                            <span className="price" dir="ltr">
+                              {money(from * (c.pricing === 'hours' ? 1 : n), [
+                                [from, c.pricing === 'hours' ? 1 : n],
+                              ])}
+                            </span>
+                            {' · '}
+                            {c.pricing === 'hours'
+                              ? t('act_trn_hours', { n: 2 })
+                              : n > 1
+                                ? t('act_trn_cars', { n })
+                                : t('act_trn_per_day')}
+                          </>
+                        )}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          ) : null}
+          <ul className="trn-incl">
+            <li>
+              {car.car.pricing === 'hours'
+                ? t('act_trn_incl_hours', { n: pickedHours ?? 2 })
+                : t('act_trn_incl_day')}
+            </li>
+            <li>{t('act_trn_incl_hotel')}</li>
+          </ul>
+        </div>
+      ) : on ? (
+        <small className="trn-note">{t('act_trn_no_fit')}</small>
+      ) : null}
+      {errors.driver ? <small className="err">{errors.driver}</small> : null}
     </div>
   )
 }
