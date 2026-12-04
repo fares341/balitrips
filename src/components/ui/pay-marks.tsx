@@ -24,8 +24,8 @@ type Mark = {
 
 /**
  * Each file's size, and `scale`: how much of the 64 × 32 box the mark may
- * fill, chosen so every mark ends up 18–24 px tall: card-shaped marks
- * 24 px, the pay-later badges 20–22 px, the flat wordmarks 18–20 px.
+ * fill, chosen so every mark ends up 20–23 px tall. Apple Pay and Google Pay
+ * are their marks without the outline (owner, 4 Dec 2026).
  */
 const MARKS = {
   visa: {
@@ -34,21 +34,21 @@ const MARKS = {
     onDark: '/payments/visa-on-dark.webp',
     width: 296,
     height: 96,
-    scale: 0.86,
+    scale: 0.95,
   },
   mastercard: {
     label: 'Mastercard',
     src: '/payments/mastercard.webp',
     width: 154,
     height: 96,
-    scale: 0.75,
+    scale: 0.72,
   },
   amex: {
     label: 'American Express',
     src: '/payments/amex.webp',
     width: 158,
     height: 96,
-    scale: 0.75,
+    scale: 0.69,
   },
   mada: {
     label: 'mada',
@@ -62,17 +62,17 @@ const MARKS = {
     label: 'Apple Pay',
     src: '/payments/applepay.webp',
     onDark: '/payments/applepay-on-dark.webp',
-    width: 151,
+    width: 233,
     height: 96,
-    scale: 0.75,
+    scale: 0.84,
   },
   googlepay: {
     label: 'Google Pay',
     src: '/payments/googlepay.webp',
     onDark: '/payments/googlepay-on-dark.webp',
-    width: 180,
+    width: 239,
     height: 96,
-    scale: 0.75,
+    scale: 0.86,
   },
   tabby: { label: 'Tabby', src: '/payments/tabby.svg', width: 262, height: 103, scale: 0.875 },
   tamara: { label: 'Tamara', src: '/payments/tamara.webp', width: 303, height: 96, scale: 0.98 },
