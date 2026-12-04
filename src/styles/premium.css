@@ -1400,6 +1400,11 @@ h2.section-title {
   gap: 8px;
   margin-top: 14px;
 }
+.bt-pm-marks .paymarks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
 
 /* Phones: icon and title share the first row; the text takes the full
    width below instead of a narrow column beside the icon. */

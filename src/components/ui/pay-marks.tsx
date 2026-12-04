@@ -10,6 +10,8 @@
  * as given. No tile or frame around them (owner, 4 Dec).
  */
 
+import type { CSSProperties } from 'react'
+
 type Mark = {
   label: string
   src: string
@@ -21,9 +23,9 @@ type Mark = {
 }
 
 /**
- * Each file's size, and `scale`: how tall the mark is drawn against the row
- * height, so a flat wordmark (Visa) and a tall badge (Amex) look the same
- * size side by side.
+ * Each file's size, and `scale`: how much of the 64 × 32 box the mark may
+ * fill, chosen so every mark ends up 18–24 px tall: card-shaped marks
+ * 24 px, the pay-later badges 20–22 px, the flat wordmarks 18–20 px.
  */
 const MARKS = {
   visa: {
@@ -32,21 +34,21 @@ const MARKS = {
     onDark: '/payments/visa-on-dark.webp',
     width: 296,
     height: 96,
-    scale: 0.62,
+    scale: 0.86,
   },
   mastercard: {
     label: 'Mastercard',
     src: '/payments/mastercard.webp',
     width: 154,
     height: 96,
-    scale: 0.9,
+    scale: 0.75,
   },
   amex: {
     label: 'American Express',
     src: '/payments/amex.webp',
     width: 158,
     height: 96,
-    scale: 0.9,
+    scale: 0.75,
   },
   mada: {
     label: 'mada',
@@ -54,7 +56,7 @@ const MARKS = {
     onDark: '/payments/mada-on-dark.webp',
     width: 288,
     height: 96,
-    scale: 0.72,
+    scale: 0.94,
   },
   applepay: {
     label: 'Apple Pay',
@@ -62,7 +64,7 @@ const MARKS = {
     onDark: '/payments/applepay-on-dark.webp',
     width: 151,
     height: 96,
-    scale: 0.9,
+    scale: 0.75,
   },
   googlepay: {
     label: 'Google Pay',
@@ -70,10 +72,10 @@ const MARKS = {
     onDark: '/payments/googlepay-on-dark.webp',
     width: 180,
     height: 96,
-    scale: 0.9,
+    scale: 0.75,
   },
-  tabby: { label: 'Tabby', src: '/payments/tabby.svg', width: 262, height: 103, scale: 0.9 },
-  tamara: { label: 'Tamara', src: '/payments/tamara.webp', width: 303, height: 96, scale: 0.82 },
+  tabby: { label: 'Tabby', src: '/payments/tabby.svg', width: 262, height: 103, scale: 0.875 },
+  tamara: { label: 'Tamara', src: '/payments/tamara.webp', width: 303, height: 96, scale: 0.98 },
 } satisfies Record<string, Mark>
 
 export type PayMarkId = keyof typeof MARKS
@@ -94,28 +96,23 @@ export function payMarkLabel(id: PayMarkId): string {
   return MARKS[id].label
 }
 
-/** One mark; `height` is the row height in CSS pixels. */
-export function PayMark({
-  id,
-  height = 28,
-  ground = 'light',
-}: {
-  id: PayMarkId
-  height?: number
-  /** `dark`: drawn on the dark green footer. */
-  ground?: 'light' | 'dark'
-}) {
+/**
+ * One mark, fitted into a box of the same size for every brand (owner,
+ * 4 Dec 2026: «ظبط احجامهم»): a wide wordmark fills the width, a card-shaped
+ * mark the height, and the row lines up as an even grid.
+ */
+export function PayMark({ id, ground = 'light' }: { id: PayMarkId; ground?: 'light' | 'dark' }) {
   const mark: Mark = MARKS[id]
   const src = ground === 'dark' ? (mark.onDark ?? mark.src) : mark.src
-  const h = Math.round(height * mark.scale)
   return (
-    <span className="paymark" style={{ height }}>
+    <span className="paymark">
       {/* eslint-disable-next-line @next/next/no-img-element -- a few-KB static mark */}
       <img
         src={src}
         alt={mark.label}
-        height={h}
-        width={Math.round((h * mark.width) / mark.height)}
+        width={mark.width}
+        height={mark.height}
+        style={{ '--pm-fill': mark.scale } as CSSProperties}
         loading="lazy"
         decoding="async"
       />
@@ -127,19 +124,17 @@ export function PayMark({
 export function PayMarks({
   ids = PAY_MARKS,
   label,
-  height,
   ground,
 }: {
   ids?: readonly PayMarkId[]
   label: string
-  height?: number
   ground?: 'light' | 'dark'
 }) {
   return (
     <ul className="paymarks" aria-label={label}>
       {ids.map((id) => (
         <li key={id}>
-          <PayMark id={id} height={height} ground={ground} />
+          <PayMark id={id} ground={ground} />
         </li>
       ))}
     </ul>
