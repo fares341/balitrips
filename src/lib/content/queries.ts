@@ -1000,6 +1000,7 @@ export async function getActivityBySlug(
       details: toLocalizedList(tier.details),
       notes: toLocalizedList(tier.notes),
       childPriceMinor: tier.childPriceMinor,
+      singlePriceMinor: tier.singlePriceMinor,
       seasons: seasonsByTier.get(tier.id) ?? [],
       compareAtPriceMinor:
         tier.compareAtPriceMinor !== null && tier.compareAtPriceMinor > tier.priceMinor

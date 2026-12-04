@@ -14,6 +14,16 @@ export type PartyPackage = {
   pricing: PackagePricing
   maxGuests: number | null
   minGuests: number | null
+  /** Couples packages: a price for one person alone (any party size then). */
+  singlePriceMinor?: number | null
+}
+
+/** A couples package that sells whole couples only (no price for one person). */
+export function couplesOnly(pkg: PartyPackage | null): boolean {
+  return (
+    pkg?.pricing === 'per_couple' &&
+    !(typeof pkg.singlePriceMinor === 'number' && pkg.singlePriceMinor > 0)
+  )
 }
 
 export type PartyActivity = { maxGuests: number; minGuests: number }
@@ -26,14 +36,14 @@ export function isPriced(pkg: { priceMinor: number }): boolean {
 /** Largest party for a package (the activity's own cap when it has none). */
 export function capFor(pkg: PartyPackage | null, activity: PartyActivity): number {
   const cap = Math.max(1, Math.min(pkg?.maxGuests ?? activity.maxGuests, activity.maxGuests))
-  // A couples package sells whole couples.
-  return pkg?.pricing === 'per_couple' ? Math.max(2, cap - (cap % 2)) : cap
+  // A couples package sells whole couples (unless one person has a price).
+  return couplesOnly(pkg) ? Math.max(2, cap - (cap % 2)) : cap
 }
 
 /** Smallest party for a package. */
 export function minFor(pkg: PartyPackage | null, activity: PartyActivity): number {
   const min = Math.max(1, pkg?.minGuests ?? activity.minGuests)
-  return pkg?.pricing === 'per_couple' ? Math.max(2, min + (min % 2)) : min
+  return couplesOnly(pkg) ? Math.max(2, min + (min % 2)) : min
 }
 
 /**

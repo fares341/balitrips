@@ -47,6 +47,8 @@ export function toBaseCatalog(
     rebase(entry, rates, (to) => {
       if (typeof entry.childPriceMinor === 'number')
         entry.childPriceMinor = to(entry.childPriceMinor)
+      if (typeof entry.singlePriceMinor === 'number')
+        entry.singlePriceMinor = to(entry.singlePriceMinor)
       for (const season of entry.seasons ?? []) {
         season.priceMinor = to(season.priceMinor)
         if (season.childPriceMinor !== null) season.childPriceMinor = to(season.childPriceMinor)

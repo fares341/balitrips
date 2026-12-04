@@ -959,6 +959,7 @@ async function PackagesTab({ activity, locked }: { activity: ActivityRow; locked
           notes: tier.notes,
           status: tier.status,
           childPriceMinor: tier.childPriceMinor,
+          singlePriceMinor: tier.singlePriceMinor,
           compareAtPriceMinor: tier.compareAtPriceMinor,
           badgeLabel: tier.badgeLabel,
           badgeColor: tier.badgeColor,

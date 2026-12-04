@@ -71,7 +71,7 @@ import {
 import { bookActivityAction, loadBookingFactsAction, loadTripBookingAction } from './actions'
 import { alertPrefillAction, subscribeAlertAction } from './alert-actions'
 import type { BookingFacts, BookingField } from './booking-contract'
-import { capFor, isPriced, minFor } from './party'
+import { capFor, couplesOnly, isPriced, minFor } from './party'
 
 // ---------------------------------------------------------------------------
 // Data handed over by the server (already localized)
@@ -108,6 +108,8 @@ export type BookingPackage = {
   includedActivities: BookingIncluded[]
   /** Price per child (per-person packages); null = children pay the adult price. */
   childPriceMinor: number | null
+  /** Couples packages: the price for one person alone; null = the couple price. */
+  singlePriceMinor: number | null
   /** Seasonal prices; the travel date picks one. */
   seasons: SeasonalPrice[]
   /** v2: reference price (only when above the price), ribbon, picture, duration, text. */
@@ -350,6 +352,7 @@ function toRule(pkg: BookingPackage | null, data: BookingData): PackageRule {
     groupMax: pkg.groupMax,
     includesAddons: pkg.includesAddons,
     childPriceMinor: pkg.childPriceMinor,
+    singlePriceMinor: pkg.singlePriceMinor,
     seasons: pkg.seasons,
   }
 }
@@ -433,7 +436,7 @@ function clampPeople(people: number, pkg: BookingPackage | null, data: BookingDa
   const cap = capFor(pkg, data)
   const min = Math.min(minFor(pkg, data), cap)
   let next = Math.min(cap, Math.max(min, Math.round(people)))
-  if (pkg?.pricing === 'per_couple' && next % 2 === 1) next = next + 1 > cap ? next - 1 : next + 1
+  if (couplesOnly(pkg) && next % 2 === 1) next = next + 1 > cap ? next - 1 : next + 1
   return Math.max(1, next)
 }
 
@@ -916,6 +919,22 @@ function perLabel(
 }
 
 /**
+ * One person's price when the «from» package is a couples package that sells
+ * a single place (Nusa Penida: «from $50 per person», not «$86.67 for two»).
+ */
+function singleFrom(data: BookingData): number | null {
+  const pkg = data.packages.find(
+    (p) =>
+      p.available &&
+      isPriced(p) &&
+      p.pricing === 'per_couple' &&
+      p.singlePriceMinor !== null &&
+      p.priceMinor === data.from?.priceMinor,
+  )
+  return pkg?.singlePriceMinor ?? null
+}
+
+/**
  * «From 100 SAR per person» under the title (full QA, Nov 2026): the first
  * screen of a phone showed the photos, the title and the facts but no price
  * at all; it first appeared ~1,000px down, in the package cards. Unpriced
@@ -926,7 +945,8 @@ export function HeroPrice() {
   const { data, money } = useBooking()
   if (!data.bookable) return null
   const from = data.from
-  const minor = from?.priceMinor ?? data.basePriceMinor
+  const single = singleFrom(data)
+  const minor = single ?? from?.priceMinor ?? data.basePriceMinor
   return (
     <a className="ahero-price" href="#book">
       <small>{t('act_from')}</small>{' '}
@@ -935,7 +955,9 @@ export function HeroPrice() {
           <b className="price" dir="ltr">
             {money(minor)}
           </b>{' '}
-          <small>{from ? perLabel(t, from) : t('act_per_person')}</small>
+          <small>
+            {single !== null ? t('act_per_person') : from ? perLabel(t, from) : t('act_per_person')}
+          </small>
         </>
       ) : (
         <b className="price price-ask">{t('act_price_on_request')}</b>
@@ -967,7 +989,7 @@ export function PartyStepper({ size = 'md' }: { size?: 'sm' | 'md' }) {
       />
     )
   }
-  const couples = pkgInfo?.pricing === 'per_couple'
+  const couples = couplesOnly(pkgInfo)
   const label = couples ? t('act_qty_couples') : t('act_qty_people')
   return (
     <Stepper
@@ -1104,13 +1126,6 @@ function cardChips(p: BookingPackage, unit: string): string[] {
   return [...new Set(p.features)].filter((line) => normalizeFeature(line) !== said)
 }
 
-/** Head icon of a package card: a heart for couples, then a fixed ladder. */
-const CARD_ICONS: readonly IconName[] = ['plane', 'star', 'gem', 'sparkle']
-
-function cardIcon(p: BookingPackage, index: number): IconName {
-  return p.pricing === 'per_couple' ? 'heart' : (CARD_ICONS[index % CARD_ICONS.length] ?? 'star')
-}
-
 /** Ribbon palette (Studio `badge_color`); anything else reads as the default orange. */
 const BADGE_COLORS = new Set(['sun', 'palm', 'forest', 'coral', 'sky', 'ink'])
 
@@ -1142,6 +1157,26 @@ function PackagePrice({ p }: { p: BookingPackage }) {
       </p>
     )
   }
+  if (p.pricing === 'per_couple' && p.singlePriceMinor !== null) {
+    // One person / two people (owner, Dec 2026): both prices, the couple's
+    // marked as the better deal.
+    return (
+      <p className="pprice pprice2">
+        <span className="pp-row">
+          <small>{t('act_one_person')}</small>
+          <b className="price" dir="ltr">
+            {money(p.singlePriceMinor)}
+          </b>
+        </span>
+        <span className="pp-row pp-best">
+          <small>{t('act_two_people')}</small>
+          <b className="price" dir="ltr">
+            {money(p.priceMinor)}
+          </b>
+        </span>
+      </p>
+    )
+  }
   return (
     <p className="pprice">
       <b className="price" dir="ltr">
@@ -1162,53 +1197,12 @@ function PackagePrice({ p }: { p: BookingPackage }) {
   )
 }
 
-/**
- * The party stepper on one package card. On the chosen card it is the party;
- * on another card, changing it chooses that package with that party.
- */
-function CardStepper({ p }: { p: BookingPackage }) {
-  const t = useTranslations()
-  const { data, state, choosePackage, setPeople } = useBooking()
-  const on = state.pkg === p.id
-  const couples = p.pricing === 'per_couple'
-  const cap = capFor(p, data)
-  const min = Math.min(minFor(p, data), cap)
-  const people = on ? state.people : clampPeople(state.people, p, data)
-  const label = couples ? t('act_qty_couples') : t('act_qty_people')
-  const set = (value: number) => {
-    const next = couples ? value * 2 : value
-    if (on) setPeople(next)
-    else choosePackage(p.id, next)
-  }
-  return (
-    <div className="pqty">
-      <small>
-        <Icon name="users" size={14} /> {label}
-      </small>
-      <Stepper
-        size="sm"
-        value={couples ? Math.max(1, Math.round(people / 2)) : people}
-        onChange={set}
-        min={couples ? Math.max(1, Math.round(min / 2)) : min}
-        max={couples ? Math.max(1, Math.floor(cap / 2)) : cap}
-        label={`${label} · ${p.name}`}
-        decreaseLabel={t('c_qty_dec')}
-        increaseLabel={t('c_qty_inc')}
-      />
-    </div>
-  )
-}
-
 export function PackageCards() {
   const t = useTranslations()
   const { data, state, setPackage } = useBooking()
-  const [open, setOpen] = useState<Record<string, boolean>>({})
   const [compare, setCompare] = useState(false)
   const cmpRef = useRef<HTMLDivElement>(null)
   useFabAside(cmpRef, compare)
-  // The cards run edge to edge on a phone: the chat buttons would sit on them.
-  const railRef = useRef<HTMLDivElement>(null)
-  useFabAside(railRef)
 
   const rows = useMemo(
     () =>
@@ -1228,7 +1222,7 @@ export function PackageCards() {
   )
 
   // The table opens where the customer tapped: it is brought into view (it
-  // sits below the cards, which can be a screen and a half away on a phone).
+  // sits below the list, which can be a screen and a half away on a phone).
   useEffect(() => {
     if (!compare) return
     cmpRef.current?.scrollIntoView({
@@ -1241,10 +1235,7 @@ export function PackageCards() {
   return (
     <>
       <div className="sec-head">
-        <div className="stack" style={{ gap: 2 }}>
-          <h2>{t('act_choose_t')}</h2>
-          <p className="muted">{t('act_choose_sub')}</p>
-        </div>
+        <h2 className="a4-h">{data.multiDay ? t('act_choose_t') : t('act_choose_date_pkg')}</h2>
         {data.packages.length > 1 && rows.length > 0 ? (
           <button
             type="button"
@@ -1257,100 +1248,138 @@ export function PackageCards() {
           </button>
         ) : null}
       </div>
-      <div
-        ref={railRef}
-        className={`pcards n${Math.min(data.packages.length, 4)}`}
-        role="list"
-        aria-label={t('act_pkgs_label')}
-      >
-        {data.packages.map((p, index) => {
+      {data.bookable && !data.multiDay ? <DateChips /> : null}
+      <p className="a4-lbl" id="plist-label">
+        {t('act_pkg_kind')}
+      </p>
+      <div className="plist" role="radiogroup" aria-labelledby="plist-label">
+        {data.packages.map((p) => {
           const on = state.pkg === p.id
           const sellable = p.available && isPriced(p)
-          const checks = cardChecks(p)
+          const twoPrices = p.pricing === 'per_couple' && p.singlePriceMinor !== null
           const chips = cardChips(p, perLabel(t, p))
-          const extra =
-            checks.length > TIER_CHECKS ||
-            p.excludes.length + p.highlights.length + p.details.length + p.notes.length > 0 ||
-            p.includedActivities.length > 0
-          const expanded = open[p.id] === true
-          const panelId = `tier-more-${p.id}`
+          const shownChips = chips.slice(0, 2)
           return (
-            <div
+            <button
               key={p.id}
-              role="listitem"
-              className={`pcard${on ? ' on' : ''}${sellable ? '' : ' off'}`}
-              aria-label={p.name}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              disabled={!sellable}
+              className={`prow${on ? ' on' : ''}${sellable ? '' : ' off'}`}
+              onClick={(event) => setPackage(p.id, event.currentTarget)}
             >
               <PackageBadge p={p} />
-              <header className="pcard-h">
-                <span className="pico" aria-hidden="true">
-                  <Icon name={cardIcon(p, index)} size={20} />
-                </span>
-                <h3 className="tname">{p.name}</h3>
-              </header>
-              <PackagePrice p={p} />
-              {isPriced(p) ? <small className="punit">{perLabel(t, p)}</small> : null}
-              {chips.length > 0 ? (
-                <ul className="pchips" aria-label={t('act_pkg_terms')}>
-                  {chips.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              ) : null}
-              {p.tagline ? <p className="ptag">{p.tagline}</p> : null}
-              {checks.length > 0 && !expanded ? (
-                <ul className="pchecks">
-                  {checks.slice(0, TIER_CHECKS).map((line) => (
-                    <li key={line}>
-                      <Icon name="check" size={15} stroke={2.4} />
-                      <span>{line}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              {expanded ? (
-                <div id={panelId} className="tall">
-                  <TierLists p={p} />
-                </div>
-              ) : null}
-              {extra ? (
-                <button
-                  type="button"
-                  className="link pmore"
-                  aria-expanded={expanded}
-                  aria-controls={panelId}
-                  onClick={() => setOpen((value) => ({ ...value, [p.id]: !expanded }))}
-                >
-                  {expanded ? t('act_less_features') : t('act_all_features')}
-                </button>
-              ) : null}
-              <div className="pfoot">
-                {sellable && data.bookable ? <CardStepper p={p} /> : null}
-                <button
-                  type="button"
-                  className={on ? 'btn btn-primary pchoose' : 'btn btn-outline pchoose'}
-                  aria-pressed={on}
-                  disabled={!sellable}
-                  onClick={(event) =>
-                    setPackage(p.id, event.currentTarget.closest<HTMLElement>('.pcard'))
-                  }
-                >
-                  {on ? (
-                    <>
-                      <Icon name="check" size={15} stroke={2.6} /> {t('act_chosen_pkg')}
-                    </>
-                  ) : (
-                    t('act_choose_pkg')
-                  )}
-                </button>
-              </div>
-              {!sellable ? <span className="why">{t('act_pkg_unavailable')}</span> : null}
-            </div>
+              <span className="prow-ck" aria-hidden="true">
+                {on ? <Icon name="check" size={13} stroke={3} /> : null}
+              </span>
+              <span className="prow-txt">
+                <b className="prow-name">{p.name}</b>
+                {p.tagline ? <small className="prow-tag">{p.tagline}</small> : null}
+                {shownChips.length > 0 ? (
+                  <span className="prow-chips">
+                    {shownChips.map((line) => (
+                      <span key={line}>{line}</span>
+                    ))}
+                    {chips.length > shownChips.length ? (
+                      <span dir="ltr">+{chips.length - shownChips.length}</span>
+                    ) : null}
+                  </span>
+                ) : null}
+                {!sellable ? <small className="why">{t('act_pkg_unavailable')}</small> : null}
+              </span>
+              <span className="prow-price">
+                <PackagePrice p={p} />
+                {isPriced(p) && !twoPrices ? (
+                  <small className="punit">{perLabel(t, p)}</small>
+                ) : null}
+              </span>
+            </button>
           )
         })}
       </div>
+      <PackagePanel />
       {compare ? <CompareTable ref={cmpRef} rows={rows} /> : null}
     </>
+  )
+}
+
+/** Open days shown as chips before «All dates» (the full calendar). */
+const DATE_CHIPS = 6
+
+/**
+ * The next open days as chips above the packages (owner's Klook reference,
+ * Dec 2026): weekday over «5 December», the month written out. «All dates»
+ * goes to the calendar of the booking form; both set the same date.
+ */
+export function DateChips() {
+  const t = useTranslations()
+  const locale = useLocale() as Locale
+  const b = useBooking()
+  const { data, state } = b
+  const win = bookingWindow(data)
+  const rules = b.rules
+  const days: string[] = []
+  for (let i = 0; i < 120 && days.length < DATE_CHIPS; i++) {
+    const day = addDays(b.today, i)
+    const open =
+      (data.timeSlots.length > 0
+        ? data.timeSlots.some((slot) => isBookableAt(day, slot, win))
+        : isBookableAt(day, '00:00', win)) &&
+      !(rules !== null && isDayUnavailable(rules, day, data.timeSlots))
+    if (open) days.push(day)
+  }
+  if (days.length === 0) return null
+  const intlLocale = locale === 'ar' ? 'ar-EG-u-nu-latn' : locale
+  const fmt = (value: string, options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(intlLocale, { ...options, timeZone: 'UTC' }).format(
+      new Date(`${value}T00:00:00Z`),
+    )
+  const first = days[0] ?? null
+  return (
+    <div className="dchips-wrap">
+      <p className="a4-lbl" id="dchips-label">
+        {t('act_s_date')}
+      </p>
+      <div className="dchips" role="group" aria-labelledby="dchips-label" suppressHydrationWarning>
+        {days.map((day) => (
+          <button
+            key={day}
+            type="button"
+            className="dchip"
+            aria-pressed={state.date === day}
+            onClick={() => b.setDate(day)}
+          >
+            <small>{fmt(day, { weekday: 'long' })}</small>
+            <b>{fmt(day, { day: 'numeric', month: 'long' })}</b>
+          </button>
+        ))}
+        <button
+          type="button"
+          className="dchip dchip-all"
+          aria-pressed={state.date !== null && !days.includes(state.date)}
+          onClick={() =>
+            document.getElementById(STEP_ID.date)?.scrollIntoView({
+              behavior: reducedMotion() ? 'auto' : 'smooth',
+              block: 'center',
+            })
+          }
+        >
+          <Icon name="cal" size={17} />
+          <b>
+            {state.date !== null && !days.includes(state.date)
+              ? fmt(state.date, { day: 'numeric', month: 'long' })
+              : t('act_all_dates')}
+          </b>
+        </button>
+      </div>
+      {first ? (
+        <p className="a4-hint" suppressHydrationWarning>
+          <Icon name="info" size={15} />{' '}
+          {t('act_earliest', { date: fmt(first, { day: 'numeric', month: 'long' }) })}
+        </p>
+      ) : null}
+    </div>
   )
 }
 
@@ -1496,173 +1525,151 @@ function IncludedList({ items }: { items: BookingIncluded[] }) {
 }
 
 /**
- * The chosen package in detail (or the activity itself when it has none):
- * picture, name, text and ribbon; price, unit, party and «Book now»; then the
- * quick specs — cancellation, confirmation, place, schedule, duration, party.
+ * The chosen package under the list: its name and text, what it takes in
+ * (stops, conditions), what it includes, the party stepper and its price
+ * rule, and the cancellation line. «Book now» leads to the booking form on a
+ * phone; on a wide screen the form sits beside it.
  */
-export function TierDetail({ schedule }: { schedule: string | null }) {
+export function PackagePanel() {
   const t = useTranslations()
-  const { data, pkgInfo, money, cap, min, promise } = useBooking()
+  const { data, pkgInfo, money, moneyText } = useBooking()
+  const [all, setAll] = useState(false)
   const info = data.info
-  // A long rule is a sentence, not a tile: it is printed in full under the facts.
-  const cancelTile = info.cancelShort !== null && info.cancelShort.length <= CANCEL_TILE_MAX
-  const facts: { icon: IconName; value: string; label: string; ltr?: boolean; ok?: boolean }[] = []
-  if (info.freeCancellationHours !== null) {
-    facts.push({
-      icon: 'shield',
-      value: t('act_spec_free_cancel'),
-      label: t('act_spec_until_h', { n: info.freeCancellationHours }),
-      ok: true,
-    })
-  } else if (info.cancelShort && cancelTile) {
-    facts.push({ icon: 'shield', value: info.cancelShort, label: t('act_spec_cancel') })
-  }
-  // Supplier terms, when set up, decide the promise; otherwise the page flag.
-  if (promise !== null) {
-    facts.push(
-      promise.instant
-        ? { icon: 'bolt', value: t('act_spec_instant'), label: t('act_spec_after'), ok: true }
-        : {
-            icon: 'clock',
-            value: t('act_confirm_hours', { n: promise.hours }),
-            label: t('act_spec_confirm'),
-          },
-    )
-  } else if (info.instantConfirmation) {
-    facts.push({
-      icon: 'bolt',
-      value: t('act_spec_instant'),
-      label: t('act_spec_after'),
-      ok: true,
-    })
-  }
-  if (info.place) facts.push({ icon: 'pin', value: info.place, label: t('act_qf_location') })
-  if (schedule) {
-    facts.push({
-      icon: 'cal',
-      value: schedule,
-      label: t('act_qf_schedule'),
-      ltr: /^[\d:·–\s]+$/.test(schedule),
-    })
-  }
-  const duration = pkgInfo?.duration ?? info.duration
-  if (duration) facts.push({ icon: 'clock', value: duration, label: t('act_qf_duration') })
-  if (showsGroupSize(cap, min)) {
-    facts.push({
-      icon: 'users',
-      value: partyText(t, { min, max: cap }),
-      label: t('act_spec_people'),
-    })
-  }
-  const image = pkgInfo?.imageUrl ?? info.heroUrl
-  const text = pkgInfo?.description ?? pkgInfo?.tagline ?? null
-  // Price, stepper, «Book now» and the cancellation rule: nothing floats over them.
+  const p = pkgInfo
+  const text = p?.description ?? null
+  const chips = p ? cardChips(p, perLabel(t, p)) : []
+  const checks = p ? cardChecks(p) : []
+  const extra =
+    p !== null &&
+    (checks.length > TIER_CHECKS ||
+      p.excludes.length + p.highlights.length + p.details.length + p.notes.length > 0)
   const panelRef = useRef<HTMLElement>(null)
   useFabAside(panelRef)
+  const rule =
+    p === null
+      ? data.basePriceMinor > 0
+        ? t('act_ppl_note_person', { price: moneyText(data.basePriceMinor) })
+        : null
+      : !isPriced(p)
+        ? null
+        : p.pricing === 'per_couple' && p.singlePriceMinor !== null
+          ? t('act_ppl_note_single', {
+              single: moneyText(p.singlePriceMinor),
+              couple: moneyText(p.priceMinor),
+            })
+          : p.pricing === 'per_group'
+            ? t('act_ppl_note_group', { n: p.groupMax ?? capFor(p, data) })
+            : p.pricing === 'per_couple'
+              ? t('act_ppl_note_couple', { price: moneyText(p.priceMinor) })
+              : p.pricing === 'fixed'
+                ? perLabel(t, p)
+                : t('act_ppl_note_person', { price: moneyText(p.priceMinor) })
   return (
-    <section ref={panelRef} className="selpkg panel" aria-labelledby="tdetail-h" id="pkg-detail">
-      <div className="selpkg-top">
-        {image ? (
-          <figure className="selpkg-img">
-            {/* eslint-disable-next-line @next/next/no-img-element -- CMS media, already sized */}
-            <img src={image} alt="" loading="lazy" decoding="async" />
-            {pkgInfo ? <PackageBadge p={pkgInfo} className="pbadge pbadge-img" /> : null}
-          </figure>
-        ) : null}
-        <div className="selpkg-txt">
-          <h3 id="tdetail-h" className="h2">
-            {pkgInfo?.name ?? t('act_base_line')}
-          </h3>
-          {text ? <p className="muted">{text}</p> : null}
-          {pkgInfo && pkgInfo.includedActivities.length > 0 ? (
-            <div className="tlist">
-              <b>{t('act_detail_included_acts')}</b>
-              <IncludedList items={pkgInfo.includedActivities} />
-            </div>
-          ) : null}
-        </div>
-        <div className="selpkg-buy">
-          {pkgInfo ? (
-            <PackagePrice p={pkgInfo} />
-          ) : data.basePriceMinor > 0 ? (
-            <p className="pprice">
-              <b className="price" dir="ltr">
-                {money(data.basePriceMinor)}
-              </b>
-            </p>
-          ) : (
-            <p className="pprice">
-              <b className="price price-ask">{t('act_price_on_request')}</b>
-            </p>
-          )}
-          {pkgInfo ? (
-            isPriced(pkgInfo) ? (
-              <small className="punit">{perLabel(t, pkgInfo)}</small>
-            ) : null
-          ) : data.basePriceMinor > 0 ? (
-            <small className="punit">{t('act_per_person')}</small>
-          ) : null}
-          {data.bookable ? (
-            <>
-              <div className="pqty">
-                <small>
-                  <Icon name="users" size={14} />{' '}
-                  {pkgInfo?.pricing === 'per_couple' ? t('act_qty_couples') : t('act_qty_people')}
-                </small>
-                <PartyStepper size="sm" />
-              </div>
-              <a
-                className="btn btn-primary btn-block"
-                href="#book"
-                onClick={(event) => {
-                  event.preventDefault()
-                  document.getElementById('bk-form')?.scrollIntoView({
-                    behavior: reducedMotion() ? 'auto' : 'smooth',
-                    block: 'start',
-                  })
-                }}
-              >
-                {t('act_book_now')}
-              </a>
-            </>
-          ) : null}
-        </div>
-      </div>
-      {facts.length > 0 ? (
-        <ul className="selpkg-facts">
-          {facts.map((fact) => (
-            <li key={fact.label} className={fact.ok ? 'ok' : undefined}>
-              <Icon name={fact.icon} size={20} />
-              <b dir={fact.ltr ? 'ltr' : undefined}>{fact.value}</b>
-              <small className="muted">{fact.label}</small>
+    <section
+      ref={panelRef}
+      key={p?.id ?? 'base'}
+      className="ppanel"
+      aria-labelledby="ppanel-h"
+      id="pkg-detail"
+    >
+      <h3 id="ppanel-h" className="ppanel-h">
+        {p?.name ?? t('act_base_line')}
+      </h3>
+      {text ? <p className="muted ppanel-text">{text}</p> : null}
+      {chips.length > 0 ? (
+        <>
+          <small className="ppanel-sub">{t('act_pkg_takes')}</small>
+          <ul className="pstops">
+            {chips.map((line, i) => (
+              <li key={line} style={{ '--i': i } as React.CSSProperties}>
+                <Icon name="pin" size={13} /> {line}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {checks.length > 0 && !all ? (
+        <ul className="pchecks">
+          {checks.slice(0, TIER_CHECKS).map((line) => (
+            <li key={line}>
+              <Icon name="check" size={15} stroke={2.4} />
+              <span>{line}</span>
             </li>
           ))}
         </ul>
       ) : null}
-      {info.freeCancellationHours === null && info.cancelShort && !cancelTile ? (
-        <p className="selpkg-cancel">
-          <Icon name="shield" size={18} />
+      {p && all ? (
+        <div id="ppanel-all" className="tall">
+          <TierLists p={p} />
+        </div>
+      ) : null}
+      {p && p.includedActivities.length > 0 && !all ? (
+        <div className="tlist">
+          <b>{t('act_detail_included_acts')}</b>
+          <IncludedList items={p.includedActivities} />
+        </div>
+      ) : null}
+      {extra ? (
+        <button
+          type="button"
+          className="link pmore"
+          aria-expanded={all}
+          aria-controls="ppanel-all"
+          onClick={() => setAll((value) => !value)}
+        >
+          {all ? t('act_less_features') : t('act_all_features')}
+        </button>
+      ) : null}
+      {data.bookable && (p === null || (p.available && isPriced(p))) ? (
+        <div className="ppanel-qty">
+          <span>
+            <b>{couplesOnly(p) ? t('act_qty_couples') : t('act_qty_people')}</b>
+            {rule ? <small className="muted">{rule}</small> : null}
+          </span>
+          <PartyStepper size="sm" />
+        </div>
+      ) : null}
+      {p === null && data.basePriceMinor > 0 ? (
+        <p className="pprice">
+          <b className="price" dir="ltr">
+            {money(data.basePriceMinor)}
+          </b>
+        </p>
+      ) : null}
+      {info.freeCancellationHours !== null ? (
+        <p className="ppanel-cancel ok">
+          <Icon name="shield" size={16} />
+          <span>{t('act_detail_free_cancel', { n: info.freeCancellationHours })}</span>
+        </p>
+      ) : info.cancelShort ? (
+        <p className="ppanel-cancel">
+          <Icon name="shield" size={16} />
           <span>
             <b>{t('act_spec_cancel')}:</b> {info.cancelShort}{' '}
-            <a
-              className="link"
-              href="#details"
-              onClick={() => {
-                // The full policy lives in the «cancellation» tab of the details.
-                document.getElementById('itab-cancel')?.click()
-              }}
-            >
+            <a className="link" href="#acc-cancel">
               {t('act_cancel_read')}
             </a>
           </span>
         </p>
       ) : null}
+      {data.bookable ? (
+        <a
+          className="btn btn-primary btn-block ppanel-book"
+          href="#book"
+          onClick={(event) => {
+            event.preventDefault()
+            document.getElementById('bk-form')?.scrollIntoView({
+              behavior: reducedMotion() ? 'auto' : 'smooth',
+              block: 'start',
+            })
+          }}
+        >
+          {t('act_book_now')}
+        </a>
+      ) : null}
     </section>
   )
 }
-
-/** Longest cancellation line that still fits a fact tile. */
-const CANCEL_TILE_MAX = 34
 
 /**
  * تشمل الباقة / لا تشمل الباقة / مناسبة لـ / ملاحظات مهمة — for the chosen
@@ -1962,6 +1969,9 @@ export function BookingBox() {
           ? t('act_line_couples', { name, n: line.quantity })
           : t('act_line_people', { name, n: line.quantity })
     }
+    if (line.kind === 'single') {
+      return t('act_line_single', { name: pkgInfo?.name ?? t('act_base_line') })
+    }
     if (line.kind === 'child') {
       return t('act_line_children', { name: pkgInfo?.name ?? t('act_base_line'), n: line.quantity })
     }
@@ -2002,9 +2012,15 @@ export function BookingBox() {
         {/* L8: price before its unit, so the text reads "From US$22 per person". */}
         <span className="bk-price">
           <b className="price" dir="ltr">
-            {money(from?.priceMinor ?? data.basePriceMinor)}
+            {money(singleFrom(data) ?? from?.priceMinor ?? data.basePriceMinor)}
           </b>
-          <small>{from ? perLabel(t, from) : t('act_per_person')}</small>
+          <small>
+            {singleFrom(data) !== null
+              ? t('act_per_person')
+              : from
+                ? perLabel(t, from)
+                : t('act_per_person')}
+          </small>
         </span>
       </div>
 
@@ -2171,7 +2187,7 @@ export function BookingBox() {
         >
           <span className="lbl">
             <span className="n">{step()}</span>
-            {pkgInfo?.pricing === 'per_couple' ? t('act_qty_couples') : t('act_s_people')}
+            {couplesOnly(pkgInfo) ? t('act_qty_couples') : t('act_s_people')}
           </span>
           {b.childMode ? (
             <div className="row between" style={{ flexWrap: 'nowrap' }}>
@@ -2187,11 +2203,16 @@ export function BookingBox() {
             <small className="muted">
               {pkgInfo?.pricing === 'per_group'
                 ? t('act_ppl_note_group', { n: pkgInfo.groupMax ?? b.cap })
-                : pkgInfo?.pricing === 'per_couple'
-                  ? t('act_ppl_note_couple', { price: moneyText(pkgInfo.priceMinor) })
-                  : t('act_ppl_note_person', {
-                      price: moneyText(pkgInfo?.priceMinor ?? data.basePriceMinor),
-                    })}
+                : pkgInfo?.pricing === 'per_couple' && pkgInfo.singlePriceMinor !== null
+                  ? t('act_ppl_note_single', {
+                      single: moneyText(pkgInfo.singlePriceMinor),
+                      couple: moneyText(pkgInfo.priceMinor),
+                    })
+                  : pkgInfo?.pricing === 'per_couple'
+                    ? t('act_ppl_note_couple', { price: moneyText(pkgInfo.priceMinor) })
+                    : t('act_ppl_note_person', {
+                        price: moneyText(pkgInfo?.priceMinor ?? data.basePriceMinor),
+                      })}
             </small>
           </div>
           <StepError id={`${uid}-ppl-err`} message={errors.people} />
@@ -2487,7 +2508,7 @@ function DriverModal() {
 
 export function MobileBookBar() {
   const t = useTranslations()
-  const { price, money, data } = useBooking()
+  const { price, money, data, pkgInfo, state } = useBooking()
   const [show, setShow] = useState(false)
 
   useEffect(() => {
@@ -2529,8 +2550,11 @@ export function MobileBookBar() {
   return (
     <div className={show ? 'mbar show' : 'mbar'} aria-hidden={!show || undefined}>
       <div className="from">
-        <small>{t('act_sum_total')}</small>
-        <b className="price" dir="ltr">
+        <small className="mbar-pkg">
+          {pkgInfo ? `${pkgInfo.name} · ` : ''}
+          {t('act_people_n', { n: state.people })}
+        </small>
+        <b key={price.totalMinor} className="price mbar-total" dir="ltr">
           {money(price.totalMinor)}
         </b>
       </div>

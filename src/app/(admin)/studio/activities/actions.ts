@@ -675,6 +675,14 @@ async function tierValuesFrom(form: FormData, t: Translate, activityId: string) 
     pricingMode === 'per_person'
       ? fmoneyOrNull(form, 'childPrice', BASE_CURRENCY, t('av.child_price'))
       : null
+  // A couples package may sell one person alone at their own price.
+  const singlePriceMinor =
+    pricingMode === 'per_couple'
+      ? fmoneyOrNull(form, 'singlePrice', BASE_CURRENCY, t('av.single_price'))
+      : null
+  if (singlePriceMinor !== null && singlePriceMinor <= 0) {
+    throw new Error(t('av.single_price'))
+  }
 
   // v2: a reference price must be above the price to mean a discount.
   const compareAtPriceMinor = fmoneyOrNull(
@@ -698,6 +706,7 @@ async function tierValuesFrom(form: FormData, t: Translate, activityId: string) 
     tagline: flocalizedOrNull(form, 'tagline'),
     priceMinor,
     childPriceMinor,
+    singlePriceMinor,
     currency: BASE_CURRENCY,
     pricingMode,
     groupMax: pricingMode === 'per_group' ? groupMax : null,
@@ -828,6 +837,7 @@ export async function saveActivityTier(
         !can(session.role, 'prices.write') &&
         (values.priceMinor !== before.priceMinor ||
           values.childPriceMinor !== before.childPriceMinor ||
+          values.singlePriceMinor !== before.singlePriceMinor ||
           values.compareAtPriceMinor !== before.compareAtPriceMinor ||
           values.currency !== before.currency ||
           values.pricingMode !== before.pricingMode ||

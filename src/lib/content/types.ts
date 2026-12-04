@@ -202,6 +202,8 @@ export interface ActivityTierDto {
   notes: LocalizedText[]
   /** Price per child (phase 2, per-person packages). Null = adult price. */
   childPriceMinor: number | null
+  /** Couples packages: the price for one person alone. Null = the couple price. */
+  singlePriceMinor: number | null
   /** Seasonal prices (phase 2); the travel date picks one. */
   seasons: SeasonalPrice[]
   /** v2: reference price, struck through only when above `priceMinor`. */

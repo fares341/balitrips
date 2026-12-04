@@ -840,6 +840,23 @@ describe('phase 2: places, closed dates, children, seasons', () => {
     expect(buildQuote([line(3, 1)], snapshot, NOW).issues[0]?.code).toBe('invalid_quantity')
   })
 
+  it('charges one person the single price of a couples package', () => {
+    const snapshot = catalog()
+    snapshot.activityTiers.set('batur-pair', {
+      activityId: 'batur',
+      priceMinor: 32500,
+      currency: 'SAR',
+      pricingMode: 'per_couple',
+      maxGuests: null,
+      singlePriceMinor: 18750,
+    })
+    const line = (guests: number) =>
+      item({ kind: 'activity_tier', refId: 'batur-pair', guests, quantity: guests })
+    expect(buildQuote([line(1)], snapshot, NOW).totalMinor).toBe(18750)
+    expect(buildQuote([line(2)], snapshot, NOW).totalMinor).toBe(32500)
+    expect(buildQuote([line(3)], snapshot, NOW).totalMinor).toBe(32500 + 18750)
+  })
+
   it('uses the season price on the travel date', () => {
     const snapshot = catalog()
     snapshot.activityTiers.set('batur-season', {

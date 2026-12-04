@@ -396,6 +396,12 @@ export const activityTiers = pgTable(
      * child price: children pay the adult price. Seasons may override it.
      */
     childPriceMinor: moneyMinor('child_price_minor'),
+    /**
+     * `per_couple` packages (migration 0064): what one person alone pays.
+     * The odd person of a party pays it instead of a whole couple. Null = a
+     * lone traveller pays the couple price.
+     */
+    singlePriceMinor: moneyMinor('single_price_minor'),
 
     // --- Activity page v2 (migration 0030) ---
     /** Price before the discount. Shown struck through only when above `priceMinor`. */

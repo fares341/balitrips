@@ -4,6 +4,8 @@
  *   total        = packageCost + Σ addonCost + driverCost
  *   packageCost  = per_group  ? ceil(people / group_max) × price
  *                : per_couple ? ceil(people / 2) × price     // "للزوجين"
+ *                               — or, with a single price, floor(people / 2)
+ *                               × price + single for the odd person
  *                : fixed      ? price                        // one price, any party
  *                :              people × price
  *   addonCost    = per_person ? price × paying people (free infants excluded)
@@ -111,6 +113,13 @@ export interface PackageRule {
   childPriceMinor?: number | null
   /** Seasonal prices of this package. Applied when the booking passes `travelDate`. */
   seasons?: readonly SeasonalPrice[]
+  /**
+   * `per_couple` only (migration 0064): what one person travelling alone pays
+   * (owner, Dec 2026: «الفرد أغلى من الفردين» — one person $50, two $86.67).
+   * The odd person of a party pays it instead of a whole couple. Null/absent =
+   * a lone traveller pays the couple price, as before. Not seasonal.
+   */
+  singlePriceMinor?: number | null
 }
 
 export interface AddonRule {
@@ -169,8 +178,11 @@ export type AddonRejection =
   | 'incompatible'
 
 export interface PriceLine {
-  /** `child`: the children of a per-person package, at the child price. */
-  kind: 'package' | 'child' | 'addon' | 'driver' | 'included'
+  /**
+   * `child`: the children of a per-person package, at the child price.
+   * `single`: the odd person of a couples package, at its single price.
+   */
+  kind: 'package' | 'child' | 'single' | 'addon' | 'driver' | 'included'
   /**
    * Package / add-on id; the included activity's id; null for a base-price
    * activity and for the driver.
@@ -213,10 +225,46 @@ export function packageUnits(
   return groupMax === null ? 1 : Math.ceil(people / groupMax)
 }
 
+/**
+ * The single price of a couples package, when it has a usable one (an integer
+ * above zero); null otherwise, and for every other pricing.
+ */
+export function singlePrice(pkg: Pick<PackageRule, 'pricing' | 'singlePriceMinor'>): number | null {
+  const single = pkg.singlePriceMinor
+  return pkg.pricing === 'per_couple' &&
+    typeof single === 'number' &&
+    Number.isInteger(single) &&
+    single > 0
+    ? single
+    : null
+}
+
+/**
+ * How a couples party is charged: whole couples, plus the odd person alone
+ * at the single price when the package has one (else the odd person makes a
+ * couple of their own, as before).
+ */
+export function coupleSplit(
+  pkg: Pick<PackageRule, 'pricing' | 'singlePriceMinor'>,
+  people: number,
+): { couples: number; singles: number } {
+  assertPeople(people)
+  const odd = people % COUPLE_SIZE
+  if (odd === 1 && singlePrice(pkg) !== null) {
+    return { couples: (people - 1) / COUPLE_SIZE, singles: 1 }
+  }
+  return { couples: Math.ceil(people / COUPLE_SIZE), singles: 0 }
+}
+
 export function packageCostMinor(
-  pkg: Pick<PackageRule, 'pricing' | 'groupMax' | 'priceMinor'>,
+  pkg: Pick<PackageRule, 'pricing' | 'groupMax' | 'priceMinor' | 'singlePriceMinor'>,
   people: number,
 ): number {
+  const single = singlePrice(pkg)
+  if (single !== null) {
+    const split = coupleSplit(pkg, people)
+    return pkg.priceMinor * split.couples + single * split.singles
+  }
   return pkg.priceMinor * packageUnits(pkg, people)
 }
 
@@ -569,6 +617,28 @@ export function priceBooking(input: BookingPriceInput): BookingPrice {
         totalMinor: childPrice * children,
       })
     }
+  } else if (singlePrice(pkg) !== null && coupleSplit(pkg, people).singles > 0) {
+    // A couples package with a single price, odd party: the couples, then the
+    // person alone (a party of one is the single line only).
+    const { couples, singles } = coupleSplit(pkg, people)
+    const single = singlePrice(pkg) ?? 0
+    packageMinor = effective.priceMinor * couples + single * singles
+    if (couples > 0) {
+      lines.push({
+        kind: 'package',
+        refId: pkg.id,
+        unitMinor: effective.priceMinor,
+        quantity: couples,
+        totalMinor: effective.priceMinor * couples,
+      })
+    }
+    lines.push({
+      kind: 'single',
+      refId: pkg.id,
+      unitMinor: single,
+      quantity: singles,
+      totalMinor: single * singles,
+    })
   } else {
     const units = packageUnits(pkg, people)
     packageMinor = effective.priceMinor * units

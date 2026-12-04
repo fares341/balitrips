@@ -77,8 +77,9 @@ export interface OrderItemPriceLine {
   /**
    * `included`: another activity that comes with the package, at zero.
    * `child`: the children of a per-person package at the child price.
+   * `single`: the odd person of a couples package at its single price.
    */
-  kind: 'package' | 'child' | 'addon' | 'included'
+  kind: 'package' | 'child' | 'single' | 'addon' | 'included'
   /** Included activity with its own slot: the time picked. */
   time?: string | null
   refId: string | null

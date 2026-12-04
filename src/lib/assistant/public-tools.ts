@@ -704,7 +704,7 @@ async function priceBooking(args: BookingArgs, ctx: PublicCtx) {
   }
   const lines = quote.lines.map((line) => ({
     item:
-      line.kind === 'package'
+      line.kind === 'package' || line.kind === 'single'
         ? tier
           ? pick(tier.name, L, tier.key)
           : pick(activity.name, L, activity.slug)
