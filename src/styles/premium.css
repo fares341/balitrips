@@ -1401,11 +1401,6 @@ h2.section-title {
   margin-top: 14px;
 }
 
-.bt-pm-marks .paymark {
-  border: 1px solid var(--line);
-  box-shadow: none;
-}
-
 /* Phones: icon and title share the first row; the text takes the full
    width below instead of a narrow column beside the icon. */
 @media (max-width: 479px) {

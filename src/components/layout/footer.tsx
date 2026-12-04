@@ -180,7 +180,7 @@ export async function Footer({ hidden = [] }: { hidden?: readonly string[] } = {
                     {t('pm_title')}
                   </Link>
                   {/* Owner, Dec 2026: the brands' marks, with Tabby and Tamara. */}
-                  <PayMarks label={t('ft_pay')} />
+                  <PayMarks label={t('ft_pay')} ground="dark" />
                 </li>
                 <li className="ftr-contact" style={{ marginTop: 8 }}>
                   {wa !== null && WHATSAPP_DISPLAY !== null && (

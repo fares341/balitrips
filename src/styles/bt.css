@@ -1290,9 +1290,8 @@ body:has(> .tabbar) {
   justify-content: space-between;
   font-size: 13px;
 }
-/* Payment marks (components/ui/pay-marks.tsx): each brand's mark on a white
-   tile, as the acceptance-mark rules ask, in the footer and on
-   /payment-methods. */
+/* Payment marks (components/ui/pay-marks.tsx), bare: no tile or frame
+   (owner, 4 Dec 2026). Footer and /payment-methods. */
 .paymarks {
   display: flex;
   flex-wrap: wrap;
@@ -1305,17 +1304,10 @@ body:has(> .tabbar) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 32px;
-  padding: 0 6px;
-  border-radius: 7px;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 .paymark img {
   display: block;
   width: auto;
-  max-width: 72px;
-  object-fit: contain;
 }
 .soc {
   display: flex;
@@ -2091,7 +2083,8 @@ body:has(> .tabbar) {
 .ftr ul.paymarks {
   flex-direction: row;
   flex-wrap: wrap;
-  gap: 6px;
+  align-items: center;
+  gap: 8px 14px;
   margin-top: 8px;
 }
 .ftr .soc a {

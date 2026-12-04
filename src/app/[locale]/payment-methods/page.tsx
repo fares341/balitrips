@@ -79,7 +79,7 @@ export default async function PaymentMethodsPage({ params }: PageProps) {
                   <p className="bt-inc-b">{t(method.body)}</p>
                   {method.marks !== undefined && (
                     <div className="bt-pm-marks">
-                      <PayMarks ids={method.marks} label={t(method.title)} height={20} />
+                      <PayMarks ids={method.marks} label={t(method.title)} height={30} />
                     </div>
                   )}
                 </div>
