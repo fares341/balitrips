@@ -714,6 +714,8 @@ function orderItemOptions(
       : {}),
     ...(item?.options?.children ? { children: item.options.children } : {}),
     ...(item?.options?.infants ? { infants: item.options.infants } : {}),
+    // The car, where they stay and the pickup hotel: what the driver needs.
+    ...(item?.options?.transport ? { transport: item.options.transport } : {}),
     lines: line.breakdown
       .filter((part) => part.kind !== 'driver')
       .map((part) => ({

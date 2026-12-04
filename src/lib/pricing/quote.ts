@@ -20,6 +20,7 @@ import type { SeasonalPrice } from '@/lib/booking/seasonal'
 import { checkAvailability, type AvailabilityRules } from '@/lib/availability/rules'
 import { planTotalMinor } from './plan-devices'
 import { transportLine, type TransportCar } from '@/lib/transport/price'
+import type { TransportPick } from '@/db/schema/commerce'
 
 /**
  * Server-authoritative pricing.
@@ -90,7 +91,7 @@ export interface QuoteRequestItem {
     /** Plan: devices chosen. Clamped to the plan's range and priced here. */
     devices?: number
     /** Activity: a car with a driver (Dec 2026). Priced here from the catalogue. */
-    transport?: { vehicleId: string; hours?: number | null } | null
+    transport?: TransportPick | null
   } | null
 }
 
@@ -969,6 +970,7 @@ function priceActivityBooking(
       people,
       wanted.hours ?? null,
       t?.idrPerSar ?? 0,
+      wanted.stayZone ?? null,
     )
     if (!verdict.ok) {
       issues.push({ itemId: item.id, code: 'transport_unavailable', detail: verdict.reason })

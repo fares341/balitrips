@@ -24,6 +24,8 @@ import {
 import { loadAvailability } from '@/lib/booking/extras'
 import { compareOffers } from '@/lib/suppliers/assign'
 import { loadOffers } from '@/lib/suppliers/offers'
+import type { TransportPick } from '@/db/schema/commerce'
+import { isTransportZone } from '@/lib/transport/price'
 
 import type {
   BookActivityRequest,
@@ -60,7 +62,7 @@ const FIELD_OF: Partial<Record<ActivityBookingIssue, BookingField>> = {
 }
 
 /** A car with a driver (Dec 2026): the car and, for an hourly car, the hours. */
-function parseTransport(value: unknown): { vehicleId: string; hours: number | null } | null {
+function parseTransport(value: unknown): TransportPick | null {
   if (typeof value !== 'object' || value === null) return null
   const v = value as Record<string, unknown>
   if (typeof v.vehicleId !== 'string' || !UUID.test(v.vehicleId)) return null
@@ -68,7 +70,11 @@ function parseTransport(value: unknown): { vehicleId: string; hours: number | nu
     typeof v.hours === 'number' && Number.isInteger(v.hours) && v.hours > 0 && v.hours <= 24
       ? v.hours
       : null
-  return { vehicleId: v.vehicleId, hours }
+  const stayZone = isTransportZone(v.stayZone) ? v.stayZone : null
+  // The hotel or address the driver picks them up at; required on a new booking.
+  const pickup =
+    typeof v.pickup === 'string' ? v.pickup.replace(/\s+/g, ' ').trim().slice(0, 160) : ''
+  return { vehicleId: v.vehicleId, hours, stayZone, pickup: pickup || null }
 }
 
 function parse(input: unknown): BookActivityRequest | null {
@@ -138,6 +144,9 @@ export async function bookActivityAction(input: unknown): Promise<BookActivityRe
   // Required fields, checked before the catalogue so the answer is instant.
   if (!PLAIN_DATE.test(request.date)) return { ok: false, field: 'date', code: 'missing_date' }
   if (request.people < 1) return { ok: false, field: 'people', code: 'invalid_quantity' }
+  // A car needs the hotel the driver picks the party up at.
+  if (request.transport && !request.transport.pickup)
+    return { ok: false, field: 'driver', code: 'missing_pickup' }
 
   try {
     const { replaceItemId, ...booking } = request

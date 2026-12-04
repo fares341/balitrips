@@ -18,6 +18,8 @@ import { isActivityKind } from '@/lib/orders/booking-status'
 import { loadOffers } from '@/lib/suppliers/offers'
 import { can } from '@/lib/auth/roles'
 import { pick } from '@/lib/content/localize'
+import { TRANSPORT_ZONES } from '@/lib/transport/price'
+import type { OrderItemOptions } from '@/db/schema'
 import { allocateMinor } from '@/lib/money'
 import { studioMoney as formatMoney } from '@/lib/currency/studio'
 import { refundCapsById } from '@/lib/finance/adjustments'
@@ -411,6 +413,9 @@ export default async function OrderDetailPage({
                       ? ` · ${t('customers.devices', { count: line.options.devices })}`
                       : ''}
                   </div>
+                  {line.options?.transport ? (
+                    <TransportNote options={line.options} locale={locale} t={t} />
+                  ) : null}
                 </td>
                 <td className="a-mono">
                   {line.travelDate ?? '—'}
@@ -917,5 +922,31 @@ export default async function OrderDetailPage({
         )}
       </div>
     </>
+  )
+}
+
+/** The car with a driver on an activity line: which car, where they stay, the pickup hotel. */
+function TransportNote({
+  options,
+  locale,
+  t,
+}: {
+  options: OrderItemOptions
+  locale: Awaited<ReturnType<typeof getAdminI18n>>['locale']
+  t: Awaited<ReturnType<typeof getAdminI18n>>['t']
+}) {
+  const pickCar = options.transport
+  if (!pickCar) return null
+  const part = options.lines?.find((l) => l.kind === 'transport')
+  const zone = TRANSPORT_ZONES.find((z) => z.key === pickCar.stayZone)
+  return (
+    <div className="a-muted">
+      {t('trn.order_car')}
+      {part?.name ? `: ${pick(part.name, locale)}` : ''}
+      {part && part.quantity > 1 ? ` × ${part.quantity}` : ''}
+      {pickCar.hours ? ` · ${t('trn.hours_n', { n: pickCar.hours })}` : ''}
+      {zone ? ` · ${t('trn.order_stay')} ${pick(zone.label, locale)}` : ''}
+      {pickCar.pickup ? ` · ${t('trn.order_pickup')}: ${pickCar.pickup}` : ''}
+    </div>
   )
 }

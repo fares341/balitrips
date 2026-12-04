@@ -1,3 +1,5 @@
+import type { TransportPick } from '@/db/schema/commerce'
+
 /**
  * Wire types of the activity booking action (a 'use server' file may export
  * only async functions, so its input and result types live here).
@@ -19,7 +21,7 @@ export interface BookActivityRequest {
   included: { activityId: string; time: string | null }[]
   driver: boolean
   /** A car with a driver (Dec 2026): the car, and the hours of an hourly one. */
-  transport?: { vehicleId: string; hours: number | null } | null
+  transport?: TransportPick | null
   /**
    * "Edit" from My Trip: the trip line this booking replaces. Removed (with
    * its linked driver) once the edited booking is saved, unless the saved
@@ -43,7 +45,7 @@ export interface EditableBooking {
   included: { activityId: string; time: string | null }[]
   driver: boolean
   /** A car with a driver (Dec 2026): the car, and the hours of an hourly one. */
-  transport?: { vehicleId: string; hours: number | null } | null
+  transport?: TransportPick | null
 }
 
 /**

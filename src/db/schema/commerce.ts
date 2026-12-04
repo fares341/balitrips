@@ -19,14 +19,24 @@ import { plans } from './product'
 import { users } from './auth'
 import { activitySupplierOffers, supplierSettlements, suppliers } from './suppliers'
 
+/**
+ * A car with a driver from the activity page (Dec 2026): the car, the hours
+ * of an hourly car, where the traveller stays (a transport zone — the farther
+ * of it and the activity prices the car) and the hotel the driver picks them
+ * up at. Priced by the server, never the client.
+ */
+export interface TransportPick {
+  vehicleId: string
+  hours?: number | null
+  stayZone?: string | null
+  pickup?: string | null
+}
+
 /** Add-on selection stored on a cart line. */
 export interface BookingOptions {
   addons?: { id: string; qty: number }[]
-  /**
-   * A car with a driver from the activity page (Dec 2026): the car picked
-   * and, for an hourly car, the hours. Priced by the server, never the client.
-   */
-  transport?: { vehicleId: string; hours?: number | null } | null
+  /** A car with a driver from the activity page (Dec 2026). */
+  transport?: TransportPick | null
   /**
    * Phase 2: how many of `guests` are children / infants (ages from the
    * activity). Absent = every guest is an adult, as before.

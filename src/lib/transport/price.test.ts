@@ -7,6 +7,7 @@ import {
   offersFor,
   transportLine,
   type TransportCar,
+  zoneNear,
 } from './price'
 
 const car = (over: Partial<TransportCar>): TransportCar => ({
@@ -32,7 +33,10 @@ const classic = car({
   pricing: 'hours',
   costCurrency: 'IDR',
   markupPct: 15,
-  costs: { south: { '2': 225_000_000, '4': 315_000_000, '8': 405_000_000 } },
+  costs: {
+    south: { '6': 315_000_000, '8': 405_000_000 },
+    north: { '8': 472_500_000 },
+  },
   overtimeCostMinor: 50_000_000,
   sortOrder: 3,
 })
@@ -47,8 +51,8 @@ describe('transport prices (owner, Dec 2026)', () => {
   })
 
   it('converts an IDR cost at the Studio rate', () => {
-    // 2,250,000 IDR ÷ 4,800 = 468.75 SAR, +15% = 539.06 → 540
-    expect(carPriceMinor(classic, 'south', 2, 4800)).toBe(54_000)
+    // 4,050,000 IDR ÷ 4,800 = 843.75 SAR, +15% = 970.31 → 971
+    expect(carPriceMinor(classic, 'south', 8, 4800)).toBe(97_100)
     expect(carPriceMinor(classic, 'south', 3, 4800)).toBeNull()
   })
 
@@ -86,7 +90,32 @@ describe('transport prices (owner, Dec 2026)', () => {
       reason: 'unknown',
     })
     expect(transportLine(car({}), null, 2, null, 4800)).toEqual({ ok: false, reason: 'zone' })
-    expect(transportLine(classic, 'south', 3, 2, 4800)).toEqual({ ok: false, reason: 'size' })
-    expect(transportLine(classic, 'south', 2, 5, 4800)).toEqual({ ok: false, reason: 'hours' })
+    expect(transportLine(classic, 'south', 3, 8, 4800)).toEqual({ ok: false, reason: 'size' })
+    expect(transportLine(classic, 'south', 2, 2, 4800)).toEqual({ ok: false, reason: 'hours' })
+  })
+
+  it('prices the trip from the farther of where they stay and where the activity is', () => {
+    // Staying in the south, activity at Batur: the Batur day (193), not the south one (138).
+    expect(transportLine(car({}), 'south', 2, null, 4800, 'batur')).toMatchObject({
+      unitMinor: 19_300,
+    })
+    expect(transportLine(car({}), 'batur', 2, null, 4800, 'south')).toMatchObject({
+      unitMinor: 19_300,
+    })
+    // A stay zone with no price leaves the activity's price.
+    expect(transportLine(car({}), 'south', 2, null, 4800, 'kuta')).toMatchObject({
+      unitMinor: 13_800,
+    })
+    expect(transportLine(classic, 'south', 2, 8, 4800, 'north')).toMatchObject({
+      unitMinor: 113_300,
+    })
+  })
+
+  it('finds the zone of a place in Bali, and none outside it', () => {
+    expect(zoneNear(-8.7975, 115.2321)).toBe('south') // The Mulia, Nusa Dua
+    expect(zoneNear(-8.6905, 115.1683)).toBe('kuta') // Seminyak
+    expect(zoneNear(-8.5069, 115.2625)).toBe('ubud') // Ubud
+    expect(zoneNear(-8.2415, 115.3752)).toBe('batur')
+    expect(zoneNear(-6.2, 106.82)).toBeNull() // Jakarta
   })
 })
