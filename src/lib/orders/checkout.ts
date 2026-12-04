@@ -52,6 +52,7 @@ import {
   type QuoteRequestItem,
 } from '@/lib/pricing/quote'
 import { captureModeFor } from './capture'
+import { loadTransport } from '@/lib/transport/store'
 
 /**
  * Checkout.
@@ -177,6 +178,7 @@ async function loadCatalog(
             timeSlots: activities.timeSlots,
             multiDay: activities.multiDay,
             minGuests: activities.minGuests,
+            transportZone: activities.transportZone,
             status: activities.status,
           })
           .from(activities)
@@ -250,6 +252,7 @@ async function loadCatalog(
             timeSlots: r.timeSlots ?? [],
             multiDay: r.multiDay,
             minGuests: r.minGuests,
+            transportZone: r.transportZone,
           },
         ]),
     ),
@@ -313,6 +316,7 @@ async function loadCatalog(
     ),
   }
   applyExtras(snapshot, extras)
+  if (activityRows.length > 0) snapshot.transport = await loadTransport()
   const { rates } = await readFx()
   toBaseCatalog(snapshot, rates)
   // Phase 3: never charge twice for what a package or VIP itinerary already covers.
@@ -643,6 +647,9 @@ async function loadNameSnapshots(tx: Tx, quote: Quote): Promise<Map<string, Loca
       .where(inArray(activities.id, includedIds))
     for (const row of rows) out.set(`part:${row.id}`, row.name)
   }
+  if (partIds('transport').length > 0) {
+    for (const car of (await loadTransport()).cars.values()) out.set(`part:${car.id}`, car.name)
+  }
   const planIds = byKind('plan')
   if (planIds.length > 0) {
     const planRows = await tx
@@ -714,7 +721,8 @@ function orderItemOptions(
           part.kind === 'package' ||
           part.kind === 'included' ||
           part.kind === 'child' ||
-          part.kind === 'single'
+          part.kind === 'single' ||
+          part.kind === 'transport'
             ? part.kind
             : 'addon',
         refId: part.refId,

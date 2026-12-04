@@ -251,6 +251,8 @@ export interface ActivityDetail extends ActivitySummary {
   instantConfirmation: boolean
   freeCancellationHours: number | null
   minGuests: number
+  /** Where it is, for a car with a driver (Dec 2026). Null = no car offered. */
+  transportZone: string | null
   /** Child age band (phase 2); younger = infant, free. Null = no child pricing. */
   childAges: { min: number; max: number; explicit?: boolean } | null
   /** Portrait hero for phones, when one is set. */

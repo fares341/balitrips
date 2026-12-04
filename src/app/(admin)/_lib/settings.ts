@@ -25,6 +25,7 @@ import { siteSettings } from '@/db/schema'
 import { locales, type Locale } from '@/i18n/config'
 import { CURRENCIES_DEFAULT, currenciesSchema, type CurrenciesSetting } from '@/lib/currency/fx'
 import { VEHICLES_DEFAULT, vehiclesSchema, type VehiclesSetting } from '@/lib/packages/vehicles'
+import { TRANSPORT_DEFAULT, transportSchema, type TransportSetting } from '@/lib/transport/setting'
 
 /**
  * Site configuration: the typed layer over `site_settings`.
@@ -353,6 +354,7 @@ export type SettingKey =
   | 'vip'
   | 'seller'
   | 'vehicles'
+  | 'transport'
   | 'home'
   | 'homeContent'
   | 'pageContent'
@@ -368,6 +370,7 @@ export interface SettingsShape {
   vip: VipSetting
   seller: SellerSetting
   vehicles: VehiclesSetting
+  transport: TransportSetting
   home: HomeSetting
   homeContent: HomeContentSetting
   pageContent: PageContentSetting
@@ -448,6 +451,7 @@ export const SETTING_DEFAULTS: SettingsShape = {
   },
   seller: { businessName: '', address: '', taxId: '', email: '', phone: '' },
   vehicles: VEHICLES_DEFAULT,
+  transport: TRANSPORT_DEFAULT,
   home: {
     visaAmount: '',
     visaCurrency: '',
@@ -483,6 +487,7 @@ const SCHEMAS: { [K in SettingKey]: z.ZodType<SettingsShape[K]> } = {
   vip: vipSchema,
   seller: sellerSchema,
   vehicles: vehiclesSchema,
+  transport: transportSchema,
   home: homeSchema,
   homeContent: homeContentSchema,
   pageContent: pageContentSchema,

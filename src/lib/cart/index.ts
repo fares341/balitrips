@@ -764,6 +764,8 @@ export interface ActivityBookingInput {
   included?: { activityId: string; time: string | null }[]
   /** Hire a driver for the booking: vehicle from `vehicleFor(people)`, same dates. */
   driver: boolean
+  /** A car with a driver from the activity page (Dec 2026). Priced by `buildQuote`. */
+  transport?: { vehicleId: string; hours?: number | null } | null
   /** «فعاليات جدولي»: the bought itinerary the line belongs to (a tag, never a price). */
   itineraryBundle?: string | null
 }
@@ -822,6 +824,9 @@ export async function addActivityBooking(
     ...(children > 0 ? { children } : {}),
     ...(infants > 0 ? { infants } : {}),
     ...(raw.itineraryBundle ? { itineraryBundle: raw.itineraryBundle } : {}),
+    ...(raw.transport
+      ? { transport: { vehicleId: raw.transport.vehicleId, hours: raw.transport.hours ?? null } }
+      : {}),
   }
   const kind: CartItemKind = raw.packageId === null ? 'activity' : 'activity_tier'
   const refId = raw.packageId ?? raw.activityId
@@ -1008,6 +1013,7 @@ export interface BookingForEdit {
   addons: { id: string; qty: number }[]
   included: { activityId: string; time: string | null }[]
   driver: boolean
+  transport: { vehicleId: string; hours: number | null } | null
 }
 
 /**
@@ -1064,6 +1070,9 @@ export async function getBookingForEdit(itemId: string): Promise<BookingForEdit 
     addons: row.options?.addons ?? [],
     included: row.options?.included ?? [],
     driver: rows.some((r) => r.kind === 'driver' && r.parentItemId === row.id),
+    transport: row.options?.transport
+      ? { vehicleId: row.options.transport.vehicleId, hours: row.options.transport.hours ?? null }
+      : null,
   }
 }
 
@@ -1284,7 +1293,7 @@ export interface CartLineView {
 }
 
 export interface CartBreakdownLine {
-  kind: 'package' | 'child' | 'single' | 'addon' | 'driver' | 'included'
+  kind: 'package' | 'child' | 'single' | 'addon' | 'driver' | 'included' | 'transport'
   refId: string | null
   /** Included activity with its own slot: the time picked. */
   time: string | null
@@ -1295,6 +1304,8 @@ export interface CartBreakdownLine {
   totalMinor: number
   /** The list price when whole-riyal rounding changed it (see PriceLine). */
   listUnitMinor: number | null
+  /** `transport` on an hourly car: the hire length. */
+  hours?: number | null
   /** Comes with the package: listed, not charged. */
   included: boolean
 }
@@ -1435,6 +1446,7 @@ export async function getCartWithTotals(): Promise<CartView | null> {
           quantity: part.quantity,
           totalMinor: part.totalMinor,
           listUnitMinor: part.listUnitMinor ?? null,
+          ...(part.kind === 'transport' ? { hours: part.hours ?? null } : {}),
           included: part.included === true,
         })) ?? null,
       confirmation: (() => {

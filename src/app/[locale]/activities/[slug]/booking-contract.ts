@@ -18,6 +18,8 @@ export interface BookActivityRequest {
   /** Times picked for included activities with their own slot. */
   included: { activityId: string; time: string | null }[]
   driver: boolean
+  /** A car with a driver (Dec 2026): the car, and the hours of an hourly one. */
+  transport?: { vehicleId: string; hours: number | null } | null
   /**
    * "Edit" from My Trip: the trip line this booking replaces. Removed (with
    * its linked driver) once the edited booking is saved, unless the saved
@@ -40,6 +42,8 @@ export interface EditableBooking {
   addons: { id: string; qty: number }[]
   included: { activityId: string; time: string | null }[]
   driver: boolean
+  /** A car with a driver (Dec 2026): the car, and the hours of an hourly one. */
+  transport?: { vehicleId: string; hours: number | null } | null
 }
 
 /**

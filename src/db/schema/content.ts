@@ -237,6 +237,11 @@ export const activities = pgTable(
     freeCancellationHours: integer('free_cancellation_hours'),
     /** Smallest party that can book. */
     minGuests: integer('min_guests').notNull().default(1),
+    /**
+     * Where the activity is, for the price of a car with a driver (a key of
+     * `TRANSPORT_ZONES`). Null = no car offered (an island, a boat trip).
+     */
+    transportZone: varchar('transport_zone', { length: 32 }),
 
     /** Optional portrait hero used on phones (<picture>). */
     mobileHeroImageId: uuid('mobile_hero_image_id').references(() => media.id, {

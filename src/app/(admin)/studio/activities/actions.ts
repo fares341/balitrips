@@ -58,6 +58,7 @@ import { getAdminI18n } from '../../_lib/i18n'
 import { errorMessage, isRedirectError, withOutcome } from '../../_lib/result'
 import { assertSlug, slugify } from '../../_lib/slug'
 import { requireCapability } from '../../_lib/session'
+import { isTransportZone } from '@/lib/transport/price'
 
 const LIST = adminHref('/activities')
 
@@ -187,6 +188,10 @@ async function sectionValues(
         bookingCutoff,
         maxGuests,
         minGuests,
+        transportZone: (() => {
+          const zone = fstr(form, 'transportZone')
+          return zone !== null && isTransportZone(zone) ? zone : null
+        })(),
         multiDay: fbool(form, 'multiDay'),
         // Dated events (category "events") — the Events page orders and expires by these.
         ...feventRange(form, {

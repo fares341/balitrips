@@ -10,6 +10,7 @@ import { PageHead } from '../../_ui/shell'
 import { DriverRulesSection } from './driver-rules'
 import { FleetSection } from './fleet'
 import { PackageVehiclesSection } from './package-vehicles'
+import { TransportSection } from './transport'
 
 export const dynamic = 'force-dynamic'
 
@@ -37,6 +38,7 @@ export default async function VehiclesAndDriverPage({
   const settings = fleet ? await readDriverSettings() : null
 
   const jumps = [
+    ...(packages ? [['transport', t('trn.title')]] : []),
     ...(fleet
       ? [
           ['fleet', t('vd.sec_fleet')],
@@ -50,14 +52,6 @@ export default async function VehiclesAndDriverPage({
   return (
     <>
       <PageHead title={t('vd.title')} description={t('vd.description')} />
-      {FEATURES.driver ? null : (
-        <div className="a-flash warn a-vd-banner" role="status">
-          <Icon name="alert" size={20} />
-          <span>
-            <b>{t('vd.hidden_banner')}</b>
-          </span>
-        </div>
-      )}
       <Flash searchParams={params} />
       <nav className="a-vd-jump" aria-label={t('vd.jump')}>
         {jumps.map(([id, label]) => (
@@ -67,6 +61,16 @@ export default async function VehiclesAndDriverPage({
         ))}
       </nav>
 
+      {packages ? <TransportSection lockPrices={!can(session.role, 'prices.write')} /> : null}
+
+      {FEATURES.driver ? null : (
+        <div className="a-flash warn a-vd-banner" role="status">
+          <Icon name="alert" size={20} />
+          <span>
+            <b>{t('vd.hidden_banner')}</b>
+          </span>
+        </div>
+      )}
       {fleet && settings ? (
         <FleetSection
           params={params}

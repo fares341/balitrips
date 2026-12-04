@@ -49,6 +49,8 @@ import { shareUrl } from '@/lib/seo/site-origin'
 
 import '@/styles/bt-activity.css'
 import '@/styles/bt-activity4.css'
+import { loadTransport } from '@/lib/transport/store'
+import { offersFor } from '@/lib/transport/price'
 
 const HUB_PATH = ENTITY_PATHS.activity
 
@@ -65,14 +67,20 @@ export async function ActivityView({
   /** Staff preview of a page that is not public yet: a banner says so. */
   preview?: boolean
 }) {
-  const [t, bundles, itineraries, related, reviews, vehicles] = await Promise.all([
+  const [t, bundles, itineraries, related, reviews, vehicles, transport] = await Promise.all([
     getTranslations(),
     packagesWithActivity(activity.id),
     itinerariesWithActivity(activity.id),
     relatedActivities(activity.id, activity.relatedIds, 8),
     reviewsForActivity(activity.id),
     listDriverVehicles(),
+    loadTransport(),
   ])
+  // Cars with a driver (Dec 2026): those priced for the activity's zone.
+  const carOffers =
+    transport.enabled && activity.currency === 'SAR'
+      ? offersFor([...transport.cars.values()], activity.transportZone, transport.idrPerSar)
+      : []
 
   const name = pick(activity.name, lang, activity.slug)
   const place = placeLine(activity.area, activity.region, lang)
@@ -174,6 +182,22 @@ export async function ActivityView({
       priceTiers: addon.priceTiers,
       incompatibleWith: addon.incompatibleWith,
     })),
+    transport:
+      carOffers.length > 0
+        ? {
+            cars: carOffers.map((car) => ({
+              id: car.id,
+              name: pick(car.name, lang, car.key),
+              imageUrl: car.imageUrl,
+              capacity: car.capacity,
+              pricing: car.pricing,
+              status: car.status,
+              dayMinor: car.dayMinor,
+              hourMinor: car.hourMinor,
+              overtimeMinor: car.overtimeMinor,
+            })),
+          }
+        : null,
     vehicles: vehicles.map((v) => ({
       vehicleClass: v.vehicleClass,
       label: pick(v.label, lang, v.vehicleClass),

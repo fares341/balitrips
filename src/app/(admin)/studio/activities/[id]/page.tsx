@@ -21,6 +21,7 @@ import { can } from '@/lib/auth/roles'
 import { activityStatus, ACTIVITY_STATUSES, isPublicStatus } from '@/lib/content/activity-status'
 import { ADVANCE_MODES, advanceModeOf } from '@/lib/booking-rules'
 import { pick } from '@/lib/content/localize'
+import { TRANSPORT_ZONES } from '@/lib/transport/price'
 import { studioMoney as formatMoney } from '@/lib/currency/studio'
 import { countWaitingAlerts, listAlerts } from '@/lib/notify/availability'
 
@@ -371,6 +372,22 @@ export default async function ActivityEditorPage({
                 />
               </Field>
             </div>
+            {/* Car with a driver (Dec 2026): the zone picks the price; none = no car. */}
+            <Field label={t('trn.zone')} htmlFor="transportZone" hint={t('trn.zone_hint')}>
+              <select
+                className="a-select"
+                id="transportZone"
+                name="transportZone"
+                defaultValue={activity.transportZone ?? ''}
+              >
+                <option value="">{t('trn.zone_none')}</option>
+                {TRANSPORT_ZONES.map((zone) => (
+                  <option key={zone.key} value={zone.key}>
+                    {pick(zone.label, locale)}
+                  </option>
+                ))}
+              </select>
+            </Field>
             <Field
               label={t('activities.f_time_slots')}
               htmlFor="timeSlots"

@@ -857,6 +857,50 @@ describe('phase 2: places, closed dates, children, seasons', () => {
     expect(buildQuote([line(3)], snapshot, NOW).totalMinor).toBe(32500 + 18800)
   })
 
+  it('adds a car with a driver priced by zone and party (Dec 2026)', () => {
+    const snapshot = catalog()
+    const batur = snapshot.activities.get('batur')!
+    snapshot.activities.set('batur', { ...batur, transportZone: 'batur' })
+    const car = {
+      id: 'car-std',
+      key: 'standard',
+      name: { ar: 'عادية', en: 'Standard', id: 'Standar' },
+      imageUrl: null,
+      capacity: 5,
+      pricing: 'day' as const,
+      status: 'active' as const,
+      costCurrency: 'SAR',
+      markupPct: 10,
+      costs: { batur: { '0': 17_500 } },
+      overtimeCostMinor: null,
+      sortOrder: 0,
+    }
+    snapshot.transport = { enabled: true, idrPerSar: 4800, cars: new Map([[car.id, car]]) }
+    const plain = buildQuote([item({ guests: 6, quantity: 6 })], snapshot, NOW)
+    const withCar = buildQuote(
+      [item({ guests: 6, quantity: 6, options: { transport: { vehicleId: 'car-std' } } })],
+      snapshot,
+      NOW,
+    )
+    // 175 + 10% = 192.50 → 193 a car; 6 people → 2 cars.
+    expect(withCar.totalMinor - plain.totalMinor).toBe(2 * 19_300)
+    expect(withCar.lines[0]?.breakdown?.at(-1)).toMatchObject({
+      kind: 'transport',
+      refId: 'car-std',
+      quantity: 2,
+      unitMinor: 19_300,
+    })
+    // Switched off in Studio, or a zone with no price: refused, never free.
+    snapshot.transport.enabled = false
+    expect(
+      buildQuote(
+        [item({ guests: 2, quantity: 2, options: { transport: { vehicleId: 'car-std' } } })],
+        snapshot,
+        NOW,
+      ).issues[0]?.code,
+    ).toBe('transport_unavailable')
+  })
+
   it('uses the season price on the travel date', () => {
     const snapshot = catalog()
     snapshot.activityTiers.set('batur-season', {
