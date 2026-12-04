@@ -7,7 +7,7 @@ import type { CSSProperties, ReactElement, ReactNode } from 'react'
 import { getTranslations } from 'next-intl/server'
 
 import { Breadcrumbs, LinkButton, Tag } from '@/components/bt'
-import { Icon } from '@/components/ui'
+import { BrandIcon, Icon } from '@/components/ui'
 import { policyLink } from '@/components/layout/routes'
 import type { IconName } from '@/components/ui/icon'
 import type { Locale } from '@/i18n/config'
@@ -40,7 +40,15 @@ import {
   type BookingData,
 } from './booking'
 import { partyRange } from './party'
-import { Gallery, Reveal, RelatedRow, SaveButton, SectionNav, ShareButton } from './detail-client'
+import {
+  Gallery,
+  Reveal,
+  RelatedRow,
+  SaveButton,
+  SectionNav,
+  SeeMore,
+  ShareButton,
+} from './detail-client'
 import { dedupeImages } from '@/lib/content/image-dedupe'
 import { Money } from '@/components/currency/currency-context'
 import { DEFAULT_FX, toSarMinor } from '@/lib/currency/fx'
@@ -555,16 +563,18 @@ export async function ActivityView({
               {highlights.length > 0 ? (
                 <section className="a4-blk a4-rv a4-after" id="highlights">
                   <h2 className="a4-h">{t('act_highlights_t')}</h2>
-                  <ul className="a4-hl">
-                    {highlights.map((line, index) => (
-                      <li key={line} style={{ '--i': index } as CSSProperties}>
-                        <span className="a4-ic" aria-hidden="true">
-                          <Icon name="sparkle" size={17} />
-                        </span>
-                        {line}
-                      </li>
-                    ))}
-                  </ul>
+                  <SeeMore height={150}>
+                    <ul className="a4-hl">
+                      {highlights.map((line, index) => (
+                        <li key={line} style={{ '--i': index } as CSSProperties}>
+                          <span className="a4-ic" aria-hidden="true">
+                            <BrandIcon name="spark" size={16} />
+                          </span>
+                          {line}
+                        </li>
+                      ))}
+                    </ul>
+                  </SeeMore>
                 </section>
               ) : null}
 
@@ -572,8 +582,9 @@ export async function ActivityView({
                 <h2 className="a4-h">{t('act_sec_details')}</h2>
                 <InfoBoxes />
                 <div className="a4-folds">
-                  {folds.map((fold, index) => (
-                    <details key={fold.id} id={fold.id} className="a4-fold" open={index === 0}>
+                  {/* Owner, Dec 2026: every row starts closed (the page was long). */}
+                  {folds.map((fold) => (
+                    <details key={fold.id} id={fold.id} className="a4-fold">
                       <summary>
                         <span className="a4-ic" aria-hidden="true">
                           <Icon name={fold.icon} size={17} />
@@ -717,11 +728,11 @@ export async function ActivityView({
             {bundles.length > 0 ? (
               <div className="panel stack">
                 <h3 className="h3">{t('act_rel_pkgs')}</h3>
-                <div className="stack" style={{ gap: 10 }}>
+                <div className="rel-rail">
                   {bundles.map((pkg) => (
                     <Link key={pkg.id} className="res" href={pkg.href}>
                       {pkg.hero ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- 64px CMS thumbnail
+                        // eslint-disable-next-line @next/next/no-img-element -- small CMS thumbnail
                         <img src={pkg.hero.url} alt="" loading="lazy" />
                       ) : (
                         <span className="res-ph" aria-hidden="true" />
@@ -735,7 +746,6 @@ export async function ActivityView({
                           </span>
                         </small>
                       </span>
-                      <Icon name="chevronr" size={18} className="flip" />
                     </Link>
                   ))}
                 </div>
@@ -744,11 +754,11 @@ export async function ActivityView({
             {itineraries.length > 0 ? (
               <div className="panel stack">
                 <h3 className="h3">{t('act_rel_itins')}</h3>
-                <div className="stack" style={{ gap: 10 }}>
+                <div className="rel-rail">
                   {itineraries.map((itinerary) => (
                     <Link key={itinerary.id} className="res" href={itinerary.href}>
                       {itinerary.hero ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- 64px CMS thumbnail
+                        // eslint-disable-next-line @next/next/no-img-element -- small CMS thumbnail
                         <img src={itinerary.hero.url} alt="" loading="lazy" />
                       ) : (
                         <span className="res-ph" aria-hidden="true" />
@@ -762,7 +772,6 @@ export async function ActivityView({
                           </span>
                         </small>
                       </span>
-                      <Icon name="chevronr" size={18} className="flip" />
                     </Link>
                   ))}
                 </div>

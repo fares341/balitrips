@@ -1,8 +1,9 @@
 /**
  * Activities hub — v3 screen 05 (design-reference/prototype/activities.html).
  *
- * Banner, the three "how to choose" steps, a sticky toolbar (search, sort,
- * more filters, grid/list) with category chips, the card grid and the
+ * Banner, a sticky toolbar (search + one «فلترة» sheet — owner, Dec 2026:
+ * the «how to choose» steps, the Nusa Penida teaser and the floating map
+ * pill went, the map is in the tab bar), the card grid and the
  * "want a full program?" panel (the "need a driver?" one while the driver
  * service is on, lib/features.ts).
  *
@@ -17,12 +18,10 @@ import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 
 import { Breadcrumbs, LinkButton } from '@/components/bt'
-import { Icon } from '@/components/ui'
 import { defaultLocale, isLocale, locales, type Locale } from '@/i18n/config'
-import { getPathname, Link } from '@/i18n/routing'
+import { getPathname } from '@/i18n/routing'
 import { parseBudgetTier } from '@/lib/budget-tier'
 import { pick } from '@/lib/content/localize'
-import { isNusaPenida, NUSA_PENIDA_PATH } from '@/lib/content/nusa-penida'
 import { listActivities, listCategories } from '@/lib/content/queries'
 import { ENTITY_PATHS } from '@/lib/content/types'
 import { FEATURES } from '@/lib/features'
@@ -123,7 +122,15 @@ export default async function ActivitiesPage({ params, searchParams }: PageProps
     <main className="act-hub">
       <section className="banner">
         {/* eslint-disable-next-line @next/next/no-img-element -- decorative banner, CSS-cropped */}
-        <img className="bg" src="/brand/jeep.webp" alt="" style={{ objectPosition: '50% 60%' }} />
+        <img
+          className="bg"
+          src="/brand/activities-hero.webp"
+          srcSet="/brand/activities-hero-960.webp 960w, /brand/activities-hero.webp 1920w"
+          sizes="100vw"
+          alt=""
+          fetchPriority="high"
+          style={{ objectPosition: '50% 45%' }}
+        />
         <div className="wrap">
           <Breadcrumbs
             light
@@ -137,43 +144,6 @@ export default async function ActivitiesPage({ params, searchParams }: PageProps
           <p>{t('act_hub_sub')}</p>
         </div>
       </section>
-
-      <section className="sec-tight">
-        <div className="wrap stack" style={{ gap: 16 }}>
-          <h2 className="h3">{t('act_how_t')}</h2>
-          <ol className="how3">
-            {([1, 2, 3] as const).map((n) => (
-              <li key={n}>
-                <span className="n" dir="ltr">
-                  {n}
-                </span>
-                <span>
-                  <b>{t(`act_how${n}_t`)}</b>
-                  <span className="muted">{t(`act_how${n}_b`)}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {activities.some(isNusaPenida) && (
-        <section className="sec-tight" aria-labelledby="np-teaser">
-          <div className="wrap">
-            <div className="panel row between np-teaser">
-              <div className="stack" style={{ gap: 6, maxWidth: 620 }}>
-                <b id="np-teaser" className="h3" style={{ color: 'var(--forest)' }}>
-                  {t('np_teaser_t')}
-                </b>
-                <span className="muted">{t('np_teaser_b')}</span>
-              </div>
-              <LinkButton href={NUSA_PENIDA_PATH} variant="forest">
-                {t('np_teaser_go')}
-              </LinkButton>
-            </div>
-          </div>
-        </section>
-      )}
 
       <ActivitiesExplorer
         activities={activities}
@@ -227,17 +197,6 @@ export default async function ActivitiesPage({ params, searchParams }: PageProps
           </div>
         </div>
       </section>
-
-      {/* Tiqets-style floating «Map» pill (owner reference, Nov 2026): the
-          same activities, one tap away on the island map. */}
-      <Link
-        href={{ pathname: '/map', query: { cat: 'activities' } }}
-        className="act-map-fab"
-        aria-label={t('act_map_fab_aria')}
-      >
-        <Icon name="map" size={18} />
-        <span>{t('act_map_fab')}</span>
-      </Link>
     </main>
   )
 }

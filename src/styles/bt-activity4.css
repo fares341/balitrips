@@ -717,11 +717,156 @@
 /* ---------- Details: what is included, then folding rows ---------- */
 .act4 #details .iboxes4 {
   margin: 0;
+  grid-template-columns: 1fr;
 }
-@media (min-width: 640px) {
-  .act4 #details .iboxes4 {
-    grid-template-columns: 1fr 1fr;
+.act4 .ibox4 .ibox-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+@media (min-width: 900px) {
+  .act4 .ibox4 .ibox-cols {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+.act4 .ibox4 .ibox-cols .bri {
+  flex: none;
+  margin-top: 1px;
+}
+.act4 .a4-folds-info {
+  margin-top: 6px;
+}
+.act4 .a4-folds-info .a4-fold:last-child {
+  border-bottom: 1px solid var(--line-soft);
+}
+.act4 .a4-folds-info + .a4-folds {
+  margin-top: 0;
+}
+
+/* «عرض المزيد» (owner, Dec 2026): the start of a long list under a soft blur,
+   and a simple line button. */
+.act4 .a4-fold-more {
+  position: relative;
+}
+.act4 .a4-fold-more.is-long {
+  max-height: var(--fold-h, 140px);
+  overflow: hidden;
+  transition: max-height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.act4 .a4-veil {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 56px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--veil-bg, var(--white)) 90%);
+  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: blur(1.5px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 55%);
+  mask-image: linear-gradient(to bottom, transparent, #000 55%);
+  transition: opacity 0.35s ease;
+}
+.act4 .ibox4.ibox-ok .a4-veil {
+  --veil-bg: #f2faf4;
+}
+.act4 .a4-fold-more.is-open .a4-veil {
+  opacity: 0;
+}
+.act4 .a4-seemore {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 2px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--forest-deep);
+  font: inherit;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.act4 .a4-seemore::before,
+.act4 .a4-seemore::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to left, transparent, rgba(38, 85, 46, 0.25));
+}
+.act4 .a4-seemore::after {
+  background: linear-gradient(to right, transparent, rgba(38, 85, 46, 0.25));
+}
+.act4 .a4-seemore span {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 0.3s;
+}
+.act4 .a4-seemore:hover span {
+  background-size: 100% 1.5px;
+}
+.act4 .a4-seemore:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.act4 .a4-seemore-ic {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: #ffe7c7;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.act4 .a4-seemore[aria-expanded='true'] .a4-seemore-ic {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .act4 .a4-fold-more.is-long,
+  .act4 .a4-veil,
+  .act4 .a4-seemore-ic {
+    transition: none;
+  }
+}
+
+/* Packages and itineraries with this activity: a small sideways rail. */
+.act4 .rel-rail {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+.act4 .rel-rail::-webkit-scrollbar {
+  display: none;
+}
+.act4 .rel-rail .res {
+  flex: none;
+  width: 150px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 0;
+  scroll-snap-align: start;
+}
+.act4 .rel-rail .res img,
+.act4 .rel-rail .res .res-ph {
+  width: 150px;
+  height: 100px;
+  border-radius: 14px;
+}
+.act4 .rel-rail .res-txt b {
+  font-size: 13.5px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .act4 .a4-folds {
   margin-top: 10px;

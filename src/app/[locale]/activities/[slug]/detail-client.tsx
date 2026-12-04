@@ -7,7 +7,7 @@
  * tabs, and the Share / Save buttons beside the title.
  */
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 
 import { toggleFavorite } from '@/app/[locale]/_actions/favorites'
@@ -790,5 +790,70 @@ function FavHeart({ activityId, name }: { activityId: string; name: string }) {
     >
       <Icon name="heart" size={16} />
     </button>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// «عرض المزيد» (owner, Dec 2026): a long list shows its start under a soft
+// blur, and a simple line button opens the rest. Short lists show whole.
+// ---------------------------------------------------------------------------
+
+export function SeeMore({ children, height }: { children: ReactNode; height: number }) {
+  const t = useTranslations()
+  const box = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false)
+  // Until measured (and with no script) the list shows whole.
+  const [long, setLong] = useState(false)
+
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const measure = () => setLong(el.scrollHeight > height + 32)
+    measure()
+    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+    watch?.observe(el.firstElementChild ?? el)
+    return () => watch?.disconnect()
+  }, [height])
+
+  function toggle() {
+    const el = box.current
+    if (!el) return
+    if (!open) {
+      el.style.maxHeight = `${el.scrollHeight}px`
+      const done = (event: TransitionEvent) => {
+        if (event.propertyName !== 'max-height') return
+        el.removeEventListener('transitionend', done)
+        if (el.dataset.open === 'true') el.style.maxHeight = 'none'
+      }
+      el.addEventListener('transitionend', done)
+    } else {
+      // From its full height back to the fold, so the close animates too.
+      el.style.maxHeight = `${el.scrollHeight}px`
+      void el.offsetHeight
+      el.style.maxHeight = ''
+    }
+    setOpen(!open)
+  }
+
+  return (
+    <>
+      <div
+        ref={box}
+        className={`a4-fold-more${long ? ' is-long' : ''}${open ? ' is-open' : ''}`}
+        data-open={open}
+        style={{ '--fold-h': `${height}px` } as CSSProperties}
+      >
+        {children}
+        {long ? <span className="a4-veil" aria-hidden="true" /> : null}
+      </div>
+      {long ? (
+        <button type="button" className="a4-seemore" aria-expanded={open} onClick={toggle}>
+          <span>{open ? t('act_see_less') : t('act_see_more')}</span>
+          <b className="a4-seemore-ic" aria-hidden="true">
+            <Icon name="chevron" size={15} stroke={2.4} />
+          </b>
+        </button>
+      ) : null}
+    </>
   )
 }

@@ -2,9 +2,9 @@
 
 /**
  * The activities toolbar + results (prototype activities.html `F`, `list()`,
- * `render()`): search, sort, "more filters" (area, budget category),
- * grid/list, category chips with counts, active-filter chips, the result
- * count, the skeleton between filter changes and the empty state.
+ * `render()`): search and one «فلترة» button (owner, Dec 2026) that opens a
+ * sheet with the category chips, sort, area and budget; active-filter chips,
+ * the skeleton between filter changes and the empty state.
  *
  * State changes come only from event handlers (no effects), and each one
  * mirrors the filters into the URL with `history.replaceState`, so the view
@@ -17,7 +17,7 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { Button, EmptyState, LinkButton } from '@/components/bt'
 import { CardSkeleton } from '@/components/bt/states'
 import { ActivityCard } from '@/components/cards/activity-card'
-import { Icon } from '@/components/ui'
+import { BrandIcon, Icon } from '@/components/ui'
 import type { Locale } from '@/i18n/config'
 import {
   BUDGET_TIER_LABEL,
@@ -76,7 +76,7 @@ export function ActivitiesExplorer({
 
   const [filters, setFilters] = useState<ExplorerFilters>(initial)
   const [pending, setPending] = useState(false)
-  const [moreOpen, setMoreOpen] = useState(initial.region !== 'all' || initial.budget !== null)
+  const sheet = useRef<HTMLDialogElement>(null)
   const [draftQ, setDraftQ] = useState(initial.q)
   const pendingTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -185,6 +185,13 @@ export function ActivitiesExplorer({
     return [...list].sort(by[filters.sort])
   }, [activities, filters, tierOf, locale, catKeys])
 
+  /** Filters set in the sheet (the search box shows its own). */
+  const activeCount =
+    Number(filters.cat !== 'all') +
+    Number(filters.region !== 'all') +
+    Number(filters.budget !== null) +
+    Number(filters.sort !== 'rating')
+
   const regionLabel = regions.find((r) => r.key === filters.region)?.label
   const active: { key: 'region' | 'budget' | 'q'; label: string }[] = []
   if (filters.region !== 'all' && regionLabel) active.push({ key: 'region', label: regionLabel })
@@ -195,10 +202,10 @@ export function ActivitiesExplorer({
   return (
     <>
       <div className="act-toolbar">
-        <div className="wrap stack" style={{ gap: 10 }}>
+        <div className="wrap">
           <div className="tb-row">
             <label className="msearch">
-              <Icon name="search" size={18} />
+              <BrandIcon name="search" size={18} />
               <span className="sr-only">{t('act_search_label')}</span>
               <input
                 type="search"
@@ -212,49 +219,51 @@ export function ActivitiesExplorer({
                 }}
               />
             </label>
-            <select
-              className="select tb-sort"
-              aria-label={t('act_sort_label')}
-              value={filters.sort}
-              onChange={(event) => apply({ sort: event.target.value as ExplorerSort })}
+            <button
+              type="button"
+              className="tb-filter"
+              aria-haspopup="dialog"
+              aria-controls="act-filters"
+              onClick={() => sheet.current?.showModal()}
             >
-              {ACTIVITY_SORTS.map((sort) => (
-                <option key={sort} value={sort}>
-                  {t(SORT_LABEL[sort])}
-                </option>
-              ))}
-            </select>
-            <Button
-              variant="ghost"
-              size="sm"
-              icon="filter"
-              aria-expanded={moreOpen}
-              aria-controls="act-more"
-              onClick={() => setMoreOpen((open) => !open)}
+              <BrandIcon name="filter" size={18} />
+              {t('act_filter_btn')}
+              {activeCount > 0 ? (
+                <span className="tb-filter-n" dir="ltr">
+                  {format.number(activeCount)}
+                </span>
+              ) : null}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Owner, Dec 2026: the filters live in one sheet behind «فلترة». */}
+      <dialog
+        ref={sheet}
+        id="act-filters"
+        className="act-sheet"
+        aria-label={t('act_filter_btn')}
+        onClick={(event) => {
+          // A tap on the backdrop (the dialog box itself) closes it.
+          if (event.target === event.currentTarget) event.currentTarget.close()
+        }}
+      >
+        <div className="act-sheet-in">
+          <div className="act-sheet-h">
+            <b>{t('act_filter_btn')}</b>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={t('act_filter_close')}
+              onClick={() => sheet.current?.close()}
             >
-              {t('act_more_filters')}
-            </Button>
-            <div className="seg" role="group" aria-label={t('act_view_label')}>
-              <button
-                type="button"
-                aria-pressed={filters.view === 'grid'}
-                aria-label={t('act_view_grid')}
-                onClick={() => apply({ view: 'grid' }, false)}
-              >
-                <Icon name="grid" size={16} />
-              </button>
-              <button
-                type="button"
-                aria-pressed={filters.view === 'list'}
-                aria-label={t('act_view_list')}
-                onClick={() => apply({ view: 'list' }, false)}
-              >
-                <Icon name="list" size={16} />
-              </button>
-            </div>
+              <Icon name="cross" size={18} />
+            </button>
           </div>
 
-          <div className="chips scroll" role="group" aria-label={t('act_cats_label')}>
+          <span className="act-sheet-l">{t('act_cats_label')}</span>
+          <div className="chips" role="group" aria-label={t('act_cats_label')}>
             {/* Empty categories, and any with no label in this language, stay out. */}
             {[
               { key: 'all', label: t('act_cat_all'), keys: ['all'], count: activities.length },
@@ -275,7 +284,22 @@ export function ActivitiesExplorer({
             ))}
           </div>
 
-          <div className="act-more" id="act-more" hidden={!moreOpen}>
+          <div className="act-more" id="act-more">
+            <div className="field">
+              <label htmlFor="act-f-sort">{t('act_sort_label')}</label>
+              <select
+                id="act-f-sort"
+                className="select"
+                value={filters.sort}
+                onChange={(event) => apply({ sort: event.target.value as ExplorerSort })}
+              >
+                {ACTIVITY_SORTS.map((sort) => (
+                  <option key={sort} value={sort}>
+                    {t(SORT_LABEL[sort])}
+                  </option>
+                ))}
+              </select>
+            </div>
             <div className="field">
               <label htmlFor="act-f-region">{t('act_f_region')}</label>
               <select
@@ -312,47 +336,53 @@ export function ActivitiesExplorer({
               </select>
             </div>
           </div>
+
+          <div className="act-sheet-f">
+            <Button variant="ghost" onClick={resetAll}>
+              {t('act_clear_all')}
+            </Button>
+            <Button variant="forest" onClick={() => sheet.current?.close()}>
+              {t('act_filter_show', { n: results.length })}
+            </Button>
+          </div>
         </div>
-      </div>
+      </dialog>
 
       <section className="sec-tight">
         <div className="wrap stack" style={{ gap: 16 }}>
-          <div className="row between">
-            <p className="muted" aria-live="polite" style={{ margin: 0 }}>
-              {t.rich('act_count', {
-                n: results.length,
-                b: (chunks) => (
-                  <b className="num" style={{ color: 'var(--forest)' }}>
-                    {chunks}
-                  </b>
-                ),
-              })}
-            </p>
-            {active.length > 0 && (
-              <div className="active-f">
-                {active.map((chip) => (
-                  <button
-                    key={chip.key}
-                    type="button"
-                    aria-label={`${t('act_remove')} ${chip.label}`}
-                    onClick={() => {
-                      if (chip.key === 'q') setDraftQ('')
-                      apply(
-                        chip.key === 'region'
-                          ? { region: 'all' }
-                          : chip.key === 'budget'
-                            ? { budget: null }
-                            : { q: '' },
-                      )
-                    }}
-                  >
-                    <span dir="auto">{chip.label}</span>{' '}
-                    <Icon name="cross" size={14} stroke={2.2} />
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          <p className="sr-only" aria-live="polite">
+            {t.rich('act_count', {
+              n: results.length,
+              b: (chunks) => (
+                <b className="num" style={{ color: 'var(--forest)' }}>
+                  {chunks}
+                </b>
+              ),
+            })}
+          </p>
+          {active.length > 0 && (
+            <div className="active-f">
+              {active.map((chip) => (
+                <button
+                  key={chip.key}
+                  type="button"
+                  aria-label={`${t('act_remove')} ${chip.label}`}
+                  onClick={() => {
+                    if (chip.key === 'q') setDraftQ('')
+                    apply(
+                      chip.key === 'region'
+                        ? { region: 'all' }
+                        : chip.key === 'budget'
+                          ? { budget: null }
+                          : { q: '' },
+                    )
+                  }}
+                >
+                  <span dir="auto">{chip.label}</span> <Icon name="cross" size={14} stroke={2.2} />
+                </button>
+              ))}
+            </div>
+          )}
 
           <div
             className={filters.view === 'list' ? 'grid g3 act-grid list-view' : 'grid g3 act-grid'}
@@ -382,7 +412,7 @@ export function ActivitiesExplorer({
               />
             ) : (
               results.map((activity, index) => (
-                <ActivityCard key={activity.id} activity={activity} priority={index < 3} />
+                <ActivityCard key={activity.id} activity={activity} priority={index < 3} compact />
               ))
             )}
           </div>
