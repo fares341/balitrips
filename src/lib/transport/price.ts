@@ -77,8 +77,67 @@ export const TRANSPORT_ZONES: readonly { key: string; label: Localized }[] = [
 
 export const TRANSPORT_ZONE_KEYS: readonly string[] = TRANSPORT_ZONES.map((z) => z.key)
 
-/** The hire lengths of an hourly car; `0` is a whole day (10 hours). */
-export const HOURLY_OPTIONS = [2, 4, 8] as const
+/**
+ * Places in each zone (lat, lon), for «use my location»: the traveller's
+ * zone is the zone of the nearest place. Rough town centres — enough to
+ * tell Nusa Dua from Ubud, not a map.
+ */
+const ZONE_PLACES: Record<string, readonly (readonly [number, number])[]> = {
+  south: [
+    [-8.8, 115.23], // Nusa Dua
+    [-8.79, 115.16], // Jimbaran
+    [-8.83, 115.09], // Uluwatu
+    [-8.77, 115.21], // Tanjung Benoa
+  ],
+  kuta: [
+    [-8.72, 115.17], // Kuta
+    [-8.69, 115.16], // Seminyak
+    [-8.69, 115.26], // Sanur
+    [-8.65, 115.22], // Denpasar
+  ],
+  ubud: [
+    [-8.51, 115.26], // Ubud
+    [-8.65, 115.13], // Canggu
+    [-8.62, 115.09], // Tanah Lot
+    [-8.54, 115.33], // Gianyar
+  ],
+  north: [
+    [-8.43, 115.28], // Tegalalang
+    [-8.28, 115.17], // Bedugul
+    [-8.53, 115.51], // Padang Bai
+    [-8.45, 115.61], // Karangasem
+    [-8.34, 115.71], // Amed
+  ],
+  gitgit: [[-8.2, 115.13]],
+  twinlake: [[-8.25, 115.1]],
+  kintamani: [[-8.27, 115.35]],
+  batur: [[-8.24, 115.38]],
+}
+
+/** Bali with a little sea around it (lat, lon). */
+const BALI = { south: -8.9, north: -8.0, west: 114.4, east: 115.75 }
+
+/** The zone nearest to a point in Bali; null = not in Bali. */
+export function zoneNear(lat: number, lon: number): string | null {
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null
+  if (lat < BALI.south || lat > BALI.north || lon < BALI.west || lon > BALI.east) return null
+  const cos = Math.cos((lat * Math.PI) / 180)
+  let best: { zone: string; d: number } | null = null
+  for (const [zone, places] of Object.entries(ZONE_PLACES)) {
+    for (const [plat, plon] of places) {
+      const d = (plat - lat) ** 2 + ((plon - lon) * cos) ** 2
+      if (!best || d < best.d) best = { zone, d }
+    }
+  }
+  return best?.zone ?? null
+}
+
+/**
+ * The hire lengths of an hourly car (the classic): 6 or 8 hours on the
+ * activity page (owner, 4 Dec 2026: «أقل حاجة 6 ساعات»). `0` is a day car's
+ * whole day (10 hours).
+ */
+export const HOURLY_OPTIONS = [6, 8] as const
 export const DAY = 0
 
 /** IDR per riyal when Studio has none (market ≈ 4,816 on 4 Dec 2026). */
@@ -178,6 +237,29 @@ export interface TransportOffer {
   dayMinor: number | null
   hourMinor: Partial<Record<number, number>>
   overtimeMinor: number | null
+  /**
+   * The same prices in every zone, so the booking box can price the trip
+   * from where the traveller stays (`tripPrice`). Day car: `{ zone: { 0: … } }`.
+   */
+  byZone: Record<string, Partial<Record<number, number>>>
+}
+
+/**
+ * The price of a car for a trip: the farther (dearer) of the activity's zone
+ * and the zone the traveller stays in — a day that starts in Ubud and ends at
+ * the Git Git falls is priced as a Git Git day (owner, 4 Dec 2026). Null =
+ * the car has no price where the activity is.
+ */
+export function tripPrice(
+  priceIn: (zone: string) => number | null | undefined,
+  activityZone: string,
+  stayZone: string | null | undefined,
+): number | null {
+  const base = priceIn(activityZone)
+  if (typeof base !== 'number') return null
+  if (!stayZone || stayZone === activityZone || !isTransportZone(stayZone)) return base
+  const stay = priceIn(stayZone)
+  return typeof stay === 'number' ? Math.max(base, stay) : base
 }
 
 /** The cars a zone can offer (hidden ones and cars with no price there left out). */
@@ -188,7 +270,13 @@ export function offersFor(
 ): TransportOffer[] {
   if (!zone || !isTransportZone(zone)) return []
   const out: TransportOffer[] = []
-  for (const car of [...cars].sort((a, b) => a.sortOrder - b.sortOrder)) {
+  // Hourly cars (the classic) after the day cars, whatever their order number.
+  const ordered = [...cars].sort(
+    (a, b) =>
+      (a.pricing === 'hours' ? 1 : 0) - (b.pricing === 'hours' ? 1 : 0) ||
+      a.sortOrder - b.sortOrder,
+  )
+  for (const car of ordered) {
     if (car.status === 'hidden') continue
     const hourMinor: Partial<Record<number, number>> = {}
     let dayMinor: number | null = null
@@ -199,6 +287,15 @@ export function offersFor(
       }
     } else {
       dayMinor = carPriceMinor(car, zone, DAY, idrPerSar)
+    }
+    const byZone: Record<string, Partial<Record<number, number>>> = {}
+    for (const z of TRANSPORT_ZONE_KEYS) {
+      const prices: Partial<Record<number, number>> = {}
+      for (const h of car.pricing === 'hours' ? HOURLY_OPTIONS : [DAY]) {
+        const p = carPriceMinor(car, z, h, idrPerSar)
+        if (p !== null) prices[h] = p
+      }
+      if (Object.keys(prices).length > 0) byZone[z] = prices
     }
     const priced = dayMinor !== null || Object.keys(hourMinor).length > 0
     // A car coming soon is shown without a price; one with no price here is not.
@@ -217,6 +314,7 @@ export function offersFor(
         car.overtimeCostMinor && car.overtimeCostMinor > 0
           ? sellMinor(car.overtimeCostMinor, car, idrPerSar)
           : null,
+      byZone,
     })
   }
   return out
@@ -245,6 +343,8 @@ export function transportLine(
   people: number,
   hours: number | null,
   idrPerSar: number,
+  /** Where the traveller stays; the farther zone prices the car. */
+  stayZone: string | null = null,
 ):
   | { ok: true; unitMinor: number; cars: number; hours: number }
   | { ok: false; reason: 'unknown' | 'zone' | 'size' | 'hours' } {
@@ -256,7 +356,7 @@ export function transportLine(
   if (car.pricing === 'hours' && !(HOURLY_OPTIONS as readonly number[]).includes(h)) {
     return { ok: false, reason: 'hours' }
   }
-  const unit = carPriceMinor(car, zone, h, idrPerSar)
+  const unit = tripPrice((z) => carPriceMinor(car, z, h, idrPerSar), zone, stayZone)
   if (unit === null) return { ok: false, reason: 'zone' }
   return { ok: true, unitMinor: unit, cars, hours: h }
 }

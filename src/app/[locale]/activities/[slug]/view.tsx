@@ -50,7 +50,7 @@ import { shareUrl } from '@/lib/seo/site-origin'
 import '@/styles/bt-activity.css'
 import '@/styles/bt-activity4.css'
 import { loadTransport } from '@/lib/transport/store'
-import { offersFor } from '@/lib/transport/price'
+import { offersFor, TRANSPORT_ZONES } from '@/lib/transport/price'
 
 const HUB_PATH = ENTITY_PATHS.activity
 
@@ -183,10 +183,13 @@ export async function ActivityView({
       incompatibleWith: addon.incompatibleWith,
     })),
     transport:
-      carOffers.length > 0
+      carOffers.length > 0 && activity.transportZone
         ? {
+            zone: activity.transportZone,
+            zones: TRANSPORT_ZONES.map((z) => ({ key: z.key, label: pick(z.label, lang) })),
             cars: carOffers.map((car) => ({
               id: car.id,
+              key: car.key,
               name: pick(car.name, lang, car.key),
               imageUrl: car.imageUrl,
               capacity: car.capacity,
@@ -195,6 +198,7 @@ export async function ActivityView({
               dayMinor: car.dayMinor,
               hourMinor: car.hourMinor,
               overtimeMinor: car.overtimeMinor,
+              byZone: car.byZone,
             })),
           }
         : null,

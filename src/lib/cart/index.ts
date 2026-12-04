@@ -51,7 +51,13 @@ import { and, asc, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import { cookies } from 'next/headers'
 
 import { db } from '@/db'
-import { cartItems, carts, itineraries, type OrderAdjustmentLine } from '@/db/schema'
+import {
+  cartItems,
+  carts,
+  itineraries,
+  type OrderAdjustmentLine,
+  type TransportPick,
+} from '@/db/schema'
 import type { CouponRejection } from '@/lib/finance/coupons'
 import { adjustQuote } from '@/lib/finance/pricing'
 import { itineraryBundleDiscounts } from '@/lib/itineraries/bundle-server'
@@ -765,7 +771,7 @@ export interface ActivityBookingInput {
   /** Hire a driver for the booking: vehicle from `vehicleFor(people)`, same dates. */
   driver: boolean
   /** A car with a driver from the activity page (Dec 2026). Priced by `buildQuote`. */
-  transport?: { vehicleId: string; hours?: number | null } | null
+  transport?: TransportPick | null
   /** «فعاليات جدولي»: the bought itinerary the line belongs to (a tag, never a price). */
   itineraryBundle?: string | null
 }
@@ -825,7 +831,14 @@ export async function addActivityBooking(
     ...(infants > 0 ? { infants } : {}),
     ...(raw.itineraryBundle ? { itineraryBundle: raw.itineraryBundle } : {}),
     ...(raw.transport
-      ? { transport: { vehicleId: raw.transport.vehicleId, hours: raw.transport.hours ?? null } }
+      ? {
+          transport: {
+            vehicleId: raw.transport.vehicleId,
+            hours: raw.transport.hours ?? null,
+            stayZone: raw.transport.stayZone ?? null,
+            pickup: raw.transport.pickup ?? null,
+          },
+        }
       : {}),
   }
   const kind: CartItemKind = raw.packageId === null ? 'activity' : 'activity_tier'
@@ -1013,7 +1026,7 @@ export interface BookingForEdit {
   addons: { id: string; qty: number }[]
   included: { activityId: string; time: string | null }[]
   driver: boolean
-  transport: { vehicleId: string; hours: number | null } | null
+  transport: TransportPick | null
 }
 
 /**
@@ -1071,7 +1084,12 @@ export async function getBookingForEdit(itemId: string): Promise<BookingForEdit 
     included: row.options?.included ?? [],
     driver: rows.some((r) => r.kind === 'driver' && r.parentItemId === row.id),
     transport: row.options?.transport
-      ? { vehicleId: row.options.transport.vehicleId, hours: row.options.transport.hours ?? null }
+      ? {
+          vehicleId: row.options.transport.vehicleId,
+          hours: row.options.transport.hours ?? null,
+          stayZone: row.options.transport.stayZone ?? null,
+          pickup: row.options.transport.pickup ?? null,
+        }
       : null,
   }
 }
