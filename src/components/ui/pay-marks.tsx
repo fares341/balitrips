@@ -23,10 +23,10 @@ type Mark = {
 }
 
 /**
- * Each file's size. Every mark is drawn at exactly the same height (owner,
- * 4 Dec 2026: «حرفيا … كلهم نفس الحجم»); Apple Pay and Google Pay are their
- * marks without the outline. `scale` is kept at 1 (a per-brand tweak if a
- * mark ever needs one).
+ * Each file's size. Every mark is drawn at the same height (owner, 4 Dec
+ * 2026: «حرفيا … كلهم نفس الحجم»); Apple Pay and Google Pay are their marks
+ * without the outline. `scale` shrinks a mark that still reads larger than
+ * the rest: Visa's heavy wordmark (owner: «ايقون الفيزا كبيرة شوية»).
  */
 const MARKS = {
   visa: {
@@ -35,7 +35,7 @@ const MARKS = {
     onDark: '/payments/visa-on-dark.webp',
     width: 296,
     height: 96,
-    scale: 1,
+    scale: 0.8,
   },
   mastercard: {
     label: 'Mastercard',
