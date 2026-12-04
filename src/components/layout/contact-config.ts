@@ -25,9 +25,11 @@ export type ContactInfo = {
 const WA_MIN_DIGITS = 8
 const WA_MAX_DIGITS = 15
 
-/** The number the site has always linked to (wa.me/966548816380). */
-export const DEFAULT_WHATSAPP_NUMBER = '966548816380'
-export const DEFAULT_WHATSAPP_DISPLAY = '+966 54 881 6380'
+/** Bali Trips' WhatsApp (owner, 4 Dec 2026; was +966 54 881 6380). */
+export const DEFAULT_WHATSAPP_NUMBER = '966552472655'
+export const DEFAULT_WHATSAPP_DISPLAY = '+966 55 247 2655'
+/** The number before 4 Dec 2026 — replaced in a saved setting by a data job. */
+export const PREVIOUS_WHATSAPP_NUMBER = '966548816380'
 export const DEFAULT_CONTACT_EMAIL = 'hello@balitrips.co'
 
 export function normaliseWhatsapp(raw: string | null | undefined): string | null {

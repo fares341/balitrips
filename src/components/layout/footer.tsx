@@ -19,6 +19,7 @@
 import { getLocale, getTranslations } from 'next-intl/server'
 
 import { Icon, Logo, type IconName } from '@/components/ui'
+import { PayMarks } from '@/components/ui/pay-marks'
 import { Link } from '@/i18n/routing'
 
 import { whatsappHref } from './contact-config'
@@ -34,9 +35,6 @@ import {
   POLICY_ROUTES,
   policyLink,
 } from './routes'
-
-/** What Stripe Checkout accepts on this account — see /payment-methods. */
-const PAYMENT_METHODS = ['VISA', 'Mastercard', 'Amex', 'Apple Pay', 'Google Pay']
 
 /** Studio → «محتوى الموقع» → الفوتر sets these; the env values are the fallback. */
 const SOCIAL_LINKS: { id: string; label: string; icon: IconName; env: string | undefined }[] = [
@@ -165,13 +163,8 @@ export async function Footer({ hidden = [] }: { hidden?: readonly string[] } = {
                   <Link href="/payment-methods" className="ftr-pay-label">
                     {t('pm_title')}
                   </Link>
-                  <div className="pay-row" aria-label={t('ft_pay')} role="list">
-                    {PAYMENT_METHODS.map((method) => (
-                      <span key={method} role="listitem" dir="ltr">
-                        {method}
-                      </span>
-                    ))}
-                  </div>
+                  {/* Owner, Dec 2026: the brands' marks, with Tabby and Tamara. */}
+                  <PayMarks label={t('ft_pay')} />
                 </li>
                 <li className="ftr-contact" style={{ marginTop: 8 }}>
                   {wa !== null && WHATSAPP_DISPLAY !== null && (
