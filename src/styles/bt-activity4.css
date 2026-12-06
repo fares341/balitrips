@@ -133,14 +133,34 @@
   }
 }
 /* Phone: the package list sits right above the form, so the form's own
-   package step (and the step numbers that counted it) is not repeated. */
+   package step (and the step numbers that counted it) is not repeated.
+   Owner, Dec 2026: the form follows the package choice straight away —
+   one date picker (the form's calendar; the chips above repeated it), the
+   package explained under the form (.a4-pkinfo) — and an activity with no
+   packages starts at the form. */
 @media (max-width: 1023px) {
-  .act4 #bk-s-pkg {
+  .act4 #bk-s-pkg,
+  .act4 #packages .dchips-wrap,
+  .act4 #packages .ppanel-pick,
+  .act4 #packages.a4-pk-none {
     display: none;
   }
   .act4 .bstep .lbl .n {
     display: none;
   }
+}
+
+@media (min-width: 1024px) {
+  .act4 .a4-pkinfo {
+    display: none;
+  }
+}
+.act4 .a4-pkinfo .ppanel {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
 }
 
 /* ---------- Title, facts ---------- */

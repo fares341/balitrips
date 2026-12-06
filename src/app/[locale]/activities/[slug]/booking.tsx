@@ -1659,7 +1659,16 @@ function IncludedList({ items }: { items: BookingIncluded[] }) {
  * rule, and the cancellation line. «Book now» leads to the booking form on a
  * phone; on a wide screen the form sits beside it.
  */
-export function PackagePanel() {
+/**
+ * The chosen package explained. `spot="after"` (owner, Dec 2026) is the
+ * phone copy under the booking form: the visitor picks a package and the
+ * form follows straight away, the explanation after it — without the
+ * people stepper and «Book now», which the form right above already has.
+ * The copy in the package section shows on wide screens only (CSS).
+ */
+export function PackagePanel({ spot = 'pick' }: { spot?: 'pick' | 'after' }) {
+  const after = spot === 'after'
+  const hid = after ? 'ppanel-h-after' : 'ppanel-h'
   const t = useTranslations()
   const { data, pkgInfo, money, moneyText } = useBooking()
   const [all, setAll] = useState(false)
@@ -1697,11 +1706,11 @@ export function PackagePanel() {
     <section
       ref={panelRef}
       key={p?.id ?? 'base'}
-      className="ppanel"
-      aria-labelledby="ppanel-h"
-      id="pkg-detail"
+      className={`ppanel ppanel-${spot}`}
+      aria-labelledby={hid}
+      id={after ? 'pkg-info' : 'pkg-detail'}
     >
-      <h3 id="ppanel-h" className="ppanel-h">
+      <h3 id={hid} className="ppanel-h">
         {p?.name ?? t('act_base_line')}
       </h3>
       {text ? <p className="muted ppanel-text">{text}</p> : null}
@@ -1728,7 +1737,7 @@ export function PackagePanel() {
         </ul>
       ) : null}
       {p && all ? (
-        <div id="ppanel-all" className="tall">
+        <div id={after ? 'ppanel-all-after' : 'ppanel-all'} className="tall">
           <TierLists p={p} />
         </div>
       ) : null}
@@ -1743,13 +1752,13 @@ export function PackagePanel() {
           type="button"
           className="link pmore"
           aria-expanded={all}
-          aria-controls="ppanel-all"
+          aria-controls={after ? 'ppanel-all-after' : 'ppanel-all'}
           onClick={() => setAll((value) => !value)}
         >
           {all ? t('act_less_features') : t('act_all_features')}
         </button>
       ) : null}
-      {data.bookable && (p === null || (p.available && isPriced(p))) ? (
+      {!after && data.bookable && (p === null || (p.available && isPriced(p))) ? (
         <div className="ppanel-qty">
           <span>
             <b>{couplesOnly(p) ? t('act_qty_couples') : t('act_qty_people')}</b>
@@ -1781,7 +1790,7 @@ export function PackagePanel() {
           </span>
         </p>
       ) : null}
-      {data.bookable ? (
+      {!after && data.bookable ? (
         <a
           className="btn btn-primary btn-block ppanel-book"
           href="#book"
@@ -2415,78 +2424,85 @@ export function BookingBox() {
               <span className="n">{step()}</span>
               {t('act_s_addons')}
             </span>
-            <div className="stack" style={{ gap: 8 }}>
-              {offered.map((a) => {
-                const rule = addonRules({ ...data, addons: [a] })[0]
-                const st = rule
-                  ? addonState(rule, b.pkg, selected)
-                  : { kind: 'unavailable' as const }
-                const included = st.kind === 'included'
-                const locked = st.kind !== 'selectable'
-                const checked =
-                  included || st.kind === 'required' || state.addons[a.id] !== undefined
-                const why =
-                  st.kind === 'required'
-                    ? t('act_addon_required')
-                    : st.kind === 'included'
-                      ? t('act_addon_included')
-                      : st.kind === 'not_for_package'
-                        ? t('act_addon_not_pkg')
-                        : st.kind === 'unavailable'
-                          ? t('act_addon_unavailable')
-                          : st.kind === 'requires'
-                            ? t('act_addon_requires', {
-                                name: addonById.get(st.requiresAddonId)?.name ?? '',
-                              })
-                            : st.kind === 'incompatible'
-                              ? t('act_addon_incompatible', {
-                                  name: addonById.get(st.withAddonId)?.name ?? '',
+            {/* Owner, Dec 2026: ten extras were the longest block of the page;
+                the first ones show, the rest behind «عرض المزيد». */}
+            <SeeMore height={250}>
+              <div className="stack" style={{ gap: 8 }}>
+                {offered.map((a) => {
+                  const rule = addonRules({ ...data, addons: [a] })[0]
+                  const st = rule
+                    ? addonState(rule, b.pkg, selected)
+                    : { kind: 'unavailable' as const }
+                  const included = st.kind === 'included'
+                  const locked = st.kind !== 'selectable'
+                  const checked =
+                    included || st.kind === 'required' || state.addons[a.id] !== undefined
+                  const why =
+                    st.kind === 'required'
+                      ? t('act_addon_required')
+                      : st.kind === 'included'
+                        ? t('act_addon_included')
+                        : st.kind === 'not_for_package'
+                          ? t('act_addon_not_pkg')
+                          : st.kind === 'unavailable'
+                            ? t('act_addon_unavailable')
+                            : st.kind === 'requires'
+                              ? t('act_addon_requires', {
+                                  name: addonById.get(st.requiresAddonId)?.name ?? '',
                                 })
-                              : null
-                return (
-                  <label key={a.id} className={`check addon-row${included ? ' is-included' : ''}`}>
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      disabled={locked}
-                      onChange={(event) => b.toggleAddon(a.id, event.target.checked)}
-                    />
-                    <span className="addon">
-                      <b>{addonTitle(a.name).title}</b>
-                      {addonTitle(a.name).note ? <small>{addonTitle(a.name).note}</small> : null}
-                      {a.description ? <small>{a.description}</small> : null}
-                      {why ? <small className="why">{why}</small> : null}
-                      {addonHasQty(a.pricing) && state.addons[a.id] !== undefined ? (
-                        <span
-                          className="addon-qty"
-                          onClick={(event) => event.preventDefault()}
-                          role="presentation"
-                        >
-                          <Stepper
-                            size="sm"
-                            value={state.addons[a.id] ?? 1}
-                            onChange={(qty) => b.setAddonQty(a.id, qty)}
-                            min={1}
-                            max={addonMaxQty(a)}
-                            label={a.name}
-                            decreaseLabel={t('c_qty_dec')}
-                            increaseLabel={t('c_qty_inc')}
-                          />
-                        </span>
-                      ) : null}
-                    </span>
-                    {/* No «+0» beside an extra that is off sale or not priced. */}
-                    {st.kind === 'unavailable' || (!included && a.priceMinor <= 0) ? null : (
-                      <span className="ad-price">
-                        <span dir="ltr">{included ? '—' : <>+{money(a.priceMinor)}</>}</span>
-                        <br />
-                        <small className="muted">{a.unitLabel ?? perAddon(t, a)}</small>
+                              : st.kind === 'incompatible'
+                                ? t('act_addon_incompatible', {
+                                    name: addonById.get(st.withAddonId)?.name ?? '',
+                                  })
+                                : null
+                  return (
+                    <label
+                      key={a.id}
+                      className={`check addon-row${included ? ' is-included' : ''}`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        disabled={locked}
+                        onChange={(event) => b.toggleAddon(a.id, event.target.checked)}
+                      />
+                      <span className="addon">
+                        <b>{addonTitle(a.name).title}</b>
+                        {addonTitle(a.name).note ? <small>{addonTitle(a.name).note}</small> : null}
+                        {a.description ? <small>{a.description}</small> : null}
+                        {why ? <small className="why">{why}</small> : null}
+                        {addonHasQty(a.pricing) && state.addons[a.id] !== undefined ? (
+                          <span
+                            className="addon-qty"
+                            onClick={(event) => event.preventDefault()}
+                            role="presentation"
+                          >
+                            <Stepper
+                              size="sm"
+                              value={state.addons[a.id] ?? 1}
+                              onChange={(qty) => b.setAddonQty(a.id, qty)}
+                              min={1}
+                              max={addonMaxQty(a)}
+                              label={a.name}
+                              decreaseLabel={t('c_qty_dec')}
+                              increaseLabel={t('c_qty_inc')}
+                            />
+                          </span>
+                        ) : null}
                       </span>
-                    )}
-                  </label>
-                )
-              })}
-            </div>
+                      {/* No «+0» beside an extra that is off sale or not priced. */}
+                      {st.kind === 'unavailable' || (!included && a.priceMinor <= 0) ? null : (
+                        <span className="ad-price">
+                          <span dir="ltr">{included ? '—' : <>+{money(a.priceMinor)}</>}</span>
+                          <br />
+                          <small className="muted">{a.unitLabel ?? perAddon(t, a)}</small>
+                        </span>
+                      )}
+                    </label>
+                  )
+                })}
+              </div>
+            </SeeMore>
             {inPackage.length > 0 ? (
               <small
                 className="muted addon-in-pkg"
