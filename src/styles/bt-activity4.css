@@ -1315,7 +1315,9 @@ html[data-cur]:not([data-cur='SAR']) .act4 .bk-sarnote {
   min-height: 44px;
   padding: 10px 12px;
   font: inherit;
-  font-size: 15px;
+  /* 16px: under it iOS zooms into the field on focus, and the zoomed page
+     then slid left and right (owner video, Dec 2026). */
+  font-size: 16px;
   color: var(--ink);
   background: #fff;
   border: 1.5px solid var(--line);

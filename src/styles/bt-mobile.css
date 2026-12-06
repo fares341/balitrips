@@ -51,6 +51,18 @@
     transform: translateX(calc(100% + 24px));
   }
 
+  /* ---------- Keyboard up: the bottom bars step out of the way --------
+     Owner video (Dec 2026): typing in the activities search, the fixed tab
+     bar rode up with the iPhone keyboard and hung in the middle of the
+     list while scrolling. While a field has focus (`data-fab-typing`, set
+     by fab-scroll.tsx) the tab bar and the page's own bottom bars hide;
+     they come back the moment the field loses focus. */
+  body[data-fab-typing] > .tabbar,
+  body[data-fab-typing] .mbar,
+  body[data-fab-typing] .trip-paybar {
+    display: none;
+  }
+
   /* ---------- Short screens (iPhone SE, landscape): the two floating
      buttons sit side by side instead of stacked, so together they are one
      button tall and do not cover the hero search and its button. */
