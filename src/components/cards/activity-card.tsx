@@ -122,7 +122,14 @@ export function ActivityCard({
           fav={<FavButton kind="activity" refId={activity.id} />}
         />
         <CardBody>
-          <CardTitle href={activity.href}>{name}</CardTitle>
+          {/* One line (owner, Dec 2026): the name before « – », the rest is the
+              place or operator; the full name stays for screen readers. */}
+          <CardTitle href={activity.href}>
+            <span className="acc-t" aria-hidden="true">
+              {name.split(' – ')[0]}
+            </span>
+            <span className="sr-only">{name}</span>
+          </CardTitle>
           {blurb !== null && <CardText>{blurb}</CardText>}
           {area !== null && (
             <span className="acc-loc">
