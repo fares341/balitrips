@@ -97,6 +97,9 @@ export function ActivityCard({
     return (
       <Card className="act-card act-card-c">
         <CardMedia
+          // A ~110px thumbnail beside the text on a phone: the 480 rung, not
+          // the 1280 one (the list was fetching ~2 MB of photos up front).
+          sizes="(max-width: 640px) 128px, (min-width: 1240px) 400px, 50vw"
           src={activity.hero?.url}
           alt={pickAlt(activity.hero?.alt, locale, name)}
           srcSetAvif={activity.hero?.srcSetAvif}
@@ -119,7 +122,14 @@ export function ActivityCard({
           fav={<FavButton kind="activity" refId={activity.id} />}
         />
         <CardBody>
-          <CardTitle href={activity.href}>{name}</CardTitle>
+          {/* One line (owner, Dec 2026): the name before « – », the rest is the
+              place or operator; the full name stays for screen readers. */}
+          <CardTitle href={activity.href}>
+            <span className="acc-t" aria-hidden="true">
+              {name.split(' – ')[0]}
+            </span>
+            <span className="sr-only">{name}</span>
+          </CardTitle>
           {blurb !== null && <CardText>{blurb}</CardText>}
           {area !== null && (
             <span className="acc-loc">
