@@ -547,7 +547,10 @@ export async function ActivityView({
               <SectionNav label={t('act_sections')} sections={sections} />
 
               {activity.bookable || hasPackages ? (
-                <section className="a4-blk a4-rv" id="packages">
+                <section
+                  className={`a4-blk a4-rv${hasPackages ? '' : ' a4-pk-none'}`}
+                  id="packages"
+                >
                   {hasPackages ? (
                     <PackageCards />
                   ) : (
@@ -557,6 +560,14 @@ export async function ActivityView({
                       <PackagePanel />
                     </>
                   )}
+                </section>
+              ) : null}
+
+              {/* Phones: the chosen package explained, under the booking form
+                  (owner, Dec 2026); wide screens show it with the packages. */}
+              {activity.bookable || hasPackages ? (
+                <section className="a4-blk a4-after a4-pkinfo">
+                  <PackagePanel spot="after" />
                 </section>
               ) : null}
 
