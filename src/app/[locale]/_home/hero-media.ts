@@ -6,10 +6,12 @@
  * public/brand/hero/ and change the paths below — nothing else references
  * them (Studio → «محتوى الموقع» → videos can also replace one at runtime).
  *
- * Each clip: ~8 s, 1080×1920 (portrait), 30 fps, silent, loops on itself
- * (short crossfade at the seam); WebM (VP9) first then MP4 (H.264,
- * faststart); the 720×1280 WebP is the first frame, used as the poster (shown
- * first, and the only thing shown with reduced motion).
+ * Each clip: ~8 s, 720×1280 (portrait), 30 fps, silent, ~1 MB (Dec 2026:
+ * the 1080×1920 / 3.6 MB clips stalled on phones and, three at a time, on
+ * desktops), loops on itself (short crossfade at the seam); MP4 (H.264,
+ * faststart, ≤1 Mbit/s) first, WebM (VP9) as a fallback; the 720×1280 WebP is
+ * the first frame, used as the poster (shown first, and the only thing shown
+ * with reduced motion).
  * `label`/`short` are message keys (the place changes with each clip).
  */
 

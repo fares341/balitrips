@@ -97,6 +97,9 @@ export function ActivityCard({
     return (
       <Card className="act-card act-card-c">
         <CardMedia
+          // A ~110px thumbnail beside the text on a phone: the 480 rung, not
+          // the 1280 one (the list was fetching ~2 MB of photos up front).
+          sizes="(max-width: 640px) 128px, (min-width: 1240px) 400px, 50vw"
           src={activity.hero?.url}
           alt={pickAlt(activity.hero?.alt, locale, name)}
           srcSetAvif={activity.hero?.srcSetAvif}

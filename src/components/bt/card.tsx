@@ -73,6 +73,8 @@ export type CardMediaProps = {
   badges?: ReactNode
   /** Top-end slot, normally a `<FavButton>`. */
   fav?: ReactNode
+  /** The image's `sizes` (how wide it is drawn), so the browser fetches the right rung. */
+  sizes?: string
 }
 
 export function CardMedia({
@@ -84,6 +86,7 @@ export function CardMedia({
   srcSetWebp,
   badges,
   fav,
+  sizes = '(min-width: 1240px) 400px, (min-width: 700px) 50vw, 100vw',
 }: CardMediaProps) {
   return (
     <div className={['card-media', RATIO_CLASS[ratio]].filter(Boolean).join(' ')}>
@@ -93,7 +96,7 @@ export function CardMedia({
         priority={priority}
         srcSetAvif={srcSetAvif}
         srcSetWebp={srcSetWebp}
-        sizes="(min-width: 1240px) 400px, (min-width: 700px) 50vw, 100vw"
+        sizes={sizes}
       />
       {badges !== undefined && badges !== null && <div className="tl">{badges}</div>}
       {fav !== undefined && fav !== null && <div className="tr">{fav}</div>}

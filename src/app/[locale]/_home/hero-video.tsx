@@ -64,6 +64,9 @@ const REDUCED = '(prefers-reduced-motion: reduce)'
 const WIDE = '(min-width: 1000px)'
 /** Phones: start the clip this long after `load` (then on browser idle). */
 const PHONE_START_MS = 900
+/** Phones: start buffering the next clip this long before it comes on. */
+const WARM_AHEAD_MS = 4000
+
 /** Gestures that let a refused autoplay start (user activation). */
 const GESTURES = ['touchend', 'click', 'keydown'] as const
 
@@ -102,6 +105,8 @@ export function HeroVideo({
    * or a 2G/3G connection (the poster simply stays).
    */
   const phoneReadyRef = useRef(false)
+  /** Save-Data / 2G / 3G: posters only, nothing buffered ahead. */
+  const frugalRef = useRef(false)
   /** Which posters to set: the first always; on phones the others only when next up. */
   const [wideView, setWideView] = useState(false)
   /**
@@ -181,6 +186,7 @@ export function HeroVideo({
     ).connection
     const frugal =
       connection?.saveData === true || /(^|-)(2g|3g)$/.test(connection?.effectiveType ?? '')
+    frugalRef.current = frugal
     let idleId: number | undefined
     let timer: number | undefined
     const INTERACTIONS = ['pointerdown', 'scroll', 'keydown'] as const
@@ -261,7 +267,23 @@ export function HeroVideo({
       if (visibleRef.current) go(currentRef.current + 1)
       else setCycle((value) => value + 1) // try again later
     }, HERO_STEP_MS)
-    return () => window.clearTimeout(timer)
+    // Phones (owner video, Dec 2026: «الفيديوهات بتعلّق»): the next clip was
+    // `preload="none"` until its turn, so every switch waited on a download
+    // and stalled on the poster. A few seconds before the switch, start
+    // buffering it — once, and never on Save-Data / 2G / 3G.
+    const warm = window.setTimeout(() => {
+      if (!phoneReadyRef.current || frugalRef.current || !visibleRef.current) return
+      if (window.matchMedia(WIDE).matches) return
+      const next = videosRef.current[(currentRef.current + 1) % clips.length]
+      if (next && next.preload !== 'auto' && next.readyState === 0) {
+        next.preload = 'auto'
+        next.load()
+      }
+    }, HERO_STEP_MS - WARM_AHEAD_MS)
+    return () => {
+      window.clearTimeout(timer)
+      window.clearTimeout(warm)
+    }
   }, [cycle, paused, reduce, clips.length, go])
 
   const togglePause = () => {
@@ -313,8 +335,11 @@ export function HeroVideo({
                   }
                   tabIndex={-1}
                 >
-                  {clip.webm ? <source src={clip.webm} type="video/webm" /> : null}
+                  {/* H.264 first: hardware-decoded everywhere, so three clips side
+                      by side on a desktop and one on an older phone play smoothly
+                      (VP9 is often decoded in software). WebM stays as a fallback. */}
                   {clip.mp4 ? <source src={clip.mp4} type="video/mp4" /> : null}
+                  {clip.webm ? <source src={clip.webm} type="video/webm" /> : null}
                 </video>
                 <span className="hv-cap">{clip.short}</span>
               </div>
