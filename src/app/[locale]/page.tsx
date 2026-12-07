@@ -7,8 +7,9 @@
  *                   side on desktop; media in _home/hero-media.ts), the place
  *                   name changing with each clip, search → /search?q=,
  *                   "Plan your trip" → /services
- *   planning today  3D cover flow of tall photo cards, one per service page
- *                   (owner, Dec 2026: mock-up no. 12; svc-flow.tsx)
+ *   planning today  travel album: the map as a postcard, every other service
+ *                   a taped polaroid (owner, Dec 2026: mock-up no. 10;
+ *                   svc-album.tsx)
  *   free guide      «Your free Bali guide» (owner, Oct 2026): four free map
  *                   categories (hospitals, mosques, malls, popular markets;
  *                   pharmacies removed by the client), photo-cover cards with
@@ -69,7 +70,7 @@ import { HERO_CLIPS } from './_home/hero-media'
 import { HeroSearch } from './_home/hero-search'
 import { HeroVideo } from './_home/hero-video'
 import { CUSTOM_TRIP_PHOTO } from './_home/media'
-import { SvcFlow } from './_home/svc-flow'
+import { SvcAlbum } from './_home/svc-album'
 import { CustomTripPrices } from './_ui/custom-trip-prices'
 import { CUSTOM_HREF } from './_ui/routes-extra'
 import { JsonLd } from '@/components/seo/json-ld'
@@ -233,14 +234,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   // Owner, Oct 2026: no card for an empty section (no published package yet).
   const hidden = hiddenHrefs(sections)
   const services = withoutHidden(SERVICES, hidden)
-  // Cover flow: the map (our USP) opens in the middle, with the other
-  // services on both sides of it rather than all trailing after it.
-  const flowOthers = services.filter((service) => service.key !== 'map')
-  const flowMap = services.find((service) => service.key === 'map')
-  const flowStart = flowMap ? Math.floor(flowOthers.length / 2) : 0
-  const flowServices = flowMap
-    ? [...flowOthers.slice(0, flowStart), flowMap, ...flowOthers.slice(flowStart)]
-    : flowOthers
 
   // --- hero info strip: visa only once the owner has set an amount ----------
   const visa: VisaInfo | null =
@@ -483,7 +476,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </HeroVideo>
 
-      {/* 2 — what are you planning today? (3D cover flow: owner, Dec 2026) */}
+      {/* 2 — what are you planning today? (travel album: owner, Dec 2026) */}
       {shown('svc') && (
         <section className="sec-tight svc-sec" aria-labelledby="qd-h">
           <div className="wrap">
@@ -493,12 +486,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 {t('hv3_qd_title')}
               </h2>
             </div>
-            <SvcFlow
+            <SvcAlbum
               labelledBy="qd-h"
-              prevLabel={t('c_prev')}
-              nextLabel={t('c_next')}
-              start={flowStart}
-              items={flowServices.map((service) => ({
+              newLabel={t('hv4_svc_new')}
+              items={services.map((service) => ({
                 key: service.key,
                 href: service.href,
                 image:
@@ -508,6 +499,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 title: t(`hv4_svc_${service.key}_t`),
                 desc: t(`hv4_svc_${service.key}_d`),
                 go: t(`hv4_svc_${service.key}_go`),
+                isNew: service.key === 'pkg',
               }))}
             />
           </div>

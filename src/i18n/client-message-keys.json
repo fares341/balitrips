@@ -872,6 +872,7 @@
   "hv4_svc_map_d",
   "hv4_svc_map_go",
   "hv4_svc_map_t",
+  "hv4_svc_new",
   "hv4_svc_pkg_d",
   "hv4_svc_pkg_go",
   "hv4_svc_pkg_t",
