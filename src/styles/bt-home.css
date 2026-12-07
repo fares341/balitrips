@@ -572,10 +572,14 @@
   --svf-h: 330px;
   --svf-overlap: -34px;
 }
-/* The row bleeds to the screen edges so the side cards peek in from both. */
+.home-v3 .svf-stage {
+  position: relative;
+}
+/* Phones: the row bleeds to the screen edges so the side cards peek in. */
 .home-v3 .svf-rail {
   display: flex;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   perspective: 900px;
@@ -585,6 +589,10 @@
 }
 .home-v3 .svf-rail::-webkit-scrollbar {
   display: none;
+}
+.home-v3 .svf-rail[data-drag] {
+  scroll-snap-type: none;
+  user-select: none;
 }
 .home-v3 .svf-card {
   position: relative;
@@ -596,8 +604,9 @@
   overflow: hidden;
   background: var(--forest-deep);
   box-shadow: 0 20px 36px rgba(13, 36, 18, 0.28);
-  transform-style: preserve-3d;
   will-change: transform;
+  backface-visibility: hidden;
+  -webkit-tap-highlight-color: transparent;
 }
 /* The overlap is between cards only, so the first and last can reach the middle. */
 .home-v3 .svf-card:first-child {
@@ -618,6 +627,13 @@
   height: 100%;
   object-fit: cover;
   display: block;
+}
+.home-v3 .svf-card img {
+  transition: transform 0.9s var(--ease);
+  -webkit-user-drag: none;
+}
+.home-v3 .svf-card[aria-current]:hover img {
+  transform: scale(1.06);
 }
 .home-v3 .svf-card::after {
   content: '';
@@ -643,6 +659,15 @@
   padding: 2px 12px 0;
   min-height: 112px;
 }
+.home-v3 .svf-swap {
+  animation: svf-in 0.35s var(--ease) both;
+}
+@keyframes svf-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
 .home-v3 .svf-info p {
   margin: 0 auto 12px;
   max-width: 34em;
@@ -655,16 +680,11 @@
   align-items: center;
   gap: 8px;
 }
-.home-v3 .svf-ctl {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  margin-top: 16px;
-}
 .home-v3 .svf-dots {
   display: flex;
+  justify-content: center;
   gap: 6px;
+  margin-top: 16px;
 }
 .home-v3 .svf-dots i {
   width: 6px;
@@ -679,21 +699,43 @@
   width: 20px;
   background: var(--orange);
 }
-/* Phones swipe; the arrows are for wide screens (mouse, keyboard). */
+/* Phones swipe; the side arrows are for wide screens (mouse, keyboard). */
 .home-v3 .svf-arr {
   display: none;
-  width: 42px;
-  height: 42px;
+  position: absolute;
+  z-index: 200;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  margin-top: -14px;
   border-radius: 50%;
-  border: 1.5px solid var(--line);
-  background: var(--white);
-  color: var(--forest);
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--forest-deep);
+  box-shadow: var(--sh-2);
   place-items: center;
   cursor: pointer;
+  transition:
+    transform var(--d-base),
+    opacity var(--d-base),
+    background var(--d-base);
+}
+.home-v3 .svf-arr:hover:not([disabled]) {
+  background: var(--orange);
+  transform: scale(1.06);
 }
 .home-v3 .svf-arr[disabled] {
-  opacity: 0.35;
-  cursor: default;
+  opacity: 0;
+  pointer-events: none;
+}
+.home-v3 .svf-prev {
+  inset-inline-start: 0;
+}
+.home-v3 .svf-next {
+  inset-inline-end: 0;
+}
+[dir='ltr'] .home-v3 .svf-back {
+  transform: scaleX(-1);
 }
 @media (min-width: 768px) {
   .home-v3 .svf {
@@ -704,9 +746,39 @@
   .home-v3 .svf-rail {
     margin-inline: 0;
     padding-inline: calc(50% - var(--svf-w) / 2);
+    cursor: grab;
+    /* the far cards fade out instead of being cut at the column edge */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
   }
   .home-v3 .svf-arr {
     display: grid;
+  }
+  /* the row is centred, so is its heading */
+  .home-v3 .svc-head {
+    text-align: center;
+  }
+  .home-v3 .svf-info p {
+    font-size: 15.5px;
+  }
+}
+@media (min-width: 1024px) {
+  .home-v3 .svf {
+    --svf-w: 300px;
+    --svf-h: 420px;
+    --svf-overlap: -40px;
+  }
+  .home-v3 .svf-t {
+    font-size: 22px;
+    inset: auto 20px 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-v3 .svf-swap {
+    animation: none;
+  }
+  .home-v3 .svf-card img {
+    transition: none;
   }
 }
 

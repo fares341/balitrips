@@ -6,8 +6,9 @@
  *
  *  - Tall photo cards in a horizontal scroll-snap row; the card in the middle
  *    is big and in front, its neighbours turn away in 3D as the row scrolls.
- *  - Under the row: the middle card's description and its button, then dots
- *    (and arrows on wide screens, where there is no swipe).
+ *  - Under the row: the middle card's description and its button (fading in
+ *    on each change), then dots. Wide screens add side arrows, mouse drag and
+ *    the ←/→ keys, since there is no swipe there.
  *  - A side card's tap (or focus) brings it to the middle; the middle card's
  *    tap opens its page.
  *  - The transforms follow the scroll position only (no timers), so reduced
@@ -19,7 +20,14 @@
  * cards' own 3D boxes never skew the result.
  */
 
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+} from 'react'
 
 import { Icon } from '@/components/ui'
 import { BrandImg } from '@/components/ui/brand-img'
@@ -39,18 +47,21 @@ const REACH = 1.6
 
 export function SvcFlow({
   items,
+  start = 0,
   labelledBy,
   prevLabel,
   nextLabel,
 }: {
   items: readonly FlowItem[]
+  /** The card in the middle at load (cards then show on both sides of it). */
+  start?: number
   labelledBy: string
   prevLabel: string
   nextLabel: string
 }) {
   const railRef = useRef<HTMLDivElement>(null)
-  const activeRef = useRef(0)
-  const [active, setActive] = useState(0)
+  const activeRef = useRef(start)
+  const [active, setActive] = useState(start)
 
   /*
    * Card centres measured once with no transform on them (a transformed
@@ -129,17 +140,70 @@ export function SvcFlow({
       measure()
       onScroll()
     }
+
+    // Mouse drag (wide screens have no swipe). Snapping is off while the
+    // row follows the pointer, then the nearest card glides to the middle;
+    // the click that ends a real drag is swallowed so it opens nothing.
+    let dragX: number | null = null
+    let dragFrom = 0
+    let dragged = false
+    const onDown = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return
+      dragX = event.clientX
+      dragFrom = rail.scrollLeft
+      dragged = false
+    }
+    const onMove = (event: PointerEvent) => {
+      if (dragX === null) return
+      const dx = event.clientX - dragX
+      if (!dragged && Math.abs(dx) < 6) return
+      if (!dragged) {
+        dragged = true
+        rail.setAttribute('data-drag', '')
+      }
+      rail.scrollLeft = dragFrom - dx
+    }
+    let release = 0
+    const onUp = () => {
+      if (dragX === null) return
+      dragX = null
+      if (!dragged) return
+      // Glide to the nearest card first, and only then turn snapping back
+      // on: switched on at once, it snaps back to the card the drag left.
+      goTo(activeRef.current)
+      window.clearTimeout(release)
+      release = window.setTimeout(() => rail.removeAttribute('data-drag'), 650)
+    }
+    const onClickCapture = (event: Event) => {
+      if (!dragged) return
+      event.preventDefault()
+      event.stopPropagation()
+      dragged = false
+    }
+
     rail.addEventListener('scroll', onScroll, { passive: true })
+    rail.addEventListener('pointerdown', onDown)
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    rail.addEventListener('click', onClickCapture, true)
     window.addEventListener('resize', onResize)
     rail.setAttribute('data-live', '')
     measure()
+    // open on the start card, at once (no glide on load)
+    const first = rail.children[activeRef.current] as HTMLElement | undefined
+    if (first) rail.scrollLeft += offset(activeRef.current) * first.offsetWidth
     paint()
     return () => {
       cancelAnimationFrame(frame)
+      window.clearTimeout(release)
       rail.removeEventListener('scroll', onScroll)
+      rail.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      rail.removeEventListener('click', onClickCapture, true)
       window.removeEventListener('resize', onResize)
     }
-  }, [measure, paint])
+  }, [measure, paint, goTo, offset])
 
   const onCard = (index: number) => (event: MouseEvent) => {
     if (index === activeRef.current) return
@@ -147,59 +211,79 @@ export function SvcFlow({
     goTo(index)
   }
 
+  /** ← / → move one card, in the reading direction of the page. */
+  const onKey = (event: KeyboardEvent) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
+    const forward = (event.key === 'ArrowLeft') === rtl
+    const next = activeRef.current + (forward ? 1 : -1)
+    if (next < 0 || next >= items.length) return
+    event.preventDefault()
+    goTo(next)
+    ;(railRef.current?.children[next] as HTMLElement | undefined)?.focus({ preventScroll: true })
+  }
+
   const current = items[active] ?? items[0]
   if (!current) return null
 
   return (
     <nav className="svf" aria-labelledby={labelledBy}>
-      <div className="svf-rail" ref={railRef}>
-        {items.map((item, index) => (
-          <Link
-            key={item.key}
-            href={item.href}
-            className="svf-card"
-            aria-current={index === active ? 'true' : undefined}
-            onClick={onCard(index)}
-            onFocus={() => {
-              if (index !== activeRef.current) goTo(index)
-            }}
-          >
-            <BrandImg src={item.image} alt="" sizes="(min-width: 768px) 260px, 230px" />
-            <span className="svf-t">{item.title}</span>
-          </Link>
-        ))}
-      </div>
-      <div className="svf-info" aria-live="polite">
-        <p>{current.desc}</p>
-        <Link href={current.href} className="btn btn-primary svf-go" tabIndex={-1}>
-          {current.go} <Icon name="arrow" size={15} stroke={2.2} className="flip" />
-        </Link>
-      </div>
-      <div className="svf-ctl">
+      <div className="svf-stage">
+        <div className="svf-rail" ref={railRef} onKeyDown={onKey}>
+          {items.map((item, index) => (
+            <Link
+              key={item.key}
+              href={item.href}
+              className="svf-card"
+              draggable={false}
+              aria-current={index === active ? 'true' : undefined}
+              onClick={onCard(index)}
+              onFocus={() => {
+                if (index !== activeRef.current) goTo(index)
+              }}
+            >
+              <BrandImg
+                src={item.image}
+                alt=""
+                sizes="(min-width: 1024px) 300px, (min-width: 768px) 260px, 230px"
+              />
+              <span className="svf-t">{item.title}</span>
+            </Link>
+          ))}
+        </div>
         <button
           type="button"
-          className="svf-arr"
+          className="svf-arr svf-prev"
           aria-label={prevLabel}
           onClick={() => goTo(Math.max(0, active - 1))}
           disabled={active === 0}
         >
-          <Icon name="chevronr" size={18} stroke={2.2} className="flip-ltr" />
+          <Icon name="chevronr" size={20} stroke={2.2} className="svf-back" />
         </button>
-        <span className="svf-dots" aria-hidden="true">
-          {items.map((item, index) => (
-            <i key={item.key} data-on={index === active ? '' : undefined} />
-          ))}
-        </span>
         <button
           type="button"
-          className="svf-arr"
+          className="svf-arr svf-next"
           aria-label={nextLabel}
           onClick={() => goTo(Math.min(items.length - 1, active + 1))}
           disabled={active === items.length - 1}
         >
-          <Icon name="chevronr" size={18} stroke={2.2} className="flip" />
+          <Icon name="chevronr" size={20} stroke={2.2} className="flip" />
         </button>
       </div>
+      <div className="svf-info" aria-live="polite">
+        {/* keyed so the text and button fade in each time the middle card changes */}
+        <div className="svf-swap" key={current.key}>
+          <p>{current.desc}</p>
+          <Link href={current.href} className="btn btn-primary svf-go" tabIndex={-1}>
+            {current.go} <Icon name="arrow" size={15} stroke={2.2} className="flip" />
+          </Link>
+        </div>
+      </div>
+      <span className="svf-dots" aria-hidden="true">
+        {items.map((item, index) => (
+          <i key={item.key} data-on={index === active ? '' : undefined} />
+        ))}
+      </span>
     </nav>
   )
 }

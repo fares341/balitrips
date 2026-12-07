@@ -233,6 +233,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   // Owner, Oct 2026: no card for an empty section (no published package yet).
   const hidden = hiddenHrefs(sections)
   const services = withoutHidden(SERVICES, hidden)
+  // Cover flow: the map (our USP) opens in the middle, with the other
+  // services on both sides of it rather than all trailing after it.
+  const flowOthers = services.filter((service) => service.key !== 'map')
+  const flowMap = services.find((service) => service.key === 'map')
+  const flowStart = flowMap ? Math.floor(flowOthers.length / 2) : 0
+  const flowServices = flowMap
+    ? [...flowOthers.slice(0, flowStart), flowMap, ...flowOthers.slice(flowStart)]
+    : flowOthers
 
   // --- hero info strip: visa only once the owner has set an amount ----------
   const visa: VisaInfo | null =
@@ -489,7 +497,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               labelledBy="qd-h"
               prevLabel={t('c_prev')}
               nextLabel={t('c_next')}
-              items={services.map((service) => ({
+              start={flowStart}
+              items={flowServices.map((service) => ({
                 key: service.key,
                 href: service.href,
                 image:
