@@ -7,7 +7,8 @@
  *                   side on desktop; media in _home/hero-media.ts), the place
  *                   name changing with each clip, search → /search?q=,
  *                   "Plan your trip" → /services
- *   planning today  photo + icon cards, one per service page (svc-cards.tsx)
+ *   planning today  3D cover flow of tall photo cards, one per service page
+ *                   (owner, Dec 2026: mock-up no. 12; svc-flow.tsx)
  *   free guide      «Your free Bali guide» (owner, Oct 2026): four free map
  *                   categories (hospitals, mosques, malls, popular markets;
  *                   pharmacies removed by the client), photo-cover cards with
@@ -68,7 +69,7 @@ import { HERO_CLIPS } from './_home/hero-media'
 import { HeroSearch } from './_home/hero-search'
 import { HeroVideo } from './_home/hero-video'
 import { CUSTOM_TRIP_PHOTO } from './_home/media'
-import { SvcCards } from './_home/svc-cards'
+import { SvcFlow } from './_home/svc-flow'
 import { CustomTripPrices } from './_ui/custom-trip-prices'
 import { CUSTOM_HREF } from './_ui/routes-extra'
 import { JsonLd } from '@/components/seo/json-ld'
@@ -474,7 +475,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </HeroVideo>
 
-      {/* 2 — what are you planning today? (icon cards only here: v3.3) */}
+      {/* 2 — what are you planning today? (3D cover flow: owner, Dec 2026) */}
       {shown('svc') && (
         <section className="sec-tight svc-sec" aria-labelledby="qd-h">
           <div className="wrap">
@@ -484,41 +485,22 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 {t('hv3_qd_title')}
               </h2>
             </div>
-            <SvcCards labelledBy="qd-h">
-              {services.map((service, index) => (
-                <Link
-                  key={service.key}
-                  href={service.href}
-                  className="ncard"
-                  style={{ '--i': index } as CSSProperties}
-                >
-                  <span className="nc-ph" aria-hidden="true">
-                    <span className="clip">
-                      <BrandImg
-                        src={
-                          service.key === 'shop'
-                            ? (shopImage ?? service.image)
-                            : slot(`svc_${service.key}`, service.image)
-                        }
-                        alt=""
-                        sizes="124px"
-                      />
-                    </span>
-                    <span className="nc-ic">
-                      <Icon name={service.icon} size={24} stroke={1.7} />
-                    </span>
-                  </span>
-                  <span className="nc-b">
-                    <b className="nc-t">{t(`hv4_svc_${service.key}_t`)}</b>
-                    <span className="nc-d">{t(`hv4_svc_${service.key}_d`)}</span>
-                    <span className="nc-go">
-                      {t(`hv4_svc_${service.key}_go`)}{' '}
-                      <Icon name="arrow" size={14} stroke={2.2} className="flip" />
-                    </span>
-                  </span>
-                </Link>
-              ))}
-            </SvcCards>
+            <SvcFlow
+              labelledBy="qd-h"
+              prevLabel={t('c_prev')}
+              nextLabel={t('c_next')}
+              items={services.map((service) => ({
+                key: service.key,
+                href: service.href,
+                image:
+                  service.key === 'shop'
+                    ? (shopImage ?? service.image)
+                    : slot(`svc_${service.key}`, service.image),
+                title: t(`hv4_svc_${service.key}_t`),
+                desc: t(`hv4_svc_${service.key}_d`),
+                go: t(`hv4_svc_${service.key}_go`),
+              }))}
+            />
           </div>
         </section>
       )}

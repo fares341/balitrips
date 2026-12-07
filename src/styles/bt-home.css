@@ -557,192 +557,156 @@
   }
 }
 
-/* ---------- What are you planning today? (icon cards only here: v3.3) ---------- */
+/* ---------- What are you planning today? 3D cover flow (owner, Dec 2026) ---------- */
 .home-v3 .svc-sec {
   padding-top: 40px;
 }
 .home-v3 .svc-head {
-  margin-bottom: 18px;
+  margin-bottom: 4px;
 }
 .home-v3 .svc-head h2 {
   margin: 0;
 }
-.home-v3 .svc {
-  display: grid;
-  gap: 14px;
-  grid-template-columns: 1fr;
+.home-v3 .svf {
+  --svf-w: 230px;
+  --svf-h: 330px;
+  --svf-overlap: -34px;
 }
-/* one layout on every screen: a small photo with the icon, then text + button */
-.home-v3 .svc .ncard {
-  grid-template-columns: 124px minmax(0, 1fr);
-  gap: 18px;
-  padding: 14px;
-  padding-inline-end: 18px;
-  border-radius: 24px;
-  align-items: center;
+/* The row bleeds to the screen edges so the side cards peek in from both. */
+.home-v3 .svf-rail {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  perspective: 900px;
+  margin-inline: calc(var(--gutter) * -1);
+  /* % here is of the column, which is the row minus the two gutters */
+  padding: 24px calc(50% + var(--gutter) - var(--svf-w) / 2) 20px;
 }
-/*
- * Rise-in: visible by default (no JS, no IntersectionObserver, reduced
- * motion). The script arms the list (`data-armed`) only when it is still
- * below the fold and an observer is watching it; `data-in` then plays it.
- */
-.home-v3 .svc[data-armed]:not([data-in]) .ncard {
-  opacity: 0;
-  transform: translateY(26px);
+.home-v3 .svf-rail::-webkit-scrollbar {
+  display: none;
 }
-.home-v3 .svc[data-armed][data-in] .ncard {
-  animation: svc-in 0.7s var(--ease) both;
-  animation-delay: calc(var(--i) * 0.09s);
-}
-@keyframes svc-in {
-  from {
-    opacity: 0;
-    transform: translateY(26px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.home-v3 .svc .ncard[data-on] {
-  box-shadow: var(--sh-2);
-  border-color: rgba(255, 144, 0, 0.28);
-}
-.home-v3 .svc .ncard[data-on]::before {
-  animation: ncbar 2.8s linear forwards;
-}
-.home-v3 .svc .ncard:first-child {
-  background: linear-gradient(135deg, var(--forest-deep), var(--forest));
-  border-color: transparent;
-}
-.home-v3 .svc .ncard:first-child .nc-t {
-  color: #fff;
-}
-.home-v3 .svc .ncard:first-child .nc-d {
-  color: rgba(255, 251, 248, 0.78);
-}
-.home-v3 .svc .ncard:first-child .nc-go {
-  background: var(--palm);
-  color: var(--forest-ink);
-}
-.home-v3 .svc .nc-ph {
+.home-v3 .svf-card {
   position: relative;
-  width: 124px;
-  height: 124px;
-  border-radius: 18px;
+  flex: 0 0 var(--svf-w);
+  height: var(--svf-h);
+  margin-inline: var(--svf-overlap);
+  scroll-snap-align: center;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--forest-deep);
+  box-shadow: 0 20px 36px rgba(13, 36, 18, 0.28);
+  transform-style: preserve-3d;
+  will-change: transform;
 }
-.home-v3 .svc .nc-ph .clip {
+/* The overlap is between cards only, so the first and last can reach the middle. */
+.home-v3 .svf-card:first-child {
+  margin-inline-start: 0;
+}
+.home-v3 .svf-card:last-child {
+  margin-inline-end: 0;
+}
+/* Before the script runs the cards sit side by side, not on top of each other. */
+.home-v3 .svf-rail:not([data-live]) .svf-card {
+  margin-inline: 6px;
+}
+.home-v3 .svf-card picture,
+.home-v3 .svf-card img {
   position: absolute;
   inset: 0;
-  border-radius: 18px;
-  overflow: hidden;
-  box-shadow: var(--sh-2);
-}
-.home-v3 .svc .nc-ph img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 1.2s var(--ease);
 }
-.home-v3 .svc .ncard[data-on] .nc-ph img,
-.home-v3 .svc .ncard:hover .nc-ph img {
-  transform: scale(1.1);
-}
-.home-v3 .svc .nc-ic {
+.home-v3 .svf-card::after {
+  content: '';
   position: absolute;
-  bottom: -10px;
-  inset-inline-end: -10px;
-  width: 48px;
-  height: 48px;
-  z-index: 2;
-  box-shadow:
-    0 0 0 4px var(--white),
-    var(--sh-2);
+  inset: 0;
+  background: linear-gradient(to top, rgba(8, 26, 12, 0.85), rgba(8, 26, 12, 0) 55%);
 }
-.home-v3 .svc .nc-ic::after {
-  display: none;
+.home-v3 .svf-t {
+  position: absolute;
+  z-index: 1;
+  inset: auto 16px 16px;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.3;
 }
-.home-v3 .svc .ncard:first-child .nc-ic {
-  box-shadow:
-    0 0 0 4px var(--forest-deep),
-    var(--sh-2);
+.home-v3 .svf-card:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
 }
-.home-v3 .svc .ncard[data-on] .nc-ic {
-  background: radial-gradient(circle at 35% 30%, #fff 0, var(--orange-soft) 55%, #ffd29a 100%);
-  color: var(--forest-deep);
+.home-v3 .svf-info {
+  text-align: center;
+  padding: 2px 12px 0;
+  min-height: 112px;
 }
-.home-v3 .svc .nc-t {
-  font-size: 18px;
-  padding-inline-end: 0;
-}
-.home-v3 .svc .nc-d {
+.home-v3 .svf-info p {
+  margin: 0 auto 12px;
+  max-width: 34em;
   font-size: 14px;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  line-height: 1.7;
+  color: var(--muted);
 }
-.home-v3 .svc .nc-go {
+.home-v3 .svf-go {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
+}
+.home-v3 .svf-ctl {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 16px;
+}
+.home-v3 .svf-dots {
+  display: flex;
   gap: 6px;
-  align-self: flex-start;
-  margin-top: 6px;
-  padding: 6px 12px;
-  border-radius: 99px;
-  background: var(--palm-soft);
-  color: var(--forest);
-  font-size: 13px;
-  font-weight: 700;
+}
+.home-v3 .svf-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: #cfd9cc;
   transition:
-    background var(--d-base),
-    color var(--d-base);
+    width var(--d-base),
+    background var(--d-base);
 }
-.home-v3 .svc .ncard[data-on] .nc-go {
+.home-v3 .svf-dots i[data-on] {
+  width: 20px;
   background: var(--orange);
-  color: var(--forest-ink);
 }
-@media (min-width: 860px) {
-  .home-v3 .svc {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-  }
-  .home-v3 .svc .ncard:first-child {
-    grid-column: 1 / -1;
-    grid-template-columns: 220px minmax(0, 1fr);
-  }
-  .home-v3 .svc .ncard:first-child .nc-ph {
-    width: 220px;
-    height: 150px;
-  }
-  /* An even count leaves the last card alone on its row: let it span. */
-  .home-v3 .svc .ncard:last-child:nth-child(even) {
-    grid-column: 1 / -1;
-  }
+/* Phones swipe; the arrows are for wide screens (mouse, keyboard). */
+.home-v3 .svf-arr {
+  display: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: var(--white);
+  color: var(--forest);
+  place-items: center;
+  cursor: pointer;
 }
-@media (max-width: 420px) {
-  .home-v3 .svc .ncard {
-    grid-template-columns: 96px minmax(0, 1fr);
-    gap: 16px;
-    padding: 12px;
-    padding-inline-end: 14px;
+.home-v3 .svf-arr[disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+@media (min-width: 768px) {
+  .home-v3 .svf {
+    --svf-w: 260px;
+    --svf-h: 370px;
+    --svf-overlap: -30px;
   }
-  .home-v3 .svc .nc-ph {
-    width: 96px;
-    height: 104px;
+  .home-v3 .svf-rail {
+    margin-inline: 0;
+    padding-inline: calc(50% - var(--svf-w) / 2);
   }
-  .home-v3 .svc .nc-ic {
-    width: 42px;
-    height: 42px;
-  }
-  .home-v3 .svc .nc-ic svg {
-    width: 21px;
-    height: 21px;
-  }
-  .home-v3 .svc .nc-t {
-    font-size: 17px;
-  }
-  .home-v3 .svc .nc-d {
-    font-size: 13.5px;
+  .home-v3 .svf-arr {
+    display: grid;
   }
 }
 
@@ -1255,15 +1219,6 @@ html[dir='ltr'] .home-v3 .rm-track > li {
   }
   .home-v3 .hv-pause {
     display: none;
-  }
-  .home-v3 .svc .ncard {
-    opacity: 1;
-    transform: none;
-    animation: none;
-  }
-  .home-v3 .svc .ncard[data-on]::before {
-    animation: none;
-    width: 100%;
   }
   .home-v3 .mq-track {
     animation: none;
