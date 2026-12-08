@@ -45,15 +45,15 @@ export const HERO_CLIPS: readonly HeroClip[] = [
     short: 'hv4_pl_boat_s',
   },
   {
-    // Ubud rice terraces (owner, 8 Dec 2026: the three clips were all Nusa
-    // Penida — one now shows the rest of Bali). A slow zoom on a still until
-    // the owner's own footage replaces it (Studio → «محتوى الموقع»).
-    id: 'ubud',
-    webm: '/brand/hero/hero-ubud.webm',
-    mp4: '/brand/hero/hero-ubud.mp4',
-    poster: '/brand/hero/hero-ubud.webp',
-    label: 'hv4_pl_ubud',
-    short: 'hv4_pl_ubud_s',
+    // Nusa Penida coast. The owner asked (8 Dec 2026) for one clip from the
+    // rest of Bali; a slow zoom on a still looked poor, so this stays until
+    // his own Bali footage replaces it (Studio → «محتوى الموقع»).
+    id: 'coast',
+    webm: '/brand/hero/hero-coast.webm',
+    mp4: '/brand/hero/hero-coast.mp4',
+    poster: '/brand/hero/hero-coast.webp',
+    label: 'hv4_pl_coast',
+    short: 'hv4_pl_coast_s',
   },
 ]
 
