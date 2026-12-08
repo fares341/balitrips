@@ -46,6 +46,7 @@ const STATIC_PATHS = [
   '/itineraries',
   ...(FEATURES.driver ? ['/driver'] : []),
   '/custom',
+  '/photographer',
   '/explore',
   ...(FEATURES.shopping ? ['/shopping'] : []),
   '/plans',

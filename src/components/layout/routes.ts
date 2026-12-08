@@ -47,6 +47,7 @@ export const NAV_ROUTES: readonly NavRoute[] = [
   { href: '/packages', key: 'navr_packages' },
   { href: '/driver', key: 'navr_driver' },
   { href: '/custom', key: 'svc_cust_t' },
+  { href: '/photographer', key: 'phg_meta_t' },
   { href: '/explore', key: 'navr_explore' },
   { href: '/plans', key: 'navr_plans' },
   { href: '/reviews', key: 'rv_title' },
@@ -75,6 +76,7 @@ export const DRAWER_EXTRA: readonly NavRoute[] = [
   { href: '/itineraries', key: 'navr_itin' },
   { href: '/packages', key: 'navr_packages' },
   { href: '/custom', key: 'svc_cust_t' },
+  { href: '/photographer', key: 'phg_meta_t' },
   { href: '/explore', key: 'navr_explore' },
 ]
 

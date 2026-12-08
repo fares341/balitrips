@@ -130,7 +130,7 @@ const SERVICES: readonly { href: string; icon: IconName; image: string; key: str
  */
 const ALBUM_EXTRA: readonly { href: string; image: string; key: string }[] = [
   { href: '/activities', image: '/brand/driver-car.webp', key: 'driver' },
-  { href: CUSTOM_HREF, image: '/brand/photographer.webp', key: 'photo' },
+  { href: '/photographer', image: '/brand/photo/couple-field.webp', key: 'photo' },
 ]
 
 /** Services the album marks with a «جديد» stamp. */
