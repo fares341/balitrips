@@ -120,9 +120,9 @@ const PAIRS: Record<string, readonly [en: string, ar: string]> = {
   'hc.builtin_photo': ['Built-in photo shown now', 'الصورة الأصلية المعروضة الآن'],
   'hc.slot_hero_kelingking': ['Hero video cover — Kelingking', 'غلاف فيديو الواجهة — كيلينغكينغ'],
   'hc.slot_hero_boat': ['Hero video cover — luxury boat', 'غلاف فيديو الواجهة — القارب الفاخر'],
-  'hc.slot_hero_coast': [
-    'Hero video cover — Nusa Penida coast',
-    'غلاف فيديو الواجهة — سواحل نوسا بينيدا',
+  'hc.slot_hero_ubud': [
+    'Hero video cover — Ubud rice terraces',
+    'غلاف فيديو الواجهة — مدرجات الأرز في أوبود',
   ],
   'hc.slot_svc_map': ['Card photo — Interactive map', 'صورة بطاقة — الخريطة التفاعلية'],
   'hc.slot_svc_act': ['Card photo — Activities', 'صورة بطاقة — الأنشطة'],

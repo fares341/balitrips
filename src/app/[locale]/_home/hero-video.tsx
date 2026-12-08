@@ -316,7 +316,11 @@ export function HeroVideo({
         <div className="hv-frame" aria-hidden="true">
           <div className="hv-slides">
             {clips.map((clip, index) => (
-              <div key={clip.id} className={index === current ? 'hv-sl on' : 'hv-sl'}>
+              <div
+                key={clip.id}
+                data-clip={clip.id}
+                className={index === current ? 'hv-sl on' : 'hv-sl'}
+              >
                 <video
                   ref={(node) => {
                     videosRef.current[index] = node

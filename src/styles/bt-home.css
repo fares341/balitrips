@@ -495,6 +495,10 @@
     transform: none;
     animation: none;
   }
+  /* The boat sits low in its clip: show it whole above the captions (owner, 8 Dec 2026). */
+  .home-v3 .hv-sl[data-clip='boat'] video {
+    object-position: 50% 82%;
+  }
   .home-v3 .hv-cap {
     display: block;
     position: absolute;
@@ -779,12 +783,21 @@
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     gap: 56px;
-    align-items: center;
+    /* The postcard is as tall as the polaroids: no empty band above and
+       below the map (owner, 8 Dec 2026). */
+    align-items: stretch;
     margin-top: 14px;
   }
   .home-v3 .sva-post {
     margin: 0;
     padding: 10px 10px 22px;
+    display: flex;
+    flex-direction: column;
+  }
+  .home-v3 .sva-post .sva-post-ph {
+    flex: 1;
+    aspect-ratio: auto;
+    min-height: 320px;
   }
   .home-v3 .sva-post-tx {
     padding: 16px 10px 0;

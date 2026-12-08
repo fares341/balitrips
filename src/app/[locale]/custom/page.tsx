@@ -38,7 +38,7 @@ import { pageMetadata } from '../_meta'
 import { PageBanner } from '../_ui/page-banner'
 import { CUSTOM_HREF } from '../_ui/routes-extra'
 import { pageView } from '@/lib/content/page-content-server'
-import { CustomTripPrices, loadCustomTripTiers } from '../_ui/custom-trip-prices'
+import { loadCustomTripTiers } from '../_ui/custom-trip-prices'
 import { CustomTripForm } from './custom-trip-form'
 import type { InterestOption } from './types'
 
@@ -136,7 +136,8 @@ export default async function CustomPage({ params }: { params: Promise<{ locale:
                   ))}
                 </ol>
               </div>
-              <CustomTripPrices className="ct-prices panel" tiers={priceTiers} />
+              {/* No price chips here (owner, 8 Dec 2026): the form shows the price
+                  for the dates the traveller picks. */}
               <p className="alert alert-info ct-note">
                 <Icon name="info" size={18} />
                 <span>{t('cp4_note')}</span>

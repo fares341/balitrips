@@ -15,8 +15,8 @@
 export const HOME_SECTION_IDS = [
   'hero',
   'svc',
-  'guide',
   'mr',
+  'guide',
   'about',
   'reviews',
   'custom',
@@ -27,8 +27,8 @@ export type HomeSectionId = (typeof HOME_SECTION_IDS)[number]
 /** Sections the owner may hide (the hero always shows). */
 export const HIDEABLE_SECTIONS: readonly HomeSectionId[] = [
   'svc',
-  'guide',
   'mr',
+  'guide',
   'about',
   'reviews',
   'custom',
@@ -63,7 +63,7 @@ export const CUSTOM_TRIP_FALLBACK = '/brand/custom-trip-team.webp'
 export const HERO_POSTERS: Record<string, string> = {
   kelingking: '/brand/hero/hero-kelingking.webp',
   boat: '/brand/hero/hero-boat.webp',
-  coast: '/brand/hero/hero-coast.webp',
+  ubud: '/brand/hero/hero-ubud.webp',
 }
 
 export interface HomeSectionDef {
@@ -89,8 +89,8 @@ export const HOME_SECTIONS: readonly HomeSectionDef[] = [
       'hv4_pl_kelingking_s',
       'hv4_pl_boat',
       'hv4_pl_boat_s',
-      'hv4_pl_coast',
-      'hv4_pl_coast_s',
+      'hv4_pl_ubud',
+      'hv4_pl_ubud_s',
       'hv3_meta_title',
       'hv3_hero_lede',
     ],
@@ -114,13 +114,13 @@ export const HOME_SECTIONS: readonly HomeSectionDef[] = [
     })),
   },
   {
-    id: 'guide',
-    texts: ['hv3_fs_eyebrow', 'hv3_fs_title', 'hv4_fs_lede', 'hv3_fs_onmap', 'hv6_guide_go'],
+    id: 'mr',
+    texts: ['hv4_mr_eyebrow', 'hv4_mr_title', 'hv4_mr_all_act'],
     images: [],
   },
   {
-    id: 'mr',
-    texts: ['hv4_mr_eyebrow', 'hv4_mr_title', 'hv4_mr_all_act'],
+    id: 'guide',
+    texts: ['hv3_fs_eyebrow', 'hv3_fs_title', 'hv4_fs_lede', 'hv3_fs_onmap', 'hv6_guide_go'],
     images: [],
   },
   {
