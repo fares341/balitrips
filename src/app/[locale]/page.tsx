@@ -121,6 +121,20 @@ const SERVICES: readonly { href: string; icon: IconName; image: string; key: str
 ]
 
 /**
+ * Extra polaroids for the home album (owner, Dec 2026). Until the new
+ * private-driver page exists (the old /driver is off: FEATURES.driver), the
+ * driver card opens the activities, where a driver is booked with the
+ * activity; the photographer is asked for through the custom-trip form.
+ */
+const ALBUM_EXTRA: readonly { href: string; image: string; key: string }[] = [
+  { href: '/activities', image: '/brand/driver-car.webp', key: 'driver' },
+  { href: CUSTOM_HREF, image: '/brand/photographer.webp', key: 'photo' },
+]
+
+/** Services the album marks with a «جديد» stamp. */
+const ALBUM_NEW: ReadonlySet<string> = new Set(['pkg', 'driver', 'photo'])
+
+/**
  * «Your free Bali guide» (owner, Oct 2026): exactly these four free map
  * categories, in this order, each a card → /map filtered to it. The cover is
  * the category photo picked in Studio (Taxonomy), else a photo of one of its
@@ -233,7 +247,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   ])
   // Owner, Oct 2026: no card for an empty section (no published package yet).
   const hidden = hiddenHrefs(sections)
-  const services = withoutHidden(SERVICES, hidden)
+  // The album keeps the packages polaroid even before the first package is
+  // published (/packages then says they are coming) and adds the driver and
+  // photographer polaroids (owner, Dec 2026).
+  const albumServices = [
+    ...withoutHidden(
+      SERVICES,
+      hidden.filter((href) => href !== '/packages'),
+    ),
+    ...ALBUM_EXTRA,
+  ]
 
   // --- hero info strip: visa only once the owner has set an amount ----------
   const visa: VisaInfo | null =
@@ -489,7 +512,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <SvcAlbum
               labelledBy="qd-h"
               newLabel={t('hv4_svc_new')}
-              items={services.map((service) => ({
+              items={albumServices.map((service) => ({
                 key: service.key,
                 href: service.href,
                 image:
@@ -499,7 +522,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 title: t(`hv4_svc_${service.key}_t`),
                 desc: t(`hv4_svc_${service.key}_d`),
                 go: t(`hv4_svc_${service.key}_go`),
-                isNew: service.key === 'pkg',
+                isNew: ALBUM_NEW.has(service.key),
               }))}
             />
           </div>
