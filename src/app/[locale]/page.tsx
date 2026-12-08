@@ -531,7 +531,34 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </section>
       )}
 
-      {/* 3 — your free Bali guide: five free map categories (owner, Oct 2026) */}
+      {/* 3 — most requested: activities only (client); above the free guide (owner, 8 Dec 2026) */}
+      {shown('mr') && requestedActivities.length > 0 && (
+        <section className="sec-tight bg-ivory2 mr-sec" aria-labelledby="mr-h">
+          <div className="wrap">
+            <SectionHead
+              id="mr-h"
+              eyebrow={t('hv4_mr_eyebrow')}
+              title={t('hv4_mr_title')}
+              action={
+                <LinkButton href="/activities" variant="ghost">
+                  {t('hv4_mr_all_act')}
+                </LinkButton>
+              }
+            />
+            <div className="mr-panel">
+              <div className="mr-row">
+                {requestedActivities.map((activity) => (
+                  <div key={activity.id} className="mr-item">
+                    <ActivityCard activity={activity} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 4 — your free Bali guide: five free map categories (owner, Oct 2026) */}
       {shown('guide') && guideCards.length > 0 && (
         <section className="sec guide-sec" aria-labelledby="fs-h">
           <div className="wrap">
@@ -591,33 +618,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 </li>
               ))}
             </ul>
-          </div>
-        </section>
-      )}
-
-      {/* 4 — most requested: activities only (client) */}
-      {shown('mr') && requestedActivities.length > 0 && (
-        <section className="sec-tight bg-ivory2 mr-sec" aria-labelledby="mr-h">
-          <div className="wrap">
-            <SectionHead
-              id="mr-h"
-              eyebrow={t('hv4_mr_eyebrow')}
-              title={t('hv4_mr_title')}
-              action={
-                <LinkButton href="/activities" variant="ghost">
-                  {t('hv4_mr_all_act')}
-                </LinkButton>
-              }
-            />
-            <div className="mr-panel">
-              <div className="mr-row">
-                {requestedActivities.map((activity) => (
-                  <div key={activity.id} className="mr-item">
-                    <ActivityCard activity={activity} />
-                  </div>
-                ))}
-              </div>
-            </div>
           </div>
         </section>
       )}

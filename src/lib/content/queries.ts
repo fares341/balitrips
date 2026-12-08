@@ -1381,6 +1381,40 @@ export async function listPackages(): Promise<PackageSummary[]> {
   return toPackageSummaries(rows)
 }
 
+/**
+ * What the packages page shows beside each card (design «الشكل 1», Dec 2026):
+ * up to two activity photos for the collage, how many activities the package
+ * has, and whether a day-by-day plan comes with it. Live activities only.
+ */
+export interface PackageCollage {
+  photos: MediaDto[]
+  activityCount: number
+}
+
+export async function packageCollages(
+  ids: readonly string[],
+): Promise<Map<string, PackageCollage>> {
+  const out = new Map<string, PackageCollage>()
+  if (ids.length === 0) return out
+  const rows = await db
+    .select({ packageId: packageActivities.packageId, photo: media })
+    .from(packageActivities)
+    .innerJoin(activities, eq(activities.id, packageActivities.activityId))
+    .leftJoin(media, eq(media.id, activities.heroImageId))
+    .where(and(inArray(packageActivities.packageId, [...ids]), LIVE_ACTIVITY))
+    .orderBy(asc(packageActivities.packageId), asc(packageActivities.sortOrder))
+  for (const row of rows) {
+    const entry = out.get(row.packageId) ?? { photos: [], activityCount: 0 }
+    entry.activityCount += 1
+    const photo = toMedia(row.photo)
+    if (photo && entry.photos.length < 2 && !entry.photos.some((p) => p.url === photo.url)) {
+      entry.photos.push(photo)
+    }
+    out.set(row.packageId, entry)
+  }
+  return out
+}
+
 export async function getPackageBySlug(
   slug: string,
   options: { includeDraft?: boolean } = {},
