@@ -1,12 +1,11 @@
 /**
- * Packages hub.
+ * Packages hub — design «الشكل 1» chosen by the owner (Dec 2026).
  *
- * Ported from `PackagesPage` in design/handoff/sections-bt/page-plans.jsx —
- * banner, then the 3-up `.bt-grid-tp` grid.
- *
- * The banner photograph is the first package's hero rather than a loremflickr
- * URL synthesised from `"seminyak,beach"`, and an empty catalogue renders the
- * "nothing matches" copy instead of an empty grid.
+ * A photo hero with the budget filter, «package or itinerary?», the packages
+ * as full-width cards (a three-photo collage: the package hero and two of its
+ * activities), what every package includes, ideas that lead to a custom trip,
+ * the booking steps, and the custom-trip banner. Real figures only: the price,
+ * days, regions and what a card says is included all come from the package.
  */
 
 import type { Metadata } from 'next'
@@ -15,25 +14,45 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 
 import { TierFilter } from '@/components/bt/tier-filter'
 import { Money } from '@/components/currency/currency-context'
-import { PackageCard } from '@/components/cards'
-import { HOME_HREF } from '@/components/layout'
-import { Breadcrumbs, LinkButton } from '@/components/shared'
 import { SectionEmpty } from '@/components/shared/section-empty'
-import { Photo } from '@/components/ui'
-import { isLocale, locales } from '@/i18n/config'
+import { Icon, Photo, type IconName } from '@/components/ui'
+import { BrandImg } from '@/components/ui/brand-img'
+import { isLocale, locales, type Locale } from '@/i18n/config'
+import { Link } from '@/i18n/routing'
 import { BUDGET_TIERS, parseBudgetTier, tiersFromPrices, type BudgetTier } from '@/lib/budget-tier'
-import { listPackages } from '@/lib/content/queries'
-import { ENTITY_PATHS, type PackageSummary } from '@/lib/content/types'
-import { pick } from '@/lib/content/localize'
-import { alternates } from './_meta'
+import { pick, pickAlt } from '@/lib/content/localize'
+import { listPackages, packageCollages, type PackageCollage } from '@/lib/content/queries'
+import { ENTITY_PATHS, type MediaDto, type PackageSummary } from '@/lib/content/types'
+import { FEATURES } from '@/lib/features'
 import { DEFAULT_SHARE_IMAGE } from '@/lib/seo/site-origin'
 
+import { CUSTOM_HREF } from '../_ui/routes-extra'
+import { alternates } from './_meta'
+
 import '@/styles/bt-activity.css'
+import '@/styles/bt-packages.css'
 
 const HREF = ENTITY_PATHS.package
 
-/** Above-the-fold row on the widest breakpoint is four cards. */
-const PRIORITY_CARDS = 4
+/** The first two cards' photos load eagerly. */
+const PRIORITY_CARDS = 2
+
+const HERO = '/brand/jungle-pool.webp'
+
+/** Ideas for a custom trip (they lead to the custom-trip form). */
+const MOODS = [
+  { key: 'honey', img: '/brand/green-dress.webp' },
+  { key: 'family', img: '/brand/beach-palms.webp' },
+  { key: 'adventure', img: '/brand/jeep.webp' },
+  { key: 'relax', img: '/brand/swing.webp' },
+] as const
+
+const STEPS: readonly { key: string; icon: IconName }[] = [
+  { key: '1', icon: 'layers' },
+  { key: '2', icon: 'cal' },
+  { key: '3', icon: 'card' },
+  { key: '4', icon: 'calcheck' },
+]
 
 /**
  * Each package's budget category, relative to the packages on sale
@@ -62,8 +81,6 @@ export async function generateMetadata({
   const t = await getTranslations({ locale })
 
   return {
-    // `ph_title` is a sentence with a full stop — right for an <h1>, wrong
-    // inside the "%s · Bali Trips" template. The nav label is the title.
     title: t('svc_pkg_t'),
     description: t('ph_sub'),
     alternates: alternates(HREF, locale),
@@ -74,6 +91,108 @@ export async function generateMetadata({
       description: t('ph_sub'),
     },
   }
+}
+
+type T = Awaited<ReturnType<typeof getTranslations>>
+
+function CollagePhoto({
+  photo,
+  alt,
+  priority,
+  sizes,
+}: {
+  photo: MediaDto | null
+  alt: string
+  priority: boolean
+  sizes: string
+}) {
+  return (
+    <Photo
+      src={photo?.url ?? '/brand/polaroids.webp'}
+      alt={alt}
+      srcSetAvif={photo?.srcSetAvif}
+      srcSetWebp={photo?.srcSetWebp}
+      sizes={sizes}
+      priority={priority}
+      style={{ width: '100%', height: '100%' }}
+    />
+  )
+}
+
+function PackageRow({
+  pkg,
+  collage,
+  locale,
+  t,
+  priority,
+}: {
+  pkg: PackageSummary
+  collage: PackageCollage | undefined
+  locale: Locale
+  t: T
+  priority: boolean
+}) {
+  const name = pick(pkg.name, locale, pkg.slug)
+  const photos = collage?.photos ?? []
+  const regions = pkg.regions.map((r) => pick(r.label, locale, r.key)).join(' · ')
+  const includes: { icon: IconName; label: string }[] = []
+  if ((collage?.activityCount ?? 0) > 0) includes.push({ icon: 'compass', label: t('pkv_i_acts') })
+  if (FEATURES.driver && pkg.driverIncluded)
+    includes.push({ icon: 'car', label: t('pkv_i_driver') })
+  includes.push({ icon: 'doc', label: t('pkv_i_plan') })
+  includes.push({ icon: 'users', label: t('pkv_i_group', { n: pkg.maxGuests }) })
+
+  return (
+    <Link href={pkg.href} className="pkv-card">
+      <div className={`pkv-col c${1 + photos.length}`}>
+        <CollagePhoto
+          photo={pkg.hero}
+          alt={pickAlt(pkg.hero?.alt, locale, name)}
+          priority={priority}
+          sizes="(min-width: 900px) 30vw, 66vw"
+        />
+        {photos.map((photo) => (
+          <CollagePhoto
+            key={photo.url}
+            photo={photo}
+            alt=""
+            priority={false}
+            sizes="(min-width: 900px) 15vw, 33vw"
+          />
+        ))}
+        <span className="pkv-days">{t('pkv_days', { n: pkg.days })}</span>
+      </div>
+      <div className="pkv-bd">
+        <h3>{name}</h3>
+        {regions && (
+          <div className="pkv-area">
+            <Icon name="pin" size={14} />
+            {regions}
+          </div>
+        )}
+        <ul className="pkv-icons" role="list">
+          {includes.map((item) => (
+            <li key={item.label}>
+              <Icon name={item.icon} size={18} />
+              {item.label}
+            </li>
+          ))}
+        </ul>
+        <div className="pkv-ft">
+          <div>
+            <small>{pkg.pricingMode === 'per_guest' ? t('pkv_from_pp') : t('pkv_fixed')}</small>
+            <b dir="ltr">
+              <Money minor={pkg.priceMinor} currency={pkg.currency} />
+            </b>
+          </div>
+          <span className="btn btn-forest pkv-go">
+            {t('pkv_details')}
+            <Icon name="arrow" size={16} />
+          </span>
+        </div>
+      </div>
+    </Link>
+  )
 }
 
 export default async function PackagesPage({
@@ -92,10 +211,9 @@ export default async function PackagesPage({
     listPackages(),
     searchParams,
   ])
-
-  const banner = packages[0]?.hero ?? null
-  /** The package's banner photo when no package has one. */
-  const bannerSrc = banner?.url ?? '/brand/green-dress.webp'
+  const collages = await packageCollages(packages.map((p) => p.id)).catch(
+    () => new Map<string, PackageCollage>(),
+  )
 
   // Budget category filter (?budget=economy|mid|luxury); unknown → all.
   const tier = parseBudgetTier(query.budget)
@@ -107,131 +225,153 @@ export default async function PackagesPage({
   const shown =
     tier === null ? packages : tiers.filter((one) => one.tier === tier).map((one) => one.pkg)
 
-  return (
-    <main>
-      <div className="bt-banner">
-        <Photo
-          src={bannerSrc}
-          alt=""
-          priority
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
-        />
-        <div className="bt-banner-veil" />
-        <div className="wrap bt-banner-inner">
-          <Breadcrumbs
-            light
-            trail={[{ label: t('c_home'), href: HOME_HREF }, { label: t('svc_pkg_t') }]}
-          />
-          {/* The pill said the title again («Tour packages» ×3 with the
-              breadcrumb): shown only when it adds something. */}
-          {t('tp_eyebrow').trim() !== t('ph_title').trim() && (
-            <span
-              className="tag"
-              style={{ background: 'var(--orange)', color: '#fff', width: 'fit-content' }}
-            >
-              {t('tp_eyebrow')}
-            </span>
-          )}
-          <h1 className="bt-banner-title">{t('ph_title')}</h1>
-          <p className="bt-banner-sub">{t('ph_sub')}</p>
-        </div>
-      </div>
+  const why: { key: string; icon: IconName }[] = [
+    { key: 'w1', icon: 'compass' },
+    { key: 'w2', icon: 'doc' },
+    ...(FEATURES.driver ? [{ key: 'w3', icon: 'car' as IconName }] : []),
+    { key: 'w4', icon: 'users' },
+  ]
 
-      {/* Package vs itinerary, fixed group price, start date (v3 packages.html) */}
-      <section className="sec-tight pk-intro-sec">
-        <ul className="wrap pk-intro" role="list">
-          {(['pk_i1', 'pk_i2', 'pk_i3'] as const).map((key) => (
-            <li key={key}>
-              <b>{t(`${key}_t`)}</b>
-              <span className="muted">{t(`${key}_b`)}</span>
+  return (
+    <main className="pkv">
+      <section className="pkv-hero">
+        <BrandImg src={HERO} alt="" sizes="100vw" loading="eager" className="pkv-hero-img" />
+        <div className="wrap pkv-hero-tx">
+          <span className="pkv-kick">
+            <Icon name="layers" size={15} />
+            {t('pkv_kick')}
+          </span>
+          <h1>
+            {t('pkv_title_a')} <em>{t('pkv_title_b')}</em>
+          </h1>
+          <p>{t('pkv_sub')}</p>
+          {packages.length > 0 && (
+            <TierFilter basePath={HREF} active={tier} counts={counts} total={packages.length} />
+          )}
+        </div>
+      </section>
+
+      <section className="wrap pkv-sec">
+        <div className="pkv-sh">
+          <small>{t('pkv_before')}</small>
+          <h2>{t('pkv_vs_t')}</h2>
+        </div>
+        <div className="pkv-vs">
+          <div>
+            <BrandImg src="/brand/flatlay.webp" alt="" sizes="(min-width: 900px) 30vw, 50vw" />
+            <div className="pkv-vs-bd">
+              <b>{t('pkv_plan_t')}</b>
+              <p>{t('pkv_plan_b')}</p>
+            </div>
+          </div>
+          <div className="hl">
+            <BrandImg src={HERO} alt="" sizes="(min-width: 900px) 30vw, 50vw" />
+            <div className="pkv-vs-bd">
+              <b>{t('pkv_pkg_t')}</b>
+              <p>{t('pkv_pkg_b')}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="wrap pkv-sec" id="list">
+        <div className="pkv-sh">
+          <small>{t('pkv_list_kick')}</small>
+          <h2>{t('pkv_list_t')}</h2>
+        </div>
+        {packages.length === 0 ? (
+          <SectionEmpty kind="packages" />
+        ) : shown.length === 0 ? (
+          <p className="muted center">{t('ah_none')}</p>
+        ) : (
+          <div className="pkv-list">
+            {shown.map((pkg, index) => (
+              <PackageRow
+                key={pkg.id}
+                pkg={pkg}
+                collage={collages.get(pkg.id)}
+                locale={locale}
+                t={t}
+                priority={index < PRIORITY_CARDS}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="wrap pkv-sec">
+        <div className="pkv-sh">
+          <small>{t('pkv_why_kick')}</small>
+          <h2>{t('pkv_why_t')}</h2>
+        </div>
+        <ul className="pkv-why" role="list">
+          {why.map((item) => (
+            <li key={item.key}>
+              <span className="pkv-ic">
+                <Icon name={item.icon} size={20} />
+              </span>
+              <span>
+                <b>{t(`pkv_${item.key}_t`)}</b>
+                {t(`pkv_${item.key}_b`)}
+              </span>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="bg-ivory sec-tight">
-        <div className="wrap stack" style={{ gap: 16 }}>
-          {packages.length > 0 && (
-            <TierFilter basePath={HREF} active={tier} counts={counts} total={packages.length} />
-          )}
-          {packages.length === 0 ? (
-            <SectionEmpty kind="packages" />
-          ) : shown.length === 0 ? (
-            <p className="muted center">{t('ah_none')}</p>
-          ) : (
-            <div className="grid pk-grid">
-              {shown.map((pkg, index) => (
-                <PackageCard key={pkg.id} pkg={pkg} priority={index < PRIORITY_CARDS} />
-              ))}
-            </div>
-          )}
-
-          {/* Compare packages (v3 packages.html) — real figures only */}
-          {shown.length > 1 && (
-            <div className="stack" style={{ gap: 12 }}>
-              <h2 className="h3">{t('pk_cmp_t')}</h2>
-              <div className="cmp-wrap">
-                <table className="cmp">
-                  <thead>
-                    <tr>
-                      <th scope="col">
-                        <span className="sr-only">{t('pk_cmp_t')}</span>
-                      </th>
-                      {shown.map((pkg) => (
-                        <th key={pkg.id} scope="col">
-                          {pick(pkg.name, locale, pkg.slug)}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <th scope="row">{t('pk_cmp_from')}</th>
-                      {shown.map((pkg) => (
-                        <td key={pkg.id}>
-                          <b dir="ltr">
-                            <Money minor={pkg.priceMinor} currency={pkg.currency} />
-                          </b>{' '}
-                          <small className="muted">
-                            {pkg.pricingMode === 'per_guest'
-                              ? t('c_pp')
-                              : t('pk_per_group', { n: pkg.maxGuests })}
-                          </small>
-                        </td>
-                      ))}
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('pk_cmp_days')}</th>
-                      {shown.map((pkg) => (
-                        <td key={pkg.id} dir="ltr">
-                          {pkg.days}
-                        </td>
-                      ))}
-                    </tr>
-                    <tr>
-                      <th scope="row">{t('pk_cmp_people')}</th>
-                      {shown.map((pkg) => (
-                        <td key={pkg.id} dir="ltr">
-                          {pkg.maxGuests}
-                        </td>
-                      ))}
-                    </tr>
-                    <tr>
-                      <td />
-                      {shown.map((pkg) => (
-                        <td key={pkg.id}>
-                          <LinkButton href={pkg.href} variant="forest" size="sm">
-                            {t('bt_details')}
-                          </LinkButton>
-                        </td>
-                      ))}
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
+      <section className="wrap pkv-sec">
+        <div className="pkv-sh">
+          <small>{t('pkv_mood_kick')}</small>
+          <h2>{t('pkv_mood_t')}</h2>
         </div>
+        <div className="pkv-moods">
+          {MOODS.map((mood) => (
+            <Link key={mood.key} href={CUSTOM_HREF} className="pkv-mood">
+              <BrandImg src={mood.img} alt="" sizes="(min-width: 900px) 22vw, 46vw" />
+              <div>
+                <b>{t(`pkv_m_${mood.key}_t`)}</b>
+                <span>{t(`pkv_m_${mood.key}_b`)}</span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="pkv-steps-sec">
+        <div className="wrap">
+          <div className="pkv-sh">
+            <small>{t('pkv_steps_kick')}</small>
+            <h2>{t('pkv_steps_t')}</h2>
+          </div>
+          <ol className="pkv-steps">
+            {STEPS.map((step) => (
+              <li key={step.key}>
+                <span className="pkv-si">
+                  <Icon name={step.icon} size={26} />
+                  <em>{step.key}</em>
+                </span>
+                <span>
+                  <b>{t(`pkv_s${step.key}_t`)}</b>
+                  {t(`pkv_s${step.key}_b`)}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="wrap pkv-sec pkv-last">
+        <Link href={CUSTOM_HREF} className="pkv-wide">
+          <BrandImg src="/brand/polaroids.webp" alt="" sizes="(min-width: 900px) 70vw, 100vw" />
+          <div>
+            <b>{t('pkv_cust_t')}</b>
+            <p>{t('pkv_cust_b')}</p>
+            <span className="btn btn-primary">
+              {t('pkv_cust_go')}
+              <Icon name="arrow" size={16} />
+            </span>
+          </div>
+        </Link>
       </section>
     </main>
   )
