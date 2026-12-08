@@ -860,7 +860,7 @@ export function MapExplorer(props: Props) {
       />
 
       <MapTools geo={geo} />
-      {props.viewerLabel !== null && <MapWatermark label={props.viewerLabel} />}
+      {props.viewerLabel !== null && <MapWatermark label={props.viewerLabel} flat />}
       <Attribution settings={props.settings} />
 
       <div

@@ -49,8 +49,22 @@ function escapeXml(value: string): string {
  * بلاطة SVG واحدة مائلة، تكررها `background-repeat`. نصان متراكبان (فاتح
  * وغامق) كي تُقرأ العلامة فوق الخلفيات الداكنة والفاتحة معاً.
  */
-function watermarkTile(label: string): string {
+function watermarkTile(label: string, flat: boolean): string {
   const text = escapeXml(label)
+  if (flat) {
+    // Map (owner, 8 Dec 2026): level text, not slanted — two staggered rows
+    // per tile, widely spaced and faint, so the map stays clean.
+    const width = Math.max(420, Math.round(label.length * 7) + 200)
+    const height = 240
+    const row = (x: number, y: number) =>
+      `<text x='${x}' y='${y}' text-anchor='middle' font-family='system-ui, sans-serif' font-size='11' letter-spacing='0.4' fill='#0b2a12' fill-opacity='0.10'>${text}</text>`
+    const svg =
+      `<svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}'>` +
+      row(width * 0.25, 60) +
+      row(width * 0.75, 180) +
+      `</svg>`
+    return `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`
+  }
   const width = Math.max(320, Math.round(label.length * 7.5) + 80)
   const height = Math.round(width * 0.6)
   const cx = width / 2
@@ -67,9 +81,10 @@ function watermarkTile(label: string): string {
 /**
  * العلامة المائية فوق العنصر الأب (`position: relative`). `label` = "البريد · التاريخ".
  * `.bt-watermark` في components.css يضعها فوق كل شيء ولا تلتقط المؤشر.
+ * `flat`: نص أفقي متباعد وخفيف (الخريطة).
  */
-export function Watermark({ label }: { label: string }) {
-  const style = useMemo(() => ({ backgroundImage: watermarkTile(label) }), [label])
+export function Watermark({ label, flat = false }: { label: string; flat?: boolean }) {
+  const style = useMemo(() => ({ backgroundImage: watermarkTile(label, flat) }), [label, flat])
   return <div className="bt-watermark" aria-hidden="true" style={style} />
 }
 

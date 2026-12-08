@@ -63,7 +63,7 @@ export const CUSTOM_TRIP_FALLBACK = '/brand/custom-trip-team.webp'
 export const HERO_POSTERS: Record<string, string> = {
   kelingking: '/brand/hero/hero-kelingking.webp',
   boat: '/brand/hero/hero-boat.webp',
-  ubud: '/brand/hero/hero-ubud.webp',
+  coast: '/brand/hero/hero-coast.webp',
 }
 
 export interface HomeSectionDef {
@@ -89,8 +89,8 @@ export const HOME_SECTIONS: readonly HomeSectionDef[] = [
       'hv4_pl_kelingking_s',
       'hv4_pl_boat',
       'hv4_pl_boat_s',
-      'hv4_pl_ubud',
-      'hv4_pl_ubud_s',
+      'hv4_pl_coast',
+      'hv4_pl_coast_s',
       'hv3_meta_title',
       'hv3_hero_lede',
     ],
