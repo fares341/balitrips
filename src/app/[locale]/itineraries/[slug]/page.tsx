@@ -51,7 +51,6 @@ import { readItinerarySales } from '@/lib/itineraries/sales-settings-store'
 import { fromPrice, pricedTiers } from '@/lib/itineraries/tiers'
 import { DEFAULT_SHARE_IMAGE } from '@/lib/seo/site-origin'
 
-import { CustomTripPrices } from '../../_ui/custom-trip-prices'
 import { CUSTOM_HREF } from '../../_ui/routes-extra'
 import { alternates } from '../_meta'
 import { toCardItinerary } from '../_ui/card-props'
@@ -538,7 +537,6 @@ export default async function ItineraryPage({
             <span className="itp-custom-text">
               <b id="itp-custom">{text('customTitle', t('itd_custom_t'))}</b>
               <span>{text('customBody', t('itd_custom_b'))}</span>
-              <CustomTripPrices />
             </span>
             <Link href={CUSTOM_HREF} className="btn btn-primary itp-custom-cta">
               {text('customCta', t('itd_custom_cta'))} <span aria-hidden="true">←</span>

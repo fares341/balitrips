@@ -36,7 +36,6 @@ import {
 import { readItinerarySales } from '@/lib/itineraries/sales-settings-store'
 import { DEFAULT_SHARE_IMAGE } from '@/lib/seo/site-origin'
 
-import { CustomTripPrices } from '../_ui/custom-trip-prices'
 import { CUSTOM_HREF } from '../_ui/routes-extra'
 import { alternates } from './_meta'
 import { toCardItinerary } from './_ui/card-props'
@@ -252,7 +251,6 @@ export default async function ItinerariesPage({
                 {t('itl_custom_t')}
               </b>
               <span className="muted">{t('itl_custom_b')}</span>
-              <CustomTripPrices />
             </span>
             <LinkButton href={CUSTOM_HREF} variant="forest">
               {t('itl_custom_cta')}
