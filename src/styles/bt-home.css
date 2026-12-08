@@ -678,6 +678,13 @@
 .home-v3 .sva-grid > :nth-child(even) {
   margin-top: 30px;
 }
+/* An odd one out (3 polaroids while packages are hidden) sits centred on
+   its own row instead of leaving a hole beside it. */
+.home-v3 .sva-grid > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc(50% - 8px);
+}
 .home-v3 .sva-pol {
   padding: 7px 7px 11px;
   border-radius: 3px;
@@ -750,9 +757,18 @@
 .home-v3 .sva-pol:active {
   transform: rotate(0) scale(0.98);
 }
-@media (min-width: 640px) {
+/* Tablets: one row, centred whatever the count. */
+@media (min-width: 640px) and (max-width: 1023px) {
   .home-v3 .sva-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .home-v3 .sva-grid > * {
+    flex: 0 0 calc(25% - 12px);
+  }
+  .home-v3 .sva-grid > :last-child:nth-child(odd) {
+    width: auto;
   }
 }
 @media (min-width: 1024px) {
@@ -787,6 +803,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 34px 24px;
     padding: 10px 0 30px;
+  }
+  .home-v3 .sva-grid > :last-child:nth-child(odd) {
+    width: calc(50% - 12px);
   }
   .home-v3 .sva-pol-t {
     font-size: 16px;
