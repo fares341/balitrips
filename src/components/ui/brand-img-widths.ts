@@ -25,4 +25,5 @@ export const BRAND_SOURCES: readonly string[] = [
   '/brand/consultant.webp',
   '/brand/driver-car.webp',
   '/brand/photographer.webp',
+  '/brand/bali-art-1600.webp',
 ]

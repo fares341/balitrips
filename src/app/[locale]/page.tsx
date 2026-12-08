@@ -101,7 +101,9 @@ const BLOG_COUNT = 3
 
 /** "What are you planning today?" — one card per service page (no driver: v3.2). */
 const SERVICES: readonly { href: string; icon: IconName; image: string; key: string }[] = [
-  { href: '/map', icon: 'map', image: '/map/bali-satellite.webp', key: 'map' },
+  // A bright, labelled 3D map: the satellite photo read too dark on the
+  // album's postcard (owner, Dec 2026).
+  { href: '/map', icon: 'map', image: '/brand/bali-art-1600.webp', key: 'map' },
   { href: '/activities', icon: 'compass', image: '/brand/jeep.webp', key: 'act' },
   { href: '/itineraries', icon: 'doc', image: '/brand/rice-walk.webp', key: 'itin' },
   { href: '/packages', icon: 'box', image: '/brand/green-dress.webp', key: 'pkg' },
