@@ -22,8 +22,8 @@
   "/brand/photo/couple-field.webp": [256, 480, 960, 1600, 2200],
   "/brand/photo/couple-scooter.webp": [256, 480, 960, 1100],
   "/brand/photo/video-shoot.webp": [256, 480, 960],
-  "/brand/photo/family-garden.webp": [256, 480, 960, 1200],
+  "/brand/photo/family-garden.webp": [256, 480, 960, 1600, 1800],
   "/brand/photo/beach-boy.webp": [256, 480, 960, 1400],
   "/brand/photo/sunset-car.webp": [256, 480, 960, 1400],
-  "/brand/photo/hand-in-hand.webp": [256, 480, 960, 1400]
+  "/brand/photo/hand-in-hand.webp": [256, 480, 960, 1600, 1800]
 }

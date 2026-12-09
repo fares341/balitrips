@@ -46,23 +46,10 @@
     rgba(27, 63, 34, 0.97) 94%
   );
 }
-.phg-lb {
-  position: absolute;
-  inset-inline: 0;
-  height: 24px;
-  background: #000;
-  z-index: 2;
-}
-.phg-lb.t {
-  top: 0;
-}
-.phg-lb.b {
-  bottom: 0;
-}
 .phg-rec {
   position: absolute;
   z-index: 3;
-  top: 38px;
+  top: 16px;
   inset-inline-end: 16px;
   display: flex;
   align-items: center;
@@ -162,6 +149,7 @@
 /* gallery: vertical reels */
 .phg-reels {
   display: flex;
+  align-items: center;
   gap: 10px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -174,8 +162,12 @@
 }
 .phg-reel {
   position: relative;
-  flex: 0 0 56%;
-  aspect-ratio: 9 / 16;
+  /* Each card has its photo's own shape, so the whole photo shows: as tall as
+     380px allows, never wider than the screen (landscape photos on phones). */
+  flex: 0 0 auto;
+  width: min(84vw, calc(380px * var(--arn, 0.5625)));
+  aspect-ratio: var(--ar, 9 / 16);
+  align-self: center;
   margin: 0;
   border-radius: 20px;
   overflow: hidden;
@@ -505,7 +497,7 @@
     min-height: 600px;
   }
   .phg-reel {
-    flex-basis: calc((100% - 40px) / 5);
+    width: min(60vw, calc(440px * var(--arn, 0.5625)));
   }
   .phg-spots {
     grid-template-columns: repeat(4, 1fr);

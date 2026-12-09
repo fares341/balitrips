@@ -119,14 +119,22 @@ export function HeroVideo({
   const phoneReadyRef = useRef(false)
   /** Save-Data / 2G / 3G: posters only, nothing buffered ahead. */
   const frugalRef = useRef(false)
-  /** Which posters to set: the first always; on phones the others only when next up. */
-  const [wideView, setWideView] = useState(false)
   /**
-   * The next clip's poster waits for the window `load` event, so on a slow
-   * phone it does not compete with the first poster (the LCP) and the page's
-   * own CSS/JS. It is still in place long before the first 7 s rotation.
+   * Slides whose poster picture is in place: the first always, then each one
+   * as it comes up (current, and the next once the page has loaded). Kept once
+   * set, so a slide never goes back to a blank green frame (owner, 9 Dec 2026:
+   * on a slow phone the hero stayed plain green while a clip loaded — iOS
+   * hides a <video poster> as soon as play() starts buffering).
    */
-  const [pageLoaded, setPageLoaded] = useState(false)
+  const [posted, setPosted] = useState<ReadonlySet<number>>(() => new Set([0]))
+  const addPosters = useCallback((...indexes: number[]) => {
+    setPosted((before) => {
+      if (indexes.every((index) => before.has(index))) return before
+      const after = new Set(before)
+      indexes.forEach((index) => after.add(index))
+      return after
+    })
+  }, [])
   const currentRef = useRef(0)
   const pausedRef = useRef(false)
   /** The browser refused play() (Low Power Mode…): retry on the next gesture. */
@@ -180,19 +188,19 @@ export function HeroVideo({
         }
       }
       currentRef.current = next
+      // This clip and the one after it get their poster pictures.
+      addPosters(next, (next + 1) % clips.length)
       setCurrent(next)
       setCycle((value) => value + 1)
       apply()
     },
-    [apply, clips.length],
+    [apply, addPosters, clips.length],
   )
 
   // Phones: arm the video only once the page is loaded and idle.
   useEffect(() => {
-    const wide = window.matchMedia(WIDE)
-    const syncWide = () => setWideView(wide.matches)
-    syncWide()
-    wide.addEventListener('change', syncWide)
+    /** Page loaded: the next clip's poster may come now (it never competes with the LCP). */
+    const markLoaded = () => addPosters(1 % clips.length)
     const connection = (
       navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
     ).connection
@@ -214,7 +222,7 @@ export function HeroVideo({
       ready()
     }
     const arm = () => {
-      setPageLoaded(true)
+      markLoaded()
       INTERACTIONS.forEach((name) =>
         window.addEventListener(name, onInteract, { once: true, passive: true }),
       )
@@ -223,21 +231,20 @@ export function HeroVideo({
         else ready()
       }, PHONE_START_MS)
     }
-    const onLoad = () => setPageLoaded(true)
+    const onLoad = () => markLoaded()
     if (!frugal) {
       if (document.readyState === 'complete') arm()
       else window.addEventListener('load', arm, { once: true })
     } else if (document.readyState === 'complete') onLoad()
     else window.addEventListener('load', onLoad, { once: true })
     return () => {
-      wide.removeEventListener('change', syncWide)
       window.removeEventListener('load', arm)
       window.removeEventListener('load', onLoad)
       INTERACTIONS.forEach((name) => window.removeEventListener(name, onInteract))
       if (timer !== undefined) window.clearTimeout(timer)
       if (idleId !== undefined && 'cancelIdleCallback' in window) window.cancelIdleCallback(idleId)
     }
-  }, [apply])
+  }, [apply, addPosters, clips.length])
 
   // Reduced motion switched on or off: stop or resume the videos.
   useEffect(() => {
@@ -333,10 +340,15 @@ export function HeroVideo({
                 data-clip={clip.id}
                 className={index === current ? 'hv-sl on' : 'hv-sl'}
               >
-                {index === 0 ? (
+                {posted.has(index) ? (
                   <picture className="hv-po">
                     {clip.posterWide ? <source media={WIDE} srcSet={clip.posterWide} /> : null}
-                    <img src={clip.poster} alt="" fetchPriority="high" decoding="async" />
+                    <img
+                      src={clip.poster}
+                      alt=""
+                      decoding="async"
+                      {...(index === 0 ? { fetchPriority: 'high' as const } : {})}
+                    />
                   </picture>
                 ) : null}
                 <video
@@ -347,16 +359,6 @@ export function HeroVideo({
                   playsInline
                   loop
                   preload="none"
-                  poster={
-                    // The first poster is the <picture> below (right file per screen).
-                    index !== 0 &&
-                    (index === current ||
-                      (pageLoaded && index === (current + 1) % clips.length))
-                      ? wideView && clip.posterWide
-                        ? clip.posterWide
-                        : clip.poster
-                      : undefined
-                  }
                   tabIndex={-1}
                 >
                   {/* H.264 first: hardware-decoded everywhere, so three clips side
