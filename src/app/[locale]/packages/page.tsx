@@ -258,14 +258,14 @@ export default async function PackagesPage({
         </div>
         <div className="pkv-vs">
           <div>
-            <BrandImg src="/brand/flatlay.webp" alt="" sizes="(min-width: 900px) 30vw, 50vw" />
+            <BrandImg src="/brand/flatlay.webp" alt="" sizes="(min-width: 900px) 40vw, 50vw" />
             <div className="pkv-vs-bd">
               <b>{t('pkv_plan_t')}</b>
               <p>{t('pkv_plan_b')}</p>
             </div>
           </div>
           <div className="hl">
-            <BrandImg src={HERO} alt="" sizes="(min-width: 900px) 30vw, 50vw" />
+            <BrandImg src={HERO} alt="" sizes="(min-width: 900px) 40vw, 50vw" />
             <div className="pkv-vs-bd">
               <b>{t('pkv_pkg_t')}</b>
               <p>{t('pkv_pkg_b')}</p>
@@ -327,7 +327,7 @@ export default async function PackagesPage({
         <div className="pkv-moods">
           {MOODS.map((mood) => (
             <Link key={mood.key} href={CUSTOM_HREF} className="pkv-mood">
-              <BrandImg src={mood.img} alt="" sizes="(min-width: 900px) 22vw, 46vw" />
+              <BrandImg src={mood.img} alt="" sizes="(min-width: 900px) 40vw, 46vw" />
               <div>
                 <b>{t(`pkv_m_${mood.key}_t`)}</b>
                 <span>{t(`pkv_m_${mood.key}_b`)}</span>

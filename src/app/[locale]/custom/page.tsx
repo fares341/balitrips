@@ -68,6 +68,9 @@ const FALLBACK_ICON: IconName = 'sparkle'
 /** Pre-ticked, as in the handoff — subject to the same existence check. */
 const DEFAULT_INTERESTS = ['beach', 'nature']
 
+/** Banner: the owner's own trip photo (Drive, 9 Dec 2026), unless Studio replaced it. */
+const CUSTOM_BANNER = '/brand/photo/family-sea.webp'
+
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }))
 }
@@ -103,6 +106,7 @@ export default async function CustomPage({ params }: { params: Promise<{ locale:
   ])
   const areas = regionRows.map((row) => ({ key: row.key, label: pick(row.label, locale, row.key) }))
 
+  const banner = view.image('banner', CUSTOM_BANNER)
   const priceTiers = await loadCustomTripTiers()
   const interests = interestOptions(categories, locale)
   const available = new Set(interests.map((one) => one.key))
@@ -112,7 +116,9 @@ export default async function CustomPage({ params }: { params: Promise<{ locale:
     <main>
       <PageBanner
         image={null}
-        imageSrc={view.image('banner', '/brand/consultant.webp')}
+        imageSrc={banner}
+        // The owner's photo (backs only): keep the heads and the shirt logo in view.
+        imagePosition={banner === CUSTOM_BANNER ? '60% 10%' : undefined}
         tag={t('svc_cust_t')}
         title={t('cp4_title')}
         subtitle={t('cp4_sub')}

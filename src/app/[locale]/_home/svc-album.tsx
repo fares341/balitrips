@@ -68,7 +68,7 @@ export function SvcAlbum({
         <Link href={card.href} className="sva-post">
           <span className="sva-tape sva-tape-g" aria-hidden="true" />
           <span className="sva-post-ph">
-            <BrandImg src={card.image} alt="" sizes="(min-width: 1024px) 520px, 92vw" />
+            <BrandImg src={card.image} alt="" sizes="(min-width: 1024px) 1700px, 92vw" />
           </span>
           <Postmark />
           <span className="sva-post-tx">
@@ -86,7 +86,7 @@ export function SvcAlbum({
             <span className={`sva-tape${index % 2 ? ' sva-tape-g' : ''}`} aria-hidden="true" />
             {item.isNew ? <span className="sva-stamp">{newLabel}</span> : null}
             <span className="sva-pol-ph">
-              <BrandImg src={item.image} alt="" sizes="(min-width: 1024px) 260px, 46vw" />
+              <BrandImg src={item.image} alt="" sizes="(min-width: 1024px) 620px, 46vw" />
             </span>
             <span className="sva-pol-t">{item.title}</span>
             <span className="sva-pol-go">

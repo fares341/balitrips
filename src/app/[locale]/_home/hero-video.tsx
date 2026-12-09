@@ -5,9 +5,10 @@
  *
  *  - Phones/tablets (< 1000px): ONE full-screen clip at a time, the next one
  *    fading in every 7 s; the progress tabs at the bottom show where we are.
- *  - Desktop (≥ 1000px): the four tall clips side by side across the whole
- *    width; every one plays, the active one is lit and the others a little
- *    darker (CSS). The active one still moves on every 7 s.
+ *  - Desktop (≥ 1000px): the same, full width, from a 16:9 1080p cut of
+ *    each place (`mp4Wide`/`posterWide`, picked by `<source media>`), so the
+ *    picture is sharp on a laptop (owner, 9 Dec 2026). Only the clip on
+ *    screen plays; the next one is buffered a few seconds ahead.
  *  - The place pill above the title changes with each clip.
  *
  * Media paths live in `hero-media.ts` only (licence note there).
@@ -43,6 +44,10 @@ export type HeroVideoClip = {
   webm: string | null
   mp4: string | null
   poster: string
+  /** Desktop 16:9 clip; null when Studio replaced the clip. */
+  mp4Wide: string | null
+  /** Desktop poster; null when Studio replaced the clip or its poster. */
+  posterWide: string | null
   /** Resolved: "Nusa Penida · Kelingking". */
   label: string
   /** Resolved: "Nusa Penida". */
@@ -62,6 +67,7 @@ export type HeroVideoProps = {
 
 const REDUCED = '(prefers-reduced-motion: reduce)'
 const WIDE = '(min-width: 1000px)'
+const NARROW = '(max-width: 999.98px)'
 /** Phones: start the clip this long after `load` (then on browser idle). */
 const PHONE_START_MS = 900
 /** Phones: start buffering the next clip this long before it comes on. */
@@ -93,8 +99,14 @@ export function HeroVideo({
   const [cycle, setCycle] = useState(0)
   const reduce = useSyncExternalStore(subscribeReduced, readReduced, readReducedOnServer)
   // The first poster is the page's LCP; a <video poster> is discovered late.
-  const firstPoster = clips[0]?.poster
-  if (firstPoster) preload(firstPoster, { as: 'image', fetchPriority: 'high' })
+  // Each screen fetches only its own file (phone portrait / desktop 16:9).
+  const first = clips[0]
+  if (first?.posterWide) {
+    preload(first.poster, { as: 'image', fetchPriority: 'high', media: NARROW })
+    preload(first.posterWide, { as: 'image', fetchPriority: 'high', media: WIDE })
+  } else if (first) {
+    preload(first.poster, { as: 'image', fetchPriority: 'high' })
+  }
 
   const rootRef = useRef<HTMLElement>(null)
   const videosRef = useRef<(HTMLVideoElement | null)[]>([])
@@ -129,7 +141,7 @@ export function HeroVideo({
     videosRef.current.forEach((video, index) => {
       if (video === null) return
       const active = index === currentRef.current
-      if (run && (wide || active)) {
+      if (run && active) {
         const playing = video.play()
         // Autoplay can be refused (iOS Low Power Mode, data saver): the poster
         // stays, and the visitor's next tap starts it (a user gesture may).
@@ -159,8 +171,8 @@ export function HeroVideo({
     (index: number) => {
       const next = ((index % clips.length) + clips.length) % clips.length
       const video = videosRef.current[next]
-      // On phones the incoming clip starts from its first frame.
-      if (video && !window.matchMedia(WIDE).matches) {
+      // The incoming clip starts from its first frame.
+      if (video) {
         try {
           video.currentTime = 0
         } catch {
@@ -272,8 +284,8 @@ export function HeroVideo({
     // and stalled on the poster. A few seconds before the switch, start
     // buffering it — once, and never on Save-Data / 2G / 3G.
     const warm = window.setTimeout(() => {
-      if (!phoneReadyRef.current || frugalRef.current || !visibleRef.current) return
-      if (window.matchMedia(WIDE).matches) return
+      const wide = window.matchMedia(WIDE).matches
+      if ((!wide && !phoneReadyRef.current) || frugalRef.current || !visibleRef.current) return
       const next = videosRef.current[(currentRef.current + 1) % clips.length]
       if (next && next.preload !== 'auto' && next.readyState === 0) {
         next.preload = 'auto'
@@ -321,6 +333,12 @@ export function HeroVideo({
                 data-clip={clip.id}
                 className={index === current ? 'hv-sl on' : 'hv-sl'}
               >
+                {index === 0 ? (
+                  <picture className="hv-po">
+                    {clip.posterWide ? <source media={WIDE} srcSet={clip.posterWide} /> : null}
+                    <img src={clip.poster} alt="" fetchPriority="high" decoding="async" />
+                  </picture>
+                ) : null}
                 <video
                   ref={(node) => {
                     videosRef.current[index] = node
@@ -330,11 +348,13 @@ export function HeroVideo({
                   loop
                   preload="none"
                   poster={
-                    index === 0 ||
-                    wideView ||
-                    index === current ||
-                    (pageLoaded && index === (current + 1) % clips.length)
-                      ? clip.poster
+                    // The first poster is the <picture> below (right file per screen).
+                    index !== 0 &&
+                    (index === current ||
+                      (pageLoaded && index === (current + 1) % clips.length))
+                      ? wideView && clip.posterWide
+                        ? clip.posterWide
+                        : clip.poster
                       : undefined
                   }
                   tabIndex={-1}
@@ -342,6 +362,9 @@ export function HeroVideo({
                   {/* H.264 first: hardware-decoded everywhere, so three clips side
                       by side on a desktop and one on an older phone play smoothly
                       (VP9 is often decoded in software). WebM stays as a fallback. */}
+                  {clip.mp4Wide ? (
+                    <source src={clip.mp4Wide} type="video/mp4" media={WIDE} />
+                  ) : null}
                   {clip.mp4 ? <source src={clip.mp4} type="video/mp4" /> : null}
                   {clip.webm ? <source src={clip.webm} type="video/webm" /> : null}
                 </video>

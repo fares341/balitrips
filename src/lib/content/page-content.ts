@@ -143,7 +143,7 @@ export const SITE_PAGES: readonly SitePageDef[] = [
       {
         id: 'banner',
         texts: ['svc_cust_t', 'cp4_title', 'cp4_sub'],
-        images: [{ id: 'banner', fallback: '/brand/consultant.webp' }],
+        images: [{ id: 'banner', fallback: '/brand/photo/family-sea.webp' }],
       },
       {
         id: 'how',

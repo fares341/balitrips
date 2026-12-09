@@ -138,7 +138,7 @@ export default async function ServicesPage({ params }: { params: PageParams }) {
                     <BrandImg
                       src={image(`card_${service.key}`, service.image)}
                       alt=""
-                      sizes="(min-width: 1100px) 360px, (min-width: 720px) 50vw, 100vw"
+                      sizes="(min-width: 1100px) 560px, (min-width: 720px) 50vw, 100vw"
                       loading={index < 3 ? 'eager' : 'lazy'}
                     />
                     {service.signature === true && (
