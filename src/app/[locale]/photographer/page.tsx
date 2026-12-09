@@ -27,7 +27,6 @@ const HERO = '/brand/photo/couple-field.webp'
 const SHOTS = [
   { img: '/brand/photo/couple-field.webp', key: 'g1' },
   { img: '/brand/photo/family-garden.webp', key: 'g6' },
-  { img: '/brand/photo/video-shoot.webp', key: 'g2' },
   { img: '/brand/photo/beach-boy.webp', key: 'g7' },
   { img: '/brand/kelingking.webp', key: 'g3' },
   { img: '/brand/photo/sunset-car.webp', key: 'g8' },

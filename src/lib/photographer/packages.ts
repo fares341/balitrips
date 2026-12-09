@@ -46,12 +46,14 @@ export const PHOTO_PACKAGES: readonly PhotoPackage[] = [
   },
   {
     key: 'photo-video',
-    name: L('صور وفيديو', 'Photo + video', 'Foto + video'),
+    // Owner, 9 Dec 2026: the video is a montage made from the session's
+    // photos (1–2 min), not a separate video shoot.
+    name: L('صور مع فيديو مونتاج', 'Photos + montage video', 'Foto + video montase'),
     duration: L('ساعة واحدة', '1 hour', '1 jam'),
     gets: L(
-      '20 صورة معدّلة وفيديو من دقيقة إلى دقيقتين',
-      '20 edited photos + a 1–2 minute video',
-      '20 foto hasil edit + video 1–2 menit',
+      '20 صورة معدّلة وفيديو مونتاج من صورك مدته دقيقة إلى دقيقتين',
+      '20 edited photos + a 1–2 minute montage video made from them',
+      '20 foto hasil edit + video montase 1–2 menit dari foto Anda',
     ),
     priceMinor: 80_000,
     noticeDays: 3,
