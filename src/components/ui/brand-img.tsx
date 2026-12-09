@@ -6,7 +6,8 @@
  * A source that has no variants falls back to a plain <img>.
  */
 
-import { BRAND_SOURCES, BRAND_WIDTHS } from './brand-img-widths'
+import { BRAND_SOURCES } from './brand-img-widths'
+import MANIFEST from './brand-img-manifest.json'
 
 export type BrandImgProps = {
   src: string
@@ -20,11 +21,13 @@ export type BrandImgProps = {
   className?: string
 }
 
-const HAS_VARIANTS = new Set<string>(BRAND_SOURCES)
+/** Real variant widths per source, written by scripts/brand-variants.mjs. */
+const WIDTHS = MANIFEST as Record<string, number[] | undefined>
+const HAS_VARIANTS = new Set<string>(BRAND_SOURCES.filter((src) => WIDTHS[src]?.length))
 
 function variantSet(src: string, ext: 'avif' | 'webp'): string {
   const name = src.split('/').pop()!.replace(/\.[a-z0-9]+$/i, '')
-  return BRAND_WIDTHS.map((w) => `/brand/r/${name}-${w}.${ext} ${w}w`).join(', ')
+  return (WIDTHS[src] ?? []).map((w) => `/brand/r/${name}-${w}.${ext} ${w}w`).join(', ')
 }
 
 export function BrandImg({

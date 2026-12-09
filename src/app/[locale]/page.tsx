@@ -102,7 +102,7 @@ const BLOG_COUNT = 3
 const SERVICES: readonly { href: string; icon: IconName; image: string; key: string }[] = [
   // A bright, labelled 3D map: the satellite photo read too dark on the
   // album's postcard (owner, Dec 2026).
-  { href: '/map', icon: 'map', image: '/brand/bali-art-1600.webp', key: 'map' },
+  { href: '/map', icon: 'map', image: '/brand/bali-art.webp', key: 'map' },
   { href: '/activities', icon: 'compass', image: '/brand/jeep.webp', key: 'act' },
   { href: '/itineraries', icon: 'doc', image: '/brand/rice-walk.webp', key: 'itin' },
   { href: '/packages', icon: 'box', image: '/brand/green-dress.webp', key: 'pkg' },
@@ -423,13 +423,22 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* 1 — hero: full-screen video slider */}
       <HeroVideo
         labelledBy="hero-h"
-        clips={HERO_CLIPS.map((clip) => ({
-          id: clip.id,
-          ...heroVideoSources(clip, pageContent.heroVideos[clip.id]),
-          poster: slot(`hero_poster_${clip.id}`, clip.poster),
-          label: t(clip.label),
-          short: t(clip.short),
-        }))}
+        clips={HERO_CLIPS.map((clip) => {
+          const uploaded = pageContent.heroVideos[clip.id]
+          const replaced = Boolean(uploaded && (uploaded.mp4 || uploaded.webm))
+          const poster = slot(`hero_poster_${clip.id}`, clip.poster)
+          return {
+            id: clip.id,
+            ...heroVideoSources(clip, uploaded),
+            poster,
+            // A clip or poster swapped in Studio wins on desktop too: the
+            // bundled 16:9 cut would show another picture.
+            mp4Wide: replaced ? null : clip.mp4Wide,
+            posterWide: replaced || poster !== clip.poster ? null : clip.posterWide,
+            label: t(clip.label),
+            short: t(clip.short),
+          }
+        })}
         pauseLabel={t('hv3_vid_pause')}
         playLabel={t('hv3_vid_play')}
         tabsLabel={t('hv4_tabs_label')}

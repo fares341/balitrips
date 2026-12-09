@@ -103,7 +103,7 @@ export default async function PhotographerPage({
         <div className="phg-reels">
           {SHOTS.map((shot) => (
             <figure key={shot.key} className="phg-reel">
-              <BrandImg src={shot.img} alt="" sizes="(min-width: 900px) 20vw, 56vw" />
+              <BrandImg src={shot.img} alt="" sizes="(min-width: 900px) 40vw, 56vw" />
               <figcaption>{t(`phg_${shot.key}`)}</figcaption>
             </figure>
           ))}

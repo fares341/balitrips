@@ -385,6 +385,26 @@
 .home-v3 .hv-sl.on video {
   animation: hv-ken 8s linear forwards;
 }
+/* The first clip's poster as a <picture> under its video (phone or 16:9
+   desktop file, chosen by the browser before any script runs). */
+.home-v3 .hv-po,
+.home-v3 .hv-po img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.home-v3 .hv-sl video {
+  position: relative;
+}
+.home-v3 .hv-po img {
+  transform: scale(1.06);
+}
+.home-v3 .hv-sl.on .hv-po img {
+  animation: hv-ken 8s linear forwards;
+}
 @keyframes hv-ken {
   from {
     transform: scale(1.06);
@@ -474,51 +494,14 @@
   -webkit-backdrop-filter: blur(6px);
 }
 @media (min-width: 1000px) {
-  /* tall clips side by side (one column per clip), the active one lit */
-  .home-v3 .hv-slides {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    gap: 6px;
-  }
-  .home-v3 .hv-sl {
-    position: relative;
-    opacity: 1;
-    transition: filter 0.8s var(--ease);
-    filter: brightness(0.62) saturate(0.85);
-  }
-  .home-v3 .hv-sl.on {
-    filter: none;
-  }
+  /* One full-width 16:9 clip at a time, cross-fading (owner, 9 Dec 2026:
+     the four dimmed portrait panels looked soft and muddy on a laptop). */
   .home-v3 .hv-sl video,
-  .home-v3 .hv-sl.on video {
+  .home-v3 .hv-sl.on video,
+  .home-v3 .hv-po img,
+  .home-v3 .hv-sl.on .hv-po img {
     transform: none;
     animation: none;
-  }
-  /* The boat sits low in its clip: show it whole above the captions (owner, 8 Dec 2026). */
-  .home-v3 .hv-sl[data-clip='boat'] video {
-    object-position: 50% 82%;
-  }
-  .home-v3 .hv-cap {
-    display: block;
-    position: absolute;
-    z-index: 2;
-    top: 18px;
-    inset-inline-start: 18px;
-    padding: 5px 12px;
-    border-radius: 99px;
-    background: rgba(255, 255, 255, 0.16);
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    color: #fff;
-    font-size: 12.5px;
-    font-weight: 700;
-    opacity: 0;
-    transition: opacity 0.5s;
-  }
-  .home-v3 .hv-sl.on .hv-cap {
-    opacity: 1;
   }
   .home-v3 .hv-grid {
     min-height: max(620px, calc(100svh - 114px));
@@ -1332,6 +1315,7 @@ html[dir='ltr'] .home-v3 .rm-track > li {
     transition: none;
   }
   .home-v3 .hv-sl.on video,
+  .home-v3 .hv-sl.on .hv-po img,
   .home-v3 .hv-tab.on .bar i {
     animation: none;
   }

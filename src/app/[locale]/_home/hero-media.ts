@@ -13,6 +13,11 @@
  * the first frame, used as the poster (shown first, and the only thing shown
  * with reduced motion).
  * `label`/`short` are message keys (the place changes with each clip).
+ *
+ * Desktop (≥ 1000px, owner 9 Dec 2026: «الجودة مضروبة» on the laptop): one
+ * full-width clip at a time, cut as 1920×1080 H.264 (CRF 21, ≤ 5 Mbit/s, ~5 MB)
+ * straight from the owner's 4K drone originals (Drive «نوسا بينيدا»), with a
+ * 1600×900 WebP first frame as its poster. Phones keep the portrait files.
  */
 
 export type HeroClip = {
@@ -25,6 +30,10 @@ export type HeroClip = {
   label: string
   /** Message key: the short name on the progress tab and the desktop caption. */
   short: string
+  /** Desktop: 16:9 1080p cut of the same place. */
+  mp4Wide: string
+  /** Desktop poster: first frame of `mp4Wide`. */
+  posterWide: string
 }
 
 export const HERO_CLIPS: readonly HeroClip[] = [
@@ -33,6 +42,8 @@ export const HERO_CLIPS: readonly HeroClip[] = [
     webm: '/brand/hero/hero-kelingking.webm',
     mp4: '/brand/hero/hero-kelingking.mp4',
     poster: '/brand/hero/hero-kelingking.webp',
+    mp4Wide: '/brand/hero/hero-kelingking-wide.mp4',
+    posterWide: '/brand/hero/hero-kelingking-wide.webp',
     label: 'hv4_pl_kelingking',
     short: 'hv4_pl_kelingking_s',
   },
@@ -41,6 +52,8 @@ export const HERO_CLIPS: readonly HeroClip[] = [
     webm: '/brand/hero/hero-boat.webm',
     mp4: '/brand/hero/hero-boat.mp4',
     poster: '/brand/hero/hero-boat.webp',
+    mp4Wide: '/brand/hero/hero-boat-wide.mp4',
+    posterWide: '/brand/hero/hero-boat-wide.webp',
     label: 'hv4_pl_boat',
     short: 'hv4_pl_boat_s',
   },
@@ -52,6 +65,8 @@ export const HERO_CLIPS: readonly HeroClip[] = [
     webm: '/brand/hero/hero-coast.webm',
     mp4: '/brand/hero/hero-coast.mp4',
     poster: '/brand/hero/hero-coast.webp',
+    mp4Wide: '/brand/hero/hero-coast-wide.mp4',
+    posterWide: '/brand/hero/hero-coast-wide.webp',
     label: 'hv4_pl_coast',
     short: 'hv4_pl_coast_s',
   },

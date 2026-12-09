@@ -19,7 +19,7 @@ export type AboutSliderProps = {
 }
 
 /** Each column is about half the "who we are" grid: ~45vw on phones, ~260px on desktop. */
-const SIZES = '(min-width: 1000px) 260px, 46vw'
+const SIZES = '(min-width: 1000px) 640px, 46vw'
 
 export function AboutSlider({ up, down }: AboutSliderProps) {
   return (
