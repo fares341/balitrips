@@ -62,8 +62,10 @@ export const ABOUT_DOWN = [
 export const CUSTOM_TRIP_FALLBACK = '/brand/custom-trip-team.webp'
 export const HERO_POSTERS: Record<string, string> = {
   kelingking: '/brand/hero/hero-kelingking.webp',
+  falls: '/brand/hero/hero-falls.webp',
   boat: '/brand/hero/hero-boat.webp',
-  coast: '/brand/hero/hero-coast.webp',
+  classic: '/brand/hero/hero-classic.webp',
+  highlands: '/brand/hero/hero-highlands.webp',
 }
 
 export interface HomeSectionDef {
@@ -87,10 +89,14 @@ export const HOME_SECTIONS: readonly HomeSectionDef[] = [
       'hv3_cta_plan',
       'hv4_pl_kelingking',
       'hv4_pl_kelingking_s',
+      'hv4_pl_falls',
+      'hv4_pl_falls_s',
       'hv4_pl_boat',
       'hv4_pl_boat_s',
-      'hv4_pl_coast',
-      'hv4_pl_coast_s',
+      'hv4_pl_classic',
+      'hv4_pl_classic_s',
+      'hv4_pl_highlands',
+      'hv4_pl_highlands_s',
       'hv3_meta_title',
       'hv3_hero_lede',
     ],

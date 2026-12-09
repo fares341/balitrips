@@ -41,6 +41,8 @@ export type PageBannerProps = {
   breadcrumbLabel?: string
   /** Taller variant used by the map and driver pages. */
   tall?: boolean
+  /** CSS object-position of the backdrop, when the subject is off-centre. */
+  imagePosition?: string
   children?: ReactNode
 }
 
@@ -53,6 +55,7 @@ export function PageBanner({
   trail,
   breadcrumbLabel,
   tall = false,
+  imagePosition,
   children,
 }: PageBannerProps) {
   return (
@@ -61,7 +64,13 @@ export function PageBanner({
         src={image?.url ?? imageSrc}
         alt=""
         priority
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          ...(imagePosition ? { objectPosition: imagePosition } : {}),
+        }}
       />
       <div className="bt-banner-veil" aria-hidden="true" />
 

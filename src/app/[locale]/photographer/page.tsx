@@ -22,11 +22,17 @@ export const revalidate = 300
 
 const HERO = '/brand/photo/couple-field.webp'
 
+// g6–g9: the owner's own trip, shot by a professional photographer in Bali
+// (Drive, 9 Dec 2026) — backs only, nobody's face.
 const SHOTS = [
   { img: '/brand/photo/couple-field.webp', key: 'g1' },
+  { img: '/brand/photo/family-garden.webp', key: 'g6' },
   { img: '/brand/photo/video-shoot.webp', key: 'g2' },
+  { img: '/brand/photo/beach-boy.webp', key: 'g7' },
   { img: '/brand/kelingking.webp', key: 'g3' },
+  { img: '/brand/photo/sunset-car.webp', key: 'g8' },
   { img: '/brand/photo/couple-scooter.webp', key: 'g4' },
+  { img: '/brand/photo/hand-in-hand.webp', key: 'g9' },
   { img: '/brand/swing.webp', key: 'g5' },
 ] as const
 

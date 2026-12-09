@@ -35,4 +35,8 @@ export const BRAND_SOURCES: readonly string[] = [
   '/brand/photo/couple-field.webp',
   '/brand/photo/couple-scooter.webp',
   '/brand/photo/video-shoot.webp',
+  '/brand/photo/family-garden.webp',
+  '/brand/photo/beach-boy.webp',
+  '/brand/photo/sunset-car.webp',
+  '/brand/photo/hand-in-hand.webp',
 ]

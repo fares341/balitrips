@@ -1,8 +1,9 @@
 /**
  * Home hero media — the ONLY place the hero videos and their posters are named.
  *
- * Footage: the owner's own drone filming, Nusa Penida, 16 Nov 2026 (no
- * third-party licence needed). To swap a clip, drop the new files into
+ * Footage: the owner's own drone filming (Nusa Penida, 16 Nov 2026; waterfall,
+ * classic car and Bedugul from his Drive, 9 Dec 2026) — no third-party licence
+ * needed. To swap a clip, drop the new files into
  * public/brand/hero/ and change the paths below — nothing else references
  * them (Studio → «محتوى الموقع» → videos can also replace one at runtime).
  *
@@ -48,6 +49,18 @@ export const HERO_CLIPS: readonly HeroClip[] = [
     short: 'hv4_pl_kelingking_s',
   },
   {
+    // The owner asked (8 Dec 2026) for Bali beyond Nusa Penida; his own 4K
+    // drone files arrived 9 Dec (waterfall, classic car, Bedugul).
+    id: 'falls',
+    webm: '/brand/hero/hero-falls.webm',
+    mp4: '/brand/hero/hero-falls.mp4',
+    poster: '/brand/hero/hero-falls.webp',
+    mp4Wide: '/brand/hero/hero-falls-wide.mp4',
+    posterWide: '/brand/hero/hero-falls-wide.webp',
+    label: 'hv4_pl_falls',
+    short: 'hv4_pl_falls_s',
+  },
+  {
     id: 'boat',
     webm: '/brand/hero/hero-boat.webm',
     mp4: '/brand/hero/hero-boat.mp4',
@@ -58,17 +71,26 @@ export const HERO_CLIPS: readonly HeroClip[] = [
     short: 'hv4_pl_boat_s',
   },
   {
-    // Nusa Penida coast. The owner asked (8 Dec 2026) for one clip from the
-    // rest of Bali; a slow zoom on a still looked poor, so this stays until
-    // his own Bali footage replaces it (Studio → «محتوى الموقع»).
-    id: 'coast',
-    webm: '/brand/hero/hero-coast.webm',
-    mp4: '/brand/hero/hero-coast.mp4',
-    poster: '/brand/hero/hero-coast.webp',
-    mp4Wide: '/brand/hero/hero-coast-wide.mp4',
-    posterWide: '/brand/hero/hero-coast-wide.webp',
-    label: 'hv4_pl_coast',
-    short: 'hv4_pl_coast_s',
+    // The owner's own footage (Drive, 9 Dec 2026): from above, after the
+    // first seconds, so no passenger is recognisable.
+    id: 'classic',
+    webm: '/brand/hero/hero-classic.webm',
+    mp4: '/brand/hero/hero-classic.mp4',
+    poster: '/brand/hero/hero-classic.webp',
+    mp4Wide: '/brand/hero/hero-classic-wide.mp4',
+    posterWide: '/brand/hero/hero-classic-wide.webp',
+    label: 'hv4_pl_classic',
+    short: 'hv4_pl_classic_s',
+  },
+  {
+    id: 'highlands',
+    webm: '/brand/hero/hero-highlands.webm',
+    mp4: '/brand/hero/hero-highlands.mp4',
+    poster: '/brand/hero/hero-highlands.webp',
+    mp4Wide: '/brand/hero/hero-highlands-wide.mp4',
+    posterWide: '/brand/hero/hero-highlands-wide.webp',
+    label: 'hv4_pl_highlands',
+    short: 'hv4_pl_highlands_s',
   },
 ]
 
