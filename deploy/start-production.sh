@@ -180,6 +180,9 @@ say "One-time data jobs"
 "${COMPOSE[@]}" run --rm --no-deps worker node_modules/.bin/tsx \
   --require ./scripts/data-jobs/server-only-shim.cjs scripts/data-jobs/itinerary-10d-price-dec2026.ts ||
   echo "  ! itinerary-10d-price data job failed — see the log above; it retries on the next deploy"
+"${COMPOSE[@]}" run --rm --no-deps worker node_modules/.bin/tsx \
+  --require ./scripts/data-jobs/server-only-shim.cjs scripts/data-jobs/photographer-montage-dec2026.ts ||
+  echo "  ! photographer-montage data job failed — see the log above; it retries on the next deploy"
 
 # --- App image --------------------------------------------------------------
 # `next build` reads the database (prerendered pages). The build container
