@@ -141,11 +141,42 @@ export function HeroVideo({
   const retryArmedRef = useRef(false)
 
   /** Play/pause each video for the current state (no React re-render). */
+  /**
+   * Leaving the page (owner, 9 Dec 2026: «التنقل بين الصفحات ثقيل»): a clip
+   * being buffered kept downloading (~2–3 MB) after a tap on a link, and the
+   * next page waited behind it on a phone. An empty `src` attribute wins over
+   * the <source> children and stops the fetch; `restore` undoes it if the
+   * visitor stays (a link that opened a new tab, say).
+   */
+  const haltedRef = useRef(false)
+  const haltDownloads = useCallback(() => {
+    if (haltedRef.current) return
+    haltedRef.current = true
+    videosRef.current.forEach((video) => {
+      if (video === null) return
+      video.pause()
+      if (video.readyState === 4 && video.networkState !== 2) return
+      video.setAttribute('src', '')
+      video.load()
+    })
+  }, [])
+  const restoreDownloads = useCallback(() => {
+    if (!haltedRef.current) return
+    haltedRef.current = false
+    videosRef.current.forEach((video) => {
+      if (video === null || video.getAttribute('src') !== '') return
+      video.removeAttribute('src')
+      video.preload = 'none'
+      video.load()
+    })
+  }, [])
+
   const apply = useCallback(() => {
     const reduced = window.matchMedia(REDUCED).matches
     const wide = window.matchMedia(WIDE).matches
     const run =
       visibleRef.current && !pausedRef.current && !reduced && (wide || phoneReadyRef.current)
+    if (run) restoreDownloads()
     videosRef.current.forEach((video, index) => {
       if (video === null) return
       const active = index === currentRef.current
@@ -173,7 +204,7 @@ export function HeroVideo({
         video.pause()
       }
     })
-  }, [])
+  }, [restoreDownloads])
 
   const go = useCallback(
     (index: number) => {
@@ -250,6 +281,27 @@ export function HeroVideo({
   useEffect(() => {
     apply()
   }, [reduce, apply])
+
+  // A tap on a link to another page: stop every clip download at once, so the
+  // next page gets the connection. On unmount (the page changed), stop too.
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0) return
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      const link = (event.target as Element | null)?.closest?.('a[href]')
+      if (!(link instanceof HTMLAnchorElement) || link.target === '_blank') return
+      const url = new URL(link.href, window.location.href)
+      if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return
+      haltDownloads()
+    }
+    document.addEventListener('click', onClick, true)
+    window.addEventListener('pagehide', haltDownloads)
+    return () => {
+      document.removeEventListener('click', onClick, true)
+      window.removeEventListener('pagehide', haltDownloads)
+      haltDownloads()
+    }
+  }, [haltDownloads])
 
   // Visibility: play only while the hero is on screen.
   useEffect(() => {
