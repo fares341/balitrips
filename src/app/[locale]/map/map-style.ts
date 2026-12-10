@@ -626,7 +626,10 @@ export function buildStyle(settings: MapSettings, options: StyleOptions = {}): L
       attribution: OMT_ATTRIBUTION,
     },
     terrain: dem,
-    hillshade: { ...dem },
+    // Relief shading: each 256px terrarium tile drawn over 512px, so the map
+    // asks for tiles one zoom level up — about a quarter of the files (owner,
+    // 9 Dec 2026: «الموقع ثقيل»; 16 tiles / 1.7 MB per visit before).
+    hillshade: { ...dem, tileSize: 512 },
   }
   if (satellite && settings.satellite !== 'none') {
     const img = IMAGERY[settings.satellite]
