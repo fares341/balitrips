@@ -1,0 +1,445 @@
+'use client'
+
+/**
+ * The private driver booking — design «الشكل 3» (owner, Dec 2026): pick the
+ * car, the days (one day or several separate days), where you stay, then the
+ * pick-up place; a bar at the foot of the screen keeps the price in view.
+ * Prices come from Studio → Transport (lib/transport); the server prices the
+ * booking again and never trusts this one.
+ */
+
+import { useMemo, useRef, useState, useTransition } from 'react'
+import { useLocale, useTranslations } from 'next-intl'
+
+import { Calendar } from '@/components/booking/calendar'
+import { Money } from '@/components/currency/currency-context'
+import { Icon } from '@/components/ui/icon'
+import { useRouter } from '@/i18n/routing'
+import { DRIVER_MAX_DAYS } from '@/lib/driver/constants'
+import {
+  DAY,
+  HOURLY_OPTIONS,
+  TRANSPORT_ZONES,
+  carsFor,
+  zoneNear,
+  type TransportOffer,
+} from '@/lib/transport/price'
+
+import { bookDriverAction } from './actions'
+
+const TIMES = ['06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00']
+
+function tr(value: Record<string, string> | null | undefined, locale: string): string {
+  if (!value) return ''
+  return value[locale] ?? value.en ?? Object.values(value)[0] ?? ''
+}
+
+/** The first day that can be booked: a full day ahead in Bali (UTC+8). */
+function firstDay(now: Date = new Date()): string {
+  const bali = new Date(now.getTime() + 8 * 3_600_000 + 24 * 3_600_000)
+  return bali.toISOString().slice(0, 10)
+}
+
+type Geo = 'idle' | 'asking' | 'ok' | 'far' | 'denied'
+
+export function DriverPicker({ cars }: { cars: TransportOffer[] }) {
+  const t = useTranslations()
+  const locale = useLocale()
+  const router = useRouter()
+  const nf = locale === 'ar' ? 'ar-EG-u-nu-latn' : locale
+  const dayCars = cars.filter((c) => c.pricing === 'day')
+  const classic = cars.find((c) => c.pricing === 'hours' && c.status === 'active') ?? null
+
+  const [carId, setCarId] = useState(
+    () => (dayCars.find((c) => c.status === 'active') ?? cars[0])?.id ?? '',
+  )
+  const [mode, setMode] = useState<'single' | 'multi'>('single')
+  const [single, setSingle] = useState<string | null>(null)
+  const [multi, setMulti] = useState<string[]>([])
+  const [zone, setZone] = useState<string | null>(null)
+  const [geo, setGeo] = useState<Geo>('idle')
+  const [pickup, setPickup] = useState('')
+  const [people, setPeople] = useState(2)
+  const [time, setTime] = useState('08:00')
+  const [hours, setHours] = useState<number>(HOURLY_OPTIONS[0])
+  const [error, setError] = useState<string | null>(null)
+  const [pending, start] = useTransition()
+  const [today] = useState(firstDay)
+  const top = useRef<HTMLDivElement>(null)
+
+  const car = cars.find((c) => c.id === carId) ?? cars[0]
+  const dates = useMemo(
+    () => (mode === 'single' ? (single ? [single] : []) : multi),
+    [mode, single, multi],
+  )
+  if (!car) return null
+
+  const h = car.pricing === 'hours' ? hours : DAY
+  // Before a zone is picked, the price shown is the car's lowest («from»).
+  const zonePrices = Object.values(car.byZone)
+    .map((p) => p[h])
+    .filter((p): p is number => typeof p === 'number')
+  const unit = zone ? (car.byZone[zone]?.[h] ?? null) : null
+  const fromUnit = zonePrices.length > 0 ? Math.min(...zonePrices) : null
+  const count = carsFor(car, people)
+  const days = Math.max(1, dates.length)
+  const total = unit !== null && count !== null ? unit * count * days : null
+
+  const chooseCar = (next: TransportOffer) => {
+    if (next.status !== 'active') return
+    setCarId(next.id)
+    setError(null)
+    // The classic car seats one party only.
+    if (next.pricing === 'hours') setPeople((n) => Math.min(n, next.capacity))
+  }
+
+  const locate = () => {
+    if (!navigator.geolocation) {
+      setGeo('denied')
+      return
+    }
+    setGeo('asking')
+    let settled = false
+    const giveUp = window.setTimeout(() => {
+      if (settled) return
+      settled = true
+      setGeo('denied')
+    }, 15_000)
+    const settle = () => {
+      if (settled) return false
+      settled = true
+      window.clearTimeout(giveUp)
+      return true
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        if (!settle()) return
+        const { latitude: lat, longitude: lon } = pos.coords
+        const near = zoneNear(lat, lon)
+        if (!near) {
+          setGeo('far')
+          return
+        }
+        setGeo('ok')
+        setZone(near)
+        if (!pickup.trim()) {
+          setPickup(
+            `${t('act_trn_my_spot')}: https://maps.google.com/?q=${lat.toFixed(5)},${lon.toFixed(5)}`,
+          )
+        }
+      },
+      () => {
+        if (settle()) setGeo('denied')
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+    )
+  }
+
+  const submit = () => {
+    if (dates.length === 0) return setError(t('drv_err_date'))
+    if (!zone) return setError(t('drv_err_zone'))
+    if (pickup.trim().length < 3) return setError(t('drv_err_pickup'))
+    if (count === null) return setError(t('drv_err_size'))
+    setError(null)
+    start(async () => {
+      const result = await bookDriverAction({
+        vehicleId: car.id,
+        zone,
+        dates,
+        time,
+        people,
+        hours: car.pricing === 'hours' ? hours : null,
+        pickup,
+      })
+      if (result.ok) router.push('/my-trip')
+      else setError(t(`drv_err_${result.code}`))
+    })
+  }
+
+  const dayFmt = new Intl.DateTimeFormat(nf, { day: 'numeric', month: 'long', timeZone: 'UTC' })
+  const zoneLabel = zone ? tr(TRANSPORT_ZONES.find((z) => z.key === zone)?.label, locale) : ''
+
+  return (
+    <div className="drv-book" ref={top}>
+      {/* 1 — the car */}
+      <section className="drv-step" id="drv-car">
+        <span className="drv-kick">{t('drv_step', { n: 1 })}</span>
+        <h2>{t('drv_s1_t')}</h2>
+        <p className="drv-lede">{t('drv_s1_b')}</p>
+        <div className="drv-cars" role="radiogroup" aria-label={t('drv_s1_t')}>
+          {cars.map((c) => {
+            const on = c.id === car.id
+            const soon = c.status !== 'active'
+            const prices = Object.values(c.byZone)
+              .map((p) => p[c.pricing === 'hours' ? HOURLY_OPTIONS[0] : DAY])
+              .filter((p): p is number => typeof p === 'number')
+            const from = prices.length > 0 ? Math.min(...prices) : null
+            return (
+              <button
+                key={c.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                aria-disabled={soon}
+                className={`drv-car${on ? ' on' : ''}${soon ? ' soon' : ''}`}
+                onClick={() => chooseCar(c)}
+              >
+                <span className="drv-car-ph">
+                  {c.imageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={c.imageUrl} alt="" loading="lazy" width={720} height={416} />
+                  ) : (
+                    <Icon name="car" size={40} />
+                  )}
+                </span>
+                <span className="drv-car-ck" aria-hidden="true">
+                  <Icon name="check" size={14} />
+                </span>
+                <b>{tr(c.name, locale)}</b>
+                <small>
+                  {t('drv_cap', { n: c.capacity })} ·{' '}
+                  {c.pricing === 'hours' ? t('drv_by_hours') : t('drv_full_day')}
+                </small>
+                <span className="drv-car-pr">
+                  {soon || from === null ? (
+                    t('act_trn_soon')
+                  ) : (
+                    <>
+                      {t('drv_from')}{' '}
+                      <b dir="ltr">
+                        <Money minor={from} currency="SAR" />
+                      </b>
+                    </>
+                  )}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+        {car.pricing === 'hours' ? (
+          <div className="drv-mode drv-hours" role="radiogroup" aria-label={t('act_trn_duration')}>
+            {HOURLY_OPTIONS.map((n) => (
+              <button
+                key={n}
+                type="button"
+                role="radio"
+                aria-checked={hours === n}
+                className={hours === n ? 'on' : ''}
+                onClick={() => setHours(n)}
+              >
+                {t('act_trn_hours', { n })}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </section>
+
+      {/* 2 — the days */}
+      <section className="drv-step">
+        <span className="drv-kick">{t('drv_step', { n: 2 })}</span>
+        <h2>{t('drv_s2_t')}</h2>
+        <div className="drv-card">
+          <div className="drv-mode">
+            <button
+              type="button"
+              className={mode === 'single' ? 'on' : ''}
+              onClick={() => setMode('single')}
+            >
+              {t('drv_one_day')}
+            </button>
+            <button
+              type="button"
+              className={mode === 'multi' ? 'on' : ''}
+              onClick={() => setMode('multi')}
+            >
+              {t('drv_many_days')}
+            </button>
+          </div>
+          {mode === 'single' ? (
+            <Calendar
+              mode="single"
+              today={today}
+              value={single}
+              onChange={setSingle}
+              label={t('drv_s2_t')}
+            />
+          ) : (
+            <Calendar
+              mode="multi"
+              today={today}
+              value={multi}
+              onChange={setMulti}
+              max={DRIVER_MAX_DAYS}
+              label={t('drv_s2_t')}
+            />
+          )}
+          {mode === 'multi' ? (
+            multi.length > 0 ? (
+              <ul className="drv-chips" role="list">
+                {multi.map((d) => (
+                  <li key={d}>
+                    <button
+                      type="button"
+                      aria-label={t('drv_remove_day', {
+                        day: dayFmt.format(new Date(`${d}T00:00:00Z`)),
+                      })}
+                      onClick={() => setMulti(multi.filter((x) => x !== d))}
+                    >
+                      {dayFmt.format(new Date(`${d}T00:00:00Z`))}
+                      <Icon name="cross" size={12} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="drv-hint">{t('drv_multi_hint')}</p>
+            )
+          ) : null}
+          <div className="drv-row2">
+            <label className="drv-field">
+              <small>{t('drv_time')}</small>
+              <select value={time} onChange={(e) => setTime(e.target.value)}>
+                {TIMES.map((one) => (
+                  <option key={one} value={one}>
+                    {one}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="drv-field">
+              <small>{t('drv_people')}</small>
+              <div className="drv-stp">
+                <button
+                  type="button"
+                  aria-label={t('drv_less')}
+                  onClick={() => setPeople((n) => Math.max(1, n - 1))}
+                >
+                  −
+                </button>
+                <b>{people}</b>
+                <button
+                  type="button"
+                  aria-label={t('drv_more')}
+                  onClick={() =>
+                    setPeople((n) => Math.min(car.pricing === 'hours' ? car.capacity : 30, n + 1))
+                  }
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+          {count !== null && count > 1 ? (
+            <p className="drv-hint">{t('drv_more_cars', { n: count })}</p>
+          ) : null}
+          <p className="drv-hint">{t('drv_notice')}</p>
+        </div>
+      </section>
+
+      {/* 3 — where they stay */}
+      <section className="drv-step">
+        <span className="drv-kick">{t('drv_step', { n: 3 })}</span>
+        <h2>{t('drv_s3_t')}</h2>
+        <p className="drv-lede">{t('drv_s3_b')}</p>
+        <div className="drv-zones" role="radiogroup" aria-label={t('drv_s3_t')}>
+          {TRANSPORT_ZONES.map((z) => (
+            <button
+              key={z.key}
+              type="button"
+              role="radio"
+              aria-checked={zone === z.key}
+              className={zone === z.key ? 'on' : ''}
+              onClick={() => setZone(z.key)}
+            >
+              {tr(z.label, locale)}
+            </button>
+          ))}
+        </div>
+        <button type="button" className="drv-locate" onClick={locate} disabled={geo === 'asking'}>
+          <Icon name="locate" size={18} />
+          {geo === 'asking' ? t('act_trn_locating') : t('drv_locate')}
+        </button>
+        {geo === 'ok' || geo === 'far' || geo === 'denied' ? (
+          <p className="drv-hint" role="status">
+            {t(
+              geo === 'ok'
+                ? 'act_trn_loc_ok'
+                : geo === 'far'
+                  ? 'act_trn_loc_far'
+                  : 'act_trn_loc_denied',
+            )}
+          </p>
+        ) : null}
+        <label className="drv-field drv-pickup">
+          <small>{t('drv_pickup')}</small>
+          <input
+            value={pickup}
+            maxLength={160}
+            placeholder={t('act_trn_pickup_ph')}
+            onChange={(e) => setPickup(e.target.value)}
+          />
+        </label>
+      </section>
+
+      {/* the sticky summary */}
+      <div className="drv-bar" aria-live="polite">
+        <div>
+          <small>
+            {dates.length > 0 ? `${t('drv_days', { n: dates.length })} · ` : ''}
+            {tr(car.name, locale)}
+            {car.pricing === 'hours' ? ` · ${t('act_trn_hours', { n: hours })}` : ''}
+          </small>
+          {zoneLabel ? <small>{zoneLabel}</small> : null}
+          <b dir="ltr">
+            {total !== null ? (
+              <Money minor={total} currency="SAR" />
+            ) : fromUnit !== null ? (
+              <>
+                <span className="drv-bar-from">{t('drv_from')}</span>{' '}
+                <Money minor={fromUnit} currency="SAR" />
+              </>
+            ) : (
+              t('act_trn_soon')
+            )}
+          </b>
+        </div>
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={pending || car.status !== 'active'}
+          onClick={submit}
+        >
+          {pending ? t('drv_adding') : t('drv_book')}
+          <Icon name="arrow" size={18} className="flip" />
+        </button>
+      </div>
+      {error ? (
+        <p className="drv-err" role="alert">
+          {error}
+        </p>
+      ) : null}
+
+      {classic ? (
+        <section className="drv-classic">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/hero/hero-classic-wide.webp" alt="" loading="lazy" />
+          <div>
+            <h3>{t('drv_classic_t')}</h3>
+            <p>{t('drv_classic_b')}</p>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                chooseCar(classic)
+                document.getElementById('drv-car')?.scrollIntoView({ behavior: 'smooth' })
+              }}
+            >
+              {t('drv_classic_cta')}
+              <Icon name="arrow" size={18} className="flip" />
+            </button>
+          </div>
+        </section>
+      ) : null}
+    </div>
+  )
+}

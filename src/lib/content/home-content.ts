@@ -45,7 +45,7 @@ export interface ImageSlot {
 
 const SVC_KEYS = ['map', 'act', 'itin', 'pkg', 'cust'] as const
 const SVC_IMAGES: Record<(typeof SVC_KEYS)[number], string> = {
-  map: '/brand/bali-art.webp',
+  map: '/brand/bali-map-live.webp',
   act: '/brand/jeep.webp',
   itin: '/brand/rice-walk.webp',
   pkg: '/brand/green-dress.webp',

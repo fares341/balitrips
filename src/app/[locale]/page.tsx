@@ -100,9 +100,10 @@ const BLOG_COUNT = 3
 
 /** "What are you planning today?" — one card per service page (no driver: v3.2). */
 const SERVICES: readonly { href: string; icon: IconName; image: string; key: string }[] = [
-  // A bright, labelled 3D map: the satellite photo read too dark on the
-  // album's postcard (owner, Dec 2026).
-  { href: '/map', icon: 'map', image: '/brand/bali-art.webp', key: 'map' },
+  // Our own interactive map as it really looks, with the places the team
+  // picked (owner, 10 Dec 2026: «نغير صورة الخريطة»); the drawn 3D map before
+  // it did not look like the map the card opens.
+  { href: '/map', icon: 'map', image: '/brand/bali-map-live.webp', key: 'map' },
   { href: '/activities', icon: 'compass', image: '/brand/jeep.webp', key: 'act' },
   { href: '/itineraries', icon: 'doc', image: '/brand/rice-walk.webp', key: 'itin' },
   { href: '/packages', icon: 'box', image: '/brand/green-dress.webp', key: 'pkg' },
@@ -122,10 +123,9 @@ const SERVICES: readonly { href: string; icon: IconName; image: string; key: str
 ]
 
 /**
- * Extra polaroids for the home album (owner, Dec 2026). Until the new
- * private-driver page exists (the old /driver is off: FEATURES.driver), the
- * driver polaroid says «قريبًا» and opens nothing (owner, 9 Dec 2026: it used
- * to open the activities, which looked like a wrong link).
+ * Extra polaroids for the home album (owner, Dec 2026). The driver polaroid
+ * opens the private-driver page; while that page is off
+ * (FEATURES.driverPage) it says «قريبًا» (owner, 9 Dec 2026).
  */
 const ALBUM_EXTRA: readonly { href: string; image: string; key: string }[] = [
   { href: '/driver', image: '/brand/driver-car.webp', key: 'driver' },
@@ -545,7 +545,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 desc: t(`hv4_svc_${service.key}_d`),
                 go: t(`hv4_svc_${service.key}_go`),
                 isNew: ALBUM_NEW.has(service.key),
-                ...(service.key === 'driver' && !FEATURES.driver
+                ...(service.key === 'driver' && !FEATURES.driverPage
                   ? { soon: t('hv6_guide_soon') }
                   : {}),
               }))}

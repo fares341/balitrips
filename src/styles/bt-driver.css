@@ -1,0 +1,517 @@
+/* Private driver — design «الشكل 3» (owner, Dec 2026): light page, numbered
+   steps, car cards, a calendar for one or several days, area chips and a
+   deep-green price bar that stays in view. */
+
+.drv {
+  background: var(--ivory, #fffbf8);
+  padding-bottom: 40px;
+}
+
+/* hero */
+.drv-hero {
+  display: grid;
+  gap: 22px;
+  padding-block: 26px 8px;
+}
+.drv-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--orange-soft, #ffeacc);
+  color: var(--orange-ink, #a35a00);
+  font-weight: 800;
+  font-size: 14px;
+  border-radius: 999px;
+  padding: 7px 14px;
+}
+.drv-hero h1 {
+  margin: 14px 0 8px;
+  font-size: clamp(32px, 8.6vw, 54px);
+  line-height: 1.2;
+  color: var(--forest-deep, #1b3f22);
+}
+.drv-hero h1 em {
+  font-style: normal;
+  color: var(--orange, #f7941d);
+}
+.drv-hero p {
+  margin: 0;
+  color: var(--muted, #5f6e62);
+  font-size: 16px;
+  line-height: 1.8;
+  max-width: 34em;
+}
+.drv-hero-ph {
+  border-radius: 26px;
+  overflow: hidden;
+  aspect-ratio: 1600 / 900;
+  box-shadow: 0 18px 40px rgba(19, 48, 26, 0.16);
+}
+.drv-hero-ph picture,
+.drv-hero-ph img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* steps */
+.drv-step {
+  margin-top: 40px;
+}
+.drv-kick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--orange-ink, #a35a00);
+  font-weight: 800;
+  font-size: 14px;
+}
+.drv-kick::before {
+  content: '';
+  width: 22px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--orange, #f7941d);
+}
+.drv-step h2 {
+  margin: 6px 0 6px;
+  font-size: clamp(24px, 6.4vw, 34px);
+  color: var(--forest-deep, #1b3f22);
+}
+.drv-lede {
+  margin: 0 0 14px;
+  color: var(--muted, #5f6e62);
+  line-height: 1.7;
+}
+.drv-hint {
+  margin: 10px 2px 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted, #5f6e62);
+}
+.drv-closed {
+  margin: 30px 0;
+  padding: 18px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid var(--line, #e6e0d6);
+  text-align: center;
+}
+
+/* car cards: a sideways row on a phone, a grid on a desktop */
+.drv-cars {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(74vw, 260px);
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 4px 2px 10px;
+  margin-inline: calc(var(--gutter, 16px) * -1);
+  padding-inline: var(--gutter, 16px);
+  scrollbar-width: none;
+}
+.drv-cars::-webkit-scrollbar {
+  display: none;
+}
+.drv-car {
+  position: relative;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  text-align: start;
+  background: #fff;
+  border: 2px solid var(--line, #e6e0d6);
+  border-radius: 22px;
+  padding: 10px 12px 14px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.drv-car.on {
+  border-color: var(--orange, #f7941d);
+  box-shadow: 0 8px 22px rgba(247, 148, 29, 0.18);
+}
+.drv-car.soon {
+  cursor: default;
+  opacity: 0.7;
+}
+.drv-car-ph {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 720 / 416;
+  border-radius: 14px;
+  background: #f6f4ef;
+  overflow: hidden;
+  margin-bottom: 6px;
+  color: var(--forest, #2e7d32);
+}
+.drv-car-ph img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.drv-car-ck {
+  position: absolute;
+  top: 16px;
+  inset-inline-start: 16px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--line, #e6e0d6);
+  background: #fff;
+  color: transparent;
+}
+.drv-car.on .drv-car-ck {
+  background: var(--orange, #f7941d);
+  border-color: var(--orange, #f7941d);
+  color: #fff;
+}
+.drv-car > b {
+  font-size: 17px;
+  color: var(--forest-deep, #1b3f22);
+}
+.drv-car > small {
+  color: var(--muted, #5f6e62);
+  font-size: 13px;
+}
+.drv-car-pr {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted, #5f6e62);
+}
+.drv-car-pr b {
+  color: var(--orange-ink, #a35a00);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* one day / several days, hours */
+.drv-mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: var(--palm-soft, #eef9ea);
+  border-radius: 14px;
+  padding: 4px;
+  margin-bottom: 12px;
+}
+.drv-mode button {
+  border: 0;
+  background: transparent;
+  border-radius: 11px;
+  padding: 10px 4px;
+  font: 800 15px var(--f, inherit);
+  color: var(--forest-soft, #3c6e45);
+  cursor: pointer;
+}
+.drv-mode button.on {
+  background: #fff;
+  color: var(--forest-deep, #1b3f22);
+  box-shadow: 0 2px 8px rgba(19, 48, 26, 0.1);
+}
+.drv-hours {
+  margin-top: 12px;
+  max-width: 360px;
+}
+
+.drv-card {
+  background: #fff;
+  border-radius: 26px;
+  padding: 14px;
+  box-shadow: 0 10px 30px rgba(19, 48, 26, 0.07);
+}
+.drv-chips {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.drv-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--palm-soft, #eef9ea);
+  color: var(--forest-deep, #1b3f22);
+  font: 800 14px var(--f, inherit);
+  padding: 7px 13px;
+  cursor: pointer;
+}
+
+.drv-row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+.drv-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.drv-field small {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted, #5f6e62);
+}
+.drv-field select,
+.drv-field input {
+  height: 48px;
+  border: 1.5px solid var(--line, #e6e0d6);
+  border-radius: 14px;
+  background: #fff;
+  padding: 0 12px;
+  font: 600 16px var(--f, inherit);
+  color: var(--ink, #1c2a1f);
+  width: 100%;
+}
+.drv-field input:focus,
+.drv-field select:focus {
+  outline: 3px solid var(--orange-soft, #ffeacc);
+  border-color: var(--orange, #f7941d);
+}
+.drv-stp {
+  height: 48px;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  border: 1.5px solid var(--line, #e6e0d6);
+  border-radius: 14px;
+  text-align: center;
+}
+.drv-stp button {
+  height: 100%;
+  border: 0;
+  background: transparent;
+  font-size: 22px;
+  color: var(--forest, #2e7d32);
+  cursor: pointer;
+}
+.drv-stp b {
+  font: 800 17px var(--f-en, inherit);
+}
+
+/* areas */
+.drv-zones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.drv-zones button {
+  min-height: 62px;
+  border: 1.5px solid var(--line, #e6e0d6);
+  background: #fff;
+  border-radius: 16px;
+  padding: 10px 12px;
+  text-align: start;
+  font: 700 14px/1.6 var(--f, inherit);
+  color: var(--ink, #1c2a1f);
+  cursor: pointer;
+}
+.drv-zones button.on {
+  border: 2px solid var(--forest-deep, #1b3f22);
+  background: var(--palm-soft, #eef9ea);
+}
+.drv-locate {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  color: var(--orange-ink, #a35a00);
+  font: 800 15px var(--f, inherit);
+  cursor: pointer;
+}
+.drv-pickup {
+  margin-top: 16px;
+}
+
+/* the price bar */
+.drv-bar {
+  position: sticky;
+  bottom: calc(var(--tabbar-h, 64px) + var(--safe-b, 0px) + 10px);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 26px;
+  background: var(--forest-deep, #1b3f22);
+  color: #fff;
+  border-radius: 24px;
+  padding: 14px 16px;
+  box-shadow: 0 14px 34px rgba(19, 48, 26, 0.3);
+}
+.drv-bar small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.82);
+}
+.drv-bar b {
+  display: block;
+  margin-top: 2px;
+  font-size: 23px;
+  font-weight: 800;
+  color: var(--orange, #f7941d);
+}
+.drv-bar-from {
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.82);
+}
+.drv-bar .btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.drv-err {
+  margin: 10px 0 0;
+  background: #fdeceb;
+  color: #8c1d12;
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+
+/* what every booking has */
+.drv-incl ul {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 16px 8px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: 0 10px 30px rgba(19, 48, 26, 0.07);
+}
+.drv-incl li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--forest-deep, #1b3f22);
+}
+.drv-incl li + li {
+  border-inline-start: 1px solid var(--line-soft, #efe9df);
+}
+.drv-incl li span {
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  background: var(--palm-soft, #eef9ea);
+  color: var(--forest, #2e7d32);
+}
+
+/* the classic car */
+.drv-classic {
+  position: relative;
+  margin-top: 40px;
+  border-radius: 26px;
+  overflow: hidden;
+  min-height: 300px;
+  display: flex;
+  align-items: flex-end;
+  color: #fff;
+}
+.drv-classic > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 30%;
+}
+.drv-classic::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(10, 30, 15, 0.92) 20%, rgba(10, 30, 15, 0.05) 75%);
+}
+.drv-classic > div {
+  position: relative;
+  z-index: 1;
+  padding: 20px;
+}
+.drv-classic h3 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  color: #fff;
+}
+.drv-classic p {
+  margin: 0 0 14px;
+  line-height: 1.7;
+  max-width: 30em;
+  color: rgba(255, 255, 255, 0.9);
+}
+.drv-classic .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (min-width: 900px) {
+  .drv-hero {
+    grid-template-columns: 1fr 1.1fr;
+    align-items: center;
+    gap: 44px;
+    padding-top: 44px;
+  }
+  .drv-cars {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 2px;
+  }
+  .drv-step > .drv-card {
+    max-width: 560px;
+  }
+  .drv-zones {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .drv-pickup {
+    max-width: 560px;
+  }
+  .drv-bar {
+    bottom: 20px;
+    max-width: 760px;
+    margin-inline: auto;
+  }
+  .drv-classic {
+    min-height: 380px;
+  }
+  .drv-classic > div {
+    padding: 34px;
+  }
+}
+
+/* Phones: the floating chat buttons ride above the price bar. */
+@media (max-width: 1023px) {
+  body:has(.drv-bar) {
+    --fab-lift: 92px;
+  }
+}

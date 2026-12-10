@@ -22,9 +22,9 @@ export interface NavRoute {
   key: string
 }
 
-/** Hides a route whose service is switched off in `FEATURES` (the driver). */
+/** Hides a route whose service is switched off in `FEATURES` (the driver page). */
 function available(route: NavRoute): boolean {
-  return FEATURES.driver || route.href !== '/driver'
+  return FEATURES.driverPage || route.href !== '/driver'
 }
 
 /**

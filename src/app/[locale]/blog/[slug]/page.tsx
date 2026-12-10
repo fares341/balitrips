@@ -188,8 +188,8 @@ export default async function ArticlePage({ params }: { params: PageParams }) {
   const publishedAt = article.publishedAt === null ? null : new Date(article.publishedAt)
 
   const paragraphs = gate.locked ? [] : paragraphsOf(gate.body, locale)
-  // A driver bridge points at the map while the driver service is off.
-  const bridgeKey = article.bridge === 'driver' && !FEATURES.driver ? 'map' : article.bridge
+  // A driver bridge points at the map while the driver page is off.
+  const bridgeKey = article.bridge === 'driver' && !FEATURES.driverPage ? 'map' : article.bridge
   const bridge = bridgeKey === null ? undefined : BRIDGES[bridgeKey]
   const related = await relatedArticles(article, locale)
 
