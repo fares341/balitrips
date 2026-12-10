@@ -28,6 +28,7 @@ const section: Section = {
     'trn.cost_currency': 'Cost currency',
     'trn.markup': 'Markup %',
     'trn.overtime': 'Extra time cost (per hour)',
+    'trn.luxury': 'Luxury car: show it in the «Luxury cars» section of the driver page',
     'trn.costs_hint_day':
       'Your cost for one car for the day, by area. Leave blank where the car is not offered.',
     'trn.costs_hint_hours':
@@ -72,6 +73,7 @@ const section: Section = {
     'trn.cost_currency': 'عملة التكلفة',
     'trn.markup': 'نسبة الزيادة %',
     'trn.overtime': 'تكلفة الوقت الإضافي (لكل ساعة)',
+    'trn.luxury': 'سيارة فاخرة: تظهر في قسم «السيارات الفاخرة» بصفحة السائق',
     'trn.costs_hint_day':
       'تكلفة سيارة واحدة لليوم في كل منطقة. اتركها فارغة إذا لم تكن السيارة متاحة هناك.',
     'trn.costs_hint_hours':
