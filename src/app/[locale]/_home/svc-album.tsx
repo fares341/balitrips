@@ -27,7 +27,6 @@ export type AlbumItem = {
   soon?: string
 }
 
-
 export function SvcAlbum({
   items,
   newLabel,
