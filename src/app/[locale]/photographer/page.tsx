@@ -5,6 +5,7 @@
  * per shooting day (./actions.ts).
  */
 
+import type { CSSProperties } from 'react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
@@ -23,16 +24,18 @@ export const revalidate = 300
 const HERO = '/brand/photo/couple-field.webp'
 
 // g6–g9: the owner's own trip, shot by a professional photographer in Bali
-// (Drive, 9 Dec 2026) — backs only, nobody's face.
+// (Drive, 9 Dec 2026) — backs only, nobody's face. `ar` is the photo's own
+// width and height: each card takes the photo's shape, so nothing is cropped away
+// (owner, 9 Dec 2026: «الصور ليش ما تجي كاملة»).
 const SHOTS = [
-  { img: '/brand/photo/couple-field.webp', key: 'g1' },
-  { img: '/brand/photo/family-garden.webp', key: 'g6' },
-  { img: '/brand/photo/beach-boy.webp', key: 'g7' },
-  { img: '/brand/kelingking.webp', key: 'g3' },
-  { img: '/brand/photo/sunset-car.webp', key: 'g8' },
-  { img: '/brand/photo/couple-scooter.webp', key: 'g4' },
-  { img: '/brand/photo/hand-in-hand.webp', key: 'g9' },
-  { img: '/brand/swing.webp', key: 'g5' },
+  { img: '/brand/photo/couple-field.webp', key: 'g1', w: 4, h: 5 },
+  { img: '/brand/photo/family-garden.webp', key: 'g6', w: 3, h: 2 },
+  { img: '/brand/photo/beach-boy.webp', key: 'g7', w: 2, h: 3 },
+  { img: '/brand/kelingking.webp', key: 'g3', w: 767, h: 1439 },
+  { img: '/brand/photo/sunset-car.webp', key: 'g8', w: 9, h: 16 },
+  { img: '/brand/photo/couple-scooter.webp', key: 'g4', w: 3, h: 2 },
+  { img: '/brand/photo/hand-in-hand.webp', key: 'g9', w: 3, h: 2 },
+  { img: '/brand/swing.webp', key: 'g5', w: 763, h: 1158 },
 ] as const
 
 const SPOTS = [
@@ -78,8 +81,6 @@ export default async function PhotographerPage({
     <main className="phg">
       <section className="phg-cine">
         <BrandImg src={HERO} alt="" sizes="100vw" loading="eager" className="phg-cine-img" />
-        <span className="phg-lb t" />
-        <span className="phg-lb b" />
         <span className="phg-rec">
           <i />
           REC
@@ -107,7 +108,11 @@ export default async function PhotographerPage({
         </div>
         <div className="phg-reels">
           {SHOTS.map((shot) => (
-            <figure key={shot.key} className="phg-reel">
+            <figure
+              key={shot.key}
+              className="phg-reel"
+              style={{ '--ar': `${shot.w} / ${shot.h}`, '--arn': shot.w / shot.h } as CSSProperties}
+            >
               <BrandImg src={shot.img} alt="" sizes="(min-width: 900px) 40vw, 56vw" />
               <figcaption>{t(`phg_${shot.key}`)}</figcaption>
             </figure>

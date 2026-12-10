@@ -124,11 +124,11 @@ const SERVICES: readonly { href: string; icon: IconName; image: string; key: str
 /**
  * Extra polaroids for the home album (owner, Dec 2026). Until the new
  * private-driver page exists (the old /driver is off: FEATURES.driver), the
- * driver card opens the activities, where a driver is booked with the
- * activity; the photographer is asked for through the custom-trip form.
+ * driver polaroid says «قريبًا» and opens nothing (owner, 9 Dec 2026: it used
+ * to open the activities, which looked like a wrong link).
  */
 const ALBUM_EXTRA: readonly { href: string; image: string; key: string }[] = [
-  { href: '/activities', image: '/brand/driver-car.webp', key: 'driver' },
+  { href: '/driver', image: '/brand/driver-car.webp', key: 'driver' },
   { href: '/photographer', image: '/brand/photo/couple-field.webp', key: 'photo' },
 ]
 
@@ -533,6 +533,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 desc: t(`hv4_svc_${service.key}_d`),
                 go: t(`hv4_svc_${service.key}_go`),
                 isNew: ALBUM_NEW.has(service.key),
+                ...(service.key === 'driver' && !FEATURES.driver
+                  ? { soon: t('hv6_guide_soon') }
+                  : {}),
               }))}
             />
           </div>

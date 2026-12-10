@@ -744,6 +744,17 @@
 .home-v3 .sva-pol:active {
   transform: rotate(0) scale(0.98);
 }
+/* A service that is not open yet: no link, a green «soon» stamp, a muted line. */
+.home-v3 .sva-stamp-soon {
+  background: var(--forest, #1b3f22);
+}
+.home-v3 .sva-pol.is-soon {
+  cursor: default;
+}
+.home-v3 .sva-pol.is-soon .sva-pol-go {
+  color: var(--muted, #7a7a6e);
+}
+
 /* Tablets: one row, centred whatever the count. */
 @media (min-width: 640px) and (max-width: 1023px) {
   .home-v3 .sva-grid {
