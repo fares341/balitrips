@@ -27,31 +27,6 @@ export type AlbumItem = {
   soon?: string
 }
 
-/** The postmark on the postcard: no year, so it never goes out of date. */
-function Postmark() {
-  return (
-    <svg className="sva-pm" viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" strokeWidth="3" />
-      <circle cx="50" cy="50" r="34" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      <text x="50" y="49" textAnchor="middle" fontSize="16" fontWeight="800" fill="currentColor">
-        BALI
-      </text>
-      <text
-        x="50"
-        y="63"
-        textAnchor="middle"
-        fontSize="7.5"
-        letterSpacing="1.2"
-        fill="currentColor"
-      >
-        INDONESIA
-      </text>
-      <path d="M2 80 Q26 72 50 80 T98 80" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M2 88 Q26 80 50 88 T98 88" fill="none" stroke="currentColor" strokeWidth="1.6" />
-    </svg>
-  )
-}
-
 export function SvcAlbum({
   items,
   newLabel,
@@ -70,9 +45,8 @@ export function SvcAlbum({
         <Link href={card.href} className="sva-post">
           <span className="sva-tape sva-tape-g" aria-hidden="true" />
           <span className="sva-post-ph">
-            <BrandImg src={card.image} alt="" sizes="(min-width: 1024px) 1700px, 92vw" />
+            <BrandImg src={card.image} alt="" sizes="(min-width: 1024px) 560px, 92vw" />
           </span>
-          <Postmark />
           <span className="sva-post-tx">
             <span className="sva-post-t">{card.title}</span>
             <span className="sva-post-d">{card.desc}</span>
