@@ -32,7 +32,7 @@ export const BRAND_SOURCES: readonly string[] = [
   '/brand/driver-car.webp',
   '/brand/photographer.webp',
   '/brand/bali-art.webp',
-  '/brand/bali-map-live.webp',
+  '/brand/bali-island-map.webp',
   '/brand/photo/couple-field.webp',
   '/brand/photo/couple-scooter.webp',
   '/brand/photo/video-shoot.webp',

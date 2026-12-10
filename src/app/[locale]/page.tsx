@@ -103,7 +103,7 @@ const SERVICES: readonly { href: string; icon: IconName; image: string; key: str
   // Our own interactive map as it really looks, with the places the team
   // picked (owner, 10 Dec 2026: «نغير صورة الخريطة»); the drawn 3D map before
   // it did not look like the map the card opens.
-  { href: '/map', icon: 'map', image: '/brand/bali-map-live.webp', key: 'map' },
+  { href: '/map', icon: 'map', image: '/brand/bali-island-map.webp', key: 'map' },
   { href: '/activities', icon: 'compass', image: '/brand/jeep.webp', key: 'act' },
   { href: '/itineraries', icon: 'doc', image: '/brand/rice-walk.webp', key: 'itin' },
   { href: '/packages', icon: 'box', image: '/brand/green-dress.webp', key: 'pkg' },
