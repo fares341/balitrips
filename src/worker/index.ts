@@ -77,6 +77,7 @@ import {
   whatsappJobSchema,
   waAutoJobSchema,
   waSweepJobSchema,
+  supplierDispatchJobSchema,
   createBoss,
   deadLetterQueue,
   emailJobSchema,
@@ -125,6 +126,12 @@ const WORK_OPTIONS: Record<QueueName, PerJobOptions> = {
     batchSize: 1,
     localConcurrency: 1,
     pollingIntervalSeconds: 30,
+  },
+  [QUEUES.supplierDispatch]: {
+    perJobResults: true,
+    batchSize: 1,
+    localConcurrency: 1,
+    pollingIntervalSeconds: 10,
   },
   [QUEUES.notifySweep]: {
     perJobResults: true,
@@ -439,6 +446,13 @@ interface ScheduleSpec {
  */
 const SCHEDULES: readonly ScheduleSpec[] = [
   {
+    // Isnad: send paid bookings to suppliers, timeouts, reminders, sheets.
+    queue: QUEUES.supplierDispatch,
+    cron: '*/2 * * * *',
+    data: {},
+    options: { tz: 'Etc/UTC' },
+  },
+  {
     // WhatsApp automations: 24h reminders, thanks, review requests, unpaid orders.
     queue: QUEUES.waSweep,
     cron: '3-59/10 * * * *',
@@ -689,6 +703,11 @@ async function main(): Promise<void> {
     }),
   )
   await register(boss, QUEUES.waSweep, waSweepJobSchema, () => runWhatsappSweep())
+  await register(boss, QUEUES.supplierDispatch, supplierDispatchJobSchema, async () => {
+    const { runSupplierDispatchSweep } = await import('@/lib/suppliers/dispatch/sweep')
+    const result = await runSupplierDispatchSweep()
+    if (Object.values(result).some((n) => n > 0)) console.log('[isnad] sweep', result)
+  })
   await register(boss, QUEUES.notifySweep, notifySweepJobSchema, (job) => handleNotifySweep(job))
   await register(boss, QUEUES.crmSweep, crmSweepJobSchema, async (job) => {
     const result = await handleCrmSweep(job)

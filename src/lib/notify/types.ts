@@ -119,6 +119,12 @@ export const STAFF_NOTIFICATION_TYPES = {
   staff_alert_errors: { email: true, whatsapp: false },
   staff_alert_payment: { email: true, whatsapp: false },
   staff_alert_integration: { email: true, whatsapp: false },
+  /**
+   * Isnad (owner, Dec 2026): a supplier declined or did not answer in time and
+   * no backup supplier could take the booking, or a booking could not be sent
+   * to its supplier at all. The team arranges it by hand.
+   */
+  staff_alert_supplier: { email: true, whatsapp: true },
 } as const
 
 export type UserNotificationType = keyof typeof USER_NOTIFICATION_TYPES

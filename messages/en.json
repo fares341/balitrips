@@ -2079,6 +2079,8 @@
   "notif_staff_alert_errors_t": "Many errors at once",
   "notif_staff_alert_integration_b": "The connection “{name}” has failed {count} times in a row.",
   "notif_staff_alert_integration_t": "Supplier connection failing",
+  "notif_staff_alert_supplier_b": "Booking {order} ({service}) with “{supplier}”: {reason}. No backup supplier could take it — please arrange it by hand.",
+  "notif_staff_alert_supplier_t": "A booking needs the team",
   "notif_staff_alert_jobs_b": "{count} background tasks (emails, files, checks) stopped after all their retries. They are listed in System health.",
   "notif_staff_alert_jobs_t": "Background tasks failed",
   "notif_staff_alert_payment_b": "{count} notices from the payment provider were not processed in the last hour. Paid orders may not show as paid yet.",

@@ -53,6 +53,25 @@ export const suppliers = pgTable(
     internalNotes: text('internal_notes'),
     /** Internal quality score 1–5. Null = not rated yet. Never shown to customers. */
     rating: integer('rating'),
+    // --- Isnad (migration 0066): how bookings reach this supplier ---
+    /**
+     * Any of `link` | `sheet` | `api` (`@/lib/suppliers/dispatch/channels`).
+     * Empty = staff book with the supplier by hand.
+     */
+    dispatchChannels: jsonb('dispatch_channels').$type<string[]>().notNull().default([]),
+    /** Hours the supplier has to answer before the backup / the team takes over. */
+    responseHours: integer('response_hours').notNull().default(4),
+    /** Gets the booking when this supplier declines or does not answer. */
+    backupSupplierId: uuid('backup_supplier_id'),
+    /** `after_accept` (the customer's name and phone after accepting) | `always`. */
+    revealCustomer: varchar('reveal_customer', { length: 16 }).notNull().default('after_accept'),
+    /** Language of the supplier's messages and pages: en | id. */
+    language: varchar('language', { length: 2 }).notNull().default('en'),
+    /** Google Sheet the bookings are written to (the id from its address) and its tab. */
+    sheetId: varchar('sheet_id', { length: 128 }),
+    sheetTab: varchar('sheet_tab', { length: 100 }),
+    /** Bumped to cancel every private link sent to this supplier. */
+    portalVersion: integer('portal_version').notNull().default(1),
     ...timestamps,
     ...softDelete,
   },

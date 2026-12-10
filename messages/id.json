@@ -2079,6 +2079,8 @@
   "notif_staff_alert_errors_t": "Banyak kesalahan sekaligus",
   "notif_staff_alert_integration_b": "Koneksi “{name}” gagal {count} kali berturut-turut.",
   "notif_staff_alert_integration_t": "Koneksi pemasok gagal",
+  "notif_staff_alert_supplier_b": "Pesanan {order} ({service}) dengan “{supplier}”: {reason}. Tidak ada pemasok cadangan — mohon atur secara manual.",
+  "notif_staff_alert_supplier_t": "Pesanan perlu ditangani tim",
   "notif_staff_alert_jobs_b": "{count} tugas latar belakang (email, berkas, pemeriksaan) berhenti setelah semua percobaan ulang. Lihat Kesehatan sistem.",
   "notif_staff_alert_jobs_t": "Tugas latar belakang gagal",
   "notif_staff_alert_payment_b": "{count} notifikasi dari penyedia pembayaran tidak diproses dalam satu jam terakhir. Pesanan yang sudah dibayar mungkin belum tampil lunas.",

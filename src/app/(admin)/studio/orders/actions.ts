@@ -884,6 +884,11 @@ export async function setBookingStatus(orderId: string, form: FormData): Promise
     if (notify && previous !== next && isOrderUpdateStatus(update)) {
       await notifyOrderUpdated(orderId, update, { by: session.userId, item: orderItemId })
     }
+    // Isnad: a supplier that was sent this booking is told it is off.
+    if (previous !== next && (next === 'cancelled' || next === 'cancel_requested')) {
+      const { notifySupplierCancelled } = await import('@/lib/suppliers/dispatch/send')
+      await notifySupplierCancelled(orderItemId)
+    }
     outcome = { ok: t('orders.ok_booking_marked', { status: bookingStatusLabel(t, next) }) }
   } catch (error) {
     if (isRedirectError(error)) throw error

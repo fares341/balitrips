@@ -110,7 +110,7 @@ export async function loadAdapterContext(integrationId: string): Promise<LoadedI
     ? (openJson(row.webhookSecretSealed).value ?? null)
     : null
   return {
-    context: { integration: info, secrets },
+    context: { integration: info, secrets, webhookSecret },
     status: row.status,
     retryLimit: row.retryLimit,
     retryDelaySeconds: row.retryDelaySeconds,

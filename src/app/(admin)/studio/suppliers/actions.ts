@@ -1,12 +1,19 @@
 'use server'
 
-import { and, eq, isNull } from 'drizzle-orm'
+import { and, eq, isNull, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
 import { db } from '@/db'
 import { activitySupplierOffers, activityTiers, suppliers } from '@/db/schema'
 import { CONFIRMATION_MODES, SUPPLIER_TYPES } from '@/lib/suppliers/assign'
+import {
+  clampResponseHours,
+  DISPATCH_CHANNELS,
+  partnerLanguage,
+  revealCustomer,
+  sheetIdFrom,
+} from '@/lib/suppliers/dispatch/channels'
 import { assertPriceChangeAllowed } from '@/lib/auth/price-guard'
 
 import { adminHref } from '../../_lib/admin-path'
@@ -80,6 +87,30 @@ export async function saveSupplier(id: string, form: FormData): Promise<void> {
       status: fenum(form, 'status', ['active', 'paused'] as const, 'active'),
       internalNotes: text(form, 'internalNotes', 5000),
       rating,
+      // Isnad: how bookings reach this supplier.
+      dispatchChannels: DISPATCH_CHANNELS.filter(
+        (channel) => form.get(`channel_${channel}`) === 'on',
+      ),
+      responseHours: clampResponseHours(fstr(form, 'responseHours')),
+      backupSupplierId: (() => {
+        const backup = fstr(form, 'backupSupplierId') ?? ''
+        return isUuid(backup) && backup !== id ? backup : null
+      })(),
+      revealCustomer: revealCustomer(fstr(form, 'revealCustomer')),
+      language: partnerLanguage(fstr(form, 'language')),
+      sheetId: sheetIdFrom(fstr(form, 'sheet')),
+      sheetTab: text(form, 'sheetTab', 100),
+    }
+    if (values.dispatchChannels.includes('sheet') && values.sheetId === null) {
+      throw new Error(t('sup.err_sheet'))
+    }
+    if (
+      values.dispatchChannels.includes('link') &&
+      !values.whatsapp &&
+      !values.phone &&
+      !values.email
+    ) {
+      throw new Error(t('sup.err_link_contact'))
     }
 
     const savedId = await db.transaction(async (tx) => {
@@ -346,4 +377,51 @@ export async function removeOffer(supplierId: string, offerId: string): Promise<
     outcome = { err: errorMessage(error) }
   }
   redirect(withOutcome(`${page(supplierId)}#offers`, outcome))
+}
+
+/** Isnad: retire every private link this supplier holds (new ones are sent from now on). */
+export async function resetSupplierLinks(id: string): Promise<void> {
+  const session = await requireCapability('suppliers.write')
+  const { t } = await getAdminI18n()
+  let outcome: Outcome
+  try {
+    const [row] = await db
+      .update(suppliers)
+      .set({ portalVersion: sql`${suppliers.portalVersion} + 1`, updatedAt: new Date() })
+      .where(eq(suppliers.id, id))
+      .returning({ id: suppliers.id })
+    if (!row) throw new Error(t('sup.err_gone'))
+    await writeAudit({
+      actor: session,
+      action: 'supplier.links_reset',
+      entityType: 'supplier',
+      entityId: id,
+      before: null,
+      after: { reset: true },
+    })
+    outcome = { ok: t('sup.ok_links_reset') }
+  } catch (error) {
+    if (isRedirectError(error)) throw error
+    outcome = { err: errorMessage(error) }
+  }
+  redirect(withOutcome(page(id), outcome))
+}
+
+/** Isnad: make the header row and Status dropdown in the supplier's Google Sheet (a connection test). */
+export async function testSupplierSheet(id: string): Promise<void> {
+  await requireCapability('suppliers.write')
+  const { t } = await getAdminI18n()
+  let outcome: Outcome
+  try {
+    const [row] = await db.select().from(suppliers).where(eq(suppliers.id, id)).limit(1)
+    if (!row?.sheetId) throw new Error(t('sup.err_sheet'))
+    const { prepareSheet } = await import('@/lib/suppliers/dispatch/sheets')
+    const { sheetTabName } = await import('@/lib/suppliers/dispatch/channels')
+    await prepareSheet(row.sheetId, sheetTabName(row.sheetTab))
+    outcome = { ok: t('sup.ok_sheet') }
+  } catch (error) {
+    if (isRedirectError(error)) throw error
+    outcome = { err: errorMessage(error) }
+  }
+  redirect(withOutcome(page(id), outcome))
 }

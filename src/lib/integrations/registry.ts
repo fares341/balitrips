@@ -1,7 +1,7 @@
 /**
  * Phase 6: which adapter serves which connection type.
  *
- * Only `manual` and `csv` are implemented. Every other type resolves to a
+ * `manual`, `csv` and `rest` (our booking contract, Isnad) are implemented. Every other type resolves to a
  * placeholder with `implemented: false` and no methods, which Studio shows as
  * "requires per-supplier development" — nothing is called, nothing is faked.
  * Adding a real adapter: docs/integrations.md.
@@ -10,10 +10,13 @@
 import type { ConnectionType, SupplierAdapter } from './adapter'
 import { csvAdapter } from './adapters/csv'
 import { manualAdapter } from './adapters/manual'
+import { restAdapter } from './adapters/rest'
 
 const IMPLEMENTED: Partial<Record<ConnectionType, SupplierAdapter>> = {
   manual: manualAdapter,
   csv: csvAdapter,
+  // Isnad: the supplier's system speaks our booking contract.
+  rest: restAdapter,
 }
 
 export function adapterFor(type: ConnectionType): SupplierAdapter {

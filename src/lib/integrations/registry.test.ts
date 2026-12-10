@@ -17,14 +17,23 @@ const context = {
 }
 
 describe('adapter registry', () => {
-  it('ships exactly two real adapters: manual and csv', () => {
-    expect(implementedTypes().sort()).toEqual(['csv', 'manual'])
+  it('ships three real adapters: manual, csv and rest (our booking contract)', () => {
+    expect(implementedTypes().sort()).toEqual(['csv', 'manual', 'rest'])
     expect(isImplemented('manual')).toBe(true)
     expect(isImplemented('csv')).toBe(true)
+    expect(isImplemented('rest')).toBe(true)
   })
 
-  it('gives every remote type a placeholder that does nothing (no fake API)', () => {
-    for (const type of CONNECTION_TYPES.filter((type) => type !== 'manual' && type !== 'csv')) {
+  it('rest: sends bookings and takes answers by webhook, nothing to pull', () => {
+    const adapter = adapterFor('rest')
+    expect(supports(adapter, 'createBooking')).toBe(true)
+    expect(supports(adapter, 'handleWebhook')).toBe(true)
+    expect(canSync(adapter)).toBe(false)
+  })
+
+  it('gives every other remote type a placeholder that does nothing (no fake API)', () => {
+    const real = ['manual', 'csv', 'rest']
+    for (const type of CONNECTION_TYPES.filter((type) => !real.includes(type))) {
       const adapter = adapterFor(type)
       expect(adapter.type).toBe(type)
       expect(adapter.implemented).toBe(false)

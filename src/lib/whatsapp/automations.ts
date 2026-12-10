@@ -32,6 +32,10 @@ export const AUTOMATION_KEYS = [
   'review_request',
   'lead_offer_code',
   'cart_reminder',
+  // Isnad (owner, Dec 2026): to the supplier that runs a booking, not the customer.
+  'supplier_new_booking',
+  'supplier_reminder',
+  'supplier_cancelled',
 ] as const
 
 export type AutomationKey = (typeof AUTOMATION_KEYS)[number]
@@ -176,6 +180,30 @@ export const AUTOMATIONS: Record<AutomationKey, AutomationSpec> = {
       id: 'Halo {name},\nAda beberapa pengalaman yang tertinggal di keranjang Bali Trips Anda. Keranjang tersimpan — selesaikan pemesanan kapan saja:\n{link}\n\nBalas STOP untuk berhenti menerima penawaran.',
     },
   },
+  supplier_new_booking: {
+    vars: ['ref', 'service', 'date', 'people', 'pickup', 'due', 'link'],
+    defaults: {
+      ar: 'Bali Trips — حجز جديد {ref}\n\nالخدمة: {service}\nالتاريخ: {date}\nالأشخاص: {people}\nالاستلام: {pickup}\n\nيرجى القبول أو الرفض قبل {due}:\n{link}',
+      en: 'Bali Trips — new booking {ref}\n\nService: {service}\nDate: {date}\nPeople: {people}\nPick-up: {pickup}\n\nPlease accept or decline by {due}:\n{link}',
+      id: 'Bali Trips — pesanan baru {ref}\n\nLayanan: {service}\nTanggal: {date}\nOrang: {people}\nPenjemputan: {pickup}\n\nMohon terima atau tolak sebelum {due}:\n{link}',
+    },
+  },
+  supplier_reminder: {
+    vars: ['ref', 'service', 'date', 'time', 'people', 'pickup', 'link'],
+    defaults: {
+      ar: 'Bali Trips — تذكير بحجز الغد {ref}\n\nالخدمة: {service}\nالتاريخ: {date} {time}\nالأشخاص: {people}\nالاستلام: {pickup}\n\nالتفاصيل: {link}',
+      en: 'Bali Trips — reminder for tomorrow {ref}\n\nService: {service}\nDate: {date} {time}\nPeople: {people}\nPick-up: {pickup}\n\nDetails: {link}',
+      id: 'Bali Trips — pengingat untuk besok {ref}\n\nLayanan: {service}\nTanggal: {date} {time}\nOrang: {people}\nPenjemputan: {pickup}\n\nDetail: {link}',
+    },
+  },
+  supplier_cancelled: {
+    vars: ['ref', 'service', 'date'],
+    defaults: {
+      ar: 'Bali Trips — تم إلغاء الحجز {ref}\n\nالخدمة: {service}\nالتاريخ: {date}\n\nيرجى عدم تنفيذه.',
+      en: 'Bali Trips — booking {ref} is cancelled\n\nService: {service}\nDate: {date}\n\nPlease do not run it.',
+      id: 'Bali Trips — pesanan {ref} dibatalkan\n\nLayanan: {service}\nTanggal: {date}\n\nMohon jangan dijalankan.',
+    },
+  },
 }
 
 /** Replace `{var}` placeholders; unknown ones are left visible so an editor notices. */
@@ -206,6 +234,10 @@ export function messageLocale(raw: string | null | undefined): Locale {
  */
 export const TRANSACTIONAL_AUTOMATIONS: ReadonlySet<AutomationKey> = new Set([
   'itinerary_purchased',
+  // To our partners about their bookings: business, never marketing.
+  'supplier_new_booking',
+  'supplier_reminder',
+  'supplier_cancelled',
 ])
 
 export type SkipReason = 'opted_out' | 'no_consent' | 'no_number'

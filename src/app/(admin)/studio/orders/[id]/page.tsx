@@ -54,7 +54,12 @@ import {
   paymentStatusLabel,
 } from '../labels'
 import { labelOr } from '../../protection/labels'
-import { assignLineSupplier, confirmLineWithSupplier } from '../supplier-actions'
+import {
+  assignLineSupplier,
+  confirmLineWithSupplier,
+  sendLineToSupplier,
+} from '../supplier-actions'
+import { DispatchStatus } from './dispatch-status'
 
 import { DeliveryPanel } from './delivery-panel'
 import { OrderMoneyCard } from './money-card'
@@ -611,6 +616,22 @@ export default async function OrderDetailPage({
                       </div>
                     ) : null}
                   </div>
+                  <DispatchStatus line={line} t={t} intl={intl} />
+                  {mayFulfil &&
+                  paid &&
+                  line.supplierId &&
+                  line.supplierAnswer !== 'accepted' &&
+                  line.supplierAnswer !== 'done' &&
+                  ['created', 'pending_supplier', 'sent_to_provider'].includes(
+                    line.bookingStatus,
+                  ) ? (
+                    <form action={sendLineToSupplier.bind(null, row.id)}>
+                      <input type="hidden" name="orderItemId" value={line.id} />
+                      <button className="a-btn ghost small" type="submit">
+                        {line.dispatchedAt ? t('isnad.resend') : t('isnad.send')}
+                      </button>
+                    </form>
+                  ) : null}
                   {mayFulfil && line.settlementId === null ? (
                     <form
                       className="a-row"

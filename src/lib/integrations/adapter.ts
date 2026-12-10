@@ -7,11 +7,14 @@
  * is simply absent — callers check, and Studio says "not available for this
  * connection" rather than pretending.
  *
- * This build ships two REAL adapters (./registry.ts):
+ * This build ships three REAL adapters (./registry.ts):
  *   manual  staff book with the supplier by phone/WhatsApp, exactly as today;
  *           the adapter only records what was done.
  *   csv     the supplier sends a spreadsheet; staff upload it, preview the
  *           changes and apply them (./csv.ts).
+ *   rest    Isnad (Dec 2026): bookings sent to the supplier's own system in
+ *           OUR documented JSON contract, answers back by signed webhook
+ *           (./adapters/rest.ts, docs/supplier-dispatch.md).
  *
  * Remote connection types (REST, GraphQL, webhooks, OAuth…) exist as SETTINGS
  * so a connection can be described and its keys stored safely, but they have
@@ -62,6 +65,8 @@ export interface AdapterContext {
   integration: IntegrationInfo
   /** Decrypted keys; values readable only through `get()`. */
   secrets: SecretBag
+  /** The connection's webhook signing secret — also signs what we send (rest). */
+  webhookSecret?: string | null
 }
 
 /** Counts from one import — what the log and Studio show. */
@@ -79,6 +84,11 @@ export interface BookingRequest {
   guests: number
   /** Our booking reference to quote to the supplier. */
   reference: string
+  /**
+   * Isnad: the whole booking as the supplier receives it — the JSON body of
+   * the `rest` adapter (`@/lib/suppliers/dispatch/api-contract`).
+   */
+  details?: Record<string, unknown>
 }
 
 export interface BookingResult {

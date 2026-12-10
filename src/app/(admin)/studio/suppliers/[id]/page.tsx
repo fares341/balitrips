@@ -16,6 +16,9 @@ import { pick } from '@/lib/content/localize'
 import { studioMoney as formatMoney } from '@/lib/currency/studio'
 import { formatMoneyInput } from '@/lib/money-input'
 import { SUPPLIER_TYPES } from '@/lib/suppliers/assign'
+import { parseChannels } from '@/lib/suppliers/dispatch/channels'
+import { portalUrl } from '@/lib/suppliers/dispatch/send'
+import { sheetsAccountEmail } from '@/lib/suppliers/dispatch/sheets'
 
 import type { Translate } from '../../../_i18n'
 import { adminHref } from '../../../_lib/admin-path'
@@ -34,7 +37,14 @@ import { Flash } from '../../../_ui/flash'
 import { PageHead } from '../../../_ui/shell'
 import { Empty, Pill, Table } from '../../../_ui/table'
 import { bookingStatusLabel } from '../../orders/labels'
-import { deleteSupplier, removeOffer, saveOffer, saveSupplier } from '../actions'
+import {
+  deleteSupplier,
+  removeOffer,
+  resetSupplierLinks,
+  saveOffer,
+  saveSupplier,
+  testSupplierSheet,
+} from '../actions'
 import { ConfirmSubmit } from '../../../_ui/confirm-submit'
 
 export const dynamic = 'force-dynamic'
@@ -71,6 +81,15 @@ export default async function SupplierPage({
           .limit(1)
       )[0] ?? null)
   if (!isNew && !supplier) notFound()
+
+  const others = await db
+    .select({ id: suppliers.id, name: suppliers.name })
+    .from(suppliers)
+    .where(isNull(suppliers.deletedAt))
+    .orderBy(asc(suppliers.name))
+  const channels = parseChannels(supplier?.dispatchChannels)
+  const sheetsEmail = sheetsAccountEmail()
+  const portal = supplier ? portalUrl(supplier) : null
 
   const [offerRows, activityRows, tierRows, bookings] = await Promise.all([
     supplier
@@ -211,6 +230,112 @@ export default async function SupplierPage({
             </Field>
           </div>
 
+          <div className="a-card" id="dispatch">
+            <h2>{t('sup.section_dispatch')}</h2>
+            <p className="a-hint">{t('sup.dispatch_hint')}</p>
+            <Checkbox
+              name="channel_link"
+              label={t('sup.channel_link')}
+              hint={t('sup.channel_link_hint')}
+              defaultChecked={channels.includes('link')}
+            />
+            <Checkbox
+              name="channel_sheet"
+              label={t('sup.channel_sheet')}
+              hint={t('sup.channel_sheet_hint')}
+              defaultChecked={channels.includes('sheet')}
+            />
+            <div className="a-row">
+              <Field
+                label={t('sup.sheet')}
+                htmlFor="sheet"
+                hint={
+                  sheetsEmail
+                    ? t('sup.sheet_hint', { email: sheetsEmail })
+                    : t('sup.sheet_no_account')
+                }
+              >
+                <TextInput
+                  id="sheet"
+                  name="sheet"
+                  dir="ltr"
+                  placeholder="https://docs.google.com/spreadsheets/d/…"
+                  defaultValue={
+                    supplier?.sheetId
+                      ? `https://docs.google.com/spreadsheets/d/${supplier.sheetId}/edit`
+                      : ''
+                  }
+                />
+              </Field>
+              <Field label={t('sup.sheet_tab')} htmlFor="sheetTab">
+                <TextInput
+                  id="sheetTab"
+                  name="sheetTab"
+                  dir="ltr"
+                  placeholder="Bookings"
+                  defaultValue={supplier?.sheetTab ?? ''}
+                />
+              </Field>
+            </div>
+            <Checkbox
+              name="channel_api"
+              label={t('sup.channel_api')}
+              hint={t('sup.channel_api_hint')}
+              defaultChecked={channels.includes('api')}
+            />
+            <div className="a-row">
+              <Field
+                label={t('sup.response_hours')}
+                htmlFor="responseHours"
+                hint={t('sup.response_hours_hint')}
+              >
+                <TextInput
+                  id="responseHours"
+                  name="responseHours"
+                  type="number"
+                  min={1}
+                  max={72}
+                  dir="ltr"
+                  defaultValue={String(supplier?.responseHours ?? 4)}
+                />
+              </Field>
+              <Field label={t('sup.backup')} htmlFor="backupSupplierId" hint={t('sup.backup_hint')}>
+                <Select
+                  id="backupSupplierId"
+                  name="backupSupplierId"
+                  defaultValue={supplier?.backupSupplierId ?? ''}
+                >
+                  <option value="">{t('sup.backup_none')}</option>
+                  {others
+                    .filter((other) => other.id !== supplier?.id)
+                    .map((other) => (
+                      <option key={other.id} value={other.id}>
+                        {other.name}
+                      </option>
+                    ))}
+                </Select>
+              </Field>
+            </div>
+            <div className="a-row">
+              <Field label={t('sup.reveal')} htmlFor="revealCustomer">
+                <Select
+                  id="revealCustomer"
+                  name="revealCustomer"
+                  defaultValue={supplier?.revealCustomer ?? 'after_accept'}
+                >
+                  <option value="after_accept">{t('sup.reveal_after')}</option>
+                  <option value="always">{t('sup.reveal_always')}</option>
+                </Select>
+              </Field>
+              <Field label={t('sup.language')} htmlFor="language">
+                <Select id="language" name="language" defaultValue={supplier?.language ?? 'en'}>
+                  <option value="en">{t('sup.language_en')}</option>
+                  <option value="id">{t('sup.language_id')}</option>
+                </Select>
+              </Field>
+            </div>
+          </div>
+
           <div className="a-card">
             <h2>{t('sup.section_terms')}</h2>
             <div className="a-row">
@@ -289,6 +414,43 @@ export default async function SupplierPage({
           )}
         </fieldset>
       </form>
+
+      {supplier ? (
+        <div className="a-card">
+          <h2>{t('sup.portal')}</h2>
+          <p className="a-hint">{t('sup.portal_hint')}</p>
+          {portal ? (
+            <p>
+              <a href={portal} target="_blank" rel="noreferrer" dir="ltr" className="a-mono">
+                {portal}
+              </a>
+            </p>
+          ) : null}
+          {mayWrite ? (
+            <div className="a-actions" style={{ flexWrap: 'wrap', gap: 'var(--space-3)' }}>
+              <form action={resetSupplierLinks.bind(null, supplier.id)}>
+                <ConfirmSubmit
+                  className="a-btn ghost"
+                  label={t('sup.links_reset')}
+                  title={t('sup.links_reset_hint')}
+                />
+              </form>
+              {supplier.sheetId && sheetsEmail ? (
+                <form action={testSupplierSheet.bind(null, supplier.id)}>
+                  <button className="a-btn ghost" type="submit">
+                    {t('sup.sheet_test')}
+                  </button>
+                </form>
+              ) : null}
+              {channels.includes('api') ? (
+                <Link className="a-btn ghost" href={adminHref('/integrations')}>
+                  {t('sup.api_setup')}
+                </Link>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       {supplier ? (
         <div className="a-card" id="offers">
