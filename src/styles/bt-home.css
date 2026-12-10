@@ -588,6 +588,11 @@
 .home-v3 .sva-post-ph {
   aspect-ratio: 16 / 10;
 }
+/* The map photo is a tall drone shot of Kelingking with a map pin on the
+   beach: keep the pin in view in the wide phone crop. */
+.home-v3 .sva-post-ph img {
+  object-position: 50% 60%;
+}
 .home-v3 .sva-pol-ph {
   aspect-ratio: 1;
 }
@@ -601,20 +606,6 @@
   height: 100%;
   object-fit: cover;
   display: block;
-}
-.home-v3 .sva-pm {
-  position: absolute;
-  z-index: 2;
-  top: 14px;
-  inset-inline-end: 16px;
-  width: 84px;
-  height: 84px;
-  /* white ink: the postmark sits on the photo, which is dark */
-  color: #fff;
-  opacity: 0.9;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
-  transform: rotate(12deg);
-  pointer-events: none;
 }
 .home-v3 .sva-post-tx {
   display: flex;
@@ -775,23 +766,21 @@
   }
   .home-v3 .sva {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
     gap: 56px;
-    /* The postcard is as tall as the polaroids: no empty band above and
-       below the map (owner, 8 Dec 2026). */
-    align-items: stretch;
+    align-items: start;
     margin-top: 14px;
   }
+  /* A smaller postcard that stays in view while the polaroids scroll by
+     (owner, 10 Dec 2026: the tall stretched card looked broken). */
   .home-v3 .sva-post {
+    position: sticky;
+    top: 110px;
     margin: 0;
     padding: 10px 10px 22px;
-    display: flex;
-    flex-direction: column;
   }
   .home-v3 .sva-post .sva-post-ph {
-    flex: 1;
-    aspect-ratio: auto;
-    min-height: 320px;
+    aspect-ratio: 4 / 5;
   }
   .home-v3 .sva-post-tx {
     padding: 16px 10px 0;
@@ -801,10 +790,6 @@
   }
   .home-v3 .sva-post-d {
     font-size: 15px;
-  }
-  .home-v3 .sva-pm {
-    width: 110px;
-    height: 110px;
   }
   .home-v3 .sva-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
