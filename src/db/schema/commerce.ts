@@ -383,6 +383,29 @@ export const orderItems = pgTable(
      * reserved on payment, back to 0 when released, so release is idempotent.
      */
     capacityHeld: integer('capacity_held').notNull().default(0),
+    // --- Isnad (migration 0066): the line with its supplier ---
+    /** Sent to the supplier (by the channels in `dispatchChannels`). */
+    dispatchedAt: timestamp('dispatched_at', { withTimezone: true }),
+    /** The supplier answers by then, or the backup / the team takes over. */
+    responseDueAt: timestamp('response_due_at', { withTimezone: true }),
+    dispatchChannels: jsonb('dispatch_channels').$type<string[]>(),
+    /** Why the last send did not go out (shown to staff). */
+    dispatchError: text('dispatch_error'),
+    /** Suppliers already asked for this line, oldest first (the backup chain). */
+    dispatchTried: jsonb('dispatch_tried').$type<string[]>().notNull().default([]),
+    /** accepted | declined | timeout | done */
+    supplierAnswer: varchar('supplier_answer', { length: 12 }),
+    supplierAnswerAt: timestamp('supplier_answer_at', { withTimezone: true }),
+    /** link | sheet | api | staff */
+    supplierAnswerVia: varchar('supplier_answer_via', { length: 8 }),
+    /** The supplier's note: why it declined, or anything for the customer. */
+    supplierNote: text('supplier_note'),
+    /** Pick-up time the supplier gave (`HH:mm`). */
+    supplierPickupTime: varchar('supplier_pickup_time', { length: 5 }),
+    supplierDoneAt: timestamp('supplier_done_at', { withTimezone: true }),
+    supplierRemindedAt: timestamp('supplier_reminded_at', { withTimezone: true }),
+    /** Row of this line in the supplier's Google Sheet. */
+    sheetRow: integer('sheet_row'),
     /** The supplier payment run this line was paid in. Null = not settled yet. */
     settlementId: uuid('settlement_id').references(() => supplierSettlements.id, {
       onDelete: 'set null',

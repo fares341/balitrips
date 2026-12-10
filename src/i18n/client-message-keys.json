@@ -1196,6 +1196,8 @@
   "notif_staff_alert_jobs_t",
   "notif_staff_alert_payment_b",
   "notif_staff_alert_payment_t",
+  "notif_staff_alert_supplier_b",
+  "notif_staff_alert_supplier_t",
   "notif_staff_authorization_reminder_b",
   "notif_staff_authorization_reminder_t",
   "notif_staff_contact_message_b",

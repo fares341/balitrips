@@ -109,6 +109,14 @@ const section: Section = {
     'wa.a_cart_reminder': 'Abandoned cart reminder',
     'wa.w_cart_reminder':
       'Once per cart, after the delay set in Leads → settings, only to people who agreed to offers.',
+    'wa.a_supplier_new_booking': 'Supplier: new booking',
+    'wa.w_supplier_new_booking':
+      'To the supplier when a paid booking is sent to it (Suppliers → «WhatsApp + e-mail link»), with its private accept/decline link. Sent in the supplier’s language.',
+    'wa.a_supplier_reminder': 'Supplier: reminder for tomorrow',
+    'wa.w_supplier_reminder':
+      'To the supplier the day before an accepted booking (from 09:00 Bali time).',
+    'wa.a_supplier_cancelled': 'Supplier: booking cancelled',
+    'wa.w_supplier_cancelled': 'To the supplier when a booking it was sent is cancelled.',
   },
   ar: {
     'nav.whatsapp': 'واتساب',
@@ -212,6 +220,13 @@ const section: Section = {
     'wa.a_cart_reminder': 'تذكير السلة المتروكة',
     'wa.w_cart_reminder':
       'مرة واحدة لكل سلة بعد المدة المحددة في «العملاء المحتملون»، ولمن وافق على العروض فقط.',
+    'wa.a_supplier_new_booking': 'المورد: حجز جديد',
+    'wa.w_supplier_new_booking':
+      'للمورد عند إرسال حجز مدفوع له (الموردون ← «رابط واتساب وبريد»)، ومعها رابط القبول أو الرفض الخاص. تُرسل بلغة المورد.',
+    'wa.a_supplier_reminder': 'المورد: تذكير بحجز الغد',
+    'wa.w_supplier_reminder': 'للمورد قبل يوم من الحجز المقبول (من 09:00 بتوقيت بالي).',
+    'wa.a_supplier_cancelled': 'المورد: إلغاء حجز',
+    'wa.w_supplier_cancelled': 'للمورد عند إلغاء حجز أُرسل له.',
   },
 }
 

@@ -58,6 +58,12 @@ export const QUEUES = {
   waAuto: 'whatsapp.auto',
   /** Every 10 minutes: time-based WhatsApp automations (reminders, follow-ups). */
   waSweep: 'whatsapp.sweep',
+  /**
+   * Isnad (owner, Dec 2026): every 2 minutes and right after a payment — send
+   * paid bookings to their suppliers, hand silent ones to the backup, remind,
+   * read the suppliers' Google Sheets (src/lib/suppliers/dispatch/sweep.ts).
+   */
+  supplierDispatch: 'supplier.dispatch',
 } as const
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES]
@@ -210,6 +216,9 @@ export type WaSweepJob = z.infer<typeof waSweepJobSchema>
 export const systemMonitorJobSchema = z.object({})
 export type SystemMonitorJob = z.infer<typeof systemMonitorJobSchema>
 
+export const supplierDispatchJobSchema = z.object({})
+export type SupplierDispatchJob = z.infer<typeof supplierDispatchJobSchema>
+
 /* --------------------------------------------------------------------------
    Queue settings
    -------------------------------------------------------------------------- */
@@ -261,6 +270,14 @@ export const QUEUE_SETTINGS: Record<QueueName, QueueSettings> = {
     retryBackoff: false,
     expireInSeconds: 5 * 60,
     deleteAfterSeconds: 3 * DAY,
+  },
+  /** Idempotent and re-run every 2 minutes. */
+  [QUEUES.supplierDispatch]: {
+    retryLimit: 1,
+    retryDelay: 60,
+    retryBackoff: false,
+    expireInSeconds: 5 * 60,
+    deleteAfterSeconds: 2 * DAY,
   },
 
   [QUEUES.notifySweep]: {
@@ -541,6 +558,18 @@ export async function enqueueWaAuto(
     QUEUES.waAuto,
     job,
     options.startAfterSeconds === undefined ? {} : { startAfter: options.startAfterSeconds },
+  )
+}
+
+/**
+ * Isnad: run the supplier sweep now (after a payment). One waiting run at a
+ * time — the sweep handles every line, so a second queued run adds nothing.
+ */
+export async function enqueueSupplierDispatch(): Promise<string | null> {
+  return enqueue(
+    QUEUES.supplierDispatch,
+    {},
+    { singletonKey: 'supplier-dispatch', singletonSeconds: 20 },
   )
 }
 

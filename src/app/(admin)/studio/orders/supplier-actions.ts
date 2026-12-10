@@ -218,3 +218,31 @@ export async function confirmLineWithSupplier(orderId: string, form: FormData): 
   }
   redirect(withOutcome(detail(orderId), outcome))
 }
+
+/**
+ * Isnad: send (or send again) a line to its supplier now, by the supplier's
+ * channels — after staff changed the supplier, or when a message failed.
+ */
+export async function sendLineToSupplier(orderId: string, form: FormData): Promise<void> {
+  await requireCapability('orders.fulfil')
+  const { t } = await getAdminI18n()
+  let outcome: Outcome
+  try {
+    const orderItemId = fuuid(form, 'orderItemId', t('orders.field_order_line'))
+    const [line] = await db
+      .select({ id: orderItems.id })
+      .from(orderItems)
+      .where(and(eq(orderItems.id, orderItemId), eq(orderItems.orderId, orderId)))
+      .limit(1)
+    if (!line) throw new Error(t('orders.err_line_not_in_order'))
+    const { dispatchLine } = await import('@/lib/suppliers/dispatch/send')
+    const result = await dispatchLine(orderItemId, { force: true })
+    if ('skipped' in result) throw new Error(t(`isnad.skip_${result.skipped}`))
+    if (result.sent.length === 0) throw new Error(result.errors.join(' · '))
+    outcome = { ok: t('isnad.ok_sent', { channels: result.sent.join(' + ') }) }
+  } catch (error) {
+    if (isRedirectError(error)) throw error
+    outcome = { err: errorMessage(error) }
+  }
+  redirect(withOutcome(detail(orderId), outcome))
+}

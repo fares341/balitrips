@@ -86,6 +86,14 @@ export default async function proxy(request: NextRequest) {
    * path; `requireCapability()` inside every page and server action is what
    * decides whether they see anything.
    */
+  // Isnad: the supplier's private pages (src/app/(partner)) — no locale, never indexed.
+  if (pathname.startsWith('/partner/')) {
+    const response = NextResponse.next()
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+    response.headers.set('Referrer-Policy', 'no-referrer')
+    return response
+  }
+
   if (isAdminPath(pathname)) {
     const url = request.nextUrl.clone()
     url.pathname = toInternalAdminPath(pathname)

@@ -2079,6 +2079,8 @@
   "notif_staff_alert_errors_t": "أخطاء كثيرة في وقت قصير",
   "notif_staff_alert_integration_b": "فشل الاتصال «{name}» {count} مرات متتالية.",
   "notif_staff_alert_integration_t": "اتصال مورد يفشل",
+  "notif_staff_alert_supplier_b": "الحجز {order} ({service}) لدى «{supplier}»: {reason}. لا يوجد مورد بديل، يرجى ترتيبه يدويًا.",
+  "notif_staff_alert_supplier_t": "حجز يحتاج تدخل الفريق",
   "notif_staff_alert_jobs_b": "توقفت {count} من المهام في الخلفية (رسائل، ملفات، فحوصات) بعد كل محاولاتها. تجدها في صحة النظام.",
   "notif_staff_alert_jobs_t": "فشلت مهام في الخلفية",
   "notif_staff_alert_payment_b": "لم تُعالج {count} من إشعارات مزوّد الدفع خلال آخر ساعة. قد لا تظهر بعض الطلبات المدفوعة كمدفوعة بعد.",

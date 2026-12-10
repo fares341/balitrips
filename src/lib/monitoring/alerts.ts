@@ -22,6 +22,7 @@ export type AlertType = Extract<
   | 'staff_alert_errors'
   | 'staff_alert_payment'
   | 'staff_alert_integration'
+  | 'staff_alert_supplier'
 >
 
 /** True when this caller won the right to send `key` now. */

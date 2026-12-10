@@ -144,6 +144,34 @@ async function queueMessage(
   }
 }
 
+/**
+ * Isnad: one message to a supplier about a booking (`supplier_*`). The
+ * supplier's channel in Studio is the switch, so only the master switch is
+ * checked here; a supplier is a business partner (no marketing consent).
+ * Returns false when it was not queued (WhatsApp off, no number, a repeat).
+ */
+export async function queueSupplierWhatsapp(input: {
+  key: Extract<AutomationKey, 'supplier_new_booking' | 'supplier_reminder' | 'supplier_cancelled'>
+  dedupeKey: string
+  phone: string | null
+  locale: Locale
+  vars: Record<string, string>
+  orderId: string | null
+}): Promise<boolean> {
+  const settings = await readWhatsappSettings()
+  if (!settings.enabled) return false
+  if (toWhatsappNumber(input.phone) === null) return false
+  await queueMessage(
+    settings,
+    input.key,
+    input.dedupeKey,
+    { userId: null, phone: input.phone, consent: true, locale: input.locale, name: '' },
+    input.vars,
+    input.orderId,
+  )
+  return true
+}
+
 /* ---------------- Order-based triggers ---------------- */
 
 async function loadOrder(orderId: string) {
