@@ -66,7 +66,7 @@ import { pageMetadata } from './_meta'
 import { AboutSlider } from './_home/about-slider'
 import { BrandImg } from '@/components/ui/brand-img'
 import { BaliInfoStrip, type VisaInfo } from './_home/bali-info'
-import { HERO_CLIPS } from './_home/hero-media'
+import { HERO_CLIPS, HERO_PHONE_CLIPS } from './_home/hero-media'
 import { HeroSearch } from './_home/hero-search'
 import { HeroVideo } from './_home/hero-video'
 import { CUSTOM_TRIP_PHOTO } from './_home/media'
@@ -423,7 +423,19 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* 1 — hero: full-screen video slider */}
       <HeroVideo
         labelledBy="hero-h"
-        clips={HERO_CLIPS.map((clip) => {
+        // Phones: the owner's montage, scene by scene. Desktop: the 16:9 cuts.
+        clips={HERO_PHONE_CLIPS.map((clip) => ({
+          id: clip.id,
+          webm: clip.webm,
+          mp4: clip.mp4,
+          poster: clip.poster,
+          mp4Wide: null,
+          posterWide: null,
+          ms: clip.ms,
+          label: t(clip.label),
+          short: t(clip.short),
+        }))}
+        wideClips={HERO_CLIPS.map((clip) => {
           const uploaded = pageContent.heroVideos[clip.id]
           const replaced = Boolean(uploaded && (uploaded.mp4 || uploaded.webm))
           const poster = slot(`hero_poster_${clip.id}`, clip.poster)

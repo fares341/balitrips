@@ -4,7 +4,10 @@
  * Home hero — v3.4 full-screen video slider (design-reference home.html `.hv`).
  *
  *  - Phones/tablets (< 1000px): ONE full-screen clip at a time, the next one
- *    fading in every 7 s; the progress tabs at the bottom show where we are.
+ *    fading in when the clip's own time is up (`ms`, else 7 s); the progress
+ *    tabs at the bottom show where we are. Phones and desktop can have their
+ *    own clip lists (`clips` / `wideClips`): the owner's portrait montage on
+ *    phones, 16:9 cuts on desktop.
  *  - Desktop (≥ 1000px): the same, full width, from a 16:9 1080p cut of
  *    each place (`mp4Wide`/`posterWide`, picked by `<source media>`), so the
  *    picture is sharp on a laptop (owner, 9 Dec 2026). Only the clip on
@@ -52,10 +55,15 @@ export type HeroVideoClip = {
   label: string
   /** Resolved: "Nusa Penida". */
   short: string
+  /** How long this clip stays on (ms); it then plays once, no loop. Default 7 s, looping. */
+  ms?: number
 }
 
 export type HeroVideoProps = {
+  /** Phones (and desktop when `wideClips` is empty). */
   clips: readonly HeroVideoClip[]
+  /** Desktop (≥ 1000px) list, when it differs from the phones'. */
+  wideClips?: readonly HeroVideoClip[]
   /** Title, lede, search and link — rendered on the server. */
   children: ReactNode
   labelledBy: string
@@ -85,14 +93,44 @@ const readReduced = () => window.matchMedia(REDUCED).matches
 /** The server renders motion on; the client corrects it before playing. */
 const readReducedOnServer = () => false
 
-export function HeroVideo({
+function subscribeWide(onChange: () => void) {
+  const query = window.matchMedia(WIDE)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
+}
+const readWide = () => window.matchMedia(WIDE).matches
+/** The server renders the phone list; a desktop switches right after hydration. */
+const readWideOnServer = () => false
+
+/**
+ * Picks the clip list for the screen. A change of list (hydration on a
+ * desktop, or a resize across 1000px) starts the stage afresh (`key`).
+ */
+export function HeroVideo({ clips, wideClips, ...rest }: HeroVideoProps) {
+  const wide = useSyncExternalStore(subscribeWide, readWide, readWideOnServer)
+  const split = wideClips !== undefined && wideClips.length > 0
+  const list = split && wide ? wideClips : clips
+  return (
+    <HeroStage
+      key={split && wide ? 'wide' : 'phone'}
+      {...rest}
+      clips={list}
+      // Before any script runs a desktop shows the phone list's first slide:
+      // give it the desktop poster so the first paint is already the wide picture.
+      firstWidePoster={split ? (wideClips[0]?.posterWide ?? null) : null}
+    />
+  )
+}
+
+function HeroStage({
   clips,
+  firstWidePoster,
   children,
   labelledBy,
   pauseLabel,
   playLabel,
   tabsLabel,
-}: HeroVideoProps) {
+}: Omit<HeroVideoProps, 'wideClips'> & { firstWidePoster: string | null }) {
   const [current, setCurrent] = useState(0)
   const [paused, setPaused] = useState(false)
   /** Bumped on every change so the progress bar animation restarts. */
@@ -101,9 +139,10 @@ export function HeroVideo({
   // The first poster is the page's LCP; a <video poster> is discovered late.
   // Each screen fetches only its own file (phone portrait / desktop 16:9).
   const first = clips[0]
-  if (first?.posterWide) {
+  const firstWide = first?.posterWide ?? firstWidePoster
+  if (first && firstWide) {
     preload(first.poster, { as: 'image', fetchPriority: 'high', media: NARROW })
-    preload(first.posterWide, { as: 'image', fetchPriority: 'high', media: WIDE })
+    preload(firstWide, { as: 'image', fetchPriority: 'high', media: WIDE })
   } else if (first) {
     preload(first.poster, { as: 'image', fetchPriority: 'high' })
   }
@@ -331,31 +370,50 @@ export function HeroVideo({
     }
   }, [apply])
 
-  // Rotation: the next clip every 7 s while visible, playing and in motion.
+  // Rotation: the next clip when this one is done (its `ms`, else 7 s), while
+  // visible, playing and in motion.
   useEffect(() => {
     if (paused || reduce || clips.length < 2) return
-    const timer = window.setTimeout(() => {
+    const clip = clips[currentRef.current]
+    const step = clip?.ms ?? HERO_STEP_MS
+    const timed = clip?.ms !== undefined
+    const video = videosRef.current[currentRef.current]
+    const advance = () => {
       if (visibleRef.current) go(currentRef.current + 1)
       else setCycle((value) => value + 1) // try again later
-    }, HERO_STEP_MS)
+    }
+    // A timed scene moves on when its video reaches its end (it may have
+    // started late on a phone); the timer is the fallback when nothing plays.
+    const timer = window.setTimeout(advance, timed ? step + 4000 : step)
+    const onTime = () => {
+      if (video && video.duration > 0 && video.currentTime >= video.duration - 0.45) {
+        video.removeEventListener('timeupdate', onTime)
+        advance()
+      }
+    }
+    if (timed && video) video.addEventListener('timeupdate', onTime)
     // Phones (owner video, Dec 2026: «الفيديوهات بتعلّق»): the next clip was
     // `preload="none"` until its turn, so every switch waited on a download
     // and stalled on the poster. A few seconds before the switch, start
     // buffering it — once, and never on Save-Data / 2G / 3G.
-    const warm = window.setTimeout(() => {
-      const wide = window.matchMedia(WIDE).matches
-      if ((!wide && !phoneReadyRef.current) || frugalRef.current || !visibleRef.current) return
-      const next = videosRef.current[(currentRef.current + 1) % clips.length]
-      if (next && next.preload !== 'auto' && next.readyState === 0) {
-        next.preload = 'auto'
-        next.load()
-      }
-    }, HERO_STEP_MS - WARM_AHEAD_MS)
+    const warm = window.setTimeout(
+      () => {
+        const wide = window.matchMedia(WIDE).matches
+        if ((!wide && !phoneReadyRef.current) || frugalRef.current || !visibleRef.current) return
+        const next = videosRef.current[(currentRef.current + 1) % clips.length]
+        if (next && next.preload !== 'auto' && next.readyState === 0) {
+          next.preload = 'auto'
+          next.load()
+        }
+      },
+      Math.max(500, step - WARM_AHEAD_MS),
+    )
     return () => {
       window.clearTimeout(timer)
       window.clearTimeout(warm)
+      video?.removeEventListener('timeupdate', onTime)
     }
-  }, [cycle, paused, reduce, clips.length, go])
+  }, [cycle, paused, reduce, clips, go])
 
   const togglePause = () => {
     pausedRef.current = !pausedRef.current
@@ -394,7 +452,12 @@ export function HeroVideo({
               >
                 {posted.has(index) ? (
                   <picture className="hv-po">
-                    {clip.posterWide ? <source media={WIDE} srcSet={clip.posterWide} /> : null}
+                    {(clip.posterWide ?? (index === 0 ? firstWidePoster : null)) ? (
+                      <source
+                        media={WIDE}
+                        srcSet={(clip.posterWide ?? firstWidePoster) as string}
+                      />
+                    ) : null}
                     <img
                       src={clip.poster}
                       alt=""
@@ -409,7 +472,8 @@ export function HeroVideo({
                   }}
                   muted
                   playsInline
-                  loop
+                  // A timed scene plays once and holds its last frame through the fade.
+                  loop={clip.ms === undefined}
                   preload="none"
                   tabIndex={-1}
                 >
@@ -443,6 +507,7 @@ export function HeroVideo({
               }
               aria-pressed={index === current}
               onClick={() => go(index)}
+              style={{ '--hv-ms': `${clip.ms ?? HERO_STEP_MS}ms` } as CSSProperties}
             >
               <span className="bar" aria-hidden="true">
                 <i key={index === current ? `on-${cycle}` : 'off'} />

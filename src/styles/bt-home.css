@@ -460,7 +460,7 @@
   color: #fff;
 }
 .home-v3 .hv-tab.on .bar i {
-  animation: hv-bar 7s linear forwards;
+  animation: hv-bar var(--hv-ms, 7s) linear forwards;
 }
 .home-v3 .hv.is-paused .hv-tab.on .bar i {
   animation-play-state: paused;
