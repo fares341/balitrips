@@ -160,6 +160,8 @@ export interface TransportCar {
   costs: Record<string, Record<string, number>>
   overtimeCostMinor: number | null
   sortOrder: number
+  /** In the driver page's «Luxury cars» section. */
+  luxury?: boolean
 }
 
 export function isTransportZone(value: unknown): value is string {
@@ -233,6 +235,7 @@ export interface TransportOffer {
   capacity: number
   pricing: TransportPricing
   status: TransportStatus
+  luxury: boolean
   /** Day car: the day's price. Hourly car: by hours. SAR halalas. */
   dayMinor: number | null
   hourMinor: Partial<Record<number, number>>
@@ -308,6 +311,7 @@ export function offersFor(
       capacity: car.capacity,
       pricing: car.pricing,
       status: priced ? car.status : 'soon',
+      luxury: car.luxury === true,
       dayMinor,
       hourMinor,
       overtimeMinor:

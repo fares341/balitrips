@@ -1,4 +1,14 @@
-import { bigint, integer, jsonb, pgTable, real, text, uuid, varchar } from 'drizzle-orm/pg-core'
+import {
+  boolean,
+  bigint,
+  integer,
+  jsonb,
+  pgTable,
+  real,
+  text,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core'
 
 import { localized, timestamps } from './_shared'
 
@@ -32,6 +42,8 @@ export const transportVehicles = pgTable('transport_vehicles', {
   /** Extra time (per half hour, or per hour on an 8-hour hire), in `cost_currency`. */
   overtimeCostMinor: bigint('overtime_cost_minor', { mode: 'number' }),
   sortOrder: integer('sort_order').notNull().default(0),
+  /** Shown in the driver page's «Luxury cars» section (migration 0067). */
+  luxury: boolean('luxury').notNull().default(false),
   ...timestamps,
 })
 

@@ -48,7 +48,9 @@ export function DriverPicker({ cars }: { cars: TransportOffer[] }) {
   const router = useRouter()
   const nf = locale === 'ar' ? 'ar-EG-u-nu-latn' : locale
   const dayCars = cars.filter((c) => c.pricing === 'day')
-  const classic = cars.find((c) => c.pricing === 'hours' && c.status === 'active') ?? null
+  // Luxury cars get their own band under the everyday ones (owner, 11 Dec 2026).
+  const everyday = cars.filter((c) => !c.luxury)
+  const luxury = cars.filter((c) => c.luxury)
 
   const [carId, setCarId] = useState(
     () => (dayCars.find((c) => c.status === 'active') ?? cars[0])?.id ?? '',
@@ -159,6 +161,55 @@ export function DriverPicker({ cars }: { cars: TransportOffer[] }) {
   const dayFmt = new Intl.DateTimeFormat(nf, { day: 'numeric', month: 'long', timeZone: 'UTC' })
   const zoneLabel = zone ? tr(TRANSPORT_ZONES.find((z) => z.key === zone)?.label, locale) : ''
 
+  const carCard = (c: TransportOffer) => {
+    const on = c.id === car.id
+    const soon = c.status !== 'active'
+    const prices = Object.values(c.byZone)
+      .map((p) => p[c.pricing === 'hours' ? HOURLY_OPTIONS[0] : DAY])
+      .filter((p): p is number => typeof p === 'number')
+    const from = prices.length > 0 ? Math.min(...prices) : null
+    return (
+      <button
+        key={c.id}
+        type="button"
+        role="radio"
+        aria-checked={on}
+        aria-disabled={soon}
+        className={`drv-car${on ? ' on' : ''}${soon ? ' soon' : ''}`}
+        onClick={() => chooseCar(c)}
+      >
+        <span className="drv-car-ph">
+          {c.imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={c.imageUrl} alt="" loading="lazy" width={720} height={416} />
+          ) : (
+            <Icon name="car" size={40} />
+          )}
+        </span>
+        <span className="drv-car-ck" aria-hidden="true">
+          <Icon name="check" size={14} />
+        </span>
+        <b>{tr(c.name, locale)}</b>
+        <small>
+          {t('drv_cap', { n: c.capacity })} ·{' '}
+          {c.pricing === 'hours' ? t('drv_by_hours') : t('drv_full_day')}
+        </small>
+        <span className="drv-car-pr">
+          {soon || from === null ? (
+            t('act_trn_soon')
+          ) : (
+            <>
+              {t('drv_from')}{' '}
+              <b dir="ltr">
+                <Money minor={from} currency="SAR" />
+              </b>
+            </>
+          )}
+        </span>
+      </button>
+    )
+  }
+
   return (
     <div className="drv-book" ref={top}>
       {/* 1 — the car */}
@@ -166,56 +217,26 @@ export function DriverPicker({ cars }: { cars: TransportOffer[] }) {
         <span className="drv-kick">{t('drv_step', { n: 1 })}</span>
         <h2>{t('drv_s1_t')}</h2>
         <p className="drv-lede">{t('drv_s1_b')}</p>
-        <div className="drv-cars" role="radiogroup" aria-label={t('drv_s1_t')}>
-          {cars.map((c) => {
-            const on = c.id === car.id
-            const soon = c.status !== 'active'
-            const prices = Object.values(c.byZone)
-              .map((p) => p[c.pricing === 'hours' ? HOURLY_OPTIONS[0] : DAY])
-              .filter((p): p is number => typeof p === 'number')
-            const from = prices.length > 0 ? Math.min(...prices) : null
-            return (
-              <button
-                key={c.id}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                aria-disabled={soon}
-                className={`drv-car${on ? ' on' : ''}${soon ? ' soon' : ''}`}
-                onClick={() => chooseCar(c)}
-              >
-                <span className="drv-car-ph">
-                  {c.imageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={c.imageUrl} alt="" loading="lazy" width={720} height={416} />
-                  ) : (
-                    <Icon name="car" size={40} />
-                  )}
-                </span>
-                <span className="drv-car-ck" aria-hidden="true">
-                  <Icon name="check" size={14} />
-                </span>
-                <b>{tr(c.name, locale)}</b>
-                <small>
-                  {t('drv_cap', { n: c.capacity })} ·{' '}
-                  {c.pricing === 'hours' ? t('drv_by_hours') : t('drv_full_day')}
-                </small>
-                <span className="drv-car-pr">
-                  {soon || from === null ? (
-                    t('act_trn_soon')
-                  ) : (
-                    <>
-                      {t('drv_from')}{' '}
-                      <b dir="ltr">
-                        <Money minor={from} currency="SAR" />
-                      </b>
-                    </>
-                  )}
-                </span>
-              </button>
-            )
-          })}
-        </div>
+        {everyday.length > 0 ? (
+          <div className="drv-cars" role="radiogroup" aria-label={t('drv_s1_t')}>
+            {everyday.map(carCard)}
+          </div>
+        ) : null}
+        {luxury.length > 0 ? (
+          <div className="drv-lux">
+            <div className="drv-lux-head">
+              <span className="drv-lux-badge">
+                <Icon name="gem" size={14} />
+                {t('drv_lux_badge')}
+              </span>
+              <h3>{t('drv_lux_t')}</h3>
+              <p>{t('drv_lux_b')}</p>
+            </div>
+            <div className="drv-cars drv-lux-cars" role="radiogroup" aria-label={t('drv_lux_t')}>
+              {luxury.map(carCard)}
+            </div>
+          </div>
+        ) : null}
         {car.pricing === 'hours' ? (
           <div className="drv-mode drv-hours" role="radiogroup" aria-label={t('act_trn_duration')}>
             {HOURLY_OPTIONS.map((n) => (
@@ -417,28 +438,6 @@ export function DriverPicker({ cars }: { cars: TransportOffer[] }) {
         <p className="drv-err" role="alert">
           {error}
         </p>
-      ) : null}
-
-      {classic ? (
-        <section className="drv-classic">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/hero/hero-classic-wide.webp" alt="" loading="lazy" />
-          <div>
-            <h3>{t('drv_classic_t')}</h3>
-            <p>{t('drv_classic_b')}</p>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => {
-                chooseCar(classic)
-                document.getElementById('drv-car')?.scrollIntoView({ behavior: 'smooth' })
-              }}
-            >
-              {t('drv_classic_cta')}
-              <Icon name="arrow" size={18} className="flip" />
-            </button>
-          </div>
-        </section>
       ) : null}
     </div>
   )

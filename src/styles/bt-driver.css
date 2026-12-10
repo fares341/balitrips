@@ -427,50 +427,79 @@
 }
 
 /* the classic car */
-.drv-classic {
+/* luxury band: under the everyday cars, dark and gold so it stands out (owner, 11 Dec 2026) */
+.drv-lux {
   position: relative;
-  margin-top: 40px;
-  border-radius: 26px;
-  overflow: hidden;
-  min-height: 300px;
-  display: flex;
-  align-items: flex-end;
+  margin-top: 22px;
+  margin-inline: calc(var(--gutter, 16px) * -1);
+  padding: 22px 0 14px;
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(214, 170, 92, 0.22), transparent 60%),
+    linear-gradient(160deg, #10291a 0%, #1b3f22 100%);
   color: #fff;
+  overflow: hidden;
 }
-.drv-classic > img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 60% 30%;
+.drv-lux-head {
+  padding-inline: var(--gutter, 16px);
+  margin-bottom: 14px;
 }
-.drv-classic::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(10, 30, 15, 0.92) 20%, rgba(10, 30, 15, 0.05) 75%);
+.drv-lux-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 170, 92, 0.55);
+  color: #e7c98f;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
-.drv-classic > div {
-  position: relative;
-  z-index: 1;
-  padding: 20px;
-}
-.drv-classic h3 {
-  margin: 0 0 6px;
+.drv-lux-head h3 {
+  margin: 10px 0 6px;
   font-size: 24px;
   color: #fff;
 }
-.drv-classic p {
-  margin: 0 0 14px;
+.drv-lux-head p {
+  margin: 0;
+  max-width: 34em;
   line-height: 1.7;
-  max-width: 30em;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255, 255, 255, 0.82);
 }
-.drv-classic .btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+.drv-lux-cars {
+  margin-inline: 0;
+}
+.drv-lux .drv-car {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(214, 170, 92, 0.35);
+}
+.drv-lux .drv-car-ph {
+  background: #fff;
+}
+.drv-lux .drv-car > b {
+  color: #fff;
+}
+.drv-lux .drv-car > small,
+.drv-lux .drv-car-pr {
+  color: rgba(255, 255, 255, 0.75);
+}
+.drv-lux .drv-car-pr b {
+  color: #e7c98f;
+}
+.drv-lux .drv-car.on {
+  border-color: #d6aa5c;
+  box-shadow: 0 10px 26px rgba(214, 170, 92, 0.25);
+}
+.drv-lux .drv-car.on .drv-car-ck {
+  background: #d6aa5c;
+  border-color: #d6aa5c;
+}
+@media (min-width: 900px) {
+  .drv-lux {
+    margin-inline: 0;
+    border-radius: 24px;
+    padding: 28px 8px 18px;
+  }
 }
 
 @media (min-width: 900px) {
@@ -501,11 +530,18 @@
     max-width: 760px;
     margin-inline: auto;
   }
-  .drv-classic {
-    min-height: 380px;
+  .drv-lux {
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) 2fr;
+    align-items: center;
+    gap: 12px;
   }
-  .drv-classic > div {
-    padding: 34px;
+  .drv-lux-head {
+    margin-bottom: 0;
+  }
+  .drv-lux .drv-lux-cars {
+    padding-inline: var(--gutter, 16px);
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   }
 }
 

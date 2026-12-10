@@ -86,6 +86,7 @@ export async function saveTransportCar(id: string, form: FormData): Promise<void
       costs,
       overtimeCostMinor: overtime === null || overtime === 0 ? null : Math.round(overtime * 100),
       sortOrder: fint(form, 'sortOrder', 0, t('common.order')),
+      luxury: form.get('luxury') === 'on',
     }
     await db.transaction(async (tx) => {
       const before =

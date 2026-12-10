@@ -251,6 +251,10 @@ function CarForm({
           />
         </div>
       </div>
+      <label className="a-check">
+        <input type="checkbox" name="luxury" defaultChecked={car?.luxury ?? false} />
+        <span>{t('trn.luxury')}</span>
+      </label>
       <p className="a-hint">
         {pricing === 'hours' ? t('trn.costs_hint_hours') : t('trn.costs_hint_day')}
       </p>

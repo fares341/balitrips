@@ -43,6 +43,7 @@ export const loadTransport = cache(async (): Promise<TransportCatalog> => {
         costs: row.costs ?? {},
         overtimeCostMinor: row.overtimeCostMinor,
         sortOrder: row.sortOrder,
+        luxury: row.luxury,
       })
     }
     return { enabled: setting.enabled, idrPerSar: setting.idrPerSar, cars }
