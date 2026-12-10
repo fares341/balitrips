@@ -44,7 +44,7 @@ const STATIC_PATHS = [
   '/nusa-penida',
   '/events',
   '/itineraries',
-  ...(FEATURES.driver ? ['/driver'] : []),
+  ...(FEATURES.driverPage ? ['/driver'] : []),
   '/custom',
   '/photographer',
   '/explore',

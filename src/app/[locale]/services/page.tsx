@@ -48,8 +48,8 @@ const ALL_SERVICES: readonly Service[] = [
   { icon: 'car', key: 'drv', image: '/brand/driver-car.webp', href: '/driver' },
 ]
 
-/** The driver card is listed only while the service is on (lib/features.ts). */
-const SERVICES = ALL_SERVICES.filter((service) => FEATURES.driver || service.key !== 'drv')
+/** The driver card is listed only while the driver page is on (lib/features.ts). */
+const SERVICES = ALL_SERVICES.filter((service) => FEATURES.driverPage || service.key !== 'drv')
 
 type PageParams = Promise<{ locale: string }>
 

@@ -2,7 +2,8 @@
 
 /**
  * Calendar — port of the prototype's `BT.Calendar` (assets/booking.js) onto
- * the bt.css `.cal` styles: a Booking-style month grid, single day or range,
+ * the bt.css `.cal` styles: a Booking-style month grid, single day, range or
+ * several separate days (`multi`, the driver page),
  * past and unavailable days disabled (hatched), today dotted, a legend, and
  * previous/next month buttons that mirror in RTL.
  *
@@ -42,6 +43,14 @@ export type CalendarProps =
       /** The picked range crosses an unavailable day; the caller explains. */
       onBlockedRange?: () => void
     })
+  | (Common & {
+      /** Several separate days: a tap adds a day, a second tap removes it. */
+      mode: 'multi'
+      value: readonly string[]
+      onChange: (value: string[]) => void
+      /** At most this many days; a tap past it does nothing. */
+      max?: number
+    })
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const iso = (y: number, m: number, d: number) => {
@@ -62,8 +71,13 @@ export function Calendar(props: CalendarProps) {
   const intlLocale = locale === 'ar' ? 'ar-EG-u-nu-latn' : locale
   const rtl = locale === 'ar'
 
+  const picked = props.mode === 'multi' ? new Set(props.value) : null
   const [a, b]: CalendarRange =
-    props.mode === 'single' ? [props.value, null] : [props.value[0], props.value[1]]
+    props.mode === 'single'
+      ? [props.value, null]
+      : props.mode === 'multi'
+        ? [[...props.value].sort()[0] ?? null, null]
+        : [props.value[0], props.value[1]]
 
   const [view, setView] = useState<[number, number]>(() => {
     const [y, m] = parts(a ?? today)
@@ -98,6 +112,14 @@ export function Calendar(props: CalendarProps) {
       props.onChange(day)
       return
     }
+    if (props.mode === 'multi') {
+      const now = new Set(props.value)
+      if (now.has(day)) now.delete(day)
+      else if (props.max === undefined || now.size < props.max) now.add(day)
+      else return
+      props.onChange([...now].sort())
+      return
+    }
     if (!a || (a && b) || day < a) {
       props.onChange([day, null])
       return
@@ -128,8 +150,8 @@ export function Calendar(props: CalendarProps) {
         'cd',
         past ? 'past' : null,
         un ? 'un' : null,
-        day === a ? 'sel s-a' : null,
-        day === b ? 'sel s-b' : null,
+        picked ? (picked.has(day) ? 'sel s-a s-b' : null) : day === a ? 'sel s-a' : null,
+        !picked && day === b ? 'sel s-b' : null,
         a && b && day > a && day < b ? 'in' : null,
         day === today ? 'today' : null,
       ]
@@ -143,7 +165,7 @@ export function Calendar(props: CalendarProps) {
           className={cls}
           data-date={day}
           disabled={disabled(day)}
-          aria-pressed={day === a || day === b}
+          aria-pressed={picked ? picked.has(day) : day === a || day === b}
           aria-label={`${longFmt.format(new Date(Date.UTC(yy, mm, dd)))}${un ? ` — ${t('act_cal_unavailable')}` : ''}`}
           onClick={() => pick(day)}
         >

@@ -18,13 +18,20 @@
  * owner (Nov 2026). While `false` the home card and sitemap entry are gone and
  * `/shopping` answers 404. Set to `true` to bring it back.
  */
-export type FeatureName = 'driver' | 'shopping'
+/**
+ * `driverPage`: the new private-driver page (owner, 10 Dec 2026), booked as
+ * the hidden `bali-private-driver` activity with a car from Studio →
+ * Transport (lib/driver). It opens `/driver` and its menu, home and sitemap
+ * links only; the old per-day driver add-on stays behind `driver`.
+ */
+export type FeatureName = 'driver' | 'shopping' | 'driverPage'
 
 // Typed as plain booleans (not literals) so flipping a value never changes
 // how TypeScript narrows the code behind it.
 export const FEATURES: Readonly<Record<FeatureName, boolean>> = {
   driver: false,
   shopping: false,
+  driverPage: true,
 }
 
 export function isFeatureOn(name: FeatureName): boolean {
