@@ -6,7 +6,7 @@
  * Nov 2026).
  */
 
-export type SignInReason = 'favorites' | 'account' | 'trip'
+export type SignInReason = 'favorites' | 'account' | 'trip' | 'map'
 
 /**
  * Where to go after signing in (`?next=`).
@@ -26,6 +26,7 @@ export function safeNext(value: string | string[] | undefined): string | null {
 export function reasonFor(next: string | null): SignInReason {
   if (next === null) return 'account'
   if (next.startsWith('/account/favorites')) return 'favorites'
+  if (/^\/map(?:[/?#]|$)/.test(next)) return 'map'
   if (/^\/(?:my-trip|trip|cart|checkout|account\/trip)(?:[/?#]|$)/.test(next)) return 'trip'
   return 'account'
 }

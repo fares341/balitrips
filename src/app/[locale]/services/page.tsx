@@ -44,7 +44,8 @@ const ALL_SERVICES: readonly Service[] = [
   { icon: 'compass', key: 'act', image: '/brand/jeep.webp', href: '/activities' },
   { icon: 'doc', key: 'itin', image: '/brand/flatlay.webp', href: '/itineraries' },
   { icon: 'box', key: 'pkg', image: '/brand/green-dress.webp', href: '/packages' },
-  { icon: 'wand', key: 'cust', image: '/brand/consultant.webp', href: CUSTOM_HREF },
+  // The owner's own photo (10 Dec 2026: the stock office photo was replaced).
+  { icon: 'wand', key: 'cust', image: '/brand/photo/family-garden.webp', href: CUSTOM_HREF },
   { icon: 'car', key: 'drv', image: '/brand/driver-car.webp', href: '/driver' },
 ]
 
