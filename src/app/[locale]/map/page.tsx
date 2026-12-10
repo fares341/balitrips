@@ -24,7 +24,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { readSetting } from '@/app/(admin)/_lib/settings'
 import { formatPrice } from '@/components/bt'
 import { defaultLocale, fallbackLocale, isLocale, locales, type Locale } from '@/i18n/config'
-import { getPathname, Link } from '@/i18n/routing'
+import { getPathname, Link, redirect } from '@/i18n/routing'
 import { contactLabel } from '@/lib/auth/phone'
 import { can } from '@/lib/auth/roles'
 import { getUser } from '@/lib/auth/session'
@@ -132,6 +132,18 @@ export default async function MapPage({ params, searchParams }: PageProps) {
   // Through the same guard as paid PDFs: a banned account, a revoked device or
   // a session ended by an admin sees the map locked from the next request.
   const access = await checkSecureAccess('map')
+  // Owner, 10 Dec 2026: the whole site can be browsed without an account, but
+  // the map — even its free half — opens only after signing in. The visitor
+  // comes back here (with the same filters) once signed in.
+  if (!access.ok) {
+    const back = new URLSearchParams()
+    for (const [key, value] of Object.entries(query)) {
+      const one = firstValue(value)
+      if (one !== null) back.set(key, one.slice(0, 200))
+    }
+    const next = `${MAP_PATH}${back.size > 0 ? `?${back.toString()}` : ''}`
+    redirect({ href: `/account?next=${encodeURIComponent(next)}`, locale: lang })
+  }
   const userId = access.ok ? access.user.id : null
   if (access.ok) {
     // Logged after the response is sent: an audit insert must not hold up

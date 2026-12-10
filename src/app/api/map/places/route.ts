@@ -37,11 +37,18 @@ export async function GET(request: NextRequest) {
   const url = request.nextUrl
   const locale = localeOf(url.searchParams.get('locale'))
 
-  const [{ held }, places, cats] = await Promise.all([
+  const [{ userId, held }, places, cats] = await Promise.all([
     viewer('map'),
     listMapPlacesCached(),
     listMapCategoriesCached(),
   ])
+  // Owner, 10 Dec 2026: the map is for signed-in visitors only (free places too).
+  if (userId === null) {
+    return NextResponse.json(
+      { places: [], lockedCount: 0, total: 0, nextPage: null, signIn: true },
+      { status: 401, headers: NO_STORE },
+    )
+  }
 
   const areaKeys = new Set<string>()
   for (const place of places) {
