@@ -100,7 +100,7 @@ export async function PackageVehiclesSection({ canEditRate }: { canEditRate: boo
                     id={`v${i}.key`}
                     name={`v${i}.key`}
                     defaultValue={vehicle.key}
-                    pattern="[a-z0-9-]{2,32}"
+                    pattern="[a-z0-9\-]{2,32}"
                   />
                 </Field>
                 <Field label={t('veh.class')} htmlFor={`v${i}.class`}>
