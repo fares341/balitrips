@@ -33,6 +33,7 @@ import { BRAND } from './itinerary'
 import { invoicePdfHtml, type VoucherPdfLine } from './templates'
 import { adjustmentWords } from './voucher'
 
+import { countryName } from './country'
 import { invoiceObjectKey } from './invoice-delivery'
 
 export { invoiceObjectKey }
@@ -123,7 +124,7 @@ export async function generateOrderInvoice(orderId: string): Promise<GeneratedIn
       customer?.name ?? '',
       customer?.email ?? '',
       customer?.phone ?? '',
-      customer?.country ?? '',
+      countryName(customer?.country ?? '', locale),
     ]
       .map((line) => line.trim())
       .filter((line) => line !== ''),
@@ -153,8 +154,9 @@ export async function generateOrderInvoice(orderId: string): Promise<GeneratedIn
       buyer: t('pdf_bill_to'),
       columnItem: t('mail_col_item'),
       columnQuantity: t('cart_qty'),
-      columnAmount: t('cart_total'),
+      columnAmount: t('pdf_col_amount'),
       paidNote: t('pdf_invoice_paid'),
+      paid: t('pdf_invoice_paid_badge'),
     },
   })
 

@@ -37,7 +37,10 @@ const COLOR = {
 } as const
 
 const LATIN_STACK = "'Noto Sans','DejaVu Sans','Liberation Sans',Arial,sans-serif"
-const ARABIC_STACK = "'Noto Naskh Arabic','Noto Sans Arabic','Noto Kufi Arabic',serif"
+// Latin inside an Arabic document (names, e-mails, «Bali Trips») falls through
+// to Noto Sans rather than a serif default.
+const ARABIC_STACK =
+  "'Noto Naskh Arabic','Noto Sans Arabic','Noto Kufi Arabic','Noto Sans','DejaVu Sans',sans-serif"
 
 function baseStyles(locale: Locale): string {
   const { dir } = localeConfig[locale]
@@ -426,42 +429,126 @@ export interface InvoicePdfInput {
     columnQuantity: string
     columnAmount: string
     paidNote: string
+    /** Short status badge next to the title («مدفوعة»). */
+    paid?: string
   }
 }
 
+const INVOICE_STYLES = `
+    .inv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10mm; margin: 0 0 7mm; }
+    .inv-head .wordmark { margin: 0 0 1.5mm; font-size: 11pt; }
+    .inv-site { font-size: 8.5pt; color: ${COLOR.muted}; }
+    .inv-title { text-align: end; }
+    .inv-title h1 { margin: 0 0 2mm; font-size: 24pt; text-align: end; }
+    .inv-badge {
+      display: inline-block;
+      padding: 1mm 3.5mm;
+      border-radius: 10mm;
+      background: #e3f1e5;
+      color: ${COLOR.forest};
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .inv-meta {
+      display: flex;
+      border: 1px solid ${COLOR.line};
+      border-radius: 2.5mm;
+      margin: 0 0 6mm;
+      break-inside: avoid;
+    }
+    .inv-meta > div { flex: 1; padding: 3mm 4mm; min-width: 0; }
+    .inv-meta > div + div { border-inline-start: 1px solid ${COLOR.line}; }
+    .inv-label { display: block; font-size: 8pt; color: ${COLOR.muted}; margin: 0 0 0.5mm; }
+    .inv-value { font-weight: 700; font-size: 10pt; }
+    .inv-parties { display: flex; gap: 5mm; margin: 0 0 7mm; break-inside: avoid; }
+    .inv-party { flex: 1; min-width: 0; background: ${COLOR.wash}; border-radius: 2.5mm; padding: 4mm 5mm; }
+    .inv-party h2 { font-size: 8.5pt; color: ${COLOR.muted}; letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 1.5mm; }
+    .inv-party div { font-size: 9.5pt; }
+    .inv-party .inv-name { font-weight: 700; font-size: 10.5pt; }
+    .inv-items, .inv-sum table { border-collapse: separate; border-spacing: 0; }
+    .inv-items { margin: 0 0 5mm; }
+    .inv-items th { background: ${COLOR.forest}; color: #fff; padding: 2.5mm 3mm; border: none; }
+    .inv-items th:first-child { border-start-start-radius: 2mm; border-end-start-radius: 2mm; }
+    .inv-items th:last-child { border-start-end-radius: 2mm; border-end-end-radius: 2mm; }
+    .inv-items td { padding: 3mm; }
+    .inv-items tr { break-inside: avoid; }
+    .inv-items .day-area { display: block; margin: 0.5mm 0 0; font-size: 8.5pt; }
+    .inv-sum { display: flex; justify-content: flex-end; margin: 0 0 8mm; break-inside: avoid; }
+    .inv-sum table { width: 82mm; margin: 0; }
+    .inv-sum td { padding: 2mm 3mm; }
+    .inv-sum .total td {
+      background: ${COLOR.forest};
+      color: #fff;
+      font-size: 12pt;
+      padding: 3mm;
+      border: none;
+    }
+    .inv-sum .total td:first-child { border-start-start-radius: 2mm; border-end-start-radius: 2mm; }
+    .inv-sum .total td:last-child { border-start-end-radius: 2mm; border-end-end-radius: 2mm; }
+    .inv-sum .charged td { border: none; font-size: 8.5pt; color: ${COLOR.muted}; }
+    .inv-foot { display: flex; justify-content: space-between; gap: 6mm; }
+    .inv-foot .fine { margin: 0; flex: 1; }
+    bdi { unicode-bidi: isolate; }
+`
+
+/**
+ * Every value that can mix scripts (a phone number, an e-mail, an amount, an
+ * id) is isolated, so «+966 55 247 2655» does not come out reversed inside an
+ * Arabic document. `<bdi>` takes its direction from its own first strong
+ * character and falls back to left-to-right.
+ */
+const iso = (value: string) => `<bdi>${escapeHtml(value)}</bdi>`
+
 export function invoicePdfHtml(input: InvoicePdfInput): string {
   const { labels } = input
-  const block = (title: string, lines: readonly string[]) =>
+  const party = (title: string, lines: readonly string[]) =>
     lines.length === 0
       ? ''
-      : `<div style="flex:1;min-width:0">
+      : `<div class="inv-party">
         <h2>${escapeHtml(title)}</h2>
-        ${lines.map((line) => `<div>${escapeHtml(line)}</div>`).join('\n        ')}
+        ${lines
+          .map((line, index) => `<div${index === 0 ? ' class="inv-name"' : ''}>${iso(line)}</div>`)
+          .join('\n        ')}
       </div>`
   const rows = input.lines
     .map(
       (line) => `      <tr>
         <td>${escapeHtml(line.name)}${
-          line.detail === null ? '' : `<br><span class="day-area">${escapeHtml(line.detail)}</span>`
+          line.detail === null ? '' : `<span class="day-area">${escapeHtml(line.detail)}</span>`
         }</td>
-        <td class="numeric">${escapeHtml(line.quantity)}</td>
-        <td class="numeric">${escapeHtml(line.amount)}</td>
+        <td class="numeric">${iso(line.quantity)}</td>
+        <td class="numeric">${iso(line.amount)}</td>
       </tr>`,
     )
     .join('\n')
+  const sumRow = (label: string, amount: string, cls = '') => `        <tr${cls ? ` class="${cls}"` : ''}>
+          <td>${escapeHtml(label)}</td>
+          <td class="numeric">${iso(amount)}</td>
+        </tr>`
+  const showSubtotal = input.adjustments.length > 0 || input.subtotal.amount !== input.total.amount
 
-  const body = `    <p class="wordmark">${escapeHtml(labels.brand)}</p>
-    <h1>${escapeHtml(labels.title)}</h1>
-    <div class="meta">
-      <span>${escapeHtml(labels.invoiceNumber)}: ${escapeHtml(input.invoiceNumber)}</span>
-      <span>${escapeHtml(labels.orderNumber)}: ${escapeHtml(input.orderNumber)}</span>
-      <span>${escapeHtml(labels.issued)}: ${escapeHtml(input.issuedValue)}</span>
+  const body = `    <style>${INVOICE_STYLES}</style>
+    <div class="inv-head">
+      <div>
+        <p class="wordmark">${escapeHtml(labels.brand)}</p>
+        <div class="inv-site"><bdi>balitrips.co</bdi></div>
+      </div>
+      <div class="inv-title">
+        <h1>${escapeHtml(labels.title)}</h1>
+        ${labels.paid ? `<span class="inv-badge">${escapeHtml(labels.paid)}</span>` : ''}
+      </div>
     </div>
-    <div style="display:flex;gap:10mm;margin:0 0 6mm">
-      ${block(labels.seller, input.seller)}
-      ${block(labels.buyer, input.buyer)}
+    <div class="inv-meta">
+      <div><span class="inv-label">${escapeHtml(labels.invoiceNumber)}</span><span class="inv-value">${iso(input.invoiceNumber)}</span></div>
+      <div><span class="inv-label">${escapeHtml(labels.orderNumber)}</span><span class="inv-value">${iso(input.orderNumber)}</span></div>
+      <div><span class="inv-label">${escapeHtml(labels.issued)}</span><span class="inv-value">${iso(input.issuedValue)}</span></div>
     </div>
-    <table>
+    <div class="inv-parties">
+      ${party(labels.seller, input.seller)}
+      ${party(labels.buyer, input.buyer)}
+    </div>
+    <table class="inv-items">
       <thead>
         <tr>
           <th>${escapeHtml(labels.columnItem)}</th>
@@ -471,26 +558,25 @@ export function invoicePdfHtml(input: InvoicePdfInput): string {
       </thead>
       <tbody>
 ${rows}
-        <tr>
-          <td colspan="2">${escapeHtml(input.subtotal.label)}</td>
-          <td class="numeric">${escapeHtml(input.subtotal.amount)}</td>
-        </tr>
-${adjustmentRows(input.adjustments)}
-        <tr class="total">
-          <td colspan="2">${escapeHtml(input.total.label)}</td>
-          <td class="numeric">${escapeHtml(input.total.amount)}</td>
-        </tr>${
-          input.charged
-            ? `
-        <tr>
-          <td colspan="2">${escapeHtml(input.charged.label)}</td>
-          <td class="numeric">${escapeHtml(input.charged.amount)}</td>
-        </tr>`
-            : ''
-        }
       </tbody>
     </table>
-    <p class="fine">${escapeHtml(labels.paidNote)}</p>`
+    <div class="inv-sum">
+      <table>
+        <tbody>
+${[
+  showSubtotal ? sumRow(input.subtotal.label, input.subtotal.amount) : '',
+  ...input.adjustments.map((row) => sumRow(row.label, row.amount)),
+  sumRow(input.total.label, input.total.amount, 'total'),
+  input.charged ? sumRow(input.charged.label, input.charged.amount, 'charged') : '',
+]
+  .filter((row) => row !== '')
+  .join('\n')}
+        </tbody>
+      </table>
+    </div>
+    <div class="inv-foot">
+      <p class="fine">${escapeHtml(labels.paidNote)}</p>
+    </div>`
 
   return documentShell(input.locale, `${labels.title} ${input.invoiceNumber}`, body)
 }
