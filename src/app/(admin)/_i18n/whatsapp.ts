@@ -117,6 +117,12 @@ const section: Section = {
       'To the supplier the day before an accepted booking (from 09:00 Bali time).',
     'wa.a_supplier_cancelled': 'Supplier: booking cancelled',
     'wa.w_supplier_cancelled': 'To the supplier when a booking it was sent is cancelled.',
+    'wa.a_phone_otp': 'Verification code (sign-up)',
+    'wa.w_phone_otp':
+      'The 6-digit code a new customer must enter to create an account. Needs an approved «Authentication» template with one variable: the code. While off, sign-up needs no code.',
+    'wa.a_password_reset_link': 'Password reset link',
+    'wa.w_password_reset_link':
+      'To a customer who signed up with a phone only and asked to reset the password. One variable: the link.',
   },
   ar: {
     'nav.whatsapp': 'واتساب',
@@ -227,6 +233,12 @@ const section: Section = {
     'wa.w_supplier_reminder': 'للمورد قبل يوم من الحجز المقبول (من 09:00 بتوقيت بالي).',
     'wa.a_supplier_cancelled': 'المورد: إلغاء حجز',
     'wa.w_supplier_cancelled': 'للمورد عند إلغاء حجز أُرسل له.',
+    'wa.a_phone_otp': 'رمز التحقق (إنشاء حساب)',
+    'wa.w_phone_otp':
+      'الرمز من 6 أرقام الذي يكتبه العميل الجديد لإنشاء حسابه. يحتاج قالباً معتمداً من فئة «Authentication» بمتغير واحد: الرمز. وهو مطفأ، يتم التسجيل بلا رمز.',
+    'wa.a_password_reset_link': 'رابط إعادة كلمة المرور',
+    'wa.w_password_reset_link':
+      'لعميل سجّل بالجوال فقط وطلب إعادة تعيين كلمة المرور. متغير واحد: الرابط.',
   },
 }
 

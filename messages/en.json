@@ -3309,5 +3309,21 @@
   "phb_err_notice": "That date is too soon for this package. Pick a later one.",
   "phb_err_closed": "Booking is not open right now.",
   "phb_err_invalid": "Check your choices and try again.",
-  "phb_err_error": "Could not book. Please try again."
+  "phb_err_error": "Could not book. Please try again.",
+  "auth_code_t": "Enter the verification code",
+  "auth_code_sub": "We sent a 6-digit code on WhatsApp to <phone></phone>. Enter it to create your account.",
+  "auth_code_sub_email": "WhatsApp could not be reached, so we sent the code to {email}. Enter it to create your account.",
+  "auth_code_label": "Verification code",
+  "auth_code_btn": "Confirm and create account",
+  "auth_code_resend": "Resend the code",
+  "auth_code_resend_in": "Resend in {s}s",
+  "auth_code_edit": "Change the number",
+  "auth_code_six": "Enter the 6-digit code.",
+  "auth_code_too_many": "Too many requests for this number. Please try again later.",
+  "auth_code_not_sent": "We could not send the code to this number. Check it, or add your email so we can send the code there.",
+  "auth_err_code_invalid": "That code is not right. Check it and try again.",
+  "auth_err_code_expired": "The code has expired. Ask for a new one.",
+  "auth_err_code_required": "Enter the code you received on WhatsApp.",
+  "notif_signup_code_t": "Your Bali Trips verification code",
+  "notif_signup_code_b": "Your verification code is {code}. It is valid for 10 minutes. Do not share it with anyone."
 }

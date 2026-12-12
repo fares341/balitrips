@@ -36,7 +36,8 @@ import { getLocale } from 'next-intl/server'
 import { db } from '@/db'
 import { sessions, users, verifications } from '@/db/schema'
 import { isPlaceholderEmail, normalizePhone, placeholderEmailFor } from '@/lib/auth/phone'
-import { sendWhatsappTemplate, toWhatsappNumber, type WhatsappResult } from '@/lib/notify/whatsapp'
+import { sendSecurityMessage } from '@/lib/auth/otp-send'
+import { messageLocale } from '@/lib/whatsapp/automations'
 import { logActivity } from '@/lib/security/activity'
 import { consumeRateLimit, type RateScope } from '@/lib/rate-limit'
 import { clientIp } from '@/lib/security/ip'
@@ -144,13 +145,8 @@ async function sendCode(
     }
 
     const code = String(randomInt(0, 1_000_000)).padStart(6, '0')
-    let result: WhatsappResult
-    try {
-      result = await sendWhatsappTemplate(toWhatsappNumber(phone), 'phone_otp', { code }, locale)
-    } catch (error) {
-      console.error('[phone] verification code send failed', error)
-      return { status: 'error', messageKey: 'c_error' }
-    }
+    // Studio's WhatsApp (Mazbot) first, Meta's Cloud API otherwise.
+    const result = await sendSecurityMessage('phone_otp', phone, { code }, messageLocale(locale))
     if (!result.sent) {
       console.error('[phone] verification code not sent', result.reason)
       return {
@@ -279,9 +275,7 @@ export async function verifyPhoneCodeAction(
   // Locked check-and-count: parallel guesses (and resends) queue on the lock,
   // so the five-attempt cap holds however many requests arrive at once.
   type Outcome =
-    | { kind: 'expired' }
-    | { kind: 'wrong' }
-    | { kind: 'ok'; phone: string; claim: boolean }
+    { kind: 'expired' } | { kind: 'wrong' } | { kind: 'ok'; phone: string; claim: boolean }
   const outcome = await db.transaction(async (tx): Promise<Outcome> => {
     await lockUser(tx, user.id)
     const [row] = await tx

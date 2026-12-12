@@ -77,6 +77,7 @@ import {
 } from './phone'
 
 import { sendPasswordResetEmail, sendVerificationEmail, toMailLocale } from './email'
+import { signupCodeRequired, takeProvenPhone, verifySignupCode } from './signup-code'
 
 /* --------------------------------------------------------------------------
    Environment
@@ -234,10 +235,11 @@ export const auth = betterAuth({
           return
         }
         try {
-          const { sendWhatsappTemplate, toWhatsappNumber } = await import('@/lib/notify/whatsapp')
-          const result = await sendWhatsappTemplate(
-            toWhatsappNumber(row.phone),
-            'password_reset_whatsapp',
+          // Studio's WhatsApp (Mazbot) first, Meta's Cloud API otherwise.
+          const { sendSecurityMessage } = await import('./otp-send')
+          const result = await sendSecurityMessage(
+            'password_reset_link',
+            row.phone,
             { link: url },
             locale,
           )
@@ -694,12 +696,20 @@ export const auth = betterAuth({
             }
           }
 
+          const phoneProven =
+            keepPhone &&
+            phoneNormalized !== null &&
+            ctx?.path === '/sign-up/email' &&
+            (await takeProvenPhone(phoneNormalized))
+
           return {
             data: {
               ...user,
               // `users.name` هو varchar(128) و Better Auth لا يحدّه: اسم أطول كان خطأ 500.
               name: typeof user.name === 'string' ? user.name.trim().slice(0, 128) : user.name,
               phoneNormalized: keepPhone ? phoneNormalized : null,
+              // Proven with the sign-up code (hook above): verified from the start.
+              ...(phoneProven ? { phoneVerifiedAt: new Date() } : {}),
               locale:
                 typeof rawLocale === 'string' && isLocale(rawLocale) ? rawLocale : fallbackLocale,
               phone:
@@ -879,20 +889,42 @@ export const auth = betterAuth({
         return
       }
       if (ctx.path === '/sign-up/email') {
-        const body = (ctx.body ?? {}) as Record<string, unknown>
+        const { phoneCode, ...body } = (ctx.body ?? {}) as Record<string, unknown>
         const email = typeof body.email === 'string' ? body.email.trim() : ''
-        if (email !== '') {
-          if (isPlaceholderEmail(email)) throw reservedEmailError()
-          return
-        }
+        if (email !== '' && isPlaceholderEmail(email)) throw reservedEmailError()
         const normalized = typeof body.phone === 'string' ? normalizePhone(body.phone) : null
-        if (normalized === null) {
+        if (email === '' && normalized === null) {
           throw APIError.from('BAD_REQUEST', {
             message: 'An email or an international mobile number is required.',
             code: 'PHONE_REQUIRED',
           })
         }
-        return { context: { body: { ...body, email: placeholderEmailFor(normalized) } } }
+        // Owner, Dec 2026: the number is proven with a WhatsApp code before the
+        // account exists (src/lib/auth/signup-code.ts). Skipped while no
+        // WhatsApp channel is set up, so sign-up never locks everyone out.
+        if (normalized !== null && (await signupCodeRequired())) {
+          if (typeof phoneCode !== 'string' || phoneCode.trim() === '') {
+            throw APIError.from('BAD_REQUEST', {
+              message: 'Enter the code sent to your WhatsApp.',
+              code: 'PHONE_CODE_REQUIRED',
+            })
+          }
+          const checked = await verifySignupCode(normalized, phoneCode)
+          if (checked !== 'ok') {
+            throw APIError.from('BAD_REQUEST', {
+              message: 'The code is not valid.',
+              code: checked === 'wrong' ? 'PHONE_CODE_INVALID' : 'PHONE_CODE_EXPIRED',
+            })
+          }
+        }
+        return {
+          context: {
+            body:
+              email === '' && normalized !== null
+                ? { ...body, email: placeholderEmailFor(normalized) }
+                : body,
+          },
+        }
       }
       // الدخول ونسيت كلمة المرور يقبلان بريداً أو جوالاً (الوثيقة 3.2).
       if (!PHONE_IDENTIFIER_PATHS.has(ctx.path)) return

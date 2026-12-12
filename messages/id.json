@@ -3309,5 +3309,21 @@
   "phb_err_notice": "Tanggal terlalu dekat untuk paket ini. Pilih yang lebih lama.",
   "phb_err_closed": "Pemesanan belum dibuka.",
   "phb_err_invalid": "Periksa pilihan Anda dan coba lagi.",
-  "phb_err_error": "Gagal memesan. Coba lagi."
+  "phb_err_error": "Gagal memesan. Coba lagi.",
+  "auth_code_t": "Masukkan kode verifikasi",
+  "auth_code_sub": "Kami mengirim kode 6 digit lewat WhatsApp ke <phone></phone>. Masukkan untuk membuat akun Anda.",
+  "auth_code_sub_email": "WhatsApp tidak dapat dihubungi, jadi kode kami kirim ke {email}. Masukkan untuk membuat akun Anda.",
+  "auth_code_label": "Kode verifikasi",
+  "auth_code_btn": "Konfirmasi dan buat akun",
+  "auth_code_resend": "Kirim ulang kode",
+  "auth_code_resend_in": "Kirim ulang dalam {s} dtk",
+  "auth_code_edit": "Ubah nomor",
+  "auth_code_six": "Masukkan kode 6 digit.",
+  "auth_code_too_many": "Terlalu banyak permintaan untuk nomor ini. Coba lagi nanti.",
+  "auth_code_not_sent": "Kode tidak dapat dikirim ke nomor ini. Periksa nomornya, atau tambahkan email Anda agar kode dikirim ke sana.",
+  "auth_err_code_invalid": "Kode tidak benar. Periksa dan coba lagi.",
+  "auth_err_code_expired": "Kode sudah kedaluwarsa. Minta kode baru.",
+  "auth_err_code_required": "Masukkan kode yang Anda terima di WhatsApp.",
+  "notif_signup_code_t": "Kode verifikasi Bali Trips Anda",
+  "notif_signup_code_b": "Kode verifikasi Anda adalah {code}. Berlaku 10 menit. Jangan bagikan kepada siapa pun."
 }

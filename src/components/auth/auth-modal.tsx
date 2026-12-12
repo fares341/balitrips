@@ -41,7 +41,7 @@ import { localeConfig, locales, type Locale } from '@/i18n/config'
 import { getPathname, Link, useRouter } from '@/i18n/routing'
 import type { SocialProviderId } from '@/lib/auth/server'
 
-import { isCountry, toE164, withCountry } from '@/lib/auth/phone'
+import { formatE164, isCountry, toE164, withCountry } from '@/lib/auth/phone'
 
 import { authClient, authErrorAction, authErrorKey } from './client'
 import { countryOptions } from './countries'
@@ -66,9 +66,18 @@ import {
   MAX_PHONE_LENGTH,
   signInSchema,
   signUpSchema,
+  type SignUpValues,
 } from './schemas'
+import { sendSignupCodeAction } from './signup-code-action'
 
 export type AuthMode = 'signin' | 'signup' | 'forgot'
+
+type SignUpData = SignUpValues
+
+/** When «resend» opens again: `seconds` from now. */
+function resendDeadline(seconds: number): number {
+  return Date.now() + seconds * 1000
+}
 
 export type AuthModalProps = {
   open: boolean
@@ -232,6 +241,23 @@ export function AuthModal({
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [pending, setPending] = useState<Pending>(null)
+  /**
+   * Sign-up step two (owner, Dec 2026): the WhatsApp code was sent; the form
+   * waits for it. Holds the checked sign-up data so nothing is retyped.
+   */
+  const [codeStep, setCodeStep] = useState<{
+    data: SignUpData
+    via: 'whatsapp' | 'email'
+    phoneShown: string
+    resendAt: number
+  } | null>(null)
+  const [signupCode, setSignupCode] = useState('')
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (codeStep === null) return
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [codeStep])
   const [forgotSubmitted, setForgotSubmitted] = useState(false)
   /** Seconds before «send again» is offered (the server throttles resets). */
   const [resendIn, setResendIn] = useState(0)
@@ -294,6 +320,7 @@ export function AuthModal({
 
   const switchMode = (next: AuthMode) => {
     setMode(next)
+    setCodeStep(null)
     setErrors({})
     setFormError(null)
     setForgotSubmitted(false)
@@ -382,8 +409,69 @@ export function AuthModal({
     setFormError(null)
     setPending('email')
 
-    const { name, email, phone, country, password } = parsed.data
-    const preferredLocale = parsed.data.locale ?? locale
+    // Step one: a code to the number. `off` = no WhatsApp set up yet, so the
+    // account is created straight away, as before.
+    const sent = await sendSignupCodeAction({
+      phone: parsed.data.phone,
+      email: parsed.data.email,
+    }).catch(() => ({ status: 'error', messageKey: 'c_error' }) as const)
+    if (sent.status === 'error') {
+      setPending(null)
+      setFormError(sent.messageKey)
+      return
+    }
+    if (sent.status !== 'off') {
+      setPending(null)
+      setSignupCode('')
+      setCodeStep({
+        data: parsed.data,
+        via: sent.status === 'sent' ? sent.via : 'whatsapp',
+        phoneShown: formatE164(parsed.data.phone),
+        resendAt: resendDeadline(sent.status === 'wait' ? sent.seconds : 60),
+      })
+      return
+    }
+    await createAccount(parsed.data, null)
+  }
+
+  /** Step two: the code typed in. */
+  const submitSignupCode = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (busy || codeStep === null) return
+    const code = signupCode.replace(/\D/g, '')
+    if (code.length !== 6) {
+      setFormError('auth_code_six')
+      return
+    }
+    setFormError(null)
+    setPending('email')
+    await createAccount(codeStep.data, code)
+  }
+
+  const resendSignupCode = async () => {
+    if (busy || codeStep === null || now < codeStep.resendAt) return
+    setFormError(null)
+    setPending('email')
+    const sent = await sendSignupCodeAction({
+      phone: codeStep.data.phone,
+      email: codeStep.data.email,
+    }).catch(() => ({ status: 'error', messageKey: 'c_error' }) as const)
+    setPending(null)
+    if (sent.status === 'error') {
+      setFormError(sent.messageKey)
+      return
+    }
+    setCodeStep({
+      ...codeStep,
+      via: sent.status === 'sent' ? sent.via : codeStep.via,
+      resendAt: resendDeadline(sent.status === 'wait' ? sent.seconds : 60),
+    })
+    if (sent.status === 'sent') setFormError(null)
+  }
+
+  const createAccount = async (data: SignUpData, phoneCode: string | null) => {
+    const { name, email, phone, country, password } = data
+    const preferredLocale = data.locale ?? locale
 
     await prepareDeviceCookie()
     const { error } = await authClient.signUp.email({
@@ -399,13 +487,17 @@ export function AuthModal({
       locale: preferredLocale,
       whatsappOptIn,
       marketingConsent,
+      ...(phoneCode === null ? {} : { phoneCode }),
     })
 
     if (error) {
       setPending(null)
       setFormError(authErrorKey(error))
+      // Back to the form for anything that is not about the code itself.
+      if (!String(error.code ?? '').startsWith('PHONE_CODE')) setCodeStep(null)
       return
     }
+    setCodeStep(null)
 
     setPending(null)
     onAuthenticated?.()
@@ -653,7 +745,89 @@ export function AuthModal({
     </form>
   )
 
-  const signUpPane = (
+  const codeResendIn =
+    codeStep === null ? 0 : Math.max(0, Math.ceil((codeStep.resendAt - now) / 1000))
+  const codeStepPane = codeStep !== null && (
+    <form onSubmit={submitSignupCode} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div>
+        <AuthHeading id={headingId} style={{ fontSize: 26 }}>
+          {t('auth_code_t')}
+        </AuthHeading>
+        <p className="muted" style={{ margin: '6px 0 0', fontSize: 14.5, lineHeight: 1.7 }}>
+          {codeStep.via === 'email'
+            ? t('auth_code_sub_email', { email: codeStep.data.email })
+            : t.rich('auth_code_sub', {
+                phone: () => (
+                  <bdi dir="ltr" style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                    {codeStep.phoneShown}
+                  </bdi>
+                ),
+              })}
+        </p>
+      </div>
+
+      <FormError messageKey={formError} />
+
+      <div className="bt-field" style={{ marginBottom: 0 }}>
+        <label className="bt-flabel" htmlFor="bt-signup-code" style={{ display: 'block' }}>
+          {t('auth_code_label')}
+        </label>
+        <input
+          id="bt-signup-code"
+          className="bt-input bt-code-input"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="[0-9]*"
+          maxLength={6}
+          dir="ltr"
+          value={signupCode}
+          onChange={(event) => {
+            setSignupCode(event.target.value.replace(/\D/g, '').slice(0, 6))
+            if (formError !== null) setFormError(null)
+          }}
+          placeholder="••••••"
+          disabled={busy}
+          autoFocus
+        />
+      </div>
+
+      <Button type="submit" variant="orange" block disabled={busy}>
+        {pending === 'email' ? t('auth_working') : t('auth_code_btn')}
+      </Button>
+
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          gap: 12,
+          flexWrap: 'wrap',
+          fontSize: 14,
+        }}
+      >
+        <button
+          type="button"
+          className="bt-linkbtn"
+          onClick={resendSignupCode}
+          disabled={busy || codeResendIn > 0}
+        >
+          {codeResendIn > 0 ? t('auth_code_resend_in', { s: codeResendIn }) : t('auth_code_resend')}
+        </button>
+        <button
+          type="button"
+          className="bt-linkbtn"
+          onClick={() => {
+            setCodeStep(null)
+            setFormError(null)
+          }}
+          disabled={busy}
+        >
+          {t('auth_code_edit')}
+        </button>
+      </div>
+    </form>
+  )
+
+  const signUpPane = codeStepPane || (
     <form onSubmit={submitSignUp} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div>
         <AuthHeading id={headingId} style={{ fontSize: 26 }}>
