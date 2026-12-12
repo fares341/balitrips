@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState, useTransition } from 'react'
+import { useMemo, useRef, useState, useTransition } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { Calendar, type CalendarRange } from '@/components/booking/calendar'
@@ -55,6 +55,7 @@ export function PhotoBooking({ offers }: { offers: PhotoOffer[] }) {
   const [time, setTime] = useState('16:00')
   const [error, setError] = useState<string | null>(null)
   const [pending, start] = useTransition()
+  const calRef = useRef<HTMLDivElement>(null)
 
   const offer = offers.find((o) => o.key === key) ?? offers[0]
   const today = offer ? earliestDate(offer.noticeDays) : earliestDate(3)
@@ -89,7 +90,17 @@ export function PhotoBooking({ offers }: { offers: PhotoOffer[] }) {
 
   const submit = () => {
     if (dates.length === 0) {
+      // Owner, 12 Dec: tapping «احجز الآن» with no date looked like nothing
+      // happened (the error sat under the bar). Take him to the calendar.
       setError(t('phb_err_date'))
+      const cal = calRef.current
+      if (cal) {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        cal.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' })
+        cal.classList.remove('is-need')
+        void cal.offsetWidth
+        cal.classList.add('is-need')
+      }
       return
     }
     setError(null)
@@ -203,7 +214,11 @@ export function PhotoBooking({ offers }: { offers: PhotoOffer[] }) {
             {t('phb_many_days')}
           </button>
         </div>
-        <div className="phb-cal">
+        <div
+          className="phb-cal"
+          ref={calRef}
+          onAnimationEnd={(e) => e.currentTarget.classList.remove('is-need')}
+        >
           {mode === 'single' ? (
             <Calendar
               mode="single"
@@ -222,6 +237,11 @@ export function PhotoBooking({ offers }: { offers: PhotoOffer[] }) {
             />
           )}
         </div>
+        {error && dates.length === 0 && (
+          <p className="phb-err phb-err-in" role="alert">
+            {error}
+          </p>
+        )}
         <p className="phb-hint">{t('phb_notice', { n: offer.noticeDays })}</p>
 
         <div className="phb-row2">
@@ -273,7 +293,7 @@ export function PhotoBooking({ offers }: { offers: PhotoOffer[] }) {
           {pending ? t('phb_adding') : t('phb_book')}
         </button>
       </div>
-      {error && (
+      {error && dates.length > 0 && (
         <p className="phb-err" role="alert">
           {error}
         </p>

@@ -204,7 +204,9 @@
 	# "you own this") read the session: never cacheable at the edge. /blog,
 	# /events and /itineraries render members-only (exclusive) entries for
 	# entitled visitors only, and /trip/<token> is a private shared trip.
-	@privatePage path_regexp priv ^/(?:en|ar|id)/(?:account|plans|cart|checkout|map|reset-password|blog|events|itineraries|trip)(?:/|$)
+	# /my-trip is the visitor's own cart: cached, a removed line came back on
+	# the next refresh for a minute (owner video, 12 Dec 2026).
+	@privatePage path_regexp priv ^/(?:en|ar|id)/(?:account|plans|cart|my-trip|checkout|map|reset-password|blog|events|itineraries|trip)(?:/|$)
 
 	# Localised HTML. Split in two so the locale home page is not tagged with
 	# an empty section.

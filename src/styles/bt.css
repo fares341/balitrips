@@ -1743,8 +1743,13 @@ body:has(> .tabbar) {
   display: grid;
   place-items: center;
 }
-.cd:hover:not(:disabled) {
-  background: var(--palm-soft);
+/* Hover only where a real pointer hovers: on phones a tap leaves :hover stuck,
+   and its light green used to cover the dark "selected" day until a scroll
+   (owner video, 12 Dec). */
+@media (hover: hover) {
+  .cd:hover:not(:disabled):not(.sel) {
+    background: var(--palm-soft);
+  }
 }
 .cd.today::after {
   content: '';

@@ -404,6 +404,30 @@
 }
 .phb-cal {
   margin-top: 10px;
+  border-radius: 16px;
+  scroll-margin: 90px 0 140px;
+}
+/* «احجز الآن» with no date: scroll here and ring the calendar twice. */
+.phb-cal.is-need {
+  animation: phbNeed 0.9s ease-in-out 2;
+}
+@keyframes phbNeed {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 144, 0, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(255, 144, 0, 0.55);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .phb-cal.is-need {
+    animation: none;
+    box-shadow: 0 0 0 3px rgba(255, 144, 0, 0.55);
+  }
+}
+.phb-err-in {
+  margin-top: 8px;
 }
 .phb-hint {
   margin: 8px 2px 0;
