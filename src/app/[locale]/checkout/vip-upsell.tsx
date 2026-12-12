@@ -32,13 +32,15 @@ export function VipUpsellButton({ planId, label }: { planId: string; label: stri
           try {
             const result = await addVipAction(planId, 'upsell')
             if (!result.ok) {
-              toast(t(result.reason === 'bookings_closed' ? 'bk_closed_t' : 'c_error'))
+              toast(t(result.reason === 'bookings_closed' ? 'bk_closed_t' : 'c_error'), {
+                error: true,
+              })
               return
             }
             window.dispatchEvent(new Event(CART_CHANGED_EVENT))
             router.refresh()
           } catch {
-            toast(t('c_error'))
+            toast(t('c_error'), { error: true })
           } finally {
             setBusy(false)
           }
