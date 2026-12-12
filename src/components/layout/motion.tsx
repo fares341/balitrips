@@ -34,9 +34,9 @@ import { usePathname } from '@/i18n/routing'
 
 /** Blocks that rise on their own: section heads, and the home page's own heads and panels. */
 const HEADS =
-  'main .sec-head, main.home-v3 .svc-head, main.home-v3 .about-media, main.home-v3 .about-copy, main.home-v3 .wrap > .ct'
+  'main .sec-head, main.home-v3 .svc-head, main.home-v3 .about-media, main.home-v3 .about-copy, main.home-v3 .wrap > .ct, main.home-v3 .sva-post'
 /** Blocks whose children rise one by one (staggered): every card grid. */
-const GROUPS = 'main .grid, main .guide-grid'
+const GROUPS = 'main .grid, main .guide-grid, main.home-v3 .sva-grid'
 /** Any element animated by the rules above (to skip blocks nested inside one). */
 const ANY_TARGET = `${HEADS}, ${GROUPS.split(', ')
   .map((group) => `${group} > *`)
@@ -45,8 +45,10 @@ const STAGGER_MS = 70
 /** Entering above this share of the screen height = scrolled past fast. */
 const LATE_FRACTION = 0.6
 const MAX_STAGGER = 5
-const HIDDEN: Keyframe = { opacity: 0, transform: 'translate3d(0, 12px, 0)' }
-const SHOWN: Keyframe = { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+// The `translate` property, not `transform`: it adds to a block's own
+// transform, so the tilted album polaroids keep their tilt while they rise.
+const HIDDEN: Keyframe = { opacity: 0, translate: '0 12px' }
+const SHOWN: Keyframe = { opacity: 1, translate: '0 0' }
 const TIMING: KeyframeAnimationOptions = {
   duration: 460,
   easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)',
