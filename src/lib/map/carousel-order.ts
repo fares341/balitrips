@@ -46,6 +46,7 @@ export function sweepOrder<T extends Located>(
   places: readonly T[],
   anchor: LatLon,
   firstId: string | null = null,
+  maxStepKm = Infinity,
 ): T[] {
   if (places.length < 2) return [...places]
   const left = [...places]
@@ -73,17 +74,25 @@ export function sweepOrder<T extends Located>(
         best = i
       }
     }
+    // The walk stops where the next place is a flight away (owner, 12 Dec:
+    // swiping on from Ubud's last restaurant flew the map to Kintamani, from
+    // Nusa Dua to Karangasem). The other areas come back as cards when the
+    // visitor pans or taps there — the explorer re-anchors on both.
+    if (Math.sqrt(bestCost) * KM_PER_DEG > maxStepKm) break
     here = left.splice(best, 1)[0]!
     out.push(here as T)
   }
   return out
 }
 
+/** Kilometres per degree of latitude (the d2 units). */
+const KM_PER_DEG = 111.32
+
 /** Step lengths (km) between consecutive cards: for tests and reports. */
 export function stepsKm(places: readonly LatLon[]): number[] {
   const out: number[] = []
   for (let i = 1; i < places.length; i += 1) {
-    out.push(Math.sqrt(d2(places[i - 1]!, places[i]!)) * 111.32)
+    out.push(Math.sqrt(d2(places[i - 1]!, places[i]!)) * KM_PER_DEG)
   }
   return out
 }

@@ -76,3 +76,24 @@ describe('stepsKm', () => {
     expect(km).toBeLessThan(7)
   })
 })
+
+describe('sweepOrder maxStepKm', () => {
+  it('stops the walk at the first step longer than the limit', () => {
+    const ubud = [
+      { id: 'u1', lat: -8.5069, lon: 115.2625 },
+      { id: 'u2', lat: -8.51, lon: 115.265 },
+      { id: 'u3', lat: -8.505, lon: 115.27 },
+    ]
+    const kintamani = { id: 'k1', lat: -8.2425, lon: 115.3245 }
+    const ids = sweepOrder([...ubud, kintamani], ubud[0]!, 'u1', 8).map((one) => one.id)
+    expect(ids).toEqual(['u1', 'u2', 'u3'])
+  })
+
+  it('keeps every place without a limit', () => {
+    const list = [
+      { id: 'a', lat: -8.5, lon: 115.26 },
+      { id: 'b', lat: -8.24, lon: 115.32 },
+    ]
+    expect(sweepOrder(list, list[0]!, 'a')).toHaveLength(2)
+  })
+})

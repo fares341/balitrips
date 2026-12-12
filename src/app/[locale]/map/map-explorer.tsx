@@ -115,6 +115,9 @@ import { LANDMARKS, landmarkImageId, landmarkPoints, type LandmarkPoint } from '
 import { PlaceSheet, type NearbyItem } from './place-sheet'
 import { createRealMap } from './real-map'
 
+/** The cards walk one area: a step longer than this ends them (owner, 12 Dec). */
+const CARD_MAX_STEP_KM = 8
+
 export interface AreaItem {
   key: string
   label: string
@@ -353,7 +356,7 @@ export function MapExplorer(props: Props) {
   const cards = useMemo(() => {
     if (places.length === 0) return places
     const from = anchor ?? { point: places[0]!, firstId: places[0]!.id }
-    return sweepOrder(places, from.point, from.firstId)
+    return sweepOrder(places, from.point, from.firstId, CARD_MAX_STEP_KM)
   }, [places, anchor])
   const cardsRef = useRef(cards)
   useLayoutEffect(() => {
@@ -450,8 +453,10 @@ export function MapExplorer(props: Props) {
       carouselApi.current?.scrollToId(id, 'smooth')
       return
     }
-    if (at <= 0) return
-    const place = list[at]!
+    if (at === 0) return
+    // Not among the cards (they hold one area only): re-anchor on it too.
+    const place = at > 0 ? list[at]! : placeIdsRef.current.get(id)
+    if (!place) return
     setAnchor({ point: place, firstId: id })
   }, [])
 
