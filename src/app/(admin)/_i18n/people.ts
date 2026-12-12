@@ -221,7 +221,7 @@ const section: Section = {
     'customers.ok_restored':
       'Account restored. The customer needs to enter their name, phone and e-mail again.',
     'customers.err_email_invalid': 'Enter a valid e-mail address.',
-    'customers.err_phone_format': 'Enter the phone in international format, e.g. +971 50 123 4567.',
+    'customers.err_phone_format': 'Enter the phone in international format, e.g. +966 50 123 4567.',
     'customers.err_country_code': 'Country must be a two-letter code, e.g. AE.',
     'customers.err_reserved_domain':
       'That e-mail address can’t be used. Please enter the customer’s real e-mail.',
@@ -643,7 +643,7 @@ const section: Section = {
     'customers.err_not_deleted': 'هذا الحساب غير محذوف.',
     'customers.ok_restored': 'تمت استعادة الحساب. على العميل إدخال اسمه وجواله وبريده من جديد.',
     'customers.err_email_invalid': 'أدخل بريداً إلكترونياً صحيحاً.',
-    'customers.err_phone_format': 'أدخل الجوال بالصيغة الدولية، مثل +971 50 123 4567.',
+    'customers.err_phone_format': 'أدخل الجوال بالصيغة الدولية، مثل +966 50 123 4567.',
     'customers.err_country_code': 'الدولة يجب أن تكون رمزاً من حرفين، مثل AE.',
     'customers.err_reserved_domain': 'لا يمكن استخدام هذا البريد. أدخل البريد الحقيقي للعميل.',
     'customers.err_phone_only_needs_number':

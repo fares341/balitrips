@@ -38,6 +38,7 @@ import {
 } from '@/lib/content/extra-queries'
 import { pick } from '@/lib/content/localize'
 import { listActivities, listHomeActivities } from '@/lib/content/queries'
+import { pageView } from '@/lib/content/page-content-server'
 import { BALI_TIME_ZONE } from '@/lib/booking-rules'
 import { emptyEntitlements, loadEntitlements } from '@/lib/entitlements'
 import { checkSecureAccess } from '@/lib/security/guard'
@@ -81,11 +82,12 @@ export default async function EventsPage({ params }: PageProps) {
   const access = await checkSecureAccess('events')
   const held = access.ok ? await loadEntitlements(access.user.id) : emptyEntitlements()
 
-  const [t, format, allActivities, places] = await Promise.all([
+  const [t, format, allActivities, places, view] = await Promise.all([
     getTranslations({ locale }),
     getFormatter({ locale }),
     listActivities({ categoryKey: EVENTS_CATEGORY_KEY, locale }),
     eventPlacesForViewer(held),
+    pageView('events'),
   ])
 
   const now = new Date()
@@ -136,6 +138,7 @@ export default async function EventsPage({ params }: PageProps) {
   return (
     <main>
       <PageBanner
+        imageSrc={view.image('banner', '/brand/sunset.webp')}
         tag={t('ev_eyebrow')}
         title={t('evp_title')}
         subtitle={t('evp_sub')}

@@ -335,7 +335,7 @@
       },
       "desc": {
         "en": "A hundred chanting voices, a cliff-top temple and a fire dance performed against the Indian Ocean sunset.",
-        "ar": "مئة صوت منشد ومعبد على حافة منحدر ورقصة نار أمام غروب المحيط الهندي.",
+        "ar": "مئة صوت منشد على حافة منحدر ورقصة نار أمام غروب المحيط الهندي.",
         "id": "Seratus suara paduan, pura di atas tebing, dan tari api di depan matahari terbenam."
       }
     },
@@ -1109,17 +1109,17 @@
       "actId": "kecak",
       "name": {
         "en": "Uluwatu Temple",
-        "ar": "معبد أولواتو",
+        "ar": "منحدرات أولواتو",
         "id": "Pura Uluwatu"
       },
       "type": {
         "en": "Temple & cliffs",
-        "ar": "معبد ومنحدرات",
+        "ar": "منحدرات وغروب",
         "id": "Pura & tebing"
       },
       "blurb": {
         "en": "A sea temple on a 70-metre cliff, famous for its sunset fire dance.",
-        "ar": "معبد بحري على منحدر بارتفاع 70 مترًا، مشهور برقصة النار عند الغروب.",
+        "ar": "منحدرات بارتفاع 70 مترًا فوق المحيط الهندي، مشهورة برقصة النار عند الغروب.",
         "id": "Pura laut di tebing 70 meter, terkenal dengan tari api senja."
       }
     },
@@ -1172,12 +1172,12 @@
       "actId": "lempuyang",
       "name": {
         "en": "Lempuyang Temple",
-        "ar": "معبد ليمبويانغ",
+        "ar": "بوابة ليمبويانغ",
         "id": "Pura Lempuyang"
       },
       "type": {
         "en": "Temple & views",
-        "ar": "معبد وإطلالات",
+        "ar": "إطلالات وجبال",
         "id": "Pura & panorama"
       },
       "blurb": {
@@ -1538,7 +1538,7 @@
       "flickr": "uluwatu,temple",
       "name": {
         "en": "Uluwatu Temple",
-        "ar": "معبد أولواتو",
+        "ar": "منحدرات أولواتو",
         "id": "Pura Uluwatu"
       },
       "cat": {
@@ -1563,7 +1563,7 @@
       "flickr": "lempuyang,temple",
       "name": {
         "en": "Lempuyang Temple",
-        "ar": "معبد ليمبويانغ",
+        "ar": "بوابة ليمبويانغ",
         "id": "Pura Lempuyang"
       },
       "cat": {
