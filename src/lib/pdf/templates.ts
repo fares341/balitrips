@@ -417,6 +417,8 @@ export interface InvoicePdfInput {
   total: { label: string; amount: string }
   /** What the card was actually debited (SAR), when it differs from the total's currency. */
   charged?: { label: string; amount: string } | null
+  /** Embedded logo + faces (./brand-assets). Without them: text wordmark, Noto faces. */
+  assets?: { logoLight: string | null; fontCss: string } | null
   labels: {
     brand: string
     title: string
@@ -434,63 +436,171 @@ export interface InvoicePdfInput {
   }
 }
 
-const INVOICE_STYLES = `
-    .inv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10mm; margin: 0 0 7mm; }
-    .inv-head .wordmark { margin: 0 0 1.5mm; font-size: 11pt; }
-    .inv-site { font-size: 8.5pt; color: ${COLOR.muted}; }
-    .inv-title { text-align: end; }
-    .inv-title h1 { margin: 0 0 2mm; font-size: 24pt; text-align: end; }
-    .inv-badge {
-      display: inline-block;
-      padding: 1mm 3.5mm;
-      border-radius: 10mm;
-      background: #e3f1e5;
-      color: ${COLOR.forest};
-      font-size: 8.5pt;
-      font-weight: 700;
-      letter-spacing: 0.04em;
+/** Bali Trips brand guideline (src/styles/tokens.css). */
+const BT = {
+  forest: '#26552e',
+  forestDeep: '#1b3f22',
+  forestInk: '#13301a',
+  palm: '#71ff85',
+  orange: '#ff9000',
+  orangeDeep: '#e07e00',
+  orangeSoft: '#ffebd1',
+  ivory: '#fffbf8',
+  ivory2: '#f6f0e9',
+  ivory3: '#ede5db',
+  ink: '#1c2a1f',
+  text: '#2f4234',
+  muted: '#5f6e62',
+  line: 'rgba(38, 85, 46, 0.16)',
+} as const
+
+/** The invoice is printed edge to edge: the caller renders it with zero page margins. */
+export const INVOICE_PAGE_MARGINS = { top: 0, bottom: 0, left: 0, right: 0 } as const
+
+function invoiceStyles(locale: Locale): string {
+  const rtl = localeConfig[locale].dir === 'rtl'
+  // Jakarta first in both stacks (as on the site): Latin words, prices and
+  // ids use it; Arabic letters fall through to Almarai.
+  const family = `'BT Jakarta','BT Almarai',${rtl ? ARABIC_STACK : LATIN_STACK}`
+  return `
+    /* Page 1 is printed edge to edge (the band); later pages of a long
+       invoice get a normal margin so rows do not touch the paper edge. */
+    @page { size: A4; margin: 12mm 0 10mm; }
+    @page :first { margin: 0; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #fff; }
+    body {
+      font-family: ${family};
+      font-size: ${rtl ? '10.5pt' : '10pt'};
+      line-height: ${rtl ? '1.7' : '1.55'};
+      color: ${BT.ink};
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
-    .inv-meta {
+    bdi { unicode-bidi: isolate; }
+    .num { font-family: 'BT Jakarta','BT Almarai',${LATIN_STACK}; font-variant-numeric: tabular-nums; }
+    .inv { min-height: 297mm; display: flex; flex-direction: column; }
+
+    /* Header band */
+    .band {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at ${rtl ? '12%' : '88%'} -40%, rgba(113,255,133,0.10) 0, rgba(113,255,133,0) 50%),
+        linear-gradient(160deg, ${BT.forest} 0%, ${BT.forestDeep} 55%, ${BT.forestInk} 100%);
+      color: #fff;
+      padding: 13mm 16mm 15mm;
+    }
+    .band-in { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 10mm; }
+    .logo { height: 17mm; width: auto; display: block; }
+    .logo-text { font-size: 22pt; font-weight: 800; letter-spacing: 0.01em; color: #fff; }
+    .logo-text b { color: ${BT.orange}; }
+    .tagline { margin: 2.5mm 0 0; font-size: 8.5pt; color: rgba(255,251,248,0.72); letter-spacing: 0.04em; }
+    .doc { text-align: end; }
+    .doc-title { font-size: ${rtl ? '27pt' : '26pt'}; font-weight: 800; line-height: 1.1; margin: 0; letter-spacing: ${rtl ? '0' : '-0.01em'}; }
+    .doc-no { margin: 1.5mm 0 2.5mm; font-size: 10.5pt; color: ${BT.orangeSoft}; font-weight: 600; }
+    .doc-no-k { color: rgba(255,251,248,0.6); font-weight: 400; font-size: 8.5pt; margin-inline-end: 1.5mm; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 1.6mm;
+      padding: 1mm 3.6mm;
+      border-radius: 10mm;
+      background: rgba(113,255,133,0.14);
+      border: 0.3mm solid rgba(113,255,133,0.55);
+      color: ${BT.palm};
+      font-size: 8.5pt; font-weight: 700;
+    }
+    .badge::before { content: ''; width: 1.8mm; height: 1.8mm; border-radius: 50%; background: ${BT.palm}; }
+    /* The two slanted strokes from the logo, along the band's lower edge. */
+    .stroke { position: absolute; display: block; background: ${BT.orange}; }
+    .stroke.s1 { height: 2.2mm; bottom: 4.5mm; ${rtl ? 'left' : 'right'}: 0; width: 62%; clip-path: polygon(${rtl ? '0 0, 100% 45%, 100% 55%, 0 100%' : '0 45%, 100% 0, 100% 100%, 0 55%'}); }
+    .stroke.s2 { height: 1.4mm; bottom: 1.6mm; ${rtl ? 'left' : 'right'}: 0; width: 34%; opacity: 0.55; clip-path: polygon(${rtl ? '0 0, 100% 45%, 100% 55%, 0 100%' : '0 45%, 100% 0, 100% 100%, 0 55%'}); }
+
+    .sheet { flex: 1; padding: 9mm 16mm 6mm; }
+
+    /* Key facts */
+    .facts {
       display: flex;
-      border: 1px solid ${COLOR.line};
-      border-radius: 2.5mm;
-      margin: 0 0 6mm;
+      background: ${BT.ivory};
+      border: 0.3mm solid ${BT.ivory3};
+      border-radius: 3mm;
+      margin: 0 0 7mm;
       break-inside: avoid;
     }
-    .inv-meta > div { flex: 1; padding: 3mm 4mm; min-width: 0; }
-    .inv-meta > div + div { border-inline-start: 1px solid ${COLOR.line}; }
-    .inv-label { display: block; font-size: 8pt; color: ${COLOR.muted}; margin: 0 0 0.5mm; }
-    .inv-value { font-weight: 700; font-size: 10pt; }
-    .inv-parties { display: flex; gap: 5mm; margin: 0 0 7mm; break-inside: avoid; }
-    .inv-party { flex: 1; min-width: 0; background: ${COLOR.wash}; border-radius: 2.5mm; padding: 4mm 5mm; }
-    .inv-party h2 { font-size: 8.5pt; color: ${COLOR.muted}; letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 1.5mm; }
-    .inv-party div { font-size: 9.5pt; }
-    .inv-party .inv-name { font-weight: 700; font-size: 10.5pt; }
-    .inv-items, .inv-sum table { border-collapse: separate; border-spacing: 0; }
-    .inv-items { margin: 0 0 5mm; }
-    .inv-items th { background: ${COLOR.forest}; color: #fff; padding: 2.5mm 3mm; border: none; }
-    .inv-items th:first-child { border-start-start-radius: 2mm; border-end-start-radius: 2mm; }
-    .inv-items th:last-child { border-start-end-radius: 2mm; border-end-end-radius: 2mm; }
-    .inv-items td { padding: 3mm; }
-    .inv-items tr { break-inside: avoid; }
-    .inv-items .day-area { display: block; margin: 0.5mm 0 0; font-size: 8.5pt; }
-    .inv-sum { display: flex; justify-content: flex-end; margin: 0 0 8mm; break-inside: avoid; }
-    .inv-sum table { width: 82mm; margin: 0; }
-    .inv-sum td { padding: 2mm 3mm; }
-    .inv-sum .total td {
-      background: ${COLOR.forest};
-      color: #fff;
-      font-size: 12pt;
-      padding: 3mm;
-      border: none;
+    .facts > div { flex: 1; padding: 3.6mm 5mm; min-width: 0; }
+    .facts > div + div { border-inline-start: 0.3mm solid ${BT.ivory3}; }
+    .facts .total-fact { background: ${BT.orangeSoft}; border-start-end-radius: 3mm; border-end-end-radius: 3mm; }
+    .k { display: block; font-size: 7.8pt; color: ${BT.muted}; margin: 0 0 0.8mm; letter-spacing: ${rtl ? '0' : '0.04em'}; ${rtl ? '' : 'text-transform: uppercase;'} }
+    .v { font-weight: 700; font-size: 10.5pt; color: ${BT.forestDeep}; }
+    .total-fact .v { color: ${BT.forestInk}; font-size: 12pt; }
+
+    /* Parties */
+    .parties { display: flex; gap: 5mm; margin: 0 0 8mm; break-inside: avoid; }
+    .party { flex: 1; min-width: 0; padding: 0 0 0; }
+    .party h2 {
+      display: flex; align-items: center; gap: 2mm;
+      margin: 0 0 2.2mm;
+      font-size: 8pt; font-weight: 700; color: ${BT.orangeDeep};
+      letter-spacing: ${rtl ? '0' : '0.08em'}; ${rtl ? '' : 'text-transform: uppercase;'}
     }
-    .inv-sum .total td:first-child { border-start-start-radius: 2mm; border-end-start-radius: 2mm; }
-    .inv-sum .total td:last-child { border-start-end-radius: 2mm; border-end-end-radius: 2mm; }
-    .inv-sum .charged td { border: none; font-size: 8.5pt; color: ${COLOR.muted}; }
-    .inv-foot { display: flex; justify-content: space-between; gap: 6mm; }
-    .inv-foot .fine { margin: 0; flex: 1; }
-    bdi { unicode-bidi: isolate; }
-`
+    .party h2::after { content: ''; flex: 1; height: 0.3mm; background: ${BT.ivory3}; }
+    .party div { font-size: 9.5pt; color: ${BT.text}; }
+    .party .pn { font-weight: 700; font-size: 11pt; color: ${BT.ink}; margin: 0 0 0.6mm; }
+
+    /* Lines */
+    table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 0 0 6mm; }
+    th {
+      background: ${BT.forestDeep}; color: #fff;
+      font-size: 8pt; font-weight: 700;
+      letter-spacing: ${rtl ? '0' : '0.06em'}; ${rtl ? '' : 'text-transform: uppercase;'}
+      padding: 2.8mm 4mm; text-align: start; border: none;
+    }
+    th:first-child { border-start-start-radius: 2.5mm; border-end-start-radius: 2.5mm; }
+    th:last-child { border-start-end-radius: 2.5mm; border-end-end-radius: 2.5mm; }
+    td { padding: 3.6mm 4mm; border-bottom: 0.3mm solid ${BT.ivory3}; vertical-align: top; text-align: start; }
+    tbody tr:nth-child(even) td { background: ${BT.ivory}; }
+    tr { break-inside: avoid; }
+    .item { font-weight: 700; color: ${BT.ink}; }
+    .detail { display: block; margin: 0.8mm 0 0; font-size: 8.5pt; color: ${BT.muted}; font-weight: 400; }
+    .c { text-align: center; width: 18mm; }
+    .e { text-align: end; white-space: nowrap; width: 38mm; }
+
+    /* Totals */
+    .sum-wrap { display: flex; justify-content: flex-end; margin: 0 0 8mm; break-inside: avoid; }
+    .sum { width: 86mm; }
+    .sum-row { display: flex; justify-content: space-between; gap: 4mm; padding: 2.2mm 4mm; font-size: 9.5pt; color: ${BT.text}; border-bottom: 0.3mm solid ${BT.ivory3}; }
+    .sum-total {
+      position: relative; overflow: hidden;
+      display: flex; justify-content: space-between; align-items: center; gap: 4mm;
+      margin: 2.5mm 0 0; padding: 4mm 5mm;
+      background: ${BT.forestDeep}; color: #fff; border-radius: 3mm;
+      font-weight: 700;
+    }
+    .sum-total::after { content: ''; position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: 1.6mm; background: ${BT.orange}; }
+    .sum-total .lbl { font-size: 10.5pt; }
+    .sum-total .amt { font-size: 15pt; }
+    .sum-charged { padding: 2mm 4mm 0; font-size: 8.5pt; color: ${BT.muted}; display: flex; justify-content: space-between; gap: 4mm; }
+
+    .thanks {
+      display: flex; align-items: center; gap: 4mm;
+      padding: 4.5mm 5mm; border-radius: 3mm;
+      background: ${BT.ivory2};
+      font-size: 9.5pt; color: ${BT.text};
+      break-inside: avoid;
+    }
+    .thanks .tick {
+      flex: 0 0 7mm; width: 7mm; height: 7mm; border-radius: 50%;
+      background: ${BT.forest}; color: #fff; font-size: 9pt; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Footer strip */
+    .foot { position: relative; overflow: hidden; background: ${BT.forestInk}; color: rgba(255,251,248,0.8); padding: 5mm 16mm; font-size: 8.5pt; }
+    .foot-in { display: flex; justify-content: space-between; align-items: center; gap: 6mm; }
+    .foot b { color: #fff; }
+    .foot .site { color: ${BT.orange}; font-weight: 700; }
+    .foot::before { content: ''; position: absolute; top: 0; inset-inline-start: 0; width: 100%; height: 1mm; background: linear-gradient(${rtl ? '270deg' : '90deg'}, ${BT.orange}, rgba(255,144,0,0) 70%); }
+  `
+}
 
 /**
  * Every value that can mix scripts (a phone number, an e-mail, an amount, an
@@ -499,84 +609,146 @@ const INVOICE_STYLES = `
  * character and falls back to left-to-right.
  */
 const iso = (value: string) => `<bdi>${escapeHtml(value)}</bdi>`
+/** An id, phone, date or amount: isolated and set in the Latin face. */
+const num = (value: string) => `<bdi class="num">${escapeHtml(value)}</bdi>`
+
+/**
+ * «−» + an amount. In an Arabic page `formatMoney` gives an RTL run inside its
+ * own isolate (LRI RLM «155.00» NBSP «ر.س.» RLM PDI); a sign in front of that
+ * isolate, or inside it before the digits, is a neutral and lands on the far
+ * side («ر.س. 155.00−» / currency flipped). So the sign and the digits get
+ * their own LTR isolate and the currency keeps its place, like every other
+ * amount on the page. Latin formats («SAR 155.00») just take the sign in front.
+ */
+export function signedMoney(sign: string, formatted: string): string {
+  const match = /^(\u2066?\u200f)([^\u00a0]+)([\s\S]*)$/.exec(formatted)
+  return match === null
+    ? `${sign}${formatted}`
+    : `${match[1]}\u2066${sign}${match[2]}\u2069${match[3]}`
+}
+
+const SITE = 'balitrips.co'
 
 export function invoicePdfHtml(input: InvoicePdfInput): string {
   const { labels } = input
+  const { dir } = localeConfig[input.locale]
+  const logo = input.assets?.logoLight ?? null
+
   const party = (title: string, lines: readonly string[]) =>
     lines.length === 0
       ? ''
-      : `<div class="inv-party">
-        <h2>${escapeHtml(title)}</h2>
-        ${lines
-          .map((line, index) => `<div${index === 0 ? ' class="inv-name"' : ''}>${iso(line)}</div>`)
-          .join('\n        ')}
-      </div>`
+      : `<div class="party">
+          <h2>${escapeHtml(title)}</h2>
+          ${lines
+            .map((line, index) => `<div${index === 0 ? ' class="pn"' : ''}>${iso(line)}</div>`)
+            .join('\n          ')}
+        </div>`
+
   const rows = input.lines
     .map(
-      (line) => `      <tr>
-        <td>${escapeHtml(line.name)}${
-          line.detail === null ? '' : `<span class="day-area">${escapeHtml(line.detail)}</span>`
-        }</td>
-        <td class="numeric">${iso(line.quantity)}</td>
-        <td class="numeric">${iso(line.amount)}</td>
-      </tr>`,
+      (line) => `        <tr>
+          <td class="item">${escapeHtml(line.name)}${
+            line.detail === null ? '' : `<span class="detail">${escapeHtml(line.detail)}</span>`
+          }</td>
+          <td class="c">${num(line.quantity)}</td>
+          <td class="e">${num(line.amount)}</td>
+        </tr>`,
     )
     .join('\n')
-  const sumRow = (label: string, amount: string, cls = '') => `        <tr${cls ? ` class="${cls}"` : ''}>
-          <td>${escapeHtml(label)}</td>
-          <td class="numeric">${iso(amount)}</td>
-        </tr>`
-  const showSubtotal = input.adjustments.length > 0 || input.subtotal.amount !== input.total.amount
 
-  const body = `    <style>${INVOICE_STYLES}</style>
-    <div class="inv-head">
-      <div>
-        <p class="wordmark">${escapeHtml(labels.brand)}</p>
-        <div class="inv-site"><bdi>balitrips.co</bdi></div>
+  const showSubtotal = input.adjustments.length > 0 || input.subtotal.amount !== input.total.amount
+  const sumRows = [
+    showSubtotal ? { label: input.subtotal.label, amount: input.subtotal.amount } : null,
+    ...input.adjustments,
+  ]
+    .filter((row): row is { label: string; amount: string } => row !== null)
+    .map(
+      (row) =>
+        `<div class="sum-row"><span>${escapeHtml(row.label)}</span><span>${num(row.amount)}</span></div>`,
+    )
+    .join('\n          ')
+
+  const sellerName = input.seller[0] ?? labels.brand
+  const contact = input.seller.slice(1).filter((line) => /@|\+?\d[\d\s-]{6,}/.test(line))
+
+  const body = `<div class="inv">
+    <header class="band">
+      <div class="band-in">
+        <div>
+          ${
+            logo === null
+              ? `<div class="logo-text">Bali <b>Trips</b></div>`
+              : `<img class="logo" src="${logo}" alt="${escapeHtml(labels.brand)}">`
+          }
+          <p class="tagline"><bdi>${SITE}</bdi></p>
+        </div>
+        <div class="doc">
+          <h1 class="doc-title">${escapeHtml(labels.title)}</h1>
+          <div class="doc-no"><span class="doc-no-k">${escapeHtml(labels.invoiceNumber)}</span> ${num(input.invoiceNumber)}</div>
+          ${labels.paid ? `<span class="badge">${escapeHtml(labels.paid)}</span>` : ''}
+        </div>
       </div>
-      <div class="inv-title">
-        <h1>${escapeHtml(labels.title)}</h1>
-        ${labels.paid ? `<span class="inv-badge">${escapeHtml(labels.paid)}</span>` : ''}
-      </div>
-    </div>
-    <div class="inv-meta">
-      <div><span class="inv-label">${escapeHtml(labels.invoiceNumber)}</span><span class="inv-value">${iso(input.invoiceNumber)}</span></div>
-      <div><span class="inv-label">${escapeHtml(labels.orderNumber)}</span><span class="inv-value">${iso(input.orderNumber)}</span></div>
-      <div><span class="inv-label">${escapeHtml(labels.issued)}</span><span class="inv-value">${iso(input.issuedValue)}</span></div>
-    </div>
-    <div class="inv-parties">
-      ${party(labels.seller, input.seller)}
-      ${party(labels.buyer, input.buyer)}
-    </div>
-    <table class="inv-items">
-      <thead>
-        <tr>
-          <th>${escapeHtml(labels.columnItem)}</th>
-          <th class="numeric">${escapeHtml(labels.columnQuantity)}</th>
-          <th class="numeric">${escapeHtml(labels.columnAmount)}</th>
-        </tr>
-      </thead>
-      <tbody>
-${rows}
-      </tbody>
-    </table>
-    <div class="inv-sum">
+      <i class="stroke s1"></i><i class="stroke s2"></i>
+    </header>
+
+    <main class="sheet">
+      <section class="facts">
+        <div><span class="k">${escapeHtml(labels.orderNumber)}</span><span class="v">${num(input.orderNumber)}</span></div>
+        <div><span class="k">${escapeHtml(labels.issued)}</span><span class="v">${num(input.issuedValue)}</span></div>
+        <div class="total-fact"><span class="k">${escapeHtml(input.total.label)}</span><span class="v">${num(input.total.amount)}</span></div>
+      </section>
+
+      <section class="parties">
+        ${party(labels.seller, input.seller)}
+        ${party(labels.buyer, input.buyer)}
+      </section>
+
       <table>
+        <thead>
+          <tr>
+            <th>${escapeHtml(labels.columnItem)}</th>
+            <th class="c">${escapeHtml(labels.columnQuantity)}</th>
+            <th class="e">${escapeHtml(labels.columnAmount)}</th>
+          </tr>
+        </thead>
         <tbody>
-${[
-  showSubtotal ? sumRow(input.subtotal.label, input.subtotal.amount) : '',
-  ...input.adjustments.map((row) => sumRow(row.label, row.amount)),
-  sumRow(input.total.label, input.total.amount, 'total'),
-  input.charged ? sumRow(input.charged.label, input.charged.amount, 'charged') : '',
-]
-  .filter((row) => row !== '')
-  .join('\n')}
+${rows}
         </tbody>
       </table>
-    </div>
-    <div class="inv-foot">
-      <p class="fine">${escapeHtml(labels.paidNote)}</p>
-    </div>`
 
-  return documentShell(input.locale, `${labels.title} ${input.invoiceNumber}`, body)
+      <div class="sum-wrap">
+        <div class="sum">
+          ${sumRows}
+          <div class="sum-total"><span class="lbl">${escapeHtml(input.total.label)}</span><span class="amt">${num(input.total.amount)}</span></div>${
+            input.charged
+              ? `
+          <div class="sum-charged"><span>${escapeHtml(input.charged.label)}</span><span>${num(input.charged.amount)}</span></div>`
+              : ''
+          }
+        </div>
+      </div>
+
+      <div class="thanks"><span class="tick">✓</span><span>${escapeHtml(labels.paidNote)}</span></div>
+    </main>
+
+    <footer class="foot">
+      <div class="foot-in">
+        <span><b>${escapeHtml(sellerName)}</b>${contact.map((line) => ` · ${num(line)}`).join('')}</span>
+        <span class="site"><bdi>${SITE}</bdi></span>
+      </div>
+    </footer>
+  </div>`
+
+  return `<!doctype html>
+<html lang="${input.locale}" dir="${dir}">
+  <head>
+    <meta charset="utf-8">
+    <title>${escapeHtml(`${labels.title} ${input.invoiceNumber}`)}</title>
+    <style>${input.assets?.fontCss ?? ''}
+${invoiceStyles(input.locale)}</style>
+  </head>
+  <body dir="${dir}">
+${body}
+  </body>
+</html>`
 }

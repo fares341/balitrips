@@ -30,7 +30,8 @@ import {
 
 import { renderPdf } from './gotenberg'
 import { BRAND } from './itinerary'
-import { invoicePdfHtml, type VoucherPdfLine } from './templates'
+import { brandAssets } from './brand-assets'
+import { INVOICE_PAGE_MARGINS, invoicePdfHtml, signedMoney, type VoucherPdfLine } from './templates'
 import { adjustmentWords } from './voucher'
 
 import { countryName } from './country'
@@ -110,6 +111,7 @@ export async function generateOrderInvoice(orderId: string): Promise<GeneratedIn
   const customer = order.customerSnapshot
   const html = invoicePdfHtml({
     locale,
+    assets: brandAssets(),
     invoiceNumber: order.invoiceNumber,
     orderNumber: order.orderNumber,
     issuedValue: formatInstant(order.invoicedAt ?? order.updatedAt, locale),
@@ -132,7 +134,7 @@ export async function generateOrderInvoice(orderId: string): Promise<GeneratedIn
     subtotal: { label: t('pdf_subtotal'), amount: money(order.subtotalMinor) },
     adjustments: (order.adjustments ?? []).map((line) => ({
       label: adjustmentLabel(line, locale, adjustmentWords(t)),
-      amount: `${adjustmentSign(line)}${money(line.amountMinor)}`,
+      amount: signedMoney(adjustmentSign(line), money(line.amountMinor)),
     })),
     total: { label: t('c_total'), amount: money(order.totalMinor) },
     charged:
@@ -162,6 +164,7 @@ export async function generateOrderInvoice(orderId: string): Promise<GeneratedIn
 
   const pdf = await renderPdf({
     html,
+    margins: INVOICE_PAGE_MARGINS,
     metadata: {
       Title: `${t('pdf_invoice_t')} ${order.invoiceNumber}`,
       Author: seller.businessName || BRAND,
