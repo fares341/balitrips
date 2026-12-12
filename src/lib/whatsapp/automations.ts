@@ -36,6 +36,9 @@ export const AUTOMATION_KEYS = [
   'supplier_new_booking',
   'supplier_reminder',
   'supplier_cancelled',
+  // Account security (owner, Dec 2026): sent at once, never queued or logged.
+  'phone_otp',
+  'password_reset_link',
 ] as const
 
 export type AutomationKey = (typeof AUTOMATION_KEYS)[number]
@@ -194,6 +197,27 @@ export const AUTOMATIONS: Record<AutomationKey, AutomationSpec> = {
       ar: 'Bali Trips — تذكير بحجز الغد {ref}\n\nالخدمة: {service}\nالتاريخ: {date} {time}\nالأشخاص: {people}\nالاستلام: {pickup}\n\nالتفاصيل: {link}',
       en: 'Bali Trips — reminder for tomorrow {ref}\n\nService: {service}\nDate: {date} {time}\nPeople: {people}\nPick-up: {pickup}\n\nDetails: {link}',
       id: 'Bali Trips — pengingat untuk besok {ref}\n\nLayanan: {service}\nTanggal: {date} {time}\nOrang: {people}\nPenjemputan: {pickup}\n\nDetail: {link}',
+    },
+  },
+  /**
+   * The sign-up / phone-check code. Meta files code messages under the
+   * «Authentication» category; the template's body has one variable, the code.
+   */
+  phone_otp: {
+    vars: ['code'],
+    defaults: {
+      ar: 'رمز التحقق الخاص بك في Bali Trips هو {code}\nصالح لمدة 10 دقائق. لا تشاركه مع أحد.',
+      en: 'Your Bali Trips verification code is {code}\nIt is valid for 10 minutes. Do not share it with anyone.',
+      id: 'Kode verifikasi Bali Trips Anda adalah {code}\nBerlaku 10 menit. Jangan bagikan kepada siapa pun.',
+    },
+  },
+  /** A password-reset link for an account that signed up with its phone only. */
+  password_reset_link: {
+    vars: ['link'],
+    defaults: {
+      ar: 'طلبت إعادة تعيين كلمة المرور في Bali Trips. افتح الرابط خلال ساعة:\n{link}\n\nإن لم تطلب ذلك فتجاهل هذه الرسالة.',
+      en: 'You asked to reset your Bali Trips password. Open this link within an hour:\n{link}\n\nIf this was not you, ignore this message.',
+      id: 'Anda meminta reset kata sandi Bali Trips. Buka tautan ini dalam satu jam:\n{link}\n\nJika bukan Anda, abaikan pesan ini.',
     },
   },
   supplier_cancelled: {

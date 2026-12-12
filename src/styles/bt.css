@@ -3974,6 +3974,28 @@ html {
   color: var(--forest);
 }
 
+/* Sign-up step two: the WhatsApp code (owner, Dec 2026). */
+.bt-code-input {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.bt-linkbtn {
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: 44px;
+  color: var(--orange-ink, #a35a00);
+  font-weight: 700;
+  cursor: pointer;
+}
+.bt-linkbtn:disabled {
+  color: var(--muted, #5f6e62);
+  cursor: default;
+}
+
 /* ---------- Sign-in / sign-up / forgot as a page (v3 login.html) ---------- */
 .auth-page {
   display: grid;

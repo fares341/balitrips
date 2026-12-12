@@ -78,6 +78,13 @@ export function authErrorKey(error: AuthError): string {
       return 'auth_err_phone_intl'
     case 'EMAIL_RESERVED':
       return 'auth_err_email_reserved'
+    // The WhatsApp sign-up code (src/lib/auth/signup-code.ts).
+    case 'PHONE_CODE_REQUIRED':
+      return 'auth_err_code_required'
+    case 'PHONE_CODE_INVALID':
+      return 'auth_err_code_invalid'
+    case 'PHONE_CODE_EXPIRED':
+      return 'auth_err_code_expired'
 
     case 'PASSWORD_TOO_SHORT':
       return 'auth_err_pw_short'
