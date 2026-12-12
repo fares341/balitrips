@@ -426,12 +426,12 @@ function HeroStage({
   return (
     <section
       ref={rootRef}
-      className={`hv${paused ? ' is-paused' : ''}`}
+      className={`hv${paused ? ' is-paused' : ''}${clips.length === 1 ? ' is-single' : ''}`}
       aria-labelledby={labelledBy}
     >
       <div className="wrap hv-grid">
         <div className="hv-copy">
-          {active !== undefined && (
+          {active !== undefined && active.label !== '' && (
             <span className="hv-place">
               <i aria-hidden="true" />
               <span className="hv-pl-in">
@@ -498,7 +498,8 @@ function HeroStage({
           aria-label={tabsLabel}
           style={{ '--hv-n': clips.length } as CSSProperties}
         >
-          {clips.map((clip, index) => (
+          {/* One video (the phone montage): no tabs, only the pause button. */}
+          {(clips.length > 1 ? clips : []).map((clip, index) => (
             <button
               key={clip.id}
               type="button"
