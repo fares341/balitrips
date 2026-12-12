@@ -726,7 +726,7 @@
   "auth_google": "Lanjut dengan Google",
   "auth_has_acct": "Sudah punya akun?",
   "auth_identifier": "Email atau nomor ponsel",
-  "auth_identifier_ph": "you@email.com atau 081234567890",
+  "auth_identifier_ph": "Email atau nomor ponsel Anda",
   "auth_dial_code": "Kode negara",
   "auth_err_phone_invalid": "Nomor tidak valid. Pilih negara Anda dari daftar dan ketik nomor seperti biasa, mis. 081234567890.",
   "auth_phone_check": "Ini bukan nomor ponsel yang valid di {country}. Periksa negara dan nomornya.",

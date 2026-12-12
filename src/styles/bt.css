@@ -4037,11 +4037,33 @@ html {
   }
 }
 @media (min-width: 900px) {
+  /* Owner, 12 Dec: the photo ran off the bottom of the screen and the form
+     floated in a tall empty box. Now: a framed photo that fits the screen
+     and stays put, the form beside it from the top. */
   .auth-page {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 64px);
+    align-items: start;
+    min-height: 0;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding: 8px 24px 0;
   }
   .auth-media {
     display: block;
+    position: sticky;
+    top: calc(var(--hdr-h) + 16px);
+    height: min(720px, calc(100svh - var(--hdr-h) - 48px));
+    min-height: 460px;
+    border-radius: 28px;
+    box-shadow: 0 24px 60px -30px rgba(19, 48, 26, 0.45);
+  }
+  .auth-form {
+    place-items: start center;
+    padding: clamp(16px, 4vh, 48px) 0 56px;
+  }
+  .auth-form-in .bt-auth-why {
+    margin: 0 0 18px;
   }
 }
 

@@ -29,6 +29,7 @@ import { useEffect, useId, useMemo, useState, useSyncExternalStore } from 'react
 import { useLocale, useTranslations } from 'next-intl'
 
 import { Icon } from '@/components/ui'
+import { localeConfig, type Locale } from '@/i18n/config'
 import {
   DIAL_CODES,
   dialOf,
@@ -401,6 +402,7 @@ export function IdentifierField({
   maxLength?: number
 }) {
   const t = useTranslations()
+  const locale = useLocale()
   const phone = isPhoneLike(value)
   const needsCode = phone && !hasIntlPrefix(value)
   const preview = phone ? withCountry(value, country) : null
@@ -434,7 +436,11 @@ export function IdentifierField({
           autoFocus={autoFocus}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          dir={phone || value === '' ? 'ltr' : 'auto'}
+          // Empty: the page's direction, so the placeholder reads as one
+          // Arabic line (it used to come out «you@email.com 0501234567 أو»).
+          dir={
+            value === '' ? (localeConfig[locale as Locale]?.dir ?? 'ltr') : phone ? 'ltr' : 'auto'
+          }
           style={{ flex: 1, minWidth: 0 }}
         />
       </div>
