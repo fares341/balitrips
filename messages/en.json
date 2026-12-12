@@ -726,7 +726,7 @@
   "auth_google": "Continue with Google",
   "auth_has_acct": "Already have an account?",
   "auth_identifier": "Email or mobile number",
-  "auth_identifier_ph": "you@email.com or 0501234567",
+  "auth_identifier_ph": "Your email or mobile number",
   "auth_dial_code": "Country code",
   "auth_err_phone_invalid": "That number isn't valid. Pick your country from the list and type your number as you use it, e.g. 0501234567.",
   "auth_phone_check": "This isn't a valid mobile number in {country}. Check the country and the number.",

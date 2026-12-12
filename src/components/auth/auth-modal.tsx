@@ -32,6 +32,7 @@
  */
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import type { ReactNode } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { Button, Modal } from '@/components/shared'
@@ -93,6 +94,8 @@ export type AuthModalProps = {
    * confirmations only. `open`/`onClose` are then ignored.
    */
   variant?: 'modal' | 'page'
+  /** Page variant: one line above the tabs (why the visitor must sign in). */
+  note?: ReactNode
 }
 
 const DEFAULT_CALLBACK_PATH = '/account'
@@ -186,6 +189,7 @@ export function AuthModal({
   socialProviders = [],
   onAuthenticated,
   variant = 'modal',
+  note,
 }: AuthModalProps) {
   const t = useTranslations()
   const locale = useLocale() as Locale
@@ -915,6 +919,7 @@ export function AuthModal({
         </div>
         <div className="auth-form">
           <div className="auth-form-in">
+            {note}
             <div className="bt-modal-body">
               {mode !== 'forgot' && (
                 <div className="bt-auth-tabs" role="tablist">

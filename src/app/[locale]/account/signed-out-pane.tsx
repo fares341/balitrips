@@ -60,13 +60,17 @@ export function SignedOutPane({
   // on the same form.
   return (
     <>
-      {reason !== undefined && (
-        <p className="bt-auth-why" role="note">
-          {t(`auth5_why_${reason}`)}
-        </p>
-      )}
       <AuthModal
         variant="page"
+        // Owner, 12 Dec: the line sat full-width above the photo and pushed
+        // the whole page down. It belongs to the form, above its tabs.
+        note={
+          reason === undefined ? undefined : (
+            <p className="bt-auth-why" role="note">
+              {t(`auth5_why_${reason}`)}
+            </p>
+          )
+        }
         open
         onClose={() => undefined}
         initialMode={initialMode}
