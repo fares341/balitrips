@@ -18,11 +18,13 @@
  *    load: the server HTML is shown as soon as it paints.
  *
  * Both are off under `prefers-reduced-motion` and on the map, which manages
- * its own screen. The reveal (1) is also off on touch screens (full QA,
- * Nov 2026): on a 4x-throttled phone every paused card animation is a layer
- * the compositor carries while scrolling, and cards fading in under a moving
- * thumb read as late, ghosted content. Phones get the page as it is; mouse
- * screens keep the gentle rise.
+ * its own screen. Phones (owner, 12 Dec 2026: motion on every device): a
+ * phone with scroll-driven animations (iOS 26+, recent Chrome) uses the CSS
+ * reveal in bt-mobile.css, which runs on the compositor and follows the
+ * thumb; any other phone gets this reveal, but armed only about one screen
+ * ahead, so few paused animations exist at once (full QA, Nov 2026: arming
+ * every card on load made a 4x-throttled phone carry dozens of layers while
+ * scrolling). A block already well inside the screen when seen just shows.
  *
  * To turn the reveal off site-wide, remove <Motion /> from the locale layout
  * (or add `data-no-motion` on a block to leave just that block alone).
@@ -93,10 +95,14 @@ export function Motion() {
 
   // Reveal on scroll.
   useEffect(() => {
+    // Phones whose browser has scroll-driven animations use the CSS reveal
+    // in bt-mobile.css (iOS 26+, recent Chrome). Older phones get this JS
+    // one, armed only a screen ahead (`lazy`) so few animations wait at once.
+    const touch = touchScreen()
     if (
       isExcluded(pathname) ||
       reducedMotion() ||
-      touchScreen() ||
+      (touch && CSS.supports('animation-timeline: view()')) ||
       typeof IntersectionObserver === 'undefined' ||
       typeof Element.prototype.animate !== 'function'
     ) {
@@ -150,16 +156,34 @@ export function Motion() {
     document.querySelectorAll(GROUPS).forEach((grid) => {
       for (const child of grid.children) candidates.add(child)
     })
+    const arm = (el: Element) => {
+      // Still below the screen? Hide it and wait for it to come in.
+      if (el.getBoundingClientRect().top <= window.innerHeight) return
+      const animation = el.animate([HIDDEN, SHOWN], TIMING)
+      animation.pause()
+      armed.set(el, animation)
+      observer.observe(el)
+    }
+    // Phones: arm a block only when it is about one screen away.
+    const lazy = touch
+      ? new IntersectionObserver(
+          (entries) =>
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return
+              lazy?.unobserve(entry.target)
+              arm(entry.target)
+            }),
+          { rootMargin: '0px 0px 100% 0px' },
+        )
+      : null
     for (const el of candidates) {
       if (el.closest('[data-no-motion]') !== null) continue
       // One animation per area: a block inside another candidate rides with it.
       if (el.parentElement?.closest(ANY_TARGET)) continue
       const r = el.getBoundingClientRect()
       if (r.height === 0 || r.top <= fold) continue
-      const animation = el.animate([HIDDEN, SHOWN], TIMING)
-      animation.pause()
-      armed.set(el, animation)
-      observer.observe(el)
+      if (lazy) lazy.observe(el)
+      else arm(el)
     }
 
     // Printing or leaving: show everything that never came into view.
@@ -167,6 +191,7 @@ export function Motion() {
     window.addEventListener('beforeprint', showAll)
     return () => {
       observer.disconnect()
+      lazy?.disconnect()
       window.removeEventListener('beforeprint', showAll)
       showAll()
     }
