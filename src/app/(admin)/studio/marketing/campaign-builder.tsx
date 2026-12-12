@@ -114,7 +114,10 @@ export function CampaignBuilder({
             disabled={url === null}
             onClick={() => {
               if (!url) return
-              void navigator.clipboard?.writeText(url).then(() => setCopied(true))
+              void navigator.clipboard
+                ?.writeText(url)
+                .then(() => setCopied(true))
+                .catch(() => setCopied(false))
             }}
           >
             {copied ? labels.copied : labels.copy}
