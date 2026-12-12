@@ -72,6 +72,13 @@ const PAIRS: Record<string, readonly [en: string, ar: string]> = {
   ],
   'sc.page_custom': ['Design your trip', 'صمّم رحلتك'],
   'sc.page_custom_hint': ['The banner and the “how it works” steps.', 'البانر وخطوات «كيف تعمل».'],
+  'sc.page_plans': ['Subscriptions', 'الاشتراكات'],
+  'sc.page_plans_hint': [
+    'The banner photo and the photo on top of each subscription card.',
+    'صورة البانر والصورة أعلى كل بطاقة اشتراك.',
+  ],
+  'sc.page_events': ['Seasonal events', 'الفعاليات الموسمية'],
+  'sc.page_events_hint': ['The banner photo and its title.', 'صورة البانر وعنوانها.'],
   'sc.page_contact': ['Contact us', 'اتصل بنا'],
   'sc.page_contact_hint': [
     'WhatsApp number, email, offices, hours and the page texts.',

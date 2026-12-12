@@ -27,6 +27,8 @@ export const SITE_PAGE_IDS = [
   'map-use',
   'payment-methods',
   'credits',
+  'plans',
+  'events',
   'header',
   'footer',
   'videos',
@@ -61,6 +63,14 @@ export interface SitePageDef {
 
 const pairs = (prefix: string, count: number, suffixes = ['_t', '_b']): string[] =>
   Array.from({ length: count }, (_, i) => suffixes.map((s) => `${prefix}${i + 1}${s}`)).flat()
+
+/** /plans tier cards, in order (free first); more plans cycle through them. */
+export const PLANS_CARD_IMAGES: readonly string[] = [
+  '/brand/rice-walk.webp',
+  '/brand/jungle-pool.webp',
+  '/brand/beach-palms.webp',
+  '/brand/cliff-beach.webp',
+]
 
 /** Services cards: key → built-in photo (public/services page). */
 export const SERVICE_CARDS: Readonly<Record<string, string>> = {
@@ -237,6 +247,33 @@ export const SITE_PAGES: readonly SitePageDef[] = [
           'cr_col_source',
           'cr_source_link',
         ],
+      },
+    ],
+  },
+  {
+    id: 'plans',
+    path: '/plans',
+    sections: [
+      {
+        id: 'banner',
+        texts: ['sub_eyebrow', 'sub_title', 'sub_sub'],
+        images: [{ id: 'banner', fallback: '/brand/penida-cove.webp' }],
+      },
+      {
+        id: 'cards',
+        texts: [],
+        images: PLANS_CARD_IMAGES.map((fallback, i) => ({ id: `card_${i + 1}`, fallback })),
+      },
+    ],
+  },
+  {
+    id: 'events',
+    path: '/events',
+    sections: [
+      {
+        id: 'banner',
+        texts: ['ev_eyebrow', 'evp_title', 'evp_sub'],
+        images: [{ id: 'banner', fallback: '/brand/sunset.webp' }],
       },
     ],
   },

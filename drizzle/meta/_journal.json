@@ -477,6 +477,13 @@
       "when": 1796300000000,
       "tag": "0067_transport_luxury",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1796300100000,
+      "tag": "0068_owner_wording_dec12",
+      "breakpoints": true
     }
   ]
 }

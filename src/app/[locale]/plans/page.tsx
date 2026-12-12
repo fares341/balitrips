@@ -41,9 +41,10 @@ import { HOME_HREF } from '@/components/layout'
 import { Button } from '@/components/shared'
 import { Icon, Photo, isIconName, type IconName } from '@/components/ui'
 import { isLocale, locales, type Locale } from '@/i18n/config'
-import { listActivities, listArticles } from '@/lib/content/queries'
+import { listArticles } from '@/lib/content/queries'
+import { pageView } from '@/lib/content/page-content-server'
+import { PLANS_CARD_IMAGES } from '@/lib/content/page-content'
 import { pick, pickOptional } from '@/lib/content/localize'
-import type { MediaDto } from '@/lib/content/types'
 import {
   emptyEntitlements,
   isEntitlementKind,
@@ -54,7 +55,6 @@ import { readSetting } from '@/app/(admin)/_lib/settings'
 import { listPublishedPlans, loadLivePlanIds, type PlanRow } from '@/lib/entitlements/plans'
 
 import { pageMetadata } from '../_meta'
-import { imageAt, imagePool } from '../_ui/imagery'
 import { PageBanner } from '../_ui/page-banner'
 import { MONEY_SLOT, withMoney } from '@/components/currency/with-money'
 import { Money } from '@/components/currency/currency-context'
@@ -78,9 +78,6 @@ const ARTICLES_FEATURE = 'sub_free_f3'
  * Keeps `PlanGrid` synchronous so it can serve as the Suspense fallback.
  */
 type Translator = Awaited<ReturnType<typeof getTranslations>>
-
-/** How many records to pull for the banner image pool. */
-const IMAGE_SOURCE_LIMIT = 6
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }))
@@ -109,9 +106,9 @@ export default async function PlansPage({ params }: { params: Promise<{ locale: 
   if (!isLocale(locale)) notFound()
   setRequestLocale(locale)
 
-  const [t, activities, allPlans, vip, articles] = await Promise.all([
+  const [t, view, allPlans, vip, articles] = await Promise.all([
     getTranslations({ locale }),
-    listActivities({ locale, limit: IMAGE_SOURCE_LIMIT }),
+    pageView('plans'),
     listPublishedPlans(),
     readSetting('vip'),
     // "Read every article" is only a benefit while there is one to read.
@@ -121,12 +118,15 @@ export default async function PlansPage({ params }: { params: Promise<{ locale: 
   // Phase 3: VIP may be sold only as an extra / inside packages (Studio → VIP).
   const plans = allPlans.filter((plan) => vip.sellStandalone || plan.entitlementKind !== 'vip')
 
-  const pool = imagePool(activities)
+  // Owner, Dec 2026: the cards borrowed activity photos (paintball, a dance
+  // show). They are now fixed Bali photos, swappable in Studio → محتوى الموقع.
+  const pool = PLANS_CARD_IMAGES.map((fallback, i) => view.image(`card_${i + 1}`, fallback))
 
   return (
     <main>
       <PageBanner
-        image={imageAt(pool, 0)}
+        image={null}
+        imageSrc={view.image('banner', '/brand/penida-cove.webp')}
         tag={t('sub_eyebrow')}
         title={t('sub_title')}
         subtitle={t('sub_sub')}
@@ -189,7 +189,7 @@ async function EntitledPlanGrid({
 }: {
   locale: Locale
   plans: readonly PlanRow[]
-  images: readonly MediaDto[]
+  images: readonly string[]
   hasArticles: boolean
   t: Translator
 }) {
@@ -266,7 +266,7 @@ function PlanGrid({
 }: {
   locale: Locale
   plans: readonly PlanRow[]
-  images: readonly MediaDto[]
+  images: readonly string[]
   held: EntitlementSet
   livePlanIds: ReadonlySet<string>
   /** False while the blog is empty: the free card then does not promise it. */
@@ -279,7 +279,7 @@ function PlanGrid({
     <div className={`bt-ptiers n${plans.length + (free ? 1 : 0)}`}>
       {free && (
         <article className="bt-ptier">
-          <TierTop image={imageAt(images, 1)} icon={free.icon} badge={null} t={t} />
+          <TierTop image={cardImage(images, 0)} icon={free.icon} badge={null} t={t} />
           <div className="bt-ptier-body">
             <h2 className="bt-ptier-t">{t(free.titleKey)}</h2>
             <p className="bt-ptier-d">{t(free.bodyKey)}</p>
@@ -373,7 +373,7 @@ function PlanGrid({
             className={plan.featured ? 'bt-ptier is-featured' : 'bt-ptier'}
             aria-label={pick(plan.name, locale)}
           >
-            <TierTop image={imageAt(images, index + 2)} icon={icon} badge={badge} t={t} />
+            <TierTop image={cardImage(images, index + 1)} icon={icon} badge={badge} t={t} />
             <div className="bt-ptier-body">
               <h2 className="bt-ptier-t">{pick(plan.name, locale)}</h2>
               <p className="bt-ptier-d">{description ?? ''}</p>
@@ -497,26 +497,25 @@ function PlanGrid({
   )
 }
 
+/** The n-th card photo, cycling when there are more plans than photos. */
+function cardImage(images: readonly string[], n: number): string {
+  return images[n % images.length] ?? '/brand/rice-walk.webp'
+}
+
 function TierTop({
   image,
   icon,
   badge,
   t,
 }: {
-  image: MediaDto | null
+  image: string
   icon: IconName
   badge: TierBadge | null
   t: Translator
 }) {
   return (
     <div className="bt-ptier-top">
-      <Photo
-        src={image?.url}
-        srcSetAvif={image?.srcSetAvif}
-        srcSetWebp={image?.srcSetWebp}
-        sizes="(min-width: 900px) 33vw, 100vw"
-        alt=""
-      />
+      <Photo src={image} sizes="(min-width: 900px) 33vw, 100vw" alt="" />
       <span className="bt-ptier-ic" aria-hidden="true">
         <Icon name={icon} size={22} />
       </span>
