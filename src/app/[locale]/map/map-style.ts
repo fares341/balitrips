@@ -897,25 +897,65 @@ const BUILT_UP: [number, number][][] = [
     [115.15, -8.69],
     [115.128, -8.662],
   ],
+  // Jimbaran, Nusa Dua and central Ubud: loose, hand-drawn outlines (no
+  // straight sides), rounded further by `smoothRing`.
   [
-    [115.152, -8.758],
-    [115.19, -8.758],
-    [115.19, -8.795],
-    [115.155, -8.8],
+    [115.15, -8.76],
+    [115.163, -8.755],
+    [115.178, -8.757],
+    [115.19, -8.762],
+    [115.194, -8.772],
+    [115.189, -8.783],
+    [115.192, -8.792],
+    [115.183, -8.801],
+    [115.17, -8.798],
+    [115.16, -8.802],
+    [115.152, -8.79],
+    [115.155, -8.776],
   ],
   [
-    [115.205, -8.776],
-    [115.24, -8.776],
-    [115.24, -8.818],
-    [115.205, -8.818],
+    [115.203, -8.778],
+    [115.215, -8.772],
+    [115.228, -8.774],
+    [115.24, -8.77],
+    [115.245, -8.782],
+    [115.243, -8.797],
+    [115.238, -8.812],
+    [115.228, -8.82],
+    [115.215, -8.816],
+    [115.207, -8.806],
+    [115.21, -8.793],
+    [115.202, -8.787],
   ],
   [
-    [115.248, -8.497],
-    [115.276, -8.497],
-    [115.276, -8.522],
-    [115.248, -8.522],
+    [115.246, -8.5],
+    [115.258, -8.494],
+    [115.27, -8.497],
+    [115.279, -8.505],
+    [115.277, -8.516],
+    [115.268, -8.524],
+    [115.255, -8.523],
+    [115.247, -8.514],
   ],
 ]
+
+/**
+ * Rounds a closed ring (Chaikin corner cutting): every corner becomes a soft
+ * curve, so the drawn-in areas look hand-drawn rather than ruled.
+ */
+export function smoothRing(ring: readonly [number, number][], rounds = 3): [number, number][] {
+  let out = [...ring]
+  for (let r = 0; r < rounds; r++) {
+    const next: [number, number][] = []
+    out.forEach(([x0, y0], i) => {
+      const [x1, y1] = out[(i + 1) % out.length] as [number, number]
+      next.push([x0 * 0.75 + x1 * 0.25, y0 * 0.75 + y1 * 0.25])
+      next.push([x0 * 0.25 + x1 * 0.75, y0 * 0.25 + y1 * 0.75])
+    })
+    out = next
+  }
+  return out
+}
 
 /** Pale built-up land (see `lightStyle`), like the Apple / Tiqets map. */
 function builtUp(): [string, Layer, Layer] {
@@ -923,11 +963,14 @@ function builtUp(): [string, Layer, Layer] {
     type: 'geojson',
     data: {
       type: 'FeatureCollection',
-      features: BUILT_UP.map((ring) => ({
-        type: 'Feature',
-        properties: {},
-        geometry: { type: 'Polygon', coordinates: [[...ring, ring[0]]] },
-      })),
+      features: BUILT_UP.map((drawn) => {
+        const ring = smoothRing(drawn)
+        return {
+          type: 'Feature',
+          properties: {},
+          geometry: { type: 'Polygon', coordinates: [[...ring, ring[0]]] },
+        }
+      }),
     },
   }
   const layer = {
@@ -949,10 +992,10 @@ function builtUp(): [string, Layer, Layer] {
 /** How wide the fade from a pale area into the green is, in pixels. */
 const SOFT_EDGE_STOPS: [number, number][] = [
   [8, 2],
-  [10, 5],
-  [12, 16],
-  [14, 44],
-  [16, 100],
+  [10, 6],
+  [12, 24],
+  [14, 64],
+  [16, 140],
 ]
 const byZoom = (scale: number) => [
   'interpolate',
