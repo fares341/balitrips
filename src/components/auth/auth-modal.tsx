@@ -41,7 +41,7 @@ import { localeConfig, locales, type Locale } from '@/i18n/config'
 import { getPathname, Link, useRouter } from '@/i18n/routing'
 import type { SocialProviderId } from '@/lib/auth/server'
 
-import { formatE164, isCountry, toE164, withCountry } from '@/lib/auth/phone'
+import { formatE164, isCountry, isPhoneLike, toE164, withCountry } from '@/lib/auth/phone'
 
 import { authClient, authErrorAction, authErrorKey } from './client'
 import { countryOptions } from './countries'
@@ -68,6 +68,7 @@ import {
   signUpSchema,
   type SignUpValues,
 } from './schemas'
+import { resetWithCodeAction, sendResetCodeAction } from './reset-code-action'
 import { sendSignupCodeAction } from './signup-code-action'
 
 export type AuthMode = 'signin' | 'signup' | 'forgot'
@@ -252,12 +253,20 @@ export function AuthModal({
     resendAt: number
   } | null>(null)
   const [signupCode, setSignupCode] = useState('')
+  /** «Forgot password» with a mobile number: the WhatsApp code step. */
+  const [resetStep, setResetStep] = useState<{
+    phone: string
+    phoneShown: string
+    resendAt: number
+  } | null>(null)
+  const [resetPw, setResetPw] = useState({ password: '', password2: '' })
+  const [resetDone, setResetDone] = useState(false)
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
-    if (codeStep === null) return
+    if (codeStep === null && resetStep === null) return
     const timer = window.setInterval(() => setNow(Date.now()), 1000)
     return () => window.clearInterval(timer)
-  }, [codeStep])
+  }, [codeStep, resetStep])
   const [forgotSubmitted, setForgotSubmitted] = useState(false)
   /** Seconds before «send again» is offered (the server throttles resets). */
   const [resendIn, setResendIn] = useState(0)
@@ -321,6 +330,8 @@ export function AuthModal({
   const switchMode = (next: AuthMode) => {
     setMode(next)
     setCodeStep(null)
+    setResetStep(null)
+    if (next !== 'signin') setResetDone(false)
     setErrors({})
     setFormError(null)
     setForgotSubmitted(false)
@@ -537,6 +548,30 @@ export function AuthModal({
     setFormError(null)
     setPending('email')
 
+    // A mobile number: a WhatsApp code instead of a link (owner, Dec 2026).
+    // `off` = no WhatsApp set up yet: the link, as before.
+    if (isPhoneLike(parsed.data.email) && parsed.data.email.startsWith('+')) {
+      const sent = await sendResetCodeAction({ phone: parsed.data.email }).catch(
+        () => ({ status: 'error', messageKey: 'c_error' }) as const,
+      )
+      if (sent.status === 'error') {
+        setPending(null)
+        setFormError(sent.messageKey)
+        return
+      }
+      if (sent.status === 'sent') {
+        setPending(null)
+        setResetPw({ password: '', password2: '' })
+        setSignupCode('')
+        setResetStep({
+          phone: parsed.data.email,
+          phoneShown: formatE164(parsed.data.email),
+          resendAt: resendDeadline(60),
+        })
+        return
+      }
+    }
+
     const { error } = await authClient.requestPasswordReset({
       email: parsed.data.email,
       // Better Auth validates the token, then redirects here with `?token=`
@@ -560,6 +595,53 @@ export function AuthModal({
 
     setForgotSubmitted(true)
     setResendIn(60)
+  }
+
+  const submitResetCode = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (busy || resetStep === null) return
+    const code = signupCode.replace(/\D/g, '')
+    if (code.length !== 6) {
+      setFormError('auth_code_six')
+      return
+    }
+    if (resetPw.password.length < 8) {
+      setFormError('auth_err_pw_short')
+      return
+    }
+    if (resetPw.password !== resetPw.password2) {
+      setFormError('auth_err_pw_match')
+      return
+    }
+    setFormError(null)
+    setPending('email')
+    const result = await resetWithCodeAction({
+      phone: resetStep.phone,
+      code,
+      password: resetPw.password,
+    }).catch(() => ({ status: 'error', messageKey: 'c_error' }) as const)
+    setPending(null)
+    if (result.status === 'error') {
+      setFormError(result.messageKey)
+      return
+    }
+    // Done: back to sign-in with the number filled in.
+    setResetStep(null)
+    setResetDone(true)
+    setForm((current) => ({ ...current, password: '' }))
+    setMode('signin')
+  }
+
+  const resendResetCode = async () => {
+    if (busy || resetStep === null || now < resetStep.resendAt) return
+    setFormError(null)
+    setPending('email')
+    const sent = await sendResetCodeAction({ phone: resetStep.phone }).catch(
+      () => ({ status: 'error', messageKey: 'c_error' }) as const,
+    )
+    setPending(null)
+    if (sent.status === 'error') setFormError(sent.messageKey)
+    setResetStep({ ...resetStep, resendAt: resendDeadline(60) })
   }
 
   const startSocial = async (provider: SocialProviderId) => {
@@ -620,6 +702,7 @@ export function AuthModal({
       </div>
 
       <FormError messageKey={formError} />
+      {resetDone && formError === null && <FormNotice>{t('auth_reset_code_ok')}</FormNotice>}
       {/* الوثيقة 14.2: بلغ حد الأجهزة — رابط الترقية لباقة عائلية. */}
       {formError !== null && authErrorAction(formError) !== null && (
         <Link
@@ -1001,7 +1084,110 @@ export function AuthModal({
     </form>
   )
 
-  const forgotPane = (
+  const resetResendIn =
+    resetStep === null ? 0 : Math.max(0, Math.ceil((resetStep.resendAt - now) / 1000))
+  const resetStepPane = resetStep !== null && (
+    <form onSubmit={submitResetCode} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div>
+        <AuthHeading id={headingId} style={{ fontSize: 26 }}>
+          {t('auth_reset_code_t')}
+        </AuthHeading>
+        <p className="muted" style={{ margin: '6px 0 0', fontSize: 14.5, lineHeight: 1.7 }}>
+          {t.rich('auth_reset_code_sub', {
+            phone: () => (
+              <bdi dir="ltr" style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                {resetStep.phoneShown}
+              </bdi>
+            ),
+          })}
+        </p>
+      </div>
+
+      <FormError messageKey={formError} />
+
+      <div className="bt-field" style={{ marginBottom: 0 }}>
+        <label className="bt-flabel" htmlFor="bt-reset-code" style={{ display: 'block' }}>
+          {t('auth_code_label')}
+        </label>
+        <input
+          id="bt-reset-code"
+          className="bt-input bt-code-input"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="[0-9]*"
+          maxLength={6}
+          dir="ltr"
+          value={signupCode}
+          onChange={(event) => {
+            setSignupCode(event.target.value.replace(/\D/g, '').slice(0, 6))
+            if (formError !== null) setFormError(null)
+          }}
+          placeholder="••••••"
+          disabled={busy}
+          autoFocus
+        />
+      </div>
+      <TextField
+        label={t('auth_new_password')}
+        type="password"
+        value={resetPw.password}
+        onChange={(value) => setResetPw((current) => ({ ...current, password: value }))}
+        placeholder="••••••••"
+        autoComplete="new-password"
+        maxLength={MAX_PASSWORD_LENGTH}
+        hint={t('auth_err_pw_short')}
+        disabled={busy}
+      />
+      <TextField
+        label={t('auth_password2')}
+        type="password"
+        value={resetPw.password2}
+        onChange={(value) => setResetPw((current) => ({ ...current, password2: value }))}
+        placeholder="••••••••"
+        autoComplete="new-password"
+        maxLength={MAX_PASSWORD_LENGTH}
+        disabled={busy}
+      />
+
+      <Button type="submit" variant="orange" block disabled={busy}>
+        {pending === 'email' ? t('auth_working') : t('auth_reset_code_btn')}
+      </Button>
+
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          gap: 12,
+          flexWrap: 'wrap',
+          fontSize: 14,
+        }}
+      >
+        <button
+          type="button"
+          className="bt-linkbtn"
+          onClick={resendResetCode}
+          disabled={busy || resetResendIn > 0}
+        >
+          {resetResendIn > 0
+            ? t('auth_code_resend_in', { s: resetResendIn })
+            : t('auth_code_resend')}
+        </button>
+        <button
+          type="button"
+          className="bt-linkbtn"
+          onClick={() => {
+            setResetStep(null)
+            setFormError(null)
+          }}
+          disabled={busy}
+        >
+          {t('auth_code_edit')}
+        </button>
+      </div>
+    </form>
+  )
+
+  const forgotPane = resetStepPane || (
     <form onSubmit={submitForgot} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div>
         <AuthHeading id={headingId} style={{ fontSize: 26 }}>

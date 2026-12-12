@@ -3325,5 +3325,12 @@
   "auth_err_code_expired": "The code has expired. Ask for a new one.",
   "auth_err_code_required": "Enter the code you received on WhatsApp.",
   "notif_signup_code_t": "Your Bali Trips verification code",
-  "notif_signup_code_b": "Your verification code is {code}. It is valid for 10 minutes. Do not share it with anyone."
+  "notif_signup_code_b": "Your verification code is {code}. It is valid for 10 minutes. Do not share it with anyone.",
+  "auth_reset_code_t": "Enter the code and your new password",
+  "auth_reset_code_sub": "If <phone></phone> is registered with us, we sent it a 6-digit code on WhatsApp.",
+  "auth_new_password": "New password",
+  "auth_reset_code_btn": "Change password",
+  "auth_reset_code_ok": "Your password has been changed. Sign in with the new password.",
+  "notif_reset_code_t": "Your password reset code",
+  "notif_reset_code_b": "Your password reset code is {code}. It is valid for 10 minutes. If you did not ask for it, ignore this message."
 }

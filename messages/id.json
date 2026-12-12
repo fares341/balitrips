@@ -3325,5 +3325,12 @@
   "auth_err_code_expired": "Kode sudah kedaluwarsa. Minta kode baru.",
   "auth_err_code_required": "Masukkan kode yang Anda terima di WhatsApp.",
   "notif_signup_code_t": "Kode verifikasi Bali Trips Anda",
-  "notif_signup_code_b": "Kode verifikasi Anda adalah {code}. Berlaku 10 menit. Jangan bagikan kepada siapa pun."
+  "notif_signup_code_b": "Kode verifikasi Anda adalah {code}. Berlaku 10 menit. Jangan bagikan kepada siapa pun.",
+  "auth_reset_code_t": "Masukkan kode dan kata sandi baru",
+  "auth_reset_code_sub": "Jika nomor <phone></phone> terdaftar, kami telah mengirim kode 6 digit lewat WhatsApp.",
+  "auth_new_password": "Kata sandi baru",
+  "auth_reset_code_btn": "Ubah kata sandi",
+  "auth_reset_code_ok": "Kata sandi Anda sudah diubah. Masuk dengan kata sandi baru.",
+  "notif_reset_code_t": "Kode reset kata sandi Anda",
+  "notif_reset_code_b": "Kode reset kata sandi Anda adalah {code}. Berlaku 10 menit. Jika Anda tidak memintanya, abaikan pesan ini."
 }
