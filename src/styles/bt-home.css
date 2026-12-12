@@ -762,25 +762,28 @@
 }
 @media (min-width: 1024px) {
   .home-v3 .svc-sec {
-    padding: 56px 0 64px;
+    padding: 40px 0 44px;
   }
+  /* The whole album on one screen, nothing moving while you scroll (owner,
+     11 Dec 2026: «خليها كلها في صفحة وحدة، ليش الطلوع والنزول»): the
+     postcard beside three columns of polaroids, two rows. */
   .home-v3 .sva {
     display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
-    gap: 56px;
-    align-items: start;
+    grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr);
+    gap: 44px;
+    align-items: center;
     margin-top: 14px;
   }
-  /* A smaller postcard that stays in view while the polaroids scroll by
-     (owner, 10 Dec 2026: the tall stretched card looked broken). */
   .home-v3 .sva-post {
-    position: sticky;
-    top: 110px;
     margin: 0;
-    padding: 10px 10px 22px;
+    padding: 10px 10px 20px;
   }
   .home-v3 .sva-post .sva-post-ph {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 1;
+  }
+  /* Landscape photos so two rows fit on a laptop screen. */
+  .home-v3 .sva-pol-ph {
+    aspect-ratio: 4 / 3;
   }
   .home-v3 .sva-post-tx {
     padding: 16px 10px 0;
@@ -792,12 +795,20 @@
     font-size: 15px;
   }
   .home-v3 .sva-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 34px 24px;
-    padding: 10px 0 30px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 26px 22px;
+    padding: 10px 0 14px;
+  }
+  /* A small stagger instead of the phone's tall one. */
+  .home-v3 .sva-grid > :nth-child(even) {
+    margin-top: 0;
+  }
+  .home-v3 .sva-grid > :nth-child(3n + 2) {
+    margin-top: 18px;
   }
   .home-v3 .sva-grid > :last-child:nth-child(odd) {
-    width: calc(50% - 12px);
+    grid-column: auto;
+    width: auto;
   }
   .home-v3 .sva-pol-t {
     font-size: 16px;

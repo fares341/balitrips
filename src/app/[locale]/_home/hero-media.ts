@@ -98,37 +98,17 @@ export const HERO_CLIPS: readonly HeroClip[] = [
 export const HERO_STEP_MS = 7000
 
 /**
- * Phones (owner, 10 Dec 2026: «ممكن تحطه في الموبايل»): the owner's own
- * edited montage (Drive, 32 s, 4K portrait), cut into its six scenes at the
- * edges of his own cross-fades. Each scene stays exactly its length (`ms`,
- * a little under the clip so the 1.1 s fade ends on its last frame) and does
- * not loop, so the hero plays his edit in his order and pace. 1080×1920
- * H.264, CRF 25, ≤ 1.7 Mbit/s (~1–1.5 MB each). Desktop keeps HERO_CLIPS
- * until his 16:9 version arrives (a portrait clip stretched wide looks
- * zoomed in — his words: «كأن الكاميرا داخلة جوه الفيديو»).
+ * Phones: the owner's own edited montage as ONE continuous video (owner,
+ * 11 Dec 2026: «أبغى فيديو، ما أبغاه على نظام مقاطع» — no scene tabs, and the
+ * switching between scene files stuttered). His six scenes (coast, cliffs,
+ * Kelingking, boat, horse, waterfall) joined in his order with 0.6 s fades,
+ * 26.5 s, looping; 1080×1920 H.264, CRF 26, ≤ 1.4 Mbit/s (~4.7 MB),
+ * faststart so it starts while the rest downloads. The WebP is its first
+ * frame (720×1280), shown first and with reduced motion. Desktop keeps
+ * HERO_CLIPS until his 16:9 version arrives.
  */
-export type HeroPhoneClip = Omit<HeroClip, 'mp4Wide' | 'posterWide'> & {
-  /** How long the scene stays on, in milliseconds. */
-  ms: number
-}
-
-function scene(id: string, label: string, seconds: number): HeroPhoneClip {
-  return {
-    id: `m-${id}`,
-    webm: `/brand/hero/hero-m-${id}.webm`,
-    mp4: `/brand/hero/hero-m-${id}.mp4`,
-    poster: `/brand/hero/hero-m-${id}.webp`,
-    label: `hv4_pl_${label}`,
-    short: `hv4_pl_${label}_s`,
-    ms: Math.round(seconds * 1000) - 400,
-  }
-}
-
-export const HERO_PHONE_CLIPS: readonly HeroPhoneClip[] = [
-  scene('coast', 'beaches', 4.0),
-  scene('cliffs', 'cliffs', 3.8),
-  scene('kelingking', 'kelingking', 6.6),
-  scene('boat', 'boat', 3.8),
-  scene('horse', 'horse', 5.6),
-  scene('falls', 'falls', 5.7),
-]
+export const HERO_PHONE_MONTAGE = {
+  id: 'm-montage',
+  mp4: '/brand/hero/hero-m-montage.mp4',
+  poster: '/brand/hero/hero-m-montage.webp',
+} as const
