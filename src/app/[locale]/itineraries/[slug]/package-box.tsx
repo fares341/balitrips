@@ -91,13 +91,13 @@ export function PackageBox({
       try {
         const result = await buyItineraryAction({ slug, withMap: choice === 'withMap', tier })
         if (!result.ok) {
-          toast(t(result.reason === 'bookings_closed' ? 'bk_closed_t' : 'c_error'))
+          toast(t(result.reason === 'bookings_closed' ? 'bk_closed_t' : 'c_error'), { error: true })
           return
         }
         window.dispatchEvent(new Event(CART_CHANGED_EVENT))
         router.push('/checkout')
       } catch {
-        toast(t('c_error'))
+        toast(t('c_error'), { error: true })
       } finally {
         setBusy(false)
       }

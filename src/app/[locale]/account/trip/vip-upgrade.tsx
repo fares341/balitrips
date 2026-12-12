@@ -32,13 +32,15 @@ export function VipUpgradeButton({ planId, label }: { planId: string; label: Rea
           try {
             const result = await addVipAction(planId, 'addon')
             if (!result.ok) {
-              toast(t(result.reason === 'bookings_closed' ? 'bk_closed_t' : 'c_error'))
+              toast(t(result.reason === 'bookings_closed' ? 'bk_closed_t' : 'c_error'), {
+                error: true,
+              })
               return
             }
             window.dispatchEvent(new Event(CART_CHANGED_EVENT))
             router.push('/my-trip')
           } catch {
-            toast(t('c_error'))
+            toast(t('c_error'), { error: true })
           } finally {
             setBusy(false)
           }

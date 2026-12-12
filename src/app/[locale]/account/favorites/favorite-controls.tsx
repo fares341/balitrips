@@ -52,13 +52,13 @@ export function FavoriteControls({ kind, refId, available }: FavoriteControlsPro
     } else if (addState.status === 'planned') {
       toast(t('map_trip_added'))
     } else if (addState.status === 'error') {
-      toast(t(addState.messageKey ?? 'c_error'))
+      toast(t(addState.messageKey ?? 'c_error'), { error: true })
     }
   }, [addState, refId, toast, t])
 
   useEffect(() => {
     if (removeState.status !== 'error') return
-    toast(t(removeState.messageKey ?? 'c_error'))
+    toast(t(removeState.messageKey ?? 'c_error'), { error: true })
   }, [removeState, toast, t])
 
   const busy = adding || removing
