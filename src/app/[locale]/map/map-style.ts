@@ -897,25 +897,65 @@ const BUILT_UP: [number, number][][] = [
     [115.15, -8.69],
     [115.128, -8.662],
   ],
+  // Jimbaran, Nusa Dua and central Ubud: loose, hand-drawn outlines (no
+  // straight sides), rounded further by `smoothRing`.
   [
-    [115.152, -8.758],
-    [115.19, -8.758],
-    [115.19, -8.795],
-    [115.155, -8.8],
+    [115.15, -8.76],
+    [115.163, -8.755],
+    [115.178, -8.757],
+    [115.19, -8.762],
+    [115.194, -8.772],
+    [115.189, -8.783],
+    [115.192, -8.792],
+    [115.183, -8.801],
+    [115.17, -8.798],
+    [115.16, -8.802],
+    [115.152, -8.79],
+    [115.155, -8.776],
   ],
   [
-    [115.205, -8.776],
-    [115.24, -8.776],
-    [115.24, -8.818],
-    [115.205, -8.818],
+    [115.203, -8.778],
+    [115.215, -8.772],
+    [115.228, -8.774],
+    [115.24, -8.77],
+    [115.245, -8.782],
+    [115.243, -8.797],
+    [115.238, -8.812],
+    [115.228, -8.82],
+    [115.215, -8.816],
+    [115.207, -8.806],
+    [115.21, -8.793],
+    [115.202, -8.787],
   ],
   [
-    [115.248, -8.497],
-    [115.276, -8.497],
-    [115.276, -8.522],
-    [115.248, -8.522],
+    [115.246, -8.5],
+    [115.258, -8.494],
+    [115.27, -8.497],
+    [115.279, -8.505],
+    [115.277, -8.516],
+    [115.268, -8.524],
+    [115.255, -8.523],
+    [115.247, -8.514],
   ],
 ]
+
+/**
+ * Rounds a closed ring (Chaikin corner cutting): every corner becomes a soft
+ * curve, so the drawn-in areas look hand-drawn rather than ruled.
+ */
+export function smoothRing(ring: readonly [number, number][], rounds = 3): [number, number][] {
+  let out = [...ring]
+  for (let r = 0; r < rounds; r++) {
+    const next: [number, number][] = []
+    out.forEach(([x0, y0], i) => {
+      const [x1, y1] = out[(i + 1) % out.length] as [number, number]
+      next.push([x0 * 0.75 + x1 * 0.25, y0 * 0.75 + y1 * 0.25])
+      next.push([x0 * 0.25 + x1 * 0.75, y0 * 0.25 + y1 * 0.75])
+    })
+    out = next
+  }
+  return out
+}
 
 /** Pale built-up land (see `lightStyle`), like the Apple / Tiqets map. */
 function builtUp(): [string, Layer, Layer] {
@@ -923,11 +963,14 @@ function builtUp(): [string, Layer, Layer] {
     type: 'geojson',
     data: {
       type: 'FeatureCollection',
-      features: BUILT_UP.map((ring) => ({
-        type: 'Feature',
-        properties: {},
-        geometry: { type: 'Polygon', coordinates: [[...ring, ring[0]]] },
-      })),
+      features: BUILT_UP.map((drawn) => {
+        const ring = smoothRing(drawn)
+        return {
+          type: 'Feature',
+          properties: {},
+          geometry: { type: 'Polygon', coordinates: [[...ring, ring[0]]] },
+        }
+      }),
     },
   }
   const layer = {
@@ -937,11 +980,54 @@ function builtUp(): [string, Layer, Layer] {
     minzoom: 8.5,
     paint: {
       'fill-color': '#eeefe9',
-      'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8.5, 0, 9.5, 0.6, 11, 0.85],
+      // Opaque up close so the soft edge (see `softEdge`) doesn't show a
+      // brighter rim where it overlaps the area.
+      'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8.5, 0, 9.5, 0.6, 11, 0.85, 12.5, 1],
       'fill-antialias': true,
     },
   }
   return ['bt-built-up', source, layer]
+}
+
+/** How wide the fade from a pale area into the green is, in pixels. */
+const SOFT_EDGE_STOPS: [number, number][] = [
+  [8, 2],
+  [10, 6],
+  [12, 24],
+  [14, 64],
+  [16, 140],
+]
+const byZoom = (scale: number) => [
+  'interpolate',
+  ['exponential', 1.5],
+  ['zoom'],
+  ...SOFT_EDGE_STOPS.flatMap(([zoom, px]) => [zoom, px * scale]),
+]
+
+/**
+ * A wide, fully blurred line along a fill's outline in the fill's own colour
+ * and opacity: half of it lies outside the area and fades into the land
+ * around it, so the edge reads as a smooth blend, not a cut.
+ */
+export function softEdge(area: Layer): Layer {
+  const paint = (area.paint ?? {}) as Record<string, unknown>
+  return {
+    id: `${String(area.id)}-soft`,
+    type: 'line',
+    source: area.source,
+    ...(area['source-layer'] ? { 'source-layer': area['source-layer'] } : {}),
+    ...(area.filter ? { filter: area.filter } : {}),
+    ...(area.minzoom !== undefined ? { minzoom: area.minzoom } : {}),
+    layout: { 'line-join': 'round', 'line-cap': 'round' },
+    paint: {
+      'line-color': paint['fill-color'],
+      'line-opacity': paint['fill-opacity'] ?? 1,
+      'line-width': byZoom(1),
+      // Blur over the whole half-width: full colour on the edge, nothing at
+      // the line's outer rim.
+      'line-blur': byZoom(0.5),
+    },
+  }
 }
 
 /** Route numbers on the main roads (2, 3, 4…), like the Apple / Tiqets map. */
@@ -1047,7 +1133,7 @@ export function lightStyle(style: Layer, options: { glyphs?: string } = {}): Lay
   if (town) {
     town.paint = {
       'fill-color': '#eeefe9',
-      'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8, 0.55, 11, 0.85, 14, 0.95],
+      'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8, 0.55, 11, 0.85, 12.5, 1],
     }
   }
   // OSM has few town outlines in Bali, so the main built-up areas are drawn
@@ -1055,6 +1141,14 @@ export function lightStyle(style: Layer, options: { glyphs?: string } = {}): Lay
   const [builtUpId, builtUpSource, builtUpLayer] = builtUp()
   const below = out.findIndex((layer) => layer.type === 'hillshade')
   if (below >= 0) out.splice(below, 0, builtUpLayer)
+  // Soft, flowing edges where the pale town meets the green (owner, 12 Dec
+  // 2026: «no hard edges»): each pale area gets a wide blurred outline in its
+  // own colour, so it fades into the green instead of stopping in a line.
+  for (const id of ['landuse-town', 'light-built-up']) {
+    const at = out.findIndex((layer) => layer.id === id)
+    const area = out[at]
+    if (area) out.splice(at + 1, 0, softEdge(area))
+  }
   for (const [id, look] of Object.entries(ROAD_LOOK)) {
     const at = out.findIndex((layer) => layer.id === id)
     const road = out[at]
