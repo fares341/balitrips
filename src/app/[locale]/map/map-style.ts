@@ -937,11 +937,54 @@ function builtUp(): [string, Layer, Layer] {
     minzoom: 8.5,
     paint: {
       'fill-color': '#eeefe9',
-      'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8.5, 0, 9.5, 0.6, 11, 0.85],
+      // Opaque up close so the soft edge (see `softEdge`) doesn't show a
+      // brighter rim where it overlaps the area.
+      'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8.5, 0, 9.5, 0.6, 11, 0.85, 12.5, 1],
       'fill-antialias': true,
     },
   }
   return ['bt-built-up', source, layer]
+}
+
+/** How wide the fade from a pale area into the green is, in pixels. */
+const SOFT_EDGE_STOPS: [number, number][] = [
+  [8, 2],
+  [10, 5],
+  [12, 16],
+  [14, 44],
+  [16, 100],
+]
+const byZoom = (scale: number) => [
+  'interpolate',
+  ['exponential', 1.5],
+  ['zoom'],
+  ...SOFT_EDGE_STOPS.flatMap(([zoom, px]) => [zoom, px * scale]),
+]
+
+/**
+ * A wide, fully blurred line along a fill's outline in the fill's own colour
+ * and opacity: half of it lies outside the area and fades into the land
+ * around it, so the edge reads as a smooth blend, not a cut.
+ */
+export function softEdge(area: Layer): Layer {
+  const paint = (area.paint ?? {}) as Record<string, unknown>
+  return {
+    id: `${String(area.id)}-soft`,
+    type: 'line',
+    source: area.source,
+    ...(area['source-layer'] ? { 'source-layer': area['source-layer'] } : {}),
+    ...(area.filter ? { filter: area.filter } : {}),
+    ...(area.minzoom !== undefined ? { minzoom: area.minzoom } : {}),
+    layout: { 'line-join': 'round', 'line-cap': 'round' },
+    paint: {
+      'line-color': paint['fill-color'],
+      'line-opacity': paint['fill-opacity'] ?? 1,
+      'line-width': byZoom(1),
+      // Blur over the whole half-width: full colour on the edge, nothing at
+      // the line's outer rim.
+      'line-blur': byZoom(0.5),
+    },
+  }
 }
 
 /** Route numbers on the main roads (2, 3, 4…), like the Apple / Tiqets map. */
@@ -1047,7 +1090,7 @@ export function lightStyle(style: Layer, options: { glyphs?: string } = {}): Lay
   if (town) {
     town.paint = {
       'fill-color': '#eeefe9',
-      'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8, 0.55, 11, 0.85, 14, 0.95],
+      'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8, 0.55, 11, 0.85, 12.5, 1],
     }
   }
   // OSM has few town outlines in Bali, so the main built-up areas are drawn
@@ -1055,6 +1098,14 @@ export function lightStyle(style: Layer, options: { glyphs?: string } = {}): Lay
   const [builtUpId, builtUpSource, builtUpLayer] = builtUp()
   const below = out.findIndex((layer) => layer.type === 'hillshade')
   if (below >= 0) out.splice(below, 0, builtUpLayer)
+  // Soft, flowing edges where the pale town meets the green (owner, 12 Dec
+  // 2026: «no hard edges»): each pale area gets a wide blurred outline in its
+  // own colour, so it fades into the green instead of stopping in a line.
+  for (const id of ['landuse-town', 'light-built-up']) {
+    const at = out.findIndex((layer) => layer.id === id)
+    const area = out[at]
+    if (area) out.splice(at + 1, 0, softEdge(area))
+  }
   for (const [id, look] of Object.entries(ROAD_LOOK)) {
     const at = out.findIndex((layer) => layer.id === id)
     const road = out[at]
