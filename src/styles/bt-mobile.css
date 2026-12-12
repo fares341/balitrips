@@ -331,3 +331,49 @@ td small {
     min-height: 24px;
   }
 }
+
+/* ---------- Phones: scroll reveal, on the compositor (owner, 12 Dec 2026:
+   «حط فيه موشن») ----------------------------------------------------------
+   Desktop has the JS reveal in components/layout/motion.tsx; phones were left
+   out of it on purpose (paused JS animations stuttered under the thumb).
+   This one is CSS only and tied to the scroll position itself
+   (`animation-timeline: view()`): a card rises and brightens while it moves
+   through the bottom third of the screen and is fully settled before it
+   reaches the middle, so it never reads as late. Browsers without
+   scroll-driven animations simply show everything; `backwards` fill leaves
+   no transform behind, so tap feedback (:active) still works. Same blocks
+   as the desktop reveal. */
+@media (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    main .sec-head,
+    main.home-v3 .svc-head,
+    main.home-v3 .about-media,
+    main.home-v3 .about-copy,
+    main .grid > *,
+    main .guide-grid > *,
+    main.home-v3 .sva-post,
+    main.home-v3 .sva-grid > * {
+      animation: btPhoneRise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 38%;
+    }
+    /* The second card of a row follows a beat later. */
+    main .grid > :nth-child(even),
+    main .guide-grid > :nth-child(even),
+    main.home-v3 .sva-grid > :nth-child(even) {
+      animation-range: entry 8% entry 46%;
+    }
+  }
+}
+@keyframes btPhoneRise {
+  from {
+    opacity: 0.3;
+    translate: 0 22px;
+    scale: 0.97;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
