@@ -2548,7 +2548,7 @@
   "tp_sub": "Paket terkurasi yang memadukan jadwal, peta, dan sopir — pilih suasananya, sisanya kami urus.",
   "tp_title": "Paket untuk setiap jenis perjalanan.",
   "tp_view": "Lihat paket",
-  "trip_after_b": "Itinerari dan peta langsung aktif. Aktivitas berstatus “Menunggu konfirmasi” hingga penyedia mengonfirmasi; kami kabari lewat email dan WhatsApp.",
+  "trip_after_b": "Itinerari dan peta langsung aktif, dan aktivitas terkonfirmasi begitu Anda membayar. Kami kirim detailnya lewat email dan WhatsApp.",
   "trip_after_t": "Apa yang terjadi setelah pembayaran?",
   "trip_amount_due": "Jumlah tagihan",
   "trip_amount_paid": "Jumlah dibayar",

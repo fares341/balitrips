@@ -1,14 +1,19 @@
 import { describe, expect, it } from 'vitest'
 
-import { authorizationExpired, captureModeFor } from './capture'
+import { authorizationExpired, captureModeFor, legacyCaptureModeFor } from './capture'
 import { canTransition, statusForWebhook } from './state'
 import { webhookType } from '@/lib/payments/stripe'
 
 describe('captureModeFor', () => {
-  it('holds the card for anything a supplier runs', () => {
-    expect(captureModeFor(['activity'])).toBe('manual')
-    expect(captureModeFor(['itinerary', 'activity_tier'])).toBe('manual')
-    expect(captureModeFor(['package', 'discount'])).toBe('manual')
+  it('charges everything at once, supplier bookings included (owner, Dec 2026)', () => {
+    expect(captureModeFor(['activity'])).toBe('automatic')
+    expect(captureModeFor(['itinerary', 'activity_tier'])).toBe('automatic')
+    expect(captureModeFor(['package', 'discount'])).toBe('automatic')
+  })
+
+  it('the old rule held the card for anything a supplier runs', () => {
+    expect(legacyCaptureModeFor(['activity'])).toBe('manual')
+    expect(legacyCaptureModeFor(['itinerary'])).toBe('automatic')
   })
 
   it('charges digital products at once', () => {

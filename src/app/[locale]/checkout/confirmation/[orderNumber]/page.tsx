@@ -59,6 +59,14 @@ import '@/styles/bt-trip.css'
 /** Status changes underneath this page; there is nothing to cache. */
 export const dynamic = 'force-dynamic'
 
+/** Booking steps between Bali Trips and the supplier, never shown to the customer. */
+const INTERNAL_STEPS: ReadonlySet<string> = new Set([
+  'created',
+  'pending_supplier',
+  'sent_to_provider',
+  'pending_availability',
+])
+
 type PageParams = Promise<{ locale: string; orderNumber: string }>
 type PageSearch = Promise<Record<string, string | string[] | undefined>>
 
@@ -494,21 +502,6 @@ export default async function OrderPage({
                   </small>
                 </li>
                 {providerItems.length > 0 && (
-                  <li
-                    className={
-                      providerItems.every(
-                        (l) => l.bookingStatus === 'confirmed' || l.bookingStatus === 'completed',
-                      )
-                        ? undefined
-                        : 'now'
-                    }
-                  >
-                    <b>{t('trip_next_provider')}</b>
-                    <br />
-                    <small className="muted">{t('trip_next_provider_b')}</small>
-                  </li>
-                )}
-                {providerItems.length > 0 && (
                   <li className="pending">
                     <b>{t('trip_next_voucher')}</b>
                     <br />
@@ -531,6 +524,8 @@ export default async function OrderPage({
                       const line = lines.find((l) => l.id === event.entityId)
                       const next = (event.after as { bookingStatus?: string } | null)?.bookingStatus
                       if (!line || next === undefined || !isBookingStatus(next)) return null
+                      // Supplier-side steps are internal (owner, 13 Dec 2026).
+                      if (INTERNAL_STEPS.has(next)) return null
                       return (
                         <li key={index}>
                           <time dateTime={event.createdAt.toISOString()}>
