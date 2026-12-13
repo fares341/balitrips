@@ -52,6 +52,12 @@ export type AutomationTexts = Record<Locale, string>
 export interface AutomationSpec {
   /** Variables, in template-parameter order ({{1}} = first). */
   vars: readonly string[]
+  /**
+   * The variable that also fills the template's dynamic button — the
+   * «copy code» button of an authentication template. WhatsApp counts it as a
+   * parameter of its own: without it the send fails with #132000.
+   */
+  button?: string
   /** Default message per language. */
   defaults: AutomationTexts
 }
@@ -205,6 +211,7 @@ export const AUTOMATIONS: Record<AutomationKey, AutomationSpec> = {
    */
   phone_otp: {
     vars: ['code'],
+    button: 'code',
     defaults: {
       ar: 'رمز التحقق الخاص بك في Bali Trips هو {code}\nصالح لمدة 10 دقائق. لا تشاركه مع أحد.',
       en: 'Your Bali Trips verification code is {code}\nIt is valid for 10 minutes. Do not share it with anyone.',
@@ -243,6 +250,14 @@ export function templateValues(key: AutomationKey, vars: Record<string, string>)
     const value = (vars[name] ?? '').trim()
     return value === '' ? '-' : value.slice(0, 900)
   })
+}
+
+/** The value for the template's dynamic button (copy code), when it has one. */
+export function templateButtonValues(key: AutomationKey, vars: Record<string, string>): string[] {
+  const name = AUTOMATIONS[key].button
+  if (name === undefined) return []
+  const value = (vars[name] ?? '').trim()
+  return value === '' ? [] : [value.slice(0, 15)]
 }
 
 /** The customer's language for a message: theirs if supported, otherwise English. */
