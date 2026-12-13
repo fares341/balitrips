@@ -59,6 +59,9 @@ export async function POST(request: Request): Promise<Response> {
   request.headers.forEach((value, key) => {
     headers[key] = value
   })
+  // Paymob signs its callback in the query string (`?hmac=…`), not a header.
+  // A pseudo-header keeps `parseWebhook(rawBody, headers)` the one contract.
+  headers['x-request-query'] = new URL(request.url).search.replace(/^\?/, '')
 
   let event
   try {

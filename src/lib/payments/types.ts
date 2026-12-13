@@ -37,6 +37,8 @@ export interface CreateIntentInput {
     email: string
     name?: string
     country?: string
+    /** E.164 when known — Paymob's billing data (and BNPL like Tamara) needs one. */
+    phone?: string
     locale: string
   }
   /** Where the provider returns the customer after any step-up challenge. */
