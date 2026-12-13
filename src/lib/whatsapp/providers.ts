@@ -236,7 +236,12 @@ export function createMazbotProvider(
       if (message.document) {
         return { ok: false, retryable: false, error: 'A document needs an approved template' }
       }
-      return post('/send-message', { mobile: message.to, message: message.text })
+      // Mazbot docs: /send-message takes multipart/form-data (or urlencoded),
+      // not JSON.
+      const form = new FormData()
+      form.append('mobile', message.to)
+      form.append('message', message.text)
+      return post('/send-message', form)
     },
   }
 }

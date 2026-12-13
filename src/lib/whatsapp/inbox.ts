@@ -12,8 +12,9 @@ import { isPrivateStorageAvailable, readPrivateObject, uploadPrivate } from '@/l
 
 import { sendWithSettings } from './dispatch'
 import { STATUS_RANK, windowRemaining, type DeliveryUpdate, type InboundMessage } from './inbound'
-import { MAX_MEDIA_BYTES, mediaMime, safeFilename, sendMedia } from './media-send'
+import { MAX_MEDIA_BYTES, mazbotToken, mediaMime, safeFilename, sendMedia } from './media-send'
 import { readWhatsappSettings, resolveCredentials } from './settings'
+import { parseTemplates, type InboxTemplate } from './templates'
 
 /*
  * The WhatsApp inbox (Studio → WhatsApp → المحادثات): incoming messages from
@@ -559,6 +560,38 @@ export async function sendInboxFile(input: {
   }
   await markConversationRead(input.phone)
   return outcome
+}
+
+/* ---------------- Templates (Mazbot) ---------------- */
+
+export type { InboxTemplate }
+
+let templateCache: { at: number; list: InboxTemplate[] } | null = null
+
+/** Approved templates from Mazbot (cached 5 minutes); [] for Meta or on any error. */
+export async function listInboxTemplates(): Promise<InboxTemplate[]> {
+  if (templateCache && Date.now() - templateCache.at < 5 * 60 * 1000) return templateCache.list
+  const settings = await readWhatsappSettings()
+  const creds = await resolveCredentials(settings)
+  if (creds.provider !== 'mazbot' || !creds.apiKey) return []
+  try {
+    const token = await mazbotToken(creds, fetch)
+    const response = await fetch(`${creds.apiUrl}/whatsapp-templates`, {
+      headers: {
+        apikey: creds.apiKey,
+        Accept: 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      signal: AbortSignal.timeout(20_000),
+    })
+    if (!response.ok) return []
+    const list = parseTemplates(await response.json().catch(() => null))
+    templateCache = { at: Date.now(), list }
+    return list
+  } catch (error) {
+    console.error('[whatsapp] templates not loaded', error)
+    return []
+  }
 }
 
 /* ---------------- Media (Meta) ---------------- */

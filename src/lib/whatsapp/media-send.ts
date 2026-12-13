@@ -160,22 +160,35 @@ async function sendMeta(
 }
 
 /**
- * Mazbot: the same `/send-message` route as text, as multipart with the file
- * (`file`) and the caption as `message`. Needs checking against Mazbot's
- * panel: if its media field has another name, the error shows in the thread.
+ * Mazbot (api.mazbot.net, «Send Session Message»): `POST /send-message` as
+ * multipart with `mobile`, `message` (the caption, max 1024) and either
+ * `image` (JPEG/PNG, max 5 MB) or `document` (max 10 MB; the customer sees
+ * the file's own name). Mazbot has no video or audio field for a session
+ * message, so those go as a document too. Outside the 24-hour window it
+ * answers 422 `outside_24h_window` before anything is sent.
  */
+export const MAZBOT_DOCUMENT_MAX = 10 * MB
+
 async function sendMazbot(
   creds: ResolvedCredentials,
   media: OutgoingMedia,
   kind: OutgoingMediaKind,
   fetchImpl: Fetch,
   token: string | null,
-): Promise<SendResult> {
+): Promise<{ kind: OutgoingMediaKind; result: SendResult }> {
+  const field = kind === 'image' ? 'image' : 'document'
+  const sentAs: OutgoingMediaKind = field === 'image' ? 'image' : 'document'
+  if (field === 'document' && media.bytes.byteLength > MAZBOT_DOCUMENT_MAX) {
+    return {
+      kind: sentAs,
+      result: { ok: false, retryable: false, error: 'File is larger than 10 MB (Mazbot limit)' },
+    }
+  }
   const form = new FormData()
   form.append('mobile', media.to)
-  form.append('message', media.caption.trim())
-  form.append('type', kind)
-  form.append('file', blob(media), media.filename)
+  const caption = media.caption.trim().slice(0, 1024)
+  if (caption) form.append('message', caption)
+  form.append(field, blob(media), media.filename)
   const headers: Record<string, string> = { apikey: creds.apiKey ?? '', Accept: 'application/json' }
   if (token) headers.Authorization = `Bearer ${token}`
   let response: Response
@@ -187,21 +200,31 @@ async function sendMazbot(
       signal: AbortSignal.timeout(120_000),
     })
   } catch (error) {
-    return { ok: false, retryable: true, error: `Mazbot unreachable: ${String(error)}` }
+    return {
+      kind: sentAs,
+      result: { ok: false, retryable: true, error: `Mazbot unreachable: ${String(error)}` },
+    }
   }
   const body: unknown = await response.json().catch(() => null)
   const b = (body ?? {}) as Record<string, unknown>
-  if (!response.ok || b.success === false) {
-    const message = typeof b.message === 'string' ? b.message : `Mazbot HTTP ${response.status}`
-    return failure(response.status, message)
-  }
   const data = (b.data ?? {}) as Record<string, unknown>
-  const id = b.message_id ?? data.message_id ?? data.conversation_id ?? null
-  return { ok: true, messageId: id === null ? null : String(id) }
+  if (!response.ok || b.success === false) {
+    const code = typeof data.error_code === 'string' ? data.error_code : ''
+    const message = typeof b.message === 'string' ? b.message : `Mazbot HTTP ${response.status}`
+    return {
+      kind: sentAs,
+      result: failure(response.status, code ? `${code}: ${message}` : message),
+    }
+  }
+  const id = b.message_id ?? data.message_id ?? null
+  return { kind: sentAs, result: { ok: true, messageId: id === null ? null : String(id) } }
 }
 
 /** Mazbot staff login (JWT), as the text sender does. */
-async function mazbotToken(creds: ResolvedCredentials, fetchImpl: Fetch): Promise<string | null> {
+export async function mazbotToken(
+  creds: ResolvedCredentials,
+  fetchImpl: Fetch,
+): Promise<string | null> {
   if (!creds.loginEmail || !creds.password) return null
   const response = await fetchImpl(`${creds.apiUrl}/login`, {
     method: 'POST',
@@ -239,5 +262,5 @@ export async function sendMedia(
   } catch (error) {
     return { kind, result: { ok: false, retryable: true, error: String(error) } }
   }
-  return { kind, result: await sendMazbot(creds, media, kind, fetchImpl, token) }
+  return sendMazbot(creds, media, kind, fetchImpl, token)
 }

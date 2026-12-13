@@ -104,7 +104,53 @@ describe('sendMedia', () => {
     const form = init.body as FormData
     expect(form.get('mobile')).toBe('966501234567')
     expect(form.get('message')).toBe('Your ticket')
-    expect((form.get('file') as File).name).toBe('a.jpg')
+    expect((form.get('image') as File).name).toBe('a.jpg')
+    expect(form.get('document')).toBeNull()
+  })
+
+  it('Mazbot: anything but a photo goes as `document`; over 10 MB is refused', async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(json({ token: 'JWT' }))
+      .mockResolvedValueOnce(json({ success: true, data: { message_id: 7 } }))
+    const out = await sendMedia(
+      creds('mazbot'),
+      { ...file, filename: 'clip.mp4', mime: 'video/mp4' },
+      fetchImpl as unknown as typeof fetch,
+    )
+    expect(out).toEqual({ kind: 'document', result: { ok: true, messageId: '7' } })
+    const form = (fetchImpl.mock.calls[1] as [string, RequestInit])[1].body as FormData
+    expect((form.get('document') as File).name).toBe('clip.mp4')
+
+    const big = await sendMedia(
+      creds('mazbot'),
+      { ...file, bytes: new Uint8Array(11 * MB), filename: 'a.pdf', mime: 'application/pdf' },
+      vi.fn().mockResolvedValue(json({ token: 'JWT' })) as unknown as typeof fetch,
+    )
+    expect(big.result.ok).toBe(false)
+  })
+
+  it('Mazbot: the 24-hour refusal keeps its error code', async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(json({ token: 'JWT' }))
+      .mockResolvedValueOnce(
+        json(
+          {
+            success: false,
+            message: 'This contact has not messaged you in the last 24 hours',
+            data: { error_code: 'outside_24h_window' },
+          },
+          422,
+        ),
+      )
+    const out = await sendMedia(
+      creds('mazbot'),
+      { ...file, filename: 'a.jpg', mime: 'image/jpeg' },
+      fetchImpl as unknown as typeof fetch,
+    )
+    expect(out.result).toMatchObject({ ok: false, retryable: false })
+    expect(out.result.ok === false && out.result.error).toContain('outside_24h_window')
   })
 
   it('reports a provider refusal', async () => {

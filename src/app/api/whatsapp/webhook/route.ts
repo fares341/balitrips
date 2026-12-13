@@ -7,8 +7,11 @@
  *   POST /api/whatsapp/webhook  a message event, from either provider:
  *        - Meta Cloud API: signed with the app secret
  *          (`X-Hub-Signature-256`, WHATSAPP_APP_SECRET);
- *        - Mazbot / others: the shared secret WHATSAPP_WEBHOOK_SECRET in the
- *          `X-Webhook-Secret` header or `?token=`.
+ *        - Mazbot: `X-Mazbot-Signature: sha256=<HMAC-SHA256 of the raw body>`
+ *          with the endpoint's signing secret from Mazbot → Settings →
+ *          Webhook, set on the server as WHATSAPP_WEBHOOK_SECRET;
+ *        - others: that same secret in the `X-Webhook-Secret` header or
+ *          `?token=`.
  *        Unsigned or wrongly signed → 401; nothing configured → 503.
  *
  * Every incoming message (text, buttons, media) is stored for Studio →
@@ -73,6 +76,11 @@ function authorise(request: Request, body: string): 'ok' | 'unauthorised' | 'not
     const expected = `sha256=${createHmac('sha256', appSecret).update(body).digest('hex')}`
     return same(signature, expected) ? 'ok' : 'unauthorised'
   }
+  const mazbot = request.headers.get('x-mazbot-signature')
+  if (shared && mazbot) {
+    const expected = `sha256=${createHmac('sha256', shared).update(body).digest('hex')}`
+    return same(mazbot.trim(), expected) ? 'ok' : 'unauthorised'
+  }
   if (shared) {
     const given =
       request.headers.get('x-webhook-secret') ??
@@ -109,8 +117,9 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   // The inbox first: a stored message is never lost to a STOP failure.
   let stored = 0
+  let parsed: ReturnType<typeof parseWebhook>
   try {
-    const parsed = parseWebhook(payload)
+    parsed = parseWebhook(payload)
     stored = await storeInbound(parsed.messages)
     if (parsed.statuses.length > 0) await applyDeliveryUpdates(parsed.statuses)
   } catch (error) {
@@ -121,7 +130,11 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   let handled = 0
   try {
-    for (const message of inboundTexts(payload)) {
+    // STOP / START from the same parse (Meta, Mazbot events, flat bodies).
+    const texts = parsed.messages
+      .filter((m) => (m.kind === 'text' || m.kind === 'button') && m.text !== null)
+      .map((m) => ({ from: m.from, text: m.text ?? '', id: m.id }))
+    for (const message of texts.length > 0 ? texts : inboundTexts(payload)) {
       const command = parseStopCommand(message.text)
       if (command === null) continue
       if (message.id) {

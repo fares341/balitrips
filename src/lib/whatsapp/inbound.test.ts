@@ -182,6 +182,107 @@ describe('parseWebhook — flat providers (Mazbot)', () => {
   })
 })
 
+describe('parseWebhook — Mazbot outbound events (api.mazbot.net)', () => {
+  const event = (type: string, data: object) => ({
+    id: '550e8400-e29b-41d4-a716-446655440000',
+    type,
+    created_at: '2026-12-14T10:00:00Z',
+    client_id: 12,
+    data,
+  })
+
+  it('reads message.received text with the contact name', () => {
+    const parsed = parseWebhook(
+      event('message.received', {
+        contact: { id: 142, phone: '966501234567', name: 'Ahmed' },
+        message: { id: 9821, message_type: 'text', value: 'كم سعر جولة أوبود؟' },
+      }),
+    )
+    expect(parsed.messages).toEqual([
+      expect.objectContaining({
+        from: '966501234567',
+        id: '9821',
+        kind: 'text',
+        text: 'كم سعر جولة أوبود؟',
+        contactName: 'Ahmed',
+      }),
+    ])
+  })
+
+  it('keeps a media link, whether in a media field or in value', () => {
+    const a = parseWebhook(
+      event('message.received', {
+        contact: { phone: '966501234567' },
+        message: {
+          id: 1,
+          message_type: 'image',
+          value: 'passport',
+          media_url: 'https://cdn.mazbot.net/a.jpg',
+        },
+      }),
+    )
+    expect(a.messages[0]).toMatchObject({
+      kind: 'image',
+      text: 'passport',
+      mediaUrl: 'https://cdn.mazbot.net/a.jpg',
+    })
+    const b = parseWebhook(
+      event('message.received', {
+        contact: { phone: '966501234567' },
+        message: { id: 2, message_type: 'audio', value: 'https://cdn.mazbot.net/v.ogg' },
+      }),
+    )
+    expect(b.messages[0]).toMatchObject({
+      kind: 'audio',
+      text: null,
+      mediaUrl: 'https://cdn.mazbot.net/v.ogg',
+    })
+  })
+
+  it('reads a button tap as a button reply', () => {
+    const parsed = parseWebhook(
+      event('interactive.selected', {
+        contact: { id: 142, phone: '201012345678', name: 'Ahmed' },
+        message: {
+          id: 9821,
+          message_type: 'interactive',
+          value: 'Confirm',
+          meta_type: 'interactive',
+        },
+        selection: { id: 'confirm_reservation', text: 'Confirm' },
+      }),
+    )
+    expect(parsed.messages[0]).toMatchObject({ kind: 'button', text: 'Confirm' })
+  })
+
+  it('reads delivered / read / failed for messages we sent', () => {
+    const failed = parseWebhook(
+      event('message.failed', {
+        message: {
+          id: 9822,
+          status: 'failed',
+          error_code: 131047,
+          error_message: 'Re-engagement message',
+        },
+        contact: { id: 142, phone: '201012345678' },
+      }),
+    )
+    expect(failed.statuses).toEqual([
+      { id: '9822', status: 'failed', error: '#131047 Re-engagement message' },
+    ])
+    expect(parseWebhook(event('message.read', { message: { id: 5 } })).statuses).toEqual([
+      { id: '5', status: 'read', error: null },
+    ])
+  })
+
+  it('ignores the other event types', () => {
+    const parsed = parseWebhook(
+      event('appointment.created', { contact: { phone: '201012345678' } }),
+    )
+    expect(parsed).toEqual({ messages: [], statuses: [] })
+  })
+})
+
 describe('windowRemaining', () => {
   const now = new Date('2026-12-14T12:00:00Z')
   it('is closed with no customer message', () => {

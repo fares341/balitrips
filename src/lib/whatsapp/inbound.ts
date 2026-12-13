@@ -7,10 +7,16 @@
  *  - delivery updates for messages we sent (sent / delivered / read /
  *    failed), so the inbox can show ticks.
  *
- * Two shapes are understood: Meta Cloud API (`entry[].changes[].value`) and a
- * flat object as Mazbot and similar providers post it
- * (`{ from|mobile|phone|wa_id, message|text|body, type, media_url, id }`,
- * possibly wrapped in `data` / `message`). Anything else → nothing.
+ * Three shapes are understood:
+ *  - Meta Cloud API (`entry[].changes[].value`);
+ *  - Mazbot outbound webhook events (api.mazbot.net, «Outbound webhooks»):
+ *    `{ id, type, created_at, data: { contact: { phone, name }, message: {…} } }`
+ *    with type `message.received`, `interactive.selected` and the opt-in
+ *    `message.delivered` / `message.read` / `message.failed` (whose
+ *    `data.message.id` is the `message_id` /send-message returned);
+ *  - a flat object as other providers post it
+ *    (`{ from|mobile|phone|wa_id, message|text|body, type, media_url, id }`).
+ * Anything else → nothing.
  *
  * Pure: shared by the webhook route and the tests.
  */
@@ -246,6 +252,113 @@ function flatMessage(source: Record<string, unknown>): InboundMessage | null {
   }
 }
 
+/* ---------------- Mazbot events ---------------- */
+
+const MAZBOT_STATUS: Record<string, DeliveryStatus> = {
+  'message.delivered': 'delivered',
+  'message.read': 'read',
+  'message.failed': 'failed',
+}
+
+/** The first http(s) link among a message's possible media fields. */
+function mediaLink(message: Record<string, unknown>): string | null {
+  for (const key of [
+    'media_url',
+    'mediaUrl',
+    'file_url',
+    'fileUrl',
+    'url',
+    'link',
+    'file',
+    'media',
+    'attachment',
+    'header_image',
+    'header_document',
+    'header_video',
+    'header_audio',
+  ]) {
+    const raw = message[key]
+    const value = typeof raw === 'object' && raw !== null ? (obj(raw)?.url ?? obj(raw)?.link) : raw
+    if (typeof value === 'string' && /^https?:\/\//i.test(value.trim()))
+      return value.trim().slice(0, 2000)
+  }
+  return null
+}
+
+function mazbotEvent(body: Record<string, unknown>, out: ParsedWebhook): void {
+  const type = String(body.type)
+  const data = obj(body.data)
+  if (!data) return
+  const message = obj(data.message) ?? {}
+  const contact = obj(data.contact) ?? {}
+
+  const status = MAZBOT_STATUS[type]
+  if (status) {
+    const id = str(message.id, 120)
+    if (!id) return
+    const code = message.error_code
+    const text = str(message.error_message, 280)
+    out.statuses.push({
+      id,
+      status,
+      error:
+        status === 'failed'
+          ? [code !== undefined && code !== null ? `#${String(code)}` : null, text]
+              .filter(Boolean)
+              .join(' ') || 'failed'
+          : null,
+    })
+    return
+  }
+
+  if (type !== 'message.received' && type !== 'interactive.selected') return
+  const from = digits(contact.phone ?? contact.mobile ?? contact.wa_id)
+  if (!validNumber(from)) return
+
+  let kind: InboundKind
+  let text: string | null
+  const link = mediaLink(message)
+  if (type === 'interactive.selected') {
+    kind = 'button'
+    text = str(obj(data.selection)?.text, 500) ?? str(message.value, 500)
+  } else {
+    kind = kindOf(message.message_type ?? message.meta_type ?? message.type)
+    const value = str(message.value ?? message.message ?? message.text ?? message.body, 4096)
+    // A media message may carry its link in `value`.
+    text =
+      link === null && value !== null && /^https?:\/\//i.test(value) && kind !== 'text'
+        ? null
+        : value
+    text = text ?? str(message.caption ?? message.file_name ?? message.filename, 1024)
+    if (kind === 'location' && text === null) {
+      const lat = message.latitude
+      const lng = message.longitude
+      if (typeof lat === 'number' && typeof lng === 'number') {
+        text = `https://maps.google.com/?q=${lat},${lng}`
+      }
+    }
+  }
+  const valueLink =
+    link ??
+    (typeof message.value === 'string' && /^https?:\/\//i.test(message.value) && kind !== 'text'
+      ? message.value.slice(0, 2000)
+      : null)
+  // An empty text is noise; a photo or voice note without a link still shows.
+  if (kind === 'text' && text === null) return
+  out.messages.push({
+    from,
+    // Mazbot's message id; the event id as a fallback (redeliveries reuse it).
+    id: str(message.id, 120) ?? str(message.wamid, 120) ?? str(body.id, 120),
+    kind,
+    text,
+    contactName: str(contact.name, 120),
+    mediaId: null,
+    mediaUrl: valueLink,
+    mediaMime: str(message.mime_type ?? message.mimetype, 100),
+    at: when(message.created_at ?? body.created_at),
+  })
+}
+
 /* ---------------- Entry point ---------------- */
 
 export function parseWebhook(payload: unknown): ParsedWebhook {
@@ -276,6 +389,11 @@ export function parseWebhook(payload: unknown): ParsedWebhook {
         }
       }
     }
+    return out
+  }
+
+  if (typeof body.type === 'string' && /^[a-z_]+\.[a-z_.]+$/.test(body.type) && obj(body.data)) {
+    mazbotEvent(body, out)
     return out
   }
 

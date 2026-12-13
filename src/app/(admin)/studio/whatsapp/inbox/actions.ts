@@ -4,12 +4,14 @@ import { toWhatsappNumber } from '@/lib/notify/whatsapp'
 import { MAX_MEDIA_BYTES } from '@/lib/whatsapp/media-send'
 import {
   listConversations,
+  listInboxTemplates,
   loadThread,
   markConversationRead,
   sendInboxFile,
   sendInboxMessage,
   type ConversationRow,
   type InboxSendResult,
+  type InboxTemplate,
   type Thread,
 } from '@/lib/whatsapp/inbox'
 
@@ -96,7 +98,11 @@ function outcomeText(
   if (result.ok) return { ok: true }
   if (result.reason === 'provider') {
     // WhatsApp's own 24-hour refusal, in words the team can act on.
-    if (/131047|re-?engagement|24.?h|24 hour|window|session/i.test(result.detail ?? '')) {
+    if (
+      /outside_24h_window|131047|re-?engagement|last 24 hours|24.?h window/i.test(
+        result.detail ?? '',
+      )
+    ) {
       return { ok: false, error: t('wai.err_window_provider') }
     }
     return { ok: false, error: t('wai.err_provider', { error: result.detail ?? '' }) }
@@ -151,4 +157,10 @@ export async function normaliseInboxNumber(
     return { ok: false, error: t('wai.err_number') }
   }
   return { ok: true, phone }
+}
+
+/** Approved templates for the picker (Mazbot). */
+export async function inboxTemplates(): Promise<InboxTemplate[]> {
+  await requireCapability('crm.write')
+  return listInboxTemplates()
 }

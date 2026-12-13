@@ -4,11 +4,12 @@ import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 
 import { SESSION_WINDOW_MS } from '@/lib/whatsapp/inbound'
-import type { ConversationRow, Thread, ThreadMessage } from '@/lib/whatsapp/inbox'
+import type { ConversationRow, InboxTemplate, Thread, ThreadMessage } from '@/lib/whatsapp/inbox'
 
 import { useAdminT } from '../../../_ui/i18n-provider'
 import {
   inboxSnapshot,
+  inboxTemplates,
   normaliseInboxNumber,
   sendInboxFileAction,
   sendInboxReply,
@@ -24,6 +25,8 @@ import {
 
 const POLL_MS = 4000
 const MAX_FILE_BYTES = 24 * 1024 * 1024
+/** WhatsApp's / Mazbot's 24-hour refusal, shown in plain words. */
+const WINDOW_REFUSED = /outside_24h_window|131047|re-?engagement|last 24 hours/i
 
 function size(bytes: number): string {
   return bytes >= 1024 * 1024
@@ -109,6 +112,7 @@ export function InboxClient({
   const [error, setError] = useState<string | null>(null)
   const [newNumber, setNewNumber] = useState('')
   const [file, setFile] = useState<File | null>(null)
+  const [templates, setTemplates] = useState<InboxTemplate[] | null>(null)
   const [dragging, setDragging] = useState(false)
   const picker = useRef<HTMLInputElement>(null)
   const [sending, startSending] = useTransition()
@@ -200,6 +204,20 @@ export function InboxClient({
     if (box && atBottom.current) box.scrollTop = box.scrollHeight
   }, [count, phone])
 
+  // The approved templates are loaded the first time the picker opens.
+  useEffect(() => {
+    if (!templateMode || templates !== null) return
+    let live = true
+    inboxTemplates()
+      .then((list) => live && setTemplates(list))
+      .catch(() => live && setTemplates([]))
+    return () => {
+      live = false
+    }
+  }, [templateMode, templates])
+
+  const chosenTemplate = templates?.find((item) => item.id === templateId) ?? null
+
   /** Opens a conversation (or the list, with null) with a clean reply box. */
   const open = (next: string | null) => {
     atBottom.current = true
@@ -273,15 +291,27 @@ export function InboxClient({
     }
     setError(null)
     startSending(async () => {
+      // A template is shown in the thread as the customer sees it: its body
+      // with the values filled in (never the text box, which was not sent).
+      const filled =
+        useTemplate && chosenTemplate?.body
+          ? chosenTemplate.body.replace(
+              /\{\{\s*(\d+)\s*\}\}/g,
+              (match, n: string) => params[Number(n) - 1] ?? match,
+            )
+          : ''
       const result = await sendInboxReply({
         phone,
-        text,
+        text: useTemplate ? filled : text,
         template: useTemplate ? templateId.trim() : null,
         params: useTemplate ? params : [],
       })
       if (result.ok) {
-        setText('')
-        if (useTemplate) setTemplateParams('')
+        if (!useTemplate) setText('')
+        if (useTemplate) {
+          setTemplateParams('')
+          setTemplateMode(false)
+        }
         atBottom.current = true
       } else {
         setError(result.error)
@@ -508,7 +538,17 @@ export function InboxClient({
                       ) : null}
                       {message.kind === 'image' && mediaHref ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img className="wai-img" src={mediaHref} alt="" loading="lazy" />
+                        <img
+                          className="wai-img"
+                          src={mediaHref}
+                          alt=""
+                          loading="lazy"
+                          onLoad={() => {
+                            // A photo that loads late must not leave the thread mid-way.
+                            const box = scroller.current
+                            if (box && atBottom.current) box.scrollTop = box.scrollHeight
+                          }}
+                        />
                       ) : null}
                       {message.kind === 'audio' && mediaHref ? (
                         <audio className="wai-audio" controls preload="none" src={mediaHref} />
@@ -523,7 +563,11 @@ export function InboxClient({
                       ) : null}
                       {message.body ? <p dir="auto">{message.body}</p> : null}
                       {message.status === 'failed' && message.error ? (
-                        <span className="wai-error">{message.error}</span>
+                        <span className="wai-error" dir="auto">
+                          {WINDOW_REFUSED.test(message.error)
+                            ? t('wai.err_window_provider')
+                            : message.error}
+                        </span>
                       ) : null}
                       <span className="wai-meta">
                         <time>{time.format(at)}</time>
@@ -556,28 +600,48 @@ export function InboxClient({
               ) : null}
               {useTemplate ? (
                 <div className="wai-template">
-                  <input
-                    className="a-input"
-                    value={templateId}
-                    placeholder={t('wai.template_id')}
-                    aria-label={t('wai.template_id')}
-                    dir="ltr"
-                    onChange={(event) => setTemplateId(event.target.value)}
-                  />
+                  {templates && templates.length > 0 ? (
+                    <select
+                      className="a-select"
+                      value={chosenTemplate ? templateId : ''}
+                      aria-label={t('wai.template_pick')}
+                      onChange={(event) => setTemplateId(event.target.value)}
+                    >
+                      <option value="">{t('wai.template_pick')}</option>
+                      {templates.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.name} · {item.language} · #{item.id}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      className="a-input"
+                      value={templateId}
+                      placeholder={
+                        templates === null ? t('wai.template_loading') : t('wai.template_id')
+                      }
+                      aria-label={t('wai.template_id')}
+                      dir="ltr"
+                      onChange={(event) => setTemplateId(event.target.value)}
+                    />
+                  )}
+                  {chosenTemplate?.body ? (
+                    <p className="wai-template-body" dir="auto">
+                      {chosenTemplate.body}
+                    </p>
+                  ) : null}
                   <textarea
                     className="a-textarea"
                     rows={2}
                     value={templateParams}
-                    placeholder={t('wai.template_params')}
+                    placeholder={
+                      chosenTemplate && chosenTemplate.params > 0
+                        ? t('wai.template_params_n', { n: chosenTemplate.params })
+                        : t('wai.template_params')
+                    }
                     aria-label={t('wai.template_params')}
                     onChange={(event) => setTemplateParams(event.target.value)}
-                  />
-                  <input
-                    className="a-input"
-                    value={text}
-                    placeholder={t('wai.template_preview')}
-                    aria-label={t('wai.template_preview')}
-                    onChange={(event) => setText(event.target.value)}
                   />
                 </div>
               ) : (

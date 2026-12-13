@@ -4251,6 +4251,16 @@ ul.a-ocards {
   display: grid;
   gap: 6px;
 }
+.wai-template-body {
+  margin: 0;
+  max-height: 120px;
+  overflow-y: auto;
+  padding: 8px 10px;
+  border-radius: var(--a-radius-sm);
+  background: #d9fdd3;
+  font-size: 13px;
+  white-space: pre-wrap;
+}
 .wai-box {
   resize: none;
   min-height: 48px;
