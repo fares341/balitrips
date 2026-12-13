@@ -191,6 +191,11 @@ export type PaymentState =
   /** Card held until the supplier confirms (client, Oct 2026). */
   | 'authorized'
   | 'failed'
+  /**
+   * The customer opened the payment page and left without paying (owner,
+   * 13 Dec 2026): nothing was charged; offer "Complete payment".
+   */
+  | 'unfinished'
   | 'processing'
   | 'transfer'
   | 'cancelled'
@@ -219,9 +224,23 @@ export function latestAttempt(attempts: readonly PaymentAttempt[]): PaymentAttem
   return latest
 }
 
+/**
+ * How long an attempt may wait on the provider's page before the order page
+ * treats it as left unfinished. Long enough for a card form and 3-D Secure,
+ * short enough that a customer who came straight back is not left waiting.
+ */
+export const UNFINISHED_AFTER_MS = 3 * 60 * 1000
+
+/** Attempt statuses that mean "sent to the provider, no verdict yet". */
+const AWAITING_CUSTOMER: ReadonlySet<string> = new Set([
+  'requires_action',
+  'requires_payment_method',
+])
+
 export function paymentState(
   orderStatus: string,
   attempts: readonly PaymentAttempt[],
+  now: Date = new Date(),
 ): PaymentState {
   switch (orderStatus) {
     case 'paid':
@@ -241,6 +260,12 @@ export function paymentState(
   if (latest === null) return 'processing'
   if (latest.status === 'failed' || latest.status === 'cancelled') return 'failed'
   if (
+    AWAITING_CUSTOMER.has(latest.status) &&
+    now.getTime() - latest.createdAt.getTime() >= UNFINISHED_AFTER_MS
+  ) {
+    return 'unfinished'
+  }
+  if (
     latest.status === 'processing' &&
     latest.method !== null &&
     TRANSFER_METHODS.has(latest.method)
@@ -250,9 +275,18 @@ export function paymentState(
   return 'processing'
 }
 
-/** Whether "Try again" may be offered: an open order whose last attempt failed. */
-export function canRetryPayment(orderStatus: string, attempts: readonly PaymentAttempt[]): boolean {
-  return orderStatus === 'pending' && paymentState(orderStatus, attempts) === 'failed'
+/**
+ * Whether "Try again" / "Complete payment" may be offered: an open order whose
+ * last attempt failed, or was left unfinished on the provider's page.
+ */
+export function canRetryPayment(
+  orderStatus: string,
+  attempts: readonly PaymentAttempt[],
+  now: Date = new Date(),
+): boolean {
+  if (orderStatus !== 'pending') return false
+  const state = paymentState(orderStatus, attempts, now)
+  return state === 'failed' || state === 'unfinished'
 }
 
 // ---------------------------------------------------------------------------
@@ -275,7 +309,8 @@ export interface ItemTag {
  * `confirmed`, never because the payment succeeded.
  */
 export function itemTag(payment: PaymentState, kind: string, status: BookingStatus): ItemTag {
-  if (payment === 'failed') return { tone: 'err', key: 'trip_st_unpaid' }
+  if (payment === 'failed' || payment === 'unfinished')
+    return { tone: 'err', key: 'trip_st_unpaid' }
   if (payment === 'processing') return { tone: 'warn', key: 'trip_st_processing' }
   if (payment === 'transfer') return { tone: 'warn', key: 'trip_st_transfer' }
   if (payment === 'authorized') return { tone: 'warn', key: 'cf_st_authorized' }

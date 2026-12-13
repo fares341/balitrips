@@ -32,7 +32,6 @@ import { db } from '@/db'
 import { orders, payments, users } from '@/db/schema'
 import { defaultLocale, isLocale, type Locale } from '@/i18n/config'
 import { getPathname } from '@/i18n/routing'
-import { triggerOrderAutomation } from '@/lib/whatsapp/dispatch'
 import {
   getCartWithTotals,
   getSessionUser,
@@ -278,8 +277,10 @@ export async function startCheckoutAction(
   // Phase 5: campaign (UTM), visitor id and tracking choices on the order.
   await attachOrderAttribution(result.orderId)
 
-  // WhatsApp «order received» (proposal §03), right after the order exists.
-  await triggerOrderAutomation('order_received', result.orderId)
+  // No WhatsApp here (owner, 13 Dec 2026): «order received» went out before
+  // the customer paid, which read as a confirmation of something they had
+  // not bought. The payment message (with the invoice) is the first message;
+  // an unpaid order gets «payment incomplete» after the set delay.
 
   // Lead capture: the buyer as a lead; the offers tick is their consent.
   const { recordCheckoutLead } = await import('@/lib/leads/capture')

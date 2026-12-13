@@ -28,6 +28,7 @@
  * displayed; the action refuses to charge a different one.
  */
 
+import { PayMarks } from '@/components/ui/pay-marks'
 import {
   startTransition,
   useActionState,
@@ -740,31 +741,27 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
                 </span>
               </div>
             )}
-            <ul className="pm" aria-label={t('co_methods')}>
+            <ul className="pm pm-brands" aria-label={t('co_methods')}>
               <li>
-                <Icon name="card" size={22} />
-                <span>
+                <span className="pm-txt">
                   <b>{t('co_pm_card')}</b>
-                  <small className="muted" dir="ltr">
-                    Visa · Mastercard · mada
-                  </small>
+                  <small className="muted">{t('co_pm_card_b')}</small>
                 </span>
+                <PayMarks ids={['visa', 'mastercard', 'mada']} label={t('co_pm_card')} />
               </li>
               <li>
-                <Icon name="mobile" size={22} />
-                <span>
-                  <b dir="ltr">Apple Pay</b>
+                <span className="pm-txt">
+                  <b>{t('co_pm_apple')}</b>
                   <small className="muted">{t('co_pm_wallet')}</small>
                 </span>
+                <PayMarks ids={['applepay']} label={t('co_pm_apple')} />
               </li>
               <li>
-                <Icon name="clock" size={22} />
-                <span>
+                <span className="pm-txt">
                   <b>{t('co_pm_later')}</b>
-                  <small className="muted" dir="ltr">
-                    {t('co_pm_later_b')}
-                  </small>
+                  <small className="muted">{t('co_pm_later_b')}</small>
                 </span>
+                <PayMarks ids={['tamara', 'madfu']} label={t('co_pm_later')} />
               </li>
             </ul>
             {props.chargeNote}

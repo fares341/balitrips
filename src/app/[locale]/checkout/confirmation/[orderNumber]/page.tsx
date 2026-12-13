@@ -252,6 +252,11 @@ export default async function OrderPage({
       title: t('trip_fail_t'),
       body: t('trip_fail_b'),
     },
+    unfinished: {
+      icon: <Icon name="card" size={38} />,
+      title: t('trip_unf_t'),
+      body: t('trip_unf_b'),
+    },
     processing: {
       icon: (
         <span className="spin" style={{ display: 'grid' }}>
@@ -316,7 +321,7 @@ export default async function OrderPage({
               <OrderStatusWatcher state={state} />
             )}
 
-            {state === 'failed' && retryReason !== null && (
+            {(state === 'failed' || state === 'unfinished') && retryReason !== null && (
               <p className="alert alert-err" role="alert">
                 <Icon name="alert" size={18} />
                 <span>{t(`trip_retry_${retryReason}`)}</span>
@@ -324,12 +329,12 @@ export default async function OrderPage({
             )}
 
             <div className="row" style={{ justifyContent: 'center' }}>
-              {state === 'failed' && (
+              {(state === 'failed' || state === 'unfinished') && (
                 <form action={retryPaymentAction}>
                   <input type="hidden" name="locale" value={locale} />
                   <input type="hidden" name="orderNumber" value={order.orderNumber} />
                   <button type="submit" className="btn btn-primary btn-lg">
-                    {t('trip_retry')}
+                    {state === 'unfinished' ? t('trip_unf_cta') : t('trip_retry')}
                   </button>
                 </form>
               )}
