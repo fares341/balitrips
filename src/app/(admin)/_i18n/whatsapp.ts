@@ -24,7 +24,15 @@ const section: Section = {
     'wai.customer_page': 'Customer page',
     'wai.window_open': 'Free reply open for {time}',
     'wai.window_closed':
-      'More than 24 hours since the customer’s last message: WhatsApp only allows an approved template now.',
+      'More than 24 hours since the customer’s last message. You can still write: if WhatsApp refuses it, send a template.',
+    'wai.err_window_provider':
+      'WhatsApp refused it: more than 24 hours since the customer’s last message. Send an approved template, or wait for them to write.',
+    'wai.err_too_large': 'The file is too large (24 MB at most).',
+    'wai.attach': 'Attach a photo, video or file',
+    'wai.remove_file': 'Remove',
+    'wai.caption': 'Caption (optional)… Enter to send',
+    'wai.drop': 'Drop the file to send it',
+    'wai.file': 'File',
     'wai.opted_out':
       'This number replied STOP: only replies within 24 hours of their own message are sent.',
     'wai.placeholder': 'Write a message… (Enter to send, Shift+Enter for a new line)',
@@ -36,7 +44,6 @@ const section: Section = {
     'wai.template_params': 'Template values, one per line ({{1}}, {{2}}…)',
     'wai.template_preview': 'Note shown in the thread (optional)',
     'wai.err_empty': 'Write a message first.',
-    'wai.err_window_closed': 'The 24-hour window is closed. Send an approved template instead.',
     'wai.err_opted_out': 'This number opted out (STOP).',
     'wai.err_not_configured':
       'WhatsApp is not connected. Add the provider key in WhatsApp settings.',
@@ -211,7 +218,15 @@ const section: Section = {
     'wai.customer_page': 'صفحة العميل',
     'wai.window_open': 'الرد الحر متاح لمدة {time}',
     'wai.window_closed':
-      'مرّ أكثر من 24 ساعة على آخر رسالة من العميل: واتساب يسمح الآن بقالب معتمد فقط.',
+      'مرّ أكثر من 24 ساعة على آخر رسالة من العميل. تقدر تكتب عادي، ولو واتساب رفض الرسالة ابعت قالب.',
+    'wai.err_window_provider':
+      'واتساب رفض الرسالة: مرّ أكثر من 24 ساعة على آخر رسالة من العميل. ابعت قالباً معتمداً أو انتظر حتى يكتب العميل.',
+    'wai.err_too_large': 'الملف كبير جداً (الحد 24 ميجا).',
+    'wai.attach': 'إرفاق صورة أو فيديو أو ملف',
+    'wai.remove_file': 'إزالة',
+    'wai.caption': 'تعليق (اختياري)… Enter للإرسال',
+    'wai.drop': 'أفلت الملف لإرساله',
+    'wai.file': 'ملف',
     'wai.opted_out': 'هذا الرقم أرسل «إيقاف»: لا تُرسل إلا الردود خلال 24 ساعة من رسالته.',
     'wai.placeholder': 'اكتب رسالة… (Enter للإرسال، Shift+Enter لسطر جديد)',
     'wai.send': 'إرسال',
@@ -222,7 +237,6 @@ const section: Section = {
     'wai.template_params': 'قيم القالب، كل قيمة في سطر ({{1}}، {{2}}…)',
     'wai.template_preview': 'ملاحظة تظهر في المحادثة (اختياري)',
     'wai.err_empty': 'اكتب الرسالة أولاً.',
-    'wai.err_window_closed': 'انتهت نافذة الـ24 ساعة. أرسل قالباً معتمداً بدلاً منها.',
     'wai.err_opted_out': 'هذا الرقم أوقف الرسائل (إيقاف).',
     'wai.err_not_configured': 'واتساب غير مربوط. أضف مفتاح المزوّد من إعدادات واتساب.',
     'wai.err_provider': 'لم تُرسل: {error}',

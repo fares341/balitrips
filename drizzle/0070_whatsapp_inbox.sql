@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS "whatsapp_chats" (
   "media_id" varchar(200),
   "media_url" text,
   "media_mime" varchar(100),
+  "media_key" varchar(300),
+  "media_name" varchar(255),
   "template" varchar(120),
   "status" varchar(12) DEFAULT 'received' NOT NULL,
   "provider" varchar(16),

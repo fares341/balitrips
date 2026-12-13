@@ -68,6 +68,10 @@ export const whatsappChats = pgTable(
     /** … or a direct link given by the provider (Mazbot). */
     mediaUrl: text('media_url'),
     mediaMime: varchar('media_mime', { length: 100 }),
+    /** A file the team sent from the inbox, kept in private storage. */
+    mediaKey: varchar('media_key', { length: 300 }),
+    /** Its original file name (shown in the thread). */
+    mediaName: varchar('media_name', { length: 255 }),
     /** Template sent from the inbox (outside the 24-hour window). */
     template: varchar('template', { length: 120 }),
     status: varchar('status', { length: 12 }).notNull().default('received'),

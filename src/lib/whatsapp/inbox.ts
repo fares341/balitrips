@@ -6,8 +6,13 @@ import { db } from '@/db'
 import { users, whatsappChats } from '@/db/schema'
 import { isLocale, type Locale } from '@/i18n/config'
 
+import { randomUUID } from 'node:crypto'
+
+import { isPrivateStorageAvailable, readPrivateObject, uploadPrivate } from '@/lib/storage'
+
 import { sendWithSettings } from './dispatch'
 import { STATUS_RANK, windowRemaining, type DeliveryUpdate, type InboundMessage } from './inbound'
+import { MAX_MEDIA_BYTES, mediaMime, safeFilename, sendMedia } from './media-send'
 import { readWhatsappSettings, resolveCredentials } from './settings'
 
 /*
@@ -206,6 +211,9 @@ export interface ThreadMessage {
   mediaId: string | null
   mediaUrl: string | null
   mediaMime: string | null
+  /** A file the team sent (kept in private storage) — opened through the media route. */
+  hasStoredFile: boolean
+  mediaName: string | null
   template: string | null
   automation: string | null
   sentBy: string | null
@@ -234,6 +242,8 @@ interface RawThreadRow {
   media_id: string | null
   media_url: string | null
   media_mime: string | null
+  media_key: string | null
+  media_name: string | null
   template: string | null
   automation: string | null
   sent_by: string | null
@@ -247,14 +257,16 @@ export async function loadThread(phone: string, limit = 300): Promise<Thread> {
     rows<RawThreadRow>(sql`
       select * from (
         select c.id::text, c.direction, 'inbox' as source, c.kind, c.body, c.status, c.error,
-               c.media_id, c.media_url, c.media_mime, c.template, null::text as automation,
+               c.media_id, c.media_url, c.media_mime, c.media_key, c.media_name,
+               c.template, null::text as automation,
                u.name as sent_by, c.created_at as at
           from whatsapp_chats c
           left join users u on u.id = c.sent_by_id
          where c.phone = ${phone}
         union all
         select m.id::text, 'out', 'auto', 'text', m.body, m.status, m.error,
-               null, null, null, null, m.automation, null, coalesce(m.sent_at, m.created_at)
+               null, null, null, null, null, null, m.automation, null,
+               coalesce(m.sent_at, m.created_at)
           from whatsapp_messages m
          where m.to_phone = ${phone} and m.status in ('sent', 'failed', 'queued')
          order by at desc
@@ -303,6 +315,8 @@ export async function loadThread(phone: string, limit = 300): Promise<Thread> {
       mediaId: row.media_id,
       mediaUrl: row.media_url,
       mediaMime: row.media_mime,
+      hasStoredFile: row.media_key !== null,
+      mediaName: row.media_name,
       template: row.template,
       automation: row.automation,
       sentBy: row.sent_by,
@@ -327,7 +341,7 @@ export async function markConversationRead(phone: string): Promise<void> {
 
 /* ---------------- Sending from the inbox ---------------- */
 
-export type InboxSendError = 'empty' | 'window_closed' | 'opted_out' | 'not_configured' | 'provider'
+export type InboxSendError = 'empty' | 'too_large' | 'opted_out' | 'not_configured' | 'provider'
 
 export type InboxSendResult =
   { ok: true; id: string } | { ok: false; reason: InboxSendError; detail?: string; id?: string }
@@ -351,7 +365,10 @@ export async function sendInboxMessage(input: {
   if (template === null && text === '') return { ok: false, reason: 'empty' }
 
   const thread = await loadThread(input.phone, 20)
-  if (template === null && thread.windowMs <= 0) return { ok: false, reason: 'window_closed' }
+  // Owner, Dec 2026: free text may be typed at any time — the provider
+  // decides. On the official API (Meta, or a Mazbot Cloud API number) a text
+  // outside the 24-hour window is refused by WhatsApp and shows as failed
+  // with that reason; a template always goes through.
   // STOP: a template (business-initiated) is never sent; a reply to someone
   // who wrote to us within the window is.
   if (thread.optedOut && (template !== null || thread.windowMs <= 0)) {
@@ -430,6 +447,120 @@ export async function sendInboxMessage(input: {
   return outcome
 }
 
+/**
+ * A file typed into the inbox: photo, video, audio or any document, with an
+ * optional caption. The copy kept in private storage is what the thread
+ * shows; when no private storage is set up (local development), the file is
+ * still sent and the thread shows its name only.
+ */
+export async function sendInboxFile(input: {
+  phone: string
+  bytes: Uint8Array
+  filename: string
+  type: string
+  caption: string
+  actorId: string
+}): Promise<InboxSendResult> {
+  if (input.bytes.byteLength === 0) return { ok: false, reason: 'empty' }
+  if (input.bytes.byteLength > MAX_MEDIA_BYTES) return { ok: false, reason: 'too_large' }
+  const filename = safeFilename(input.filename)
+  const mime = mediaMime(input.type, filename)
+  const caption = input.caption.replace(/\r\n/g, '\n').trim().slice(0, 1024)
+
+  const thread = await loadThread(input.phone, 20)
+  if (thread.optedOut && thread.windowMs <= 0) return { ok: false, reason: 'opted_out' }
+
+  const settings = await readWhatsappSettings()
+  const creds = await resolveCredentials(settings)
+  const configured =
+    creds.provider === 'meta'
+      ? Boolean(process.env.WHATSAPP_TOKEN?.trim() || creds.apiKey)
+      : Boolean(creds.apiKey)
+  if (!configured) return { ok: false, reason: 'not_configured' }
+
+  let key: string | null = null
+  if (isPrivateStorageAvailable()) {
+    const candidate = `whatsapp/out/${input.phone}/${randomUUID()}/${filename.replace(/[^\w.\-]+/g, '_')}`
+    try {
+      await uploadPrivate({ key: candidate, body: input.bytes, contentType: mime })
+      key = candidate
+    } catch (error) {
+      console.error('[whatsapp] inbox file not stored', error)
+    }
+  }
+
+  const kindGuess = mime.startsWith('image/')
+    ? 'image'
+    : mime.startsWith('video/')
+      ? 'video'
+      : mime.startsWith('audio/')
+        ? 'audio'
+        : 'document'
+  const [row] = await db
+    .insert(whatsappChats)
+    .values({
+      phone: input.phone,
+      direction: 'out',
+      kind: kindGuess,
+      body: caption || null,
+      mediaMime: mime,
+      mediaKey: key,
+      mediaName: filename,
+      status: 'queued',
+      sentById: input.actorId,
+    })
+    .returning({ id: whatsappChats.id })
+  if (!row) return { ok: false, reason: 'provider', detail: 'not logged' }
+
+  let outcome: InboxSendResult
+  try {
+    const { kind, result } = await sendMedia(creds, {
+      to: input.phone,
+      bytes: input.bytes,
+      filename,
+      mime,
+      caption,
+    })
+    if (result.ok) {
+      await db
+        .update(whatsappChats)
+        .set({
+          kind,
+          status: 'sent',
+          provider: creds.provider,
+          providerMessageId: result.messageId ? result.messageId.slice(0, 120) : null,
+        })
+        .where(eq(whatsappChats.id, row.id))
+        .catch(async () => {
+          await db
+            .update(whatsappChats)
+            .set({ kind, status: 'sent', provider: creds.provider })
+            .where(eq(whatsappChats.id, row.id))
+        })
+      outcome = { ok: true, id: row.id }
+    } else {
+      await db
+        .update(whatsappChats)
+        .set({
+          kind,
+          status: 'failed',
+          provider: creds.provider,
+          error: result.error.slice(0, 500),
+        })
+        .where(eq(whatsappChats.id, row.id))
+      outcome = { ok: false, reason: 'provider', detail: result.error, id: row.id }
+    }
+  } catch (error) {
+    await db
+      .update(whatsappChats)
+      .set({ status: 'failed', provider: creds.provider, error: String(error).slice(0, 500) })
+      .where(eq(whatsappChats.id, row.id))
+    outcome = { ok: false, reason: 'provider', detail: String(error), id: row.id }
+  }
+  await markConversationRead(input.phone)
+  return outcome
+}
+
 /* ---------------- Media (Meta) ---------------- */
 
 const GRAPH = 'https://graph.facebook.com/v20.0'
@@ -448,11 +579,23 @@ export async function fetchInboundMedia(
       mediaId: whatsappChats.mediaId,
       mediaUrl: whatsappChats.mediaUrl,
       mime: whatsappChats.mediaMime,
+      key: whatsappChats.mediaKey,
     })
     .from(whatsappChats)
     .where(eq(whatsappChats.id, chatId))
     .limit(1)
   if (!row) return null
+  if (row.key) {
+    const bytes = await readPrivateObject(row.key)
+    if (bytes === null) return null
+    return {
+      bytes: bytes.buffer.slice(
+        bytes.byteOffset,
+        bytes.byteOffset + bytes.byteLength,
+      ) as ArrayBuffer,
+      mime: row.mime ?? 'application/octet-stream',
+    }
+  }
   if (!row.mediaId) return row.mediaUrl ? { redirect: row.mediaUrl } : null
 
   const settings = await readWhatsappSettings()

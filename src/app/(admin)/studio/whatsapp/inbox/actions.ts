@@ -1,12 +1,15 @@
 'use server'
 
 import { toWhatsappNumber } from '@/lib/notify/whatsapp'
+import { MAX_MEDIA_BYTES } from '@/lib/whatsapp/media-send'
 import {
   listConversations,
   loadThread,
   markConversationRead,
+  sendInboxFile,
   sendInboxMessage,
   type ConversationRow,
+  type InboxSendResult,
   type Thread,
 } from '@/lib/whatsapp/inbox'
 
@@ -83,11 +86,55 @@ export async function sendInboxReply(input: {
       ok: result.ok,
     },
   }).catch(() => undefined)
+  return outcomeText(result, t)
+}
+
+function outcomeText(
+  result: InboxSendResult,
+  t: (key: string, vars?: Record<string, string>) => string,
+): SendOutcome {
   if (result.ok) return { ok: true }
   if (result.reason === 'provider') {
+    // WhatsApp's own 24-hour refusal, in words the team can act on.
+    if (/131047|re-?engagement|24.?h|24 hour|window|session/i.test(result.detail ?? '')) {
+      return { ok: false, error: t('wai.err_window_provider') }
+    }
     return { ok: false, error: t('wai.err_provider', { error: result.detail ?? '' }) }
   }
   return { ok: false, error: t(`wai.err_${result.reason}`) }
+}
+
+/** A photo, video, audio or any file, with an optional caption (FormData: phone, caption, file). */
+export async function sendInboxFileAction(form: FormData): Promise<SendOutcome> {
+  const actor = await requireCapability('crm.write')
+  const { t } = await getAdminI18n()
+  const phone = String(form.get('phone') ?? '')
+  if (!PHONE.test(phone)) return { ok: false, error: t('wai.err_number') }
+  const file = form.get('file')
+  if (!(file instanceof File) || file.size === 0) return { ok: false, error: t('wai.err_empty') }
+  if (file.size > MAX_MEDIA_BYTES) return { ok: false, error: t('wai.err_too_large') }
+  const result = await sendInboxFile({
+    phone,
+    bytes: new Uint8Array(await file.arrayBuffer()),
+    filename: file.name,
+    type: file.type,
+    caption: String(form.get('caption') ?? ''),
+    actorId: actor.userId,
+  })
+  await writeAudit({
+    actor,
+    action: 'whatsapp.file',
+    entityType: 'whatsapp_chat',
+    entityId: result.ok ? result.id : (result.id ?? null),
+    before: null,
+    after: {
+      to: `${phone.slice(0, 4)}…${phone.slice(-3)}`,
+      file: file.name.slice(0, 120),
+      bytes: file.size,
+      ok: result.ok,
+    },
+  }).catch(() => undefined)
+  return outcomeText(result, t)
 }
 
 /** «New chat»: the number in E.164 digits, or an error message. */

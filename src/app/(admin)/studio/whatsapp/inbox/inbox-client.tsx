@@ -7,7 +7,13 @@ import { SESSION_WINDOW_MS } from '@/lib/whatsapp/inbound'
 import type { ConversationRow, Thread, ThreadMessage } from '@/lib/whatsapp/inbox'
 
 import { useAdminT } from '../../../_ui/i18n-provider'
-import { inboxSnapshot, normaliseInboxNumber, sendInboxReply, type InboxSnapshot } from './actions'
+import {
+  inboxSnapshot,
+  normaliseInboxNumber,
+  sendInboxFileAction,
+  sendInboxReply,
+  type InboxSnapshot,
+} from './actions'
 
 /**
  * The live WhatsApp inbox: conversation list on one side, the open thread
@@ -17,6 +23,13 @@ import { inboxSnapshot, normaliseInboxNumber, sendInboxReply, type InboxSnapshot
  */
 
 const POLL_MS = 4000
+const MAX_FILE_BYTES = 24 * 1024 * 1024
+
+function size(bytes: number): string {
+  return bytes >= 1024 * 1024
+    ? `${(bytes / 1024 / 1024).toFixed(1)} MB`
+    : `${Math.max(1, Math.round(bytes / 1024))} KB`
+}
 const HIDDEN_POLL_MS = 20000
 
 function initials(name: string | null, phone: string): string {
@@ -95,6 +108,9 @@ export function InboxClient({
   const [templateParams, setTemplateParams] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [newNumber, setNewNumber] = useState('')
+  const [file, setFile] = useState<File | null>(null)
+  const [dragging, setDragging] = useState(false)
+  const picker = useRef<HTMLInputElement>(null)
   const [sending, startSending] = useTransition()
   const scroller = useRef<HTMLDivElement>(null)
   const atBottom = useRef(true)
@@ -197,8 +213,8 @@ export function InboxClient({
       ? Math.max(0, new Date(thread.lastInboundAt).getTime() + SESSION_WINDOW_MS - now)
       : 0
   const windowOpen = windowMs > 0
-  const mustTemplate = !windowOpen
-  const useTemplate = templateMode || mustTemplate
+  // Owner, Dec 2026: always free text unless «Send a template» is chosen.
+  const useTemplate = templateMode
 
   const time = useMemo(
     () => new Intl.DateTimeFormat(intl, { hour: '2-digit', minute: '2-digit' }),
@@ -213,8 +229,39 @@ export function InboxClient({
     [intl],
   )
 
+  const pick = (chosen: File | null | undefined) => {
+    if (!chosen) return
+    if (chosen.size > MAX_FILE_BYTES) {
+      setError(t('wai.err_too_large'))
+      return
+    }
+    setError(null)
+    setTemplateMode(false)
+    setFile(chosen)
+  }
+
   const send = () => {
     if (!phone || sending) return
+    if (file && !useTemplate) {
+      const form = new FormData()
+      form.set('phone', phone)
+      form.set('caption', text)
+      form.set('file', file)
+      setError(null)
+      startSending(async () => {
+        const result = await sendInboxFileAction(form)
+        if (result.ok) {
+          setText('')
+          setFile(null)
+          if (picker.current) picker.current.value = ''
+          atBottom.current = true
+        } else {
+          setError(result.error)
+        }
+        await refresh()
+      })
+      return
+    }
     const params = templateParams
       .split('\n')
       .map((line) => line.trim())
@@ -360,7 +407,26 @@ export function InboxClient({
         )}
       </aside>
 
-      <section className="wai-thread" aria-live="polite">
+      <section
+        className={`wai-thread${dragging ? ' dragging' : ''}`}
+        aria-live="polite"
+        data-drop={t('wai.drop')}
+        onDragOver={(event) => {
+          if (!phone || !event.dataTransfer.types.includes('Files')) return
+          event.preventDefault()
+          setDragging(true)
+        }}
+        onDragLeave={(event) => {
+          if (event.currentTarget.contains(event.relatedTarget as Node | null)) return
+          setDragging(false)
+        }}
+        onDrop={(event) => {
+          if (!phone) return
+          event.preventDefault()
+          setDragging(false)
+          pick(event.dataTransfer.files?.[0])
+        }}
+      >
         {phone === null ? (
           <div className="wai-placeholder">{t('wai.pick')}</div>
         ) : (
@@ -407,7 +473,7 @@ export function InboxClient({
                 const showDay = !previous || !sameDay(new Date(previous.at), at)
                 const label = kindLabel(message)
                 const mediaHref =
-                  message.direction === 'in' && (message.mediaId || message.mediaUrl)
+                  message.mediaId || message.mediaUrl || message.hasStoredFile
                     ? `${links.media}/${message.id}`
                     : null
                 return (
@@ -446,6 +512,14 @@ export function InboxClient({
                       ) : null}
                       {message.kind === 'audio' && mediaHref ? (
                         <audio className="wai-audio" controls preload="none" src={mediaHref} />
+                      ) : null}
+                      {message.kind === 'video' && mediaHref ? (
+                        <video className="wai-img" controls preload="metadata" src={mediaHref} />
+                      ) : null}
+                      {message.mediaName && message.kind === 'document' ? (
+                        <span className="wai-file" dir="auto">
+                          📄 {message.mediaName}
+                        </span>
                       ) : null}
                       {message.body ? <p dir="auto">{message.body}</p> : null}
                       {message.status === 'failed' && message.error ? (
@@ -507,39 +581,88 @@ export function InboxClient({
                   />
                 </div>
               ) : (
-                <textarea
-                  className="a-textarea wai-box"
-                  rows={2}
-                  value={text}
-                  dir="auto"
-                  placeholder={t('wai.placeholder')}
-                  aria-label={t('wai.placeholder')}
-                  maxLength={4096}
-                  onChange={(event) => setText(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (
-                      event.key === 'Enter' &&
-                      !event.shiftKey &&
-                      !event.nativeEvent.isComposing
-                    ) {
-                      event.preventDefault()
-                      send()
-                    }
-                  }}
-                />
+                <>
+                  {file ? (
+                    <div className="wai-chip">
+                      <span dir="auto">
+                        {file.type.startsWith('image/')
+                          ? '🖼️'
+                          : file.type.startsWith('video/')
+                            ? '🎬'
+                            : file.type.startsWith('audio/')
+                              ? '🎵'
+                              : '📄'}{' '}
+                        {file.name} · {size(file.size)}
+                      </span>
+                      <button
+                        type="button"
+                        className="a-btn ghost"
+                        onClick={() => {
+                          setFile(null)
+                          if (picker.current) picker.current.value = ''
+                        }}
+                      >
+                        {t('wai.remove_file')}
+                      </button>
+                    </div>
+                  ) : null}
+                  <textarea
+                    className="a-textarea wai-box"
+                    rows={2}
+                    value={text}
+                    dir="auto"
+                    placeholder={file ? t('wai.caption') : t('wai.placeholder')}
+                    aria-label={file ? t('wai.caption') : t('wai.placeholder')}
+                    onPaste={(event) => {
+                      const pasted = event.clipboardData.files?.[0]
+                      if (pasted) {
+                        event.preventDefault()
+                        pick(pasted)
+                      }
+                    }}
+                    maxLength={4096}
+                    onChange={(event) => setText(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (
+                        event.key === 'Enter' &&
+                        !event.shiftKey &&
+                        !event.nativeEvent.isComposing
+                      ) {
+                        event.preventDefault()
+                        send()
+                      }
+                    }}
+                  />
+                </>
               )}
               <div className="wai-compose-actions">
-                {windowOpen ? (
+                <div className="wai-compose-tools">
+                  <input
+                    ref={picker}
+                    type="file"
+                    hidden
+                    onChange={(event) => pick(event.target.files?.[0])}
+                  />
                   <button
                     type="button"
                     className="a-btn ghost"
-                    onClick={() => setTemplateMode(!templateMode)}
+                    aria-label={t('wai.attach')}
+                    title={t('wai.attach')}
+                    onClick={() => picker.current?.click()}
+                  >
+                    📎
+                  </button>
+                  <button
+                    type="button"
+                    className="a-btn ghost"
+                    onClick={() => {
+                      setTemplateMode(!templateMode)
+                      setFile(null)
+                    }}
                   >
                     {templateMode ? t('wai.text_mode') : t('wai.template_mode')}
                   </button>
-                ) : (
-                  <span />
-                )}
+                </div>
                 <button type="button" className="a-btn" onClick={send} disabled={sending}>
                   {sending ? t('wai.sending') : t('wai.send')}
                 </button>
