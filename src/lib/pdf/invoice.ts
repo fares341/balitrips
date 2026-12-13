@@ -20,7 +20,6 @@ import { readSetting } from '@/app/(admin)/_lib/settings'
 import { formatInstant, formatPlainDate, toMailLocale, translator } from '@/lib/email/catalogue'
 import { pick } from '@/lib/content/localize'
 import { adjustmentLabel, adjustmentSign } from '@/lib/finance/labels'
-import { formatMoney } from '@/lib/money'
 import {
   presignedGet,
   readPrivateObject,
@@ -31,7 +30,8 @@ import {
 import { renderPdf } from './gotenberg'
 import { BRAND } from './itinerary'
 import { brandAssets } from './brand-assets'
-import { INVOICE_PAGE_MARGINS, invoicePdfHtml, signedMoney, type VoucherPdfLine } from './templates'
+import { invoiceMoney, signedMoney } from './invoice-money'
+import { INVOICE_PAGE_MARGINS, invoicePdfHtml, type VoucherPdfLine } from './templates'
 import { adjustmentWords } from './voucher'
 
 import { countryName } from './country'
@@ -84,7 +84,7 @@ export async function generateOrderInvoice(orderId: string): Promise<GeneratedIn
   const t = translator(locale)
   const number = new Intl.NumberFormat(locale)
   const currency = order.presentmentCurrency
-  const money = (minor: number) => formatMoney(minor, currency, locale)
+  const money = (minor: number) => invoiceMoney(minor, currency, locale)
   const seller = await readSetting('seller')
 
   const rows: VoucherPdfLine[] = lines
@@ -108,10 +108,17 @@ export async function generateOrderInvoice(orderId: string): Promise<GeneratedIn
       }
     })
 
+  // The first day of the trip across the paid lines, for the ticket.
+  const firstDate = lines
+    .filter((line) => line.lineTotalMinor > 0 && line.travelDate !== null)
+    .map((line) => line.travelDate as string)
+    .sort()[0]
+
   const customer = order.customerSnapshot
   const html = invoicePdfHtml({
     locale,
     assets: brandAssets(),
+    firstTravel: firstDate === undefined ? null : formatPlainDate(firstDate, locale),
     invoiceNumber: order.invoiceNumber,
     orderNumber: order.orderNumber,
     issuedValue: formatInstant(order.invoicedAt ?? order.updatedAt, locale),
@@ -143,7 +150,7 @@ export async function generateOrderInvoice(orderId: string): Promise<GeneratedIn
       order.settlementCurrency !== currency
         ? {
             label: t('charged_label'),
-            amount: formatMoney(order.settlementTotalMinor, order.settlementCurrency, locale),
+            amount: invoiceMoney(order.settlementTotalMinor, order.settlementCurrency, locale),
           }
         : null,
     labels: {
@@ -158,6 +165,11 @@ export async function generateOrderInvoice(orderId: string): Promise<GeneratedIn
       columnQuantity: t('cart_qty'),
       columnAmount: t('pdf_col_amount'),
       paidNote: t('pdf_invoice_paid'),
+      customer: t('pdf_inv_customer'),
+      services: t('pdf_inv_services'),
+      firstTravel: t('pdf_inv_first_trip'),
+      routeFrom: t('pdf_inv_route_from'),
+      routeTo: t('pdf_inv_route_to'),
       paid: t('pdf_invoice_paid_badge'),
     },
   })

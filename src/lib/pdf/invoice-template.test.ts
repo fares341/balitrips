@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { formatMoney } from '@/lib/money'
 
 import { brandAssets } from './brand-assets'
-import { invoicePdfHtml, signedMoney } from './templates'
+import { invoiceMoney, RIYAL_SIGN, signedMoney } from './invoice-money'
+import { invoicePdfHtml } from './templates'
 
-const input = (locale: 'ar' | 'en', assets: { logoLight: string | null; fontCss: string } | null) =>
+const input = (locale: 'ar' | 'en', assets: { logo: string | null; fontCss: string } | null) =>
   invoicePdfHtml({
     locale,
     assets,
@@ -34,7 +35,29 @@ const input = (locale: 'ar' | 'en', assets: { logoLight: string | null; fontCss:
     },
   })
 
+describe('invoiceMoney', () => {
+  it('writes riyals with the riyal sign on the left and no decimals', () => {
+    expect(invoiceMoney(139500, 'SAR', 'ar')).toBe(`\u2066${RIYAL_SIGN}\u00a01,395\u2069`)
+    expect(invoiceMoney(139500, 'SAR', 'en')).toBe(`\u2066${RIYAL_SIGN}\u00a01,395\u2069`)
+  })
+
+  it('keeps real fractions', () => {
+    expect(invoiceMoney(139550, 'SAR', 'en')).toContain('1,395.50')
+    expect(invoiceMoney(37170, 'USD', 'en')).toBe('$371.70')
+  })
+
+  it('drops the decimals of a whole amount in other currencies', () => {
+    expect(invoiceMoney(37100, 'USD', 'en')).toBe('$371')
+  })
+})
+
 describe('signedMoney', () => {
+  it('keeps the sign beside a riyal amount', () => {
+    expect(signedMoney('−', invoiceMoney(15500, 'SAR', 'ar'))).toBe(
+      `\u2066−${RIYAL_SIGN}\u00a0155\u2069`,
+    )
+  })
+
   it('keeps the sign with the digits and the currency in place in Arabic', () => {
     const value = signedMoney('−', formatMoney(15500, 'SAR', 'ar'))
     // The sign and the digits sit in their own LTR isolate, right after the
@@ -51,7 +74,7 @@ describe('signedMoney', () => {
 
 describe('invoicePdfHtml', () => {
   it('uses the logo when given and falls back to the text wordmark', () => {
-    expect(input('en', { logoLight: 'data:image/png;base64,AAAA', fontCss: '' })).toContain(
+    expect(input('en', { logo: 'data:image/png;base64,AAAA', fontCss: '' })).toContain(
       '<img class="logo" src="data:image/png;base64,AAAA"',
     )
     const plain = input('en', null)
@@ -67,7 +90,7 @@ describe('invoicePdfHtml', () => {
 
   it('embeds the logo and the brand faces from the project folder', () => {
     const assets = brandAssets()
-    expect(assets.logoLight).toMatch(/^data:image\/png;base64,/)
+    expect(assets.logo).toMatch(/^data:image\/png;base64,/)
     expect(assets.fontCss).toContain("font-family: 'BT Almarai'")
     expect(assets.fontCss).toContain("font-family: 'BT Jakarta'")
   })
