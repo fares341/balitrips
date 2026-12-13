@@ -514,8 +514,9 @@ function invoiceStyles(locale: Locale): string {
     }
     .ticket-main { flex: 1; min-width: 0; padding: 8mm 9mm; }
     .route { display: flex; align-items: center; gap: 4mm; margin: 0 0 6mm; }
-    .city { font-size: 20pt; font-weight: 800; color: ${BT.forestInk}; line-height: 1; }
-    .city small { display: block; margin: 1.6mm 0 0; font-size: 8pt; font-weight: 400; color: ${BT.muted}; letter-spacing: 0.02em; }
+    /* Arabic letters hang below the baseline («بالي»): more line height and room under the city. */
+    .city { font-size: 20pt; font-weight: 800; color: ${BT.forestInk}; line-height: ${rtl ? '1.35' : '1.1'}; }
+    .city small { display: block; margin: ${rtl ? '1.4mm' : '1.6mm'} 0 0; font-size: 8pt; font-weight: 400; color: ${BT.muted}; letter-spacing: 0.02em; }
     .city.to { text-align: end; }
     .path { flex: 1; height: 0; border-top: 0.5mm dashed ${BT.orange}; position: relative; }
     .path i {
