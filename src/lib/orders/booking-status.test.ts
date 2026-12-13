@@ -83,9 +83,9 @@ describe('paymentState', () => {
 })
 
 describe('itemTag', () => {
-  it('shows "Confirmed" only when the provider confirmed', () => {
-    expect(itemTag('success', 'activity', 'created').key).toBe('trip_st_awaiting')
-    expect(itemTag('success', 'activity', 'sent_to_provider').key).toBe('trip_st_awaiting')
+  it('a paid booking reads "Confirmed" whatever the supplier step (owner, Dec 2026)', () => {
+    expect(itemTag('success', 'activity', 'created').key).toBe('trip_st_confirmed')
+    expect(itemTag('success', 'activity', 'sent_to_provider').key).toBe('trip_st_confirmed')
     expect(itemTag('success', 'activity', 'confirmed').key).toBe('trip_st_confirmed')
   })
   it('digital products read as ready / unlocked', () => {
@@ -200,10 +200,8 @@ describe('bookingStatusAfterPayment', () => {
     ).toBeNull()
   })
   it('new statuses have a customer tag', () => {
-    expect(itemTag('success', 'activity', 'pending_supplier').key).toBe('trip_st_awaiting')
-    expect(itemTag('success', 'activity', 'pending_availability').key).toBe(
-      'trip_st_pending_availability',
-    )
+    expect(itemTag('success', 'activity', 'pending_supplier').key).toBe('trip_st_confirmed')
+    expect(itemTag('success', 'activity', 'pending_availability').key).toBe('trip_st_confirmed')
     expect(itemTag('success', 'activity', 'in_progress').key).toBe('trip_st_in_progress')
     expect(itemTag('success', 'activity', 'failed').tone).toBe('err')
   })

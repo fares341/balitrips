@@ -292,13 +292,16 @@ export function itemTag(payment: PaymentState, kind: string, status: BookingStat
   if (payment === 'cancelled') return { tone: 'err', key: 'trip_st_cancelled' }
   if (payment === 'refunded') return { tone: 'palm', key: 'trip_st_refunded' }
 
+  // Owner, 13 Dec 2026: once paid, a booking is confirmed for the customer.
+  // Waiting on the supplier (or on places) is an internal step that Studio
+  // tracks; the customer never sees it.
   switch (status) {
     case 'created':
     case 'pending_supplier':
     case 'sent_to_provider':
-      return { tone: 'warn', key: 'trip_st_awaiting' }
     case 'pending_availability':
-      return { tone: 'warn', key: 'trip_st_pending_availability' }
+      if (payment === 'success') return { tone: 'ok', key: 'trip_st_confirmed' }
+      return { tone: 'warn', key: 'trip_st_processing' }
     case 'failed':
       return { tone: 'err', key: 'trip_st_failed' }
     case 'in_progress':
