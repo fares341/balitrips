@@ -7,6 +7,7 @@ import {
   AUTOMATIONS,
   messageLocale,
   renderText,
+  templateButtonValues,
   templateValues,
 } from './automations'
 import { skipReasonFor, TRANSACTIONAL_AUTOMATIONS } from './automations'
@@ -72,6 +73,29 @@ describe('Mazbot provider', () => {
       mobile: '62812',
       body_matchs: { '1': 'input_value', '2': 'input_value' },
       body_values: { '1': 'a', '2': 'b' },
+    })
+  })
+
+  it('sends the code of an authentication template to its copy-code button too', () => {
+    const vars = { code: '482913' }
+    expect(templateButtonValues('phone_otp', vars)).toEqual(['482913'])
+    expect(templateButtonValues('order_received', { name: 'x' })).toEqual([])
+    expect(
+      mazbotTemplatePayload({
+        to: '201006696027',
+        text: '',
+        locale: 'ar',
+        template: '3727',
+        params: templateValues('phone_otp', vars),
+        buttonParams: templateButtonValues('phone_otp', vars),
+      }),
+    ).toEqual({
+      template_id: 3727,
+      mobile: '201006696027',
+      body_matchs: { '1': 'input_value' },
+      body_values: { '1': '482913' },
+      button_matchs: { '1': 'input_value' },
+      button_values: { '1': '482913' },
     })
   })
 

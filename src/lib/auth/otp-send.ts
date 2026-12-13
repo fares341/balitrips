@@ -16,7 +16,12 @@
 
 import type { Locale } from '@/i18n/config'
 import { sendWhatsappTemplate, toWhatsappNumber, whatsappConfig } from '@/lib/notify/whatsapp'
-import { AUTOMATIONS, renderText, templateValues } from '@/lib/whatsapp/automations'
+import {
+  AUTOMATIONS,
+  renderText,
+  templateButtonValues,
+  templateValues,
+} from '@/lib/whatsapp/automations'
 import { createProvider } from '@/lib/whatsapp/providers'
 import {
   automationTemplate,
@@ -79,6 +84,7 @@ export async function sendSecurityMessage(
         locale,
         template,
         params: templateValues(key, vars),
+        buttonParams: templateButtonValues(key, vars),
       })
       if (result.ok) return { sent: true }
       console.error(`[auth] ${key} not sent via ${studio.creds.provider}`, result.error)

@@ -21,6 +21,11 @@ export interface OutgoingMessage {
   template: string | null
   params: string[]
   /**
+   * Values for the template's dynamic buttons, in button order — the code of
+   * an authentication template's «copy code» button. Empty / absent: none.
+   */
+  buttonParams?: string[]
+  /**
    * A PDF for the template's DOCUMENT header (the invoice). Only with a
    * template that HAS such a header: WhatsApp rejects a header parameter the
    * template does not declare, and a declared one that is missing.
@@ -89,17 +94,27 @@ function bodyError(body: unknown, fallback: string): string {
   return fallback
 }
 
-export function mazbotTemplatePayload(message: OutgoingMessage) {
+/** Mazbot's 1-based `{ "1": "input_value" }` / `{ "1": value }` pair for a list of values. */
+function mazbotVars(list: readonly string[]) {
   const matchs: Record<string, string> = {}
   const values: Record<string, string> = {}
-  message.params.forEach((value, index) => {
+  list.forEach((value, index) => {
     matchs[String(index + 1)] = 'input_value'
     values[String(index + 1)] = value
   })
+  return { matchs, values }
+}
+
+export function mazbotTemplatePayload(message: OutgoingMessage) {
+  const body = mazbotVars(message.params)
+  const buttons = mazbotVars(message.buttonParams ?? [])
   return {
     template_id: Number(message.template),
     mobile: message.to,
-    ...(message.params.length > 0 ? { body_matchs: matchs, body_values: values } : {}),
+    ...(message.params.length > 0 ? { body_matchs: body.matchs, body_values: body.values } : {}),
+    ...((message.buttonParams ?? []).length > 0
+      ? { button_matchs: buttons.matchs, button_values: buttons.values }
+      : {}),
   }
 }
 
@@ -116,6 +131,10 @@ export function mazbotTemplateForm(message: OutgoingMessage & { document: Outgoi
   message.params.forEach((value, index) => {
     form.append(`body_matchs[${index + 1}]`, 'input_value')
     form.append(`body_values[${index + 1}]`, value)
+  })
+  ;(message.buttonParams ?? []).forEach((value, index) => {
+    form.append(`button_matchs[${index + 1}]`, 'input_value')
+    form.append(`button_values[${index + 1}]`, value)
   })
   form.append('document', pdfBlob(message.document), message.document.filename)
   return form
@@ -265,6 +284,14 @@ export function metaTemplatePayload(
           type: 'body',
           parameters: message.params.map((text) => ({ type: 'text', text })),
         },
+        // An authentication template's «copy code» button is a URL button
+        // whose parameter is the code (Cloud API).
+        ...(message.buttonParams ?? []).map((text, index) => ({
+          type: 'button',
+          sub_type: 'url',
+          index: String(index),
+          parameters: [{ type: 'text', text }],
+        })),
       ],
     },
   }
