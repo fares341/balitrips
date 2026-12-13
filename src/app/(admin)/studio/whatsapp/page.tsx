@@ -23,6 +23,7 @@ import {
   retryWhatsapp,
   saveWhatsappAutomations,
   saveWhatsappConnection,
+  sendWhatsappAutomationTest,
   sendWhatsappTest,
 } from './actions'
 
@@ -233,6 +234,47 @@ export default async function WhatsappPage({
         <div className="a-actions">
           <button className="a-btn" type="submit">
             {t('wa.test_send')}
+          </button>
+        </div>
+      </form>
+
+      <form className="a-card a-form" id="try" action={sendWhatsappAutomationTest}>
+        <h2>{t('wa.try')}</h2>
+        <p className="muted">{t('wa.try_hint')}</p>
+        <div className="a-row">
+          <Field label={t('wa.test_to')} htmlFor="try-to">
+            <input
+              className="a-input"
+              id="try-to"
+              name="to"
+              dir="ltr"
+              placeholder="+966…"
+              required
+            />
+          </Field>
+          <Field label={t('wa.try_lang')} htmlFor="try-lang">
+            <select className="a-input" id="try-lang" name="lang" defaultValue="ar">
+              {locales.map((one) => (
+                <option key={one} value={one}>
+                  {localeConfig[one].label}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label={t('wa.try_which')} htmlFor="try-which">
+            <select className="a-input" id="try-which" name="which" defaultValue="all">
+              <option value="all">{t('wa.try_all')}</option>
+              {AUTOMATION_KEYS.map((key) => (
+                <option key={key} value={key}>
+                  {t(`wa.a_${key}`)}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+        <div className="a-actions">
+          <button className="a-btn" type="submit">
+            {t('wa.try_send')}
           </button>
         </div>
       </form>

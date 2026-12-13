@@ -5,10 +5,21 @@ import { redirect } from 'next/navigation'
 
 import { locales } from '@/i18n/config'
 import { toWhatsappNumber } from '@/lib/notify/whatsapp'
-import { AUTOMATION_KEYS, AUTOMATIONS } from '@/lib/whatsapp/automations'
-import { retryWhatsappMessage, sendWithSettings } from '@/lib/whatsapp/dispatch'
 import {
+  AUTOMATION_KEYS,
+  AUTOMATIONS,
+  isAutomationKey,
+  renderText,
+  templateButtonValues,
+  templateValues,
+  type AutomationKey,
+} from '@/lib/whatsapp/automations'
+import { retryWhatsappMessage, sendWithSettings } from '@/lib/whatsapp/dispatch'
+import { sampleInvoice, sampleVars } from '@/lib/whatsapp/samples'
+import {
+  automationTemplate,
   deleteWaSecret,
+  isAutomationOn,
   PROVIDERS,
   readWhatsappSettings,
   writeWaSecret,
@@ -152,6 +163,70 @@ export async function sendWhatsappTest(form: FormData): Promise<void> {
     outcome = result.ok
       ? { ok: t('wa.ok_test') }
       : { err: t('wa.err_test', { error: result.error }) }
+  } catch (error) {
+    if (isRedirectError(error)) throw error
+    outcome = { err: errorMessage(error) }
+  }
+  redirect(withOutcome(PAGE, outcome))
+}
+
+/**
+ * Try the automated messages: send each one (or one chosen) to a number, as
+ * its saved template for the chosen language, filled with sample data
+ * (`samples.ts`). Only messages that are on and have a template for that
+ * language are sent; the invoice message carries a sample invoice PDF.
+ */
+export async function sendWhatsappAutomationTest(form: FormData): Promise<void> {
+  await requireCapability('config.write')
+  const { t } = await getAdminI18n()
+  let outcome: ActionOutcome
+  try {
+    const to = toWhatsappNumber(fstr(form, 'to'))
+    if (to === null) throw new Error(t('wa.err_number'))
+    const locale = fenum(form, 'lang', locales, 'ar')
+    const which = fstr(form, 'which') ?? 'all'
+    const settings = await readWhatsappSettings()
+    const keys: AutomationKey[] =
+      which !== 'all' && isAutomationKey(which)
+        ? [which]
+        : AUTOMATION_KEYS.filter((key) => isAutomationOn(settings, key))
+
+    const sent: string[] = []
+    const failed: string[] = []
+    for (const key of keys) {
+      const template = automationTemplate(settings, key, locale)
+      if (template === null) {
+        failed.push(`${t(`wa.a_${key}`)}: ${t('wa.try_no_template')}`)
+        continue
+      }
+      const vars = sampleVars(key, locale)
+      const document = key === 'payment_invoice' ? await sampleInvoice(locale) : null
+      if (key === 'payment_invoice' && document === null) {
+        failed.push(`${t(`wa.a_${key}`)}: ${t('wa.try_no_pdf')}`)
+        continue
+      }
+      const { result } = await sendWithSettings(settings, {
+        to,
+        text: renderText(AUTOMATIONS[key].defaults[locale], vars),
+        locale,
+        template,
+        params: templateValues(key, vars),
+        buttonParams: templateButtonValues(key, vars),
+        document,
+      })
+      if (result.ok) sent.push(key)
+      else failed.push(`${t(`wa.a_${key}`)}: ${result.error}`)
+      // Stay well inside Mazbot's 60 requests a minute.
+      await new Promise((resolve) => setTimeout(resolve, 400))
+    }
+
+    const summary = t('wa.try_result', { sent: String(sent.length), total: String(keys.length) })
+    if (keys.length === 0) outcome = { err: t('wa.try_none') }
+    else if (failed.length === 0) outcome = { ok: summary }
+    else
+      outcome = {
+        err: `${summary} ${t('wa.try_failed', { list: failed.join(' · ') })}`.slice(0, 1500),
+      }
   } catch (error) {
     if (isRedirectError(error)) throw error
     outcome = { err: errorMessage(error) }
