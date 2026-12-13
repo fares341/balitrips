@@ -109,6 +109,7 @@ export async function retryOrderPayment(input: {
         email: customer?.email ?? '',
         ...(customer?.name ? { name: customer.name } : {}),
         ...(customer?.country ? { country: customer.country } : {}),
+        ...(customer?.phone ? { phone: customer.phone } : {}),
         locale: customer?.locale ?? 'ar',
       },
       returnUrl: input.returnUrlFor(key),

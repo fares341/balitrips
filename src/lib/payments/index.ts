@@ -1,3 +1,4 @@
+import { PaymobPaymentProvider, paymobConfigFromEnv } from './paymob'
 import { SandboxPaymentProvider } from './sandbox'
 import { StripePaymentProvider } from './stripe'
 import type { PaymentProvider } from './types'
@@ -6,6 +7,7 @@ import { sandboxPaymentsAllowed } from '@/lib/live-mode'
 export * from './types'
 export { SandboxPaymentProvider } from './sandbox'
 export { StripePaymentProvider } from './stripe'
+export { PaymobPaymentProvider } from './paymob'
 
 let cached: PaymentProvider | null = null
 
@@ -58,6 +60,20 @@ export function getPaymentProvider(): PaymentProvider {
         throw new Error('PAYMENT_PROVIDER=stripe needs STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET')
       }
       cached = new StripePaymentProvider(key, secret)
+      return cached
+    }
+
+    case 'paymob': {
+      const config = paymobConfigFromEnv(
+        process.env,
+        process.env.NEXT_PUBLIC_SITE_URL ?? 'https://balitrips.co',
+      )
+      if (!config) {
+        throw new Error(
+          'PAYMENT_PROVIDER=paymob needs PAYMOB_SECRET_KEY, PAYMOB_PUBLIC_KEY, PAYMOB_HMAC_SECRET and PAYMOB_INTEGRATION_IDS',
+        )
+      }
+      cached = new PaymobPaymentProvider(config)
       return cached
     }
 
