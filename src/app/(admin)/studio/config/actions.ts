@@ -246,6 +246,7 @@ export async function saveFees(form: FormData): Promise<void> {
       taxEnabled: fbool(form, 'taxEnabled'),
       taxRateBps: fpercent(form, 'taxRateBps', 0, t('fin.tax_rate')),
       taxLabel: flocalized(form, 'taxLabel'),
+      taxInclusive: fbool(form, 'taxInclusive'),
     }),
     'config.ok_fees',
   )

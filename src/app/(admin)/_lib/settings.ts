@@ -107,6 +107,11 @@ export const feesSchema = z.object({
   taxRateBps: z.number().int().min(0).max(10_000).default(0),
   /** What the tax line is called on checkout, receipt and invoice ("VAT", "PB1"…). */
   taxLabel: localizedText.default({ en: '', ar: '', id: '' }),
+  /**
+   * The prices already include the tax (Saudi VAT, owner Dec 2026): the total
+   * stays the price and the tax inside it is shown. Off = added on top.
+   */
+  taxInclusive: z.boolean().default(false),
 })
 
 /**
@@ -419,6 +424,7 @@ export const SETTING_DEFAULTS: SettingsShape = {
     taxEnabled: false,
     taxRateBps: 0,
     taxLabel: { en: '', ar: '', id: '' },
+    taxInclusive: false,
   },
   contact: {
     whatsappNumber: FALLBACK_CONTACT.whatsappDigits ?? DEFAULT_WHATSAPP_NUMBER,

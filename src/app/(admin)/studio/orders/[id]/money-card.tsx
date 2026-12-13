@@ -45,7 +45,8 @@ export async function OrderMoneyCard({
         return `${t('fin.adj_surcharge')}${pct(line.bps)}`
       case 'tax': {
         const own = line.label?.[locale === 'ar' ? 'ar' : 'en'] || line.label?.en || ''
-        return `${own === '' ? t('fin.adj_tax') : own}${pct(line.bps)}`
+        const name = `${own === '' ? t('fin.adj_tax') : own}${pct(line.bps)}`
+        return line.included === true ? `${name} — ${t('fin.adj_tax_included')}` : name
       }
     }
   }
@@ -63,7 +64,11 @@ export async function OrderMoneyCard({
             <tr key={`${line.kind}-${index}`}>
               <th>{labelOf(line)}</th>
               <td className="num">
-                {line.kind === 'discount' ? '−' : '+'}
+                {line.kind === 'discount'
+                  ? '−'
+                  : line.kind === 'tax' && line.included === true
+                    ? ''
+                    : '+'}
                 {money(line.amountMinor)}
               </td>
             </tr>

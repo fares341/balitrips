@@ -297,6 +297,7 @@ export default async function CheckoutPage({
     bookingFee: t('adj_booking_fee'),
     surcharge: t('adj_surcharge'),
     tax: t('adj_tax'),
+    taxIncluded: t('adj_tax_included'),
   }
 
   const review = (

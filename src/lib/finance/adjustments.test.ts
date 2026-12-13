@@ -5,11 +5,13 @@ import { allocateMinor } from '@/lib/money'
 import {
   computeTotals,
   FEES_OFF,
+  includedPart,
   lineRefundCaps,
   percentOf,
   refundCapsById,
   type FeeSchedule,
 } from './adjustments'
+import { adjustmentLabel, adjustmentSign } from './labels'
 
 const ON: FeeSchedule = {
   enabled: true,
@@ -94,5 +96,46 @@ describe('refund shares', () => {
     const two = refundCapsById([...lines].reverse(), 1_000, 901, allocateMinor)
     expect([...one.entries()].sort()).toEqual([...two.entries()].sort())
     expect([...one.values()].reduce((a, b) => a + b, 0)).toBe(901)
+  })
+})
+
+describe('tax included in the prices (Saudi VAT, Dec 2026)', () => {
+  const VAT: FeeSchedule = {
+    ...FEES_OFF,
+    taxEnabled: true,
+    taxRateBps: 1500,
+    taxLabel: { ar: 'ضريبة القيمة المضافة', en: 'VAT' },
+    taxInclusive: true,
+  }
+  it('keeps the total at the price and shows the VAT inside it', () => {
+    const totals = computeTotals(11_500, 'SAR', null, VAT)
+    expect(totals.totalMinor).toBe(11_500)
+    expect(totals.taxMinor).toBe(0)
+    expect(totals.includedTaxMinor).toBe(1_500)
+    expect(totals.lines).toEqual([
+      { kind: 'tax', amountMinor: 1_500, bps: 1500, label: VAT.taxLabel, included: true },
+    ])
+  })
+  it('rounds the included part half up on whole minor units', () => {
+    expect(includedPart(2_500, 1500)).toBe(326)
+    expect(includedPart(10_000, 1500)).toBe(1_304)
+  })
+  it('takes the VAT from the discounted amount', () => {
+    const totals = computeTotals(11_500, 'SAR', { amountMinor: 2_300, code: 'X' }, VAT)
+    expect(totals.totalMinor).toBe(9_200)
+    expect(totals.includedTaxMinor).toBe(1_200)
+  })
+  it('shows the line as «شامل …» with no sign', () => {
+    const line = computeTotals(11_500, 'SAR', null, VAT).lines[0]!
+    const words = {
+      discount: () => '',
+      serviceFee: '',
+      bookingFee: '',
+      surcharge: '',
+      tax: 'الضريبة',
+      taxIncluded: 'شامل',
+    }
+    expect(adjustmentLabel(line, 'ar', words)).toBe('شامل ضريبة القيمة المضافة (15%)')
+    expect(adjustmentSign(line)).toBe('')
   })
 })

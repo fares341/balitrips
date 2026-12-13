@@ -12,6 +12,8 @@ export interface AdjustmentWords {
   bookingFee: string
   surcharge: string
   tax: string
+  /** «Includes VAT»: the words for a tax already inside the prices. */
+  taxIncluded?: string
 }
 
 export function adjustmentLabel(
@@ -39,12 +41,15 @@ export function adjustmentLabel(
       return `${words.surcharge}${rate}`
     case 'tax': {
       const own = line.label?.[locale]?.trim() || line.label?.en?.trim() || ''
-      return `${own === '' ? words.tax : own}${rate}`
+      const name = own === '' ? words.tax : own
+      if (line.included === true && words.taxIncluded) return `${words.taxIncluded} ${name}${rate}`
+      return `${name}${rate}`
     }
   }
 }
 
-/** Signed amount for display: a discount is taken off. */
-export function adjustmentSign(line: OrderAdjustmentLine): '−' | '+' {
+/** Signed amount for display: a discount is taken off; a tax inside the prices has no sign. */
+export function adjustmentSign(line: OrderAdjustmentLine): '−' | '+' | '' {
+  if (line.kind === 'tax' && line.included === true) return ''
   return line.kind === 'discount' ? '−' : '+'
 }

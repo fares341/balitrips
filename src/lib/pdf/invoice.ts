@@ -20,6 +20,7 @@ import { readSetting } from '@/app/(admin)/_lib/settings'
 import { formatInstant, formatPlainDate, toMailLocale, translator } from '@/lib/email/catalogue'
 import { pick } from '@/lib/content/localize'
 import { adjustmentLabel, adjustmentSign } from '@/lib/finance/labels'
+import { zatcaAmount, zatcaQrPayload } from '@/lib/finance/zatca-qr'
 import { qrSvg } from '@/lib/qr'
 import { shareUrl } from '@/lib/seo/site-origin'
 import {
@@ -117,14 +118,28 @@ export async function generateOrderInvoice(orderId: string): Promise<GeneratedIn
     .sort()[0]
 
   const customer = order.customerSnapshot
+  // A VAT-registered seller issues a simplified tax invoice with the ZATCA QR
+  // (seller, VAT number, time, total, VAT). Without a VAT number, the QR opens
+  // the customer's invoice on the site, as before.
+  const taxInvoice = seller.taxId.trim() !== ''
+  const issuedAt = order.invoicedAt ?? order.updatedAt
+  const qrText = taxInvoice
+    ? zatcaQrPayload({
+        sellerName: seller.businessName || BRAND,
+        vatNumber: seller.taxId.trim(),
+        timestamp: issuedAt,
+        totalWithVat: zatcaAmount(order.totalMinor),
+        vatTotal: zatcaAmount(order.taxMinor),
+      })
+    : shareUrl(`/${locale}/account/invoices/${order.id}/invoice`)
   const html = invoicePdfHtml({
     locale,
     assets: brandAssets(),
     firstTravel: firstDate === undefined ? null : formatPlainDate(firstDate, locale),
     // The customer's own invoice on the site (owner-only: it asks them to sign in).
     qr: {
-      svg: qrSvg(shareUrl(`/${locale}/account/invoices/${order.id}/invoice`), '#13301a'),
-      caption: t('pdf_inv_qr'),
+      svg: qrSvg(qrText, '#13301a'),
+      caption: taxInvoice ? t('pdf_inv_qr_tax') : t('pdf_inv_qr'),
     },
     invoiceNumber: order.invoiceNumber,
     orderNumber: order.orderNumber,
@@ -162,7 +177,7 @@ export async function generateOrderInvoice(orderId: string): Promise<GeneratedIn
         : null,
     labels: {
       brand: seller.businessName || BRAND,
-      title: t('pdf_invoice_t'),
+      title: taxInvoice ? t('pdf_tax_invoice_t') : t('pdf_invoice_t'),
       invoiceNumber: t('pdf_invoice_no'),
       orderNumber: t('cf_order'),
       issued: t('pdf_invoice_date'),
