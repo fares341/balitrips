@@ -57,4 +57,23 @@ export const arabicFont = localFont({
   fallback: ['Tahoma', 'Arial', 'sans-serif'],
 })
 
-export const fontVariables = [jakarta.variable, arabicFont.variable].join(' ')
+/**
+ * The Saudi riyal sign (U+20C1, SAMA 2025) only — no system face has it yet.
+ * `unicode-range` keeps the file (~600 bytes, npm «riyal», MIT, licence
+ * alongside) from loading on a page that shows no riyal amount; the stacks in
+ * tokens.css put it first so the sign comes from it and every other character
+ * falls through to Jakarta / Almarai.
+ */
+export const riyalFont = localFont({
+  src: [
+    { path: './fonts/riyal-regular.woff2', weight: '100 600', style: 'normal' },
+    { path: './fonts/riyal-bold.woff2', weight: '700 900', style: 'normal' },
+  ],
+  variable: '--font-riyal',
+  display: 'swap',
+  preload: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+20C1' }],
+  adjustFontFallback: false,
+})
+
+export const fontVariables = [jakarta.variable, arabicFont.variable, riyalFont.variable].join(' ')

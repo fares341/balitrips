@@ -92,19 +92,19 @@ describe('order confirmation', () => {
 
     expect(subject).toContain('BT-2026-0184')
     expect(html).toContain('Mount Batur sunrise trek')
-    expect(html).toContain('$240.00')
+    expect(html).toContain('$240')
     // Plain date formatted in UTC: the vitest TZ is America/New_York, and a
     // naive parse there renders 11 August for a 12 August booking.
     expect(html).toContain('August 12, 2026')
     // The text part is built from the same blocks, so it cannot drift.
     expect(text).toContain('Mount Batur sunrise trek')
-    expect(text).toContain('$240.00')
+    expect(text).toContain('$240')
     expect(text).toContain(ORDER.orderUrl)
   })
 
   it('shows one total when subtotal and total agree', () => {
     const { html } = renderOrderConfirmationEmail({ locale: 'en', ...ORDER })
-    expect(html.match(/\$240\.00/g)?.length).toBe(2) // line + grand total
+    expect(html.match(/\$240(?![.\d])/g)?.length).toBe(2) // line + grand total
   })
 
   it('formats Arabic money exactly as the rest of the app does', () => {

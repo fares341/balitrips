@@ -1,4 +1,4 @@
-import { studioMoney as formatMoney } from '@/lib/currency/studio'
+import { studioMoney as formatMoneyPlain } from '@/lib/currency/studio'
 
 import { changeText, kpiChange, kpiText, prevText } from './format'
 import { lineGeometry, polyline } from './svg'
@@ -149,7 +149,7 @@ export function reportHtml(
         })
         const fmt = (v: number) =>
           block.unit === 'money' && block.currency
-            ? formatMoney(v, block.currency, intl)
+            ? formatMoneyPlain(v, block.currency, intl)
             : new Intl.NumberFormat(intl).format(v)
         const axisX = meta.dir === 'rtl' ? g.plot.right + 6 : g.plot.left - 6
         const anchor = meta.dir === 'rtl' ? 'start' : 'end'

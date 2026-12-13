@@ -46,7 +46,7 @@ import { listMapTaxonomy } from '@/lib/content/queries'
 import type { AnyPgColumn } from 'drizzle-orm/pg-core'
 import { boundingBox } from '@/lib/geo'
 import { isInWater } from '@/lib/geo/water'
-import { formatMoney } from '@/lib/money'
+import { formatMoneyPlain } from '@/lib/money'
 
 import { expandMapsLink } from './maps-link'
 import { DUPLICATE_M, photonSearch, resolveLocation } from './place-location'
@@ -259,7 +259,7 @@ export const staffDeps: StaffDeps = {
         )
         .groupBy(orders.presentmentCurrency)
       out.revenueLast30Days = revenue.map((row) =>
-        formatMoney(Number(row.total ?? 0), row.currency, 'en'),
+        formatMoneyPlain(Number(row.total ?? 0), row.currency, 'en'),
       )
     }
     if (input.leads) {
@@ -566,7 +566,7 @@ export const staffDeps: StaffDeps = {
       internalNotes: row.adminNotes?.slice(0, 2000) ?? null,
       quote:
         row.quoteMinor !== null && row.quoteCurrency
-          ? formatMoney(row.quoteMinor, row.quoteCurrency, 'en')
+          ? formatMoneyPlain(row.quoteMinor, row.quoteCurrency, 'en')
           : null,
       paid: row.paidOrderId !== null,
       createdAt: row.createdAt.toISOString(),
@@ -615,7 +615,7 @@ export const staffDeps: StaffDeps = {
       status: row.status,
       price:
         row.priceMinor !== null && row.currency
-          ? formatMoney(row.priceMinor, row.currency, 'en')
+          ? formatMoneyPlain(row.priceMinor, row.currency, 'en')
           : null,
     }))
   },

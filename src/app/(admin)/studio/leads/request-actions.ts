@@ -10,7 +10,7 @@ import { db } from '@/db'
 import { customTripDocuments, customTripRequests, users } from '@/db/schema'
 import { fallbackLocale, isLocale } from '@/i18n/config'
 import { can } from '@/lib/auth/roles'
-import { studioMoney as formatMoney } from '@/lib/currency/studio'
+import { studioMoney as formatMoneyPlain } from '@/lib/currency/studio'
 import { notifyUser } from '@/lib/notify'
 import { toWhatsappNumber } from '@/lib/notify/whatsapp'
 import { isPrivateStorageAvailable, uploadPrivate } from '@/lib/storage'
@@ -199,7 +199,7 @@ export async function setCustomQuote(id: string, form: FormData): Promise<void> 
     await notifyUser(
       before.userId,
       'custom_quote',
-      { name: before.name ?? '', amount: formatMoney(minor, currency, locale) },
+      { name: before.name ?? '', amount: formatMoneyPlain(minor, currency, locale) },
       '/account/schedules',
     )
     return t('leads.ok_price_saved')

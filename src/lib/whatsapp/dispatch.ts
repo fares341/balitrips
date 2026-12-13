@@ -22,7 +22,7 @@ import { customTripRequests, orderItems, orders, users, whatsappMessages } from 
 import type { Locale } from '@/i18n/config'
 import { getPathname } from '@/i18n/routing'
 import { pick } from '@/lib/content/localize'
-import { formatMoney } from '@/lib/money'
+import { formatMoneyPlain } from '@/lib/money'
 import { toWhatsappNumber } from '@/lib/notify/whatsapp'
 
 import {
@@ -289,7 +289,7 @@ export async function triggerOrderAutomation(
     if (!on) return
     const vars: Record<string, string> = {
       ...base,
-      amount: formatMoney(order.totalMinor, order.currency, locale),
+      amount: formatMoneyPlain(order.totalMinor, order.currency, locale),
       ...(key === 'payment_success' ? { invoice: order.invoiceNumber ?? '' } : {}),
     }
     const dedupe = [key, orderId, options.itemId ?? '', options.suffix ?? '']

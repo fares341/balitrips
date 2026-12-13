@@ -47,19 +47,48 @@ export function moneyLocale(locale: string, currency: string): string {
   return currency.toUpperCase() === 'USD' ? 'en-US' : locale
 }
 
-/** Format for display, localized. Never hard-code a symbol. */
-export function formatMoney(minor: number, currency: string, locale: string): string {
-  const exponent = minorUnitExponent(currency)
-  const text = new Intl.NumberFormat(moneyLocale(locale, currency), {
+/**
+ * Format for display, localized.
+ *
+ * - A whole amount drops its decimals («1,250», «$371»); real fractions stay.
+ * - Saudi riyals use the official riyal sign (U+20C1, SAMA 2025) on the left
+ *   of the number — on pages, which embed a face for it (styles/fonts.ts).
+ *   `plain` keeps the text symbol («ر.س.», «SAR») for channels that cannot
+ *   carry the font: e-mail, WhatsApp text, staff alerts, exports, the
+ *   assistant, PDFs without the riyal face.
+ */
+export function formatMoney(
+  minor: number,
+  currency: string,
+  locale: string,
+  options?: { plain?: boolean },
+): string {
+  const code = currency.toUpperCase()
+  const exponent = minorUnitExponent(code)
+  const value = minor / 10 ** exponent
+  const digits = Number.isInteger(value) ? 0 : exponent
+  if (code === 'SAR' && !options?.plain) {
+    const number = new Intl.NumberFormat(moneyLocale(locale, code), {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }).format(value)
+    return `\u2066\u20c1\u00a0${number}\u2069`
+  }
+  const text = new Intl.NumberFormat(moneyLocale(locale, code), {
     style: 'currency',
-    currency: currency.toUpperCase(),
-    minimumFractionDigits: exponent,
-    maximumFractionDigits: exponent,
-  }).format(minor / 10 ** exponent)
+    currency: code,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(value)
   // Inside Arabic text the bidi algorithm splits "US$ 59.00" and moves the
   // symbol ("$US 59.00"). LRI…PDI isolates the amount as one left-to-right
   // run wherever the string lands — JSX, attributes, emails, PDFs.
   return isRtlLocale(locale) ? `\u2066${text}\u2069` : text
+}
+
+/** `formatMoney` with the text currency symbol, for text channels (see above). */
+export function formatMoneyPlain(minor: number, currency: string, locale: string): string {
+  return formatMoney(minor, currency, locale, { plain: true })
 }
 
 function isRtlLocale(locale: string): boolean {

@@ -13,7 +13,7 @@ import { and, eq, isNotNull, lte, sql } from 'drizzle-orm'
 
 import { db } from '@/db'
 import { auditLog, orders } from '@/db/schema'
-import { formatMoney } from '@/lib/money'
+import { formatMoneyPlain } from '@/lib/money'
 import { notifyStaff } from '@/lib/notify'
 
 import { dueReminderStage, hoursLeft, type StaffReminderStage } from './supplier-wait'
@@ -82,7 +82,7 @@ export async function remindAwaitingSupplier(now = new Date()): Promise<number> 
         'staff_authorization_reminder',
         {
           orderNumber: order.orderNumber,
-          total: formatMoney(order.totalMinor, order.currency, 'en'),
+          total: formatMoneyPlain(order.totalMinor, order.currency, 'en'),
           hoursLeft: hoursLeft(order.authorizedAt, now),
           stage,
         },

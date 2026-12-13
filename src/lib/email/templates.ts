@@ -12,7 +12,7 @@
  * the currency instead of assuming 100.
  */
 
-import { formatMoney } from '@/lib/money'
+import { formatMoneyPlain } from '@/lib/money'
 import type { Locale } from '@/i18n/config'
 
 import { formatInstant, formatPlainDate, translator } from './catalogue'
@@ -162,7 +162,7 @@ export function renderOrderConfirmationEmail(input: OrderConfirmationEmailInput)
       name: line.name,
       ...(details.length > 0 ? { detail: details.join(' · ') } : {}),
       quantity: new Intl.NumberFormat(locale).format(line.quantity),
-      amount: formatMoney(line.lineTotalMinor, currency, locale),
+      amount: formatMoneyPlain(line.lineTotalMinor, currency, locale),
     }
   })
 
@@ -172,16 +172,19 @@ export function renderOrderConfirmationEmail(input: OrderConfirmationEmailInput)
       ? [
           {
             label: t('charged_label'),
-            value: formatMoney(input.charged.amountMinor, input.charged.currency, locale),
+            value: formatMoneyPlain(input.charged.amountMinor, input.charged.currency, locale),
           },
         ]
       : []
   const totals = [
     ...(input.subtotalMinor === input.totalMinor
-      ? [{ label: t('c_total'), value: formatMoney(input.totalMinor, currency, locale) }]
+      ? [{ label: t('c_total'), value: formatMoneyPlain(input.totalMinor, currency, locale) }]
       : [
-          { label: t('cart_total'), value: formatMoney(input.subtotalMinor, currency, locale) },
-          { label: t('c_total'), value: formatMoney(input.totalMinor, currency, locale) },
+          {
+            label: t('cart_total'),
+            value: formatMoneyPlain(input.subtotalMinor, currency, locale),
+          },
+          { label: t('c_total'), value: formatMoneyPlain(input.totalMinor, currency, locale) },
         ]),
     ...chargedRow,
   ]
@@ -243,7 +246,7 @@ export interface RefundNoticeEmailInput {
 export function renderRefundNoticeEmail(input: RefundNoticeEmailInput): RenderedEmail {
   const { locale, currency } = input
   const t = translator(locale)
-  const amount = formatMoney(input.refundedMinor, currency, locale)
+  const amount = formatMoneyPlain(input.refundedMinor, currency, locale)
 
   const { html, text } = renderDocument({
     locale,
