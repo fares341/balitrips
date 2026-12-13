@@ -746,15 +746,24 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
                 <span>
                   <b>{t('co_pm_card')}</b>
                   <small className="muted" dir="ltr">
-                    Visa · Mastercard · Amex
+                    Visa · Mastercard · mada
                   </small>
                 </span>
               </li>
               <li>
                 <Icon name="mobile" size={22} />
                 <span>
-                  <b dir="ltr">Apple Pay · Google Pay</b>
+                  <b dir="ltr">Apple Pay</b>
                   <small className="muted">{t('co_pm_wallet')}</small>
+                </span>
+              </li>
+              <li>
+                <Icon name="clock" size={22} />
+                <span>
+                  <b>{t('co_pm_later')}</b>
+                  <small className="muted" dir="ltr">
+                    {t('co_pm_later_b')}
+                  </small>
                 </span>
               </li>
             </ul>
