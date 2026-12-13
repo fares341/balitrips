@@ -1224,7 +1224,7 @@
       },
       "blurb": {
         "en": "The island's cultural heart — galleries, temples, jungle and food.",
-        "ar": "قلب الجزيرة الثقافي — معارض ومعابد وأدغال وطعام.",
+        "ar": "قلب الجزيرة الثقافي — معارض وأسواق وأدغال وطعام.",
         "id": "Jantung budaya pulau — galeri, pura, hutan, kuliner."
       }
     },
@@ -1543,7 +1543,7 @@
       },
       "cat": {
         "en": "Cliffs & Temples",
-        "ar": "منحدرات ومعابد",
+        "ar": "منحدرات وإطلالات",
         "id": "Tebing & Pura"
       },
       "region": "south",
@@ -1677,7 +1677,7 @@
       "key": "Temples",
       "label": {
         "en": "Temples",
-        "ar": "المعابد",
+        "ar": "معالم ثقافية",
         "id": "Pura"
       }
     },
