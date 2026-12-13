@@ -1,5 +1,6 @@
 /**
- * Inbound WhatsApp webhook — customer replies (STOP / START).
+ * Inbound WhatsApp webhook — every customer message (the Studio inbox) and
+ * the STOP / START replies.
  *
  *   GET  /api/whatsapp/webhook  Meta's subscription check (hub.challenge),
  *        answered only with WHATSAPP_WEBHOOK_VERIFY_TOKEN.
@@ -10,10 +11,13 @@
  *          `X-Webhook-Secret` header or `?token=`.
  *        Unsigned or wrongly signed → 401; nothing configured → 503.
  *
- * Only whole-message STOP / START words act (src/lib/whatsapp/stop.ts);
- * every other message is acknowledged and ignored. Each provider message
- * id is handled once (`webhook_events`), so a redelivery changes nothing.
- * Answers 200 quickly: providers retry on anything else.
+ * Every incoming message (text, buttons, media) is stored for Studio →
+ * WhatsApp → Inbox (`whatsapp_chats`, unique per provider id), and Meta
+ * delivery updates move the ticks of messages typed there
+ * (src/lib/whatsapp/inbound.ts). Whole-message STOP / START words also act
+ * (src/lib/whatsapp/stop.ts), each provider id once (`webhook_events`), so
+ * a redelivery changes nothing. Answers 200 quickly: providers retry on
+ * anything else.
  */
 
 import { createHmac, timingSafeEqual } from 'node:crypto'
@@ -25,6 +29,8 @@ import { db } from '@/db'
 import { webhookEvents } from '@/db/schema'
 import { recordError } from '@/lib/monitoring/errors'
 import { consumeRateLimit } from '@/lib/rate-limit'
+import { parseWebhook } from '@/lib/whatsapp/inbound'
+import { applyDeliveryUpdates, storeInbound } from '@/lib/whatsapp/inbox'
 import { inboundTexts, parseStopCommand } from '@/lib/whatsapp/stop'
 import { applyStopCommand } from '@/lib/whatsapp/stop-server'
 
@@ -101,6 +107,18 @@ export async function POST(request: Request): Promise<NextResponse> {
     return reply(400, { error: 'invalid_json' })
   }
 
+  // The inbox first: a stored message is never lost to a STOP failure.
+  let stored = 0
+  try {
+    const parsed = parseWebhook(payload)
+    stored = await storeInbound(parsed.messages)
+    if (parsed.statuses.length > 0) await applyDeliveryUpdates(parsed.statuses)
+  } catch (error) {
+    await recordError(error, { source: 'route', path: '/api/whatsapp/webhook#inbox' })
+    // 500 so the provider redelivers; storing is idempotent per message id.
+    return reply(500, { error: 'failed' })
+  }
+
   let handled = 0
   try {
     for (const message of inboundTexts(payload)) {
@@ -136,5 +154,5 @@ export async function POST(request: Request): Promise<NextResponse> {
     // 500 so the provider redelivers (STOP/START are idempotent anyway).
     return reply(500, { error: 'failed' })
   }
-  return reply(200, { received: true, handled })
+  return reply(200, { received: true, stored, handled })
 }
