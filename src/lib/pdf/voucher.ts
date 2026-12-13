@@ -46,6 +46,7 @@ export function adjustmentWords(t: ReturnType<typeof translator>): AdjustmentWor
     bookingFee: t('adj_booking_fee'),
     surcharge: t('adj_surcharge'),
     tax: t('adj_tax'),
+    taxIncluded: t('adj_tax_included'),
   }
 }
 

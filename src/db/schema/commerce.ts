@@ -85,6 +85,8 @@ export interface OrderAdjustmentLine {
   label?: Partial<Localized> | null
   /** «كل الفعاليات» discount: the bought itinerary it was granted for (counts its uses). */
   itineraryId?: string
+  /** Tax: already inside the prices (Saudi VAT, owner Dec 2026) — shown, never added. */
+  included?: boolean
 }
 
 /** One priced line of a booking, frozen on the order item. */

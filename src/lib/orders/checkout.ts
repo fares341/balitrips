@@ -447,7 +447,9 @@ export async function checkout(input: CheckoutInput): Promise<CheckoutResult> {
         couponCode: adjusted.coupon?.code ?? null,
         discountMinor: adjusted.totals.discountMinor,
         feesMinor: adjusted.totals.feesMinor,
-        taxMinor: adjusted.totals.taxMinor,
+        // The VAT the order carries, added on top or inside the prices alike
+        // (profit and the VAT report subtract it from the total).
+        taxMinor: adjusted.totals.taxMinor + adjusted.totals.includedTaxMinor,
         adjustments: adjusted.totals.lines.length > 0 ? adjusted.totals.lines : null,
         customerSnapshot: input.customer,
         termsAcceptedAt: new Date(),

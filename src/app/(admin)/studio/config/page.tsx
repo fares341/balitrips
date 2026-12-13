@@ -362,6 +362,12 @@ export default async function ConfigPage({
             value={fees.taxLabel}
           />
           <Checkbox
+            name="taxInclusive"
+            label={t('fin.tax_inclusive')}
+            hint={t('fin.tax_inclusive_hint')}
+            defaultChecked={fees.taxInclusive}
+          />
+          <Checkbox
             name="taxEnabled"
             label={t('fin.tax_enabled')}
             hint={t('fin.tax_enabled_hint')}

@@ -33,6 +33,8 @@ export interface FeeSchedule {
   taxEnabled: boolean
   taxRateBps: number
   taxLabel: Partial<Localized> | null
+  /** The tax is already inside the prices: shown, not added. Default off. */
+  taxInclusive?: boolean
 }
 
 export const FEES_OFF: FeeSchedule = {
@@ -57,7 +59,10 @@ export interface PricedTotals {
   subtotalMinor: number
   discountMinor: number
   feesMinor: number
+  /** Tax added on top (included in totalMinor as an extra). */
   taxMinor: number
+  /** Tax already inside the prices (Saudi VAT): part of totalMinor, not added. */
+  includedTaxMinor: number
   totalMinor: number
   /** Only the lines that are not zero, in the order above. */
   lines: OrderAdjustmentLine[]
@@ -106,6 +111,7 @@ export function computeTotals(
 
   let feesMinor = 0
   let taxMinor = 0
+  let includedTaxMinor = 0
   // Nothing to charge for (a free cart, a 100% code): no fees, no tax.
   if (base > 0) {
     if (schedule.enabled) {
@@ -119,7 +125,20 @@ export function computeTotals(
       if (booking > 0) lines.push({ kind: 'booking_fee', amountMinor: booking })
       feesMinor = service + booking
     }
-    if (schedule.taxEnabled) {
+    if (schedule.taxEnabled && schedule.taxInclusive === true) {
+      // Prices include the tax (Saudi VAT): the part of the gross that is tax,
+      // gross × rate / (1 + rate). Shown on the order, not added to the total.
+      includedTaxMinor = includedPart(base + feesMinor, schedule.taxRateBps)
+      if (includedTaxMinor > 0) {
+        lines.push({
+          kind: 'tax',
+          amountMinor: includedTaxMinor,
+          bps: schedule.taxRateBps,
+          label: schedule.taxLabel,
+          included: true,
+        })
+      }
+    } else if (schedule.taxEnabled) {
       taxMinor = percentOf(base + feesMinor, schedule.taxRateBps)
       if (taxMinor > 0) {
         lines.push({
@@ -144,9 +163,19 @@ export function computeTotals(
     discountMinor,
     feesMinor,
     taxMinor,
+    includedTaxMinor,
     totalMinor: base + feesMinor + taxMinor,
     lines,
   }
+}
+
+/** The tax inside a tax-inclusive amount: `gross × bps / (10 000 + bps)`, rounded half up. */
+export function includedPart(grossMinor: number, bps: number): number {
+  if (grossMinor <= 0 || bps <= 0) return 0
+  const g = BigInt(Math.trunc(grossMinor))
+  const b = BigInt(Math.trunc(bps))
+  const d = 10_000n + b
+  return Number((g * b * 2n + d) / (2n * d))
 }
 
 /**

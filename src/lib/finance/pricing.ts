@@ -38,6 +38,7 @@ export async function loadFeeSchedule(): Promise<FeeSchedule> {
     taxEnabled: fees.taxEnabled,
     taxRateBps: fees.taxRateBps,
     taxLabel: fees.taxLabel,
+    taxInclusive: fees.taxInclusive,
   }
 }
 
