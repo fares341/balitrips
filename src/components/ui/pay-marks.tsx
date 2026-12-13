@@ -77,20 +77,32 @@ const MARKS = {
   },
   tabby: { label: 'Tabby', src: '/payments/tabby.svg', width: 262, height: 103, scale: 1 },
   tamara: { label: 'Tamara', src: '/payments/tamara.webp', width: 303, height: 96, scale: 1 },
+  madfu: {
+    label: 'Madfu',
+    src: '/payments/madfu.webp',
+    onDark: '/payments/madfu-on-dark.webp',
+    // The Latin wordmark only (owner, 13 Dec 2026: English, not «مدفوع»).
+    width: 381,
+    height: 96,
+    scale: 0.8,
+  },
 } satisfies Record<string, Mark>
 
 export type PayMarkId = keyof typeof MARKS
 
-/** Order on the site: cards, wallets, then pay-later. */
+/**
+ * Order on the site: cards, wallets, then pay-later. Owner, 13 Dec 2026: only
+ * what the Paymob account takes — cards (Visa, Mastercard, mada), Apple Pay,
+ * Tamara and Madfu. Amex, Google Pay and Tabby stay defined for when they are
+ * switched on.
+ */
 export const PAY_MARKS: readonly PayMarkId[] = [
   'visa',
   'mastercard',
-  'amex',
   'mada',
   'applepay',
-  'googlepay',
-  'tabby',
   'tamara',
+  'madfu',
 ]
 
 export function payMarkLabel(id: PayMarkId): string {

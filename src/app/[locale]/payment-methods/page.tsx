@@ -29,8 +29,9 @@ const METHODS: readonly {
   body: string
   marks?: PayMarkId[]
 }[] = [
-  { icon: 'tag', title: 'pm_card_t', body: 'pm_card_b', marks: ['visa', 'mastercard', 'amex'] },
-  { icon: 'phone', title: 'pm_wallet_t', body: 'pm_wallet_b', marks: ['applepay', 'googlepay'] },
+  { icon: 'tag', title: 'pm_card_t', body: 'pm_card_b', marks: ['visa', 'mastercard', 'mada'] },
+  { icon: 'phone', title: 'pm_wallet_t', body: 'pm_wallet_b', marks: ['applepay'] },
+  { icon: 'clock', title: 'pm_later_t', body: 'pm_later_b', marks: ['tamara', 'madfu'] },
   { icon: 'shield', title: 'pm_secure_t', body: 'pm_secure_b' },
   { icon: 'globe', title: 'pm_currency_t', body: 'pm_currency_b' },
 ]
