@@ -66,8 +66,9 @@ describe('paymentState', () => {
   })
   it('the latest attempt decides: a retry in flight is processing', () => {
     const attempts = [at('failed', 1), at('requires_action', 5)]
-    expect(paymentState('pending', attempts)).toBe('processing')
-    expect(canRetryPayment('pending', attempts)).toBe(false)
+    const soon = new Date(Date.UTC(2026, 9, 14, 10, 6))
+    expect(paymentState('pending', attempts, soon)).toBe('processing')
+    expect(canRetryPayment('pending', attempts, soon)).toBe(false)
   })
   it('a settling bank transfer awaits the transfer', () => {
     expect(paymentState('pending', [at('processing', 1, 'customer_balance')])).toBe('transfer')
@@ -204,5 +205,26 @@ describe('bookingStatusAfterPayment', () => {
     expect(itemTag('success', 'activity', 'pending_availability').key).toBe('trip_st_confirmed')
     expect(itemTag('success', 'activity', 'in_progress').key).toBe('trip_st_in_progress')
     expect(itemTag('success', 'activity', 'failed').tone).toBe('err')
+  })
+})
+
+describe('unfinished payments (owner, Dec 2026)', () => {
+  const now = new Date('2026-12-14T00:10:00Z')
+  const attempt = (minutesAgo: number, status = 'requires_action') => ({
+    status,
+    method: null,
+    createdAt: new Date(now.getTime() - minutesAgo * 60_000),
+  })
+  it('stays processing while the customer may still be paying', () => {
+    expect(paymentState('pending', [attempt(1)], now)).toBe('processing')
+  })
+  it('reads unfinished once the customer has been away a few minutes', () => {
+    expect(paymentState('pending', [attempt(5)], now)).toBe('unfinished')
+    expect(canRetryPayment('pending', [attempt(5)], now)).toBe(true)
+    expect(itemTag('unfinished', 'activity', 'created').key).toBe('trip_st_unpaid')
+  })
+  it('never retries a paid order or one still in progress', () => {
+    expect(canRetryPayment('paid', [attempt(5)], now)).toBe(false)
+    expect(canRetryPayment('pending', [attempt(1)], now)).toBe(false)
   })
 })

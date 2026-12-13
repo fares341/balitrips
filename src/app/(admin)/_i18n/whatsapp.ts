@@ -87,7 +87,8 @@ const section: Section = {
     'wa.st_skipped': 'Skipped',
     'wa.all': 'All',
     'wa.a_order_received': 'New order received',
-    'wa.w_order_received': 'As soon as the order is created on the site.',
+    'wa.w_order_received':
+      'Not sent at checkout any more: the customer gets the payment message (with the invoice) once they pay.',
     'wa.a_booking_confirmed': 'Booking confirmed',
     'wa.w_booking_confirmed': 'When the team marks the booking (or one activity) confirmed.',
     'wa.a_booking_cancelled': 'Booking cancelled',
@@ -216,7 +217,8 @@ const section: Section = {
     'wa.st_skipped': 'تم تخطيها',
     'wa.all': 'الكل',
     'wa.a_order_received': 'استلام طلب جديد',
-    'wa.w_order_received': 'فور إنشاء الطلب على الموقع.',
+    'wa.w_order_received':
+      'لم تعد تُرسل عند إنشاء الطلب: يصل العميل رسالة الدفع مع الفاتورة بعد ما يدفع.',
     'wa.a_booking_confirmed': 'تأكيد الحجز',
     'wa.w_booking_confirmed': 'عند تغيير حالة الحجز (أو فعالية منه) إلى «مؤكد» من الإدارة.',
     'wa.a_booking_cancelled': 'إلغاء الحجز',
