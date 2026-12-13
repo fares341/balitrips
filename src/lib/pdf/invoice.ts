@@ -20,6 +20,8 @@ import { readSetting } from '@/app/(admin)/_lib/settings'
 import { formatInstant, formatPlainDate, toMailLocale, translator } from '@/lib/email/catalogue'
 import { pick } from '@/lib/content/localize'
 import { adjustmentLabel, adjustmentSign } from '@/lib/finance/labels'
+import { qrSvg } from '@/lib/qr'
+import { shareUrl } from '@/lib/seo/site-origin'
 import {
   presignedGet,
   readPrivateObject,
@@ -119,6 +121,11 @@ export async function generateOrderInvoice(orderId: string): Promise<GeneratedIn
     locale,
     assets: brandAssets(),
     firstTravel: firstDate === undefined ? null : formatPlainDate(firstDate, locale),
+    // The customer's own invoice on the site (owner-only: it asks them to sign in).
+    qr: {
+      svg: qrSvg(shareUrl(`/${locale}/account/invoices/${order.id}/invoice`), '#13301a'),
+      caption: t('pdf_inv_qr'),
+    },
     invoiceNumber: order.invoiceNumber,
     orderNumber: order.orderNumber,
     issuedValue: formatInstant(order.invoicedAt ?? order.updatedAt, locale),

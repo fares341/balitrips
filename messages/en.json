@@ -2208,6 +2208,7 @@
   "pdf_generated": "Generated {date}",
   "pdf_inv_customer": "Customer",
   "pdf_inv_first_trip": "First trip",
+  "pdf_inv_qr": "Scan to view your invoice",
   "pdf_inv_route_from": "Your trip",
   "pdf_inv_route_to": "Bali",
   "pdf_inv_services": "Services",

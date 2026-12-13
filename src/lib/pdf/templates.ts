@@ -421,6 +421,8 @@ export interface InvoicePdfInput {
   assets?: { logo: string | null; fontCss: string } | null
   /** Ticket facts: the first travel date across the lines, already formatted. */
   firstTravel?: string | null
+  /** QR on the ticket stub: an inline SVG (`qrSvg`) of the invoice's own link, and its caption. */
+  qr?: { svg: string; caption: string } | null
   labels: {
     brand: string
     title: string
@@ -534,10 +536,11 @@ function invoiceStyles(locale: Locale): string {
     .stub .big { display: block; margin: 0.6mm 0 0; font-size: 19pt; font-weight: 800; line-height: 1.2; color: #fff; }
     .stub .charged { display: block; margin: 1.4mm 0 0; font-size: 8pt; color: rgba(255, 251, 248, 0.7); }
     .paid { display: inline-block; margin: 2.6mm 0 0; padding: 0.8mm 3mm; border-radius: 9mm; background: ${BT.palm}; color: ${BT.forestInk}; font-size: 8.5pt; font-weight: 800; }
-    .bars {
-      height: 12mm; border-radius: 1mm; opacity: 0.85;
-      background: repeating-linear-gradient(90deg, #fff 0 0.5mm, transparent 0.5mm 1.2mm, #fff 1.2mm 2.4mm, transparent 2.4mm 3mm);
-    }
+    .qr { display: flex; align-items: center; gap: 3mm; padding: 2.4mm; background: #fff; border-radius: 3mm; }
+    .qr-code { flex: 0 0 22mm; width: 22mm; height: 22mm; }
+    .qr-code svg { display: block; width: 100%; height: 100%; }
+    .qr-caption { font-size: 7.6pt; line-height: 1.45; color: ${BT.forestInk}; font-weight: 700; }
+    .qr-caption small { display: block; margin: 0.8mm 0 0; font-weight: 400; color: ${BT.muted}; font-size: 7pt; }
     .notch { position: absolute; width: 10mm; height: 10mm; border-radius: 50%; background: ${BT.ivory2}; inset-inline-end: calc(${STUB} - 5mm); }
     .notch.a { top: -5mm; }
     .notch.b { bottom: -5mm; }
@@ -658,7 +661,11 @@ export function invoicePdfHtml(input: InvoicePdfInput): string {
           }
           ${labels.paid ? `<span class="paid">✓ ${escapeHtml(labels.paid)}</span>` : ''}
         </div>
-        <div class="bars"></div>
+        ${
+          input.qr
+            ? `<div class="qr"><div class="qr-code">${input.qr.svg}</div><div class="qr-caption">${escapeHtml(input.qr.caption)}<small><bdi>${SITE}</bdi></small></div></div>`
+            : ''
+        }
       </div>
     </section>
 

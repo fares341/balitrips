@@ -2208,6 +2208,7 @@
   "pdf_generated": "Dibuat {date}",
   "pdf_inv_customer": "Pelanggan",
   "pdf_inv_first_trip": "Perjalanan pertama",
+  "pdf_inv_qr": "Pindai untuk melihat faktur Anda",
   "pdf_inv_route_from": "Perjalanan Anda",
   "pdf_inv_route_to": "Bali",
   "pdf_inv_services": "Layanan",
