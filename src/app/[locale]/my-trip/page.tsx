@@ -71,9 +71,6 @@ const GROUPS: readonly { id: string; kinds: readonly string[]; icon: IconName; l
   { id: 'place', kinds: ['place'], icon: 'pin', label: 'trip_g_place' },
 ]
 
-/** Kinds a provider must confirm after payment (the design's info tag). */
-const PROVIDER_KINDS = new Set(['activity', 'activity_tier', 'driver', 'package'])
-
 export async function generateMetadata({ params }: { params: PageParams }): Promise<Metadata> {
   const { locale: raw } = await params
   const t = await getTranslations({ locale: toLocale(raw) })
@@ -251,7 +248,6 @@ export default async function MyTripPage({ params }: { params: PageParams }) {
                       locale={locale}
                       title={titleOf(line)}
                       day={day}
-                      providerConfirms={PROVIDER_KINDS.has(line.kind)}
                     />
                   ))}
                 </section>
@@ -392,13 +388,11 @@ async function TripItem({
   locale,
   title,
   day,
-  providerConfirms,
 }: {
   line: CartLineView
   locale: Locale
   title: string
   day: (value: string) => string
-  providerConfirms: boolean
 }) {
   const t = await getTranslations({ locale })
   const format = await getFormatter({ locale })
@@ -531,11 +525,6 @@ async function TripItem({
           <p className="trip-why">
             <Icon name="alert" size={14} /> {t('ct2_line_off')}
           </p>
-        )}
-        {priced && providerConfirms && (
-          <span className="tag tag-info" style={{ alignSelf: 'flex-start' }}>
-            <Icon name="info" size={13} /> {t('trip_needs_provider')}
-          </span>
         )}
         {line.kind === 'place' && <small className="muted">{t('trip_place_note')}</small>}
         {line.devices !== null && (
