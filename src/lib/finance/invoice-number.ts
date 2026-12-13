@@ -1,5 +1,7 @@
 /**
- * Invoice numbers: BT-INV-YYYY-NNNNN.
+ * Invoice numbers: INV-YY-NNN (owner, Dec 2026: short), e.g. INV-26-005.
+ * Invoices issued before that keep their BT-INV-YYYY-NNNNN form; both parse.
+ * The two-digit year stays because the counter restarts every year.
  *
  * Sequential and gap-free per calendar year in Bali time. The counter lives in
  * `invoice_counters` (one row per year) and is advanced with a single
@@ -17,7 +19,7 @@
  * never rolled back.
  */
 
-export const INVOICE_PREFIX = 'BT-INV'
+export const INVOICE_PREFIX = 'INV'
 
 /** The calendar year of an instant in Bali (UTC+8, no daylight saving). */
 export function baliYear(at: Date): number {
@@ -28,13 +30,15 @@ export function formatInvoiceNumber(year: number, sequence: number): string {
   if (!Number.isInteger(sequence) || sequence < 1) {
     throw new Error(`Invoice sequence must be a positive integer, got ${sequence}`)
   }
-  return `${INVOICE_PREFIX}-${year}-${String(sequence).padStart(5, '0')}`
+  return `${INVOICE_PREFIX}-${String(year % 100).padStart(2, '0')}-${String(sequence).padStart(3, '0')}`
 }
 
 export function parseInvoiceNumber(value: string): { year: number; sequence: number } | null {
-  const match = /^BT-INV-(\d{4})-(\d{5,})$/.exec(value)
-  if (!match) return null
-  return { year: Number(match[1]), sequence: Number(match[2]) }
+  const short = /^INV-(\d{2})-(\d{3,})$/.exec(value)
+  if (short) return { year: 2000 + Number(short[1]), sequence: Number(short[2]) }
+  const legacy = /^BT-INV-(\d{4})-(\d{5,})$/.exec(value)
+  if (!legacy) return null
+  return { year: Number(legacy[1]), sequence: Number(legacy[2]) }
 }
 
 /**

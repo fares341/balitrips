@@ -685,7 +685,7 @@ export interface InvoiceView {
    * yet recorded.
    */
   paymentMethod: string | null
-  /** Phase 4: BT-INV-YYYY-NNNNN once paid, else null. */
+  /** Phase 4: INV-YY-NNN once paid, else null. */
   invoiceNumber: string | null
 }
 

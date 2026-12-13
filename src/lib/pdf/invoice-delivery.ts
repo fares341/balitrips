@@ -34,7 +34,7 @@ export const EMAIL_ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024
 /** Same window and key as the reconcile sweep and the paid-order paperwork. */
 export { INVOICE_THROTTLE_SECONDS, invoiceKey as invoiceJobKey } from '@/lib/orders/paid-paperwork'
 
-/** The file name the customer sees: `Bali-Trips-Invoice-BT-INV-2026-00042.pdf`. */
+/** The file name the customer sees: `Bali-Trips-Invoice-INV-26-042.pdf`. */
 export function invoiceFilename(invoiceNumber: string): string {
   const safe = invoiceNumber.replace(/[^A-Za-z0-9-]/g, '-')
   return `Bali-Trips-Invoice-${safe}.pdf`

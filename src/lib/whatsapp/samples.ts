@@ -45,7 +45,7 @@ export function sampleVars(key: AutomationKey, locale: Locale): Record<string, s
     time: '08:00',
     people: pick(W.people),
     amount: pick(W.amount),
-    invoice: 'BT-INV-2026-00042',
+    invoice: 'INV-26-042',
     vehicle: pick(W.vehicle),
     itinerary: pick(W.itinerary),
     code: key === 'lead_offer_code' ? 'BALI10' : '482913',
@@ -82,7 +82,7 @@ export async function sampleInvoice(locale: Locale): Promise<OutgoingDocument | 
     const bytes = await readFile(
       join(process.cwd(), 'public', 'samples', `invoice-sample-${locale}.pdf`),
     )
-    return { bytes: new Uint8Array(bytes), filename: 'Bali-Trips-Invoice-BT-INV-2026-00042.pdf' }
+    return { bytes: new Uint8Array(bytes), filename: 'Bali-Trips-Invoice-INV-26-042.pdf' }
   } catch {
     return null
   }
