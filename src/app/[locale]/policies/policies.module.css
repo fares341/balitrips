@@ -21,7 +21,8 @@
   background: var(--bg);
   color: var(--ink);
   font:
-    16px/1.85 var(--font-arabic),
+    16px/1.85 var(--font-riyal),
+    var(--font-arabic),
     var(--font-latin),
     system-ui,
     sans-serif;

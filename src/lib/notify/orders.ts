@@ -9,7 +9,7 @@ import { db } from '@/db'
 import { entitlements, orderItems, orders, payments, plans, users } from '@/db/schema'
 import { pick } from '@/lib/content/localize'
 import { toMailLocale, translator } from '@/lib/email'
-import { formatMoney } from '@/lib/money'
+import { formatMoneyPlain } from '@/lib/money'
 import { logActivity } from '@/lib/security/activity'
 import { triggerOrderAutomation } from '@/lib/whatsapp/dispatch'
 
@@ -54,7 +54,7 @@ export async function notifyOrderPaid(orderId: string): Promise<void> {
       'staff_order_paid',
       {
         orderNumber: order.orderNumber,
-        total: formatMoney(order.totalMinor, order.currency, 'en'),
+        total: formatMoneyPlain(order.totalMinor, order.currency, 'en'),
       },
       `/orders/${orderId}`,
     )
@@ -160,7 +160,7 @@ export async function notifyOrderAuthorized(orderId: string): Promise<void> {
       'staff_order_authorized',
       {
         orderNumber: order.orderNumber,
-        total: formatMoney(order.totalMinor, order.currency, 'en'),
+        total: formatMoneyPlain(order.totalMinor, order.currency, 'en'),
       },
       `/orders/${orderId}`,
     )

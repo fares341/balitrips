@@ -11,8 +11,7 @@
  * `catalog` (every public price, Dec 2026): a whole amount, always rounded
  * UP — the owner: «no price may go down» — with no «≈» in front ($86.67 →
  * $87, 187.50 ر.س → 188 ر.س). Without it the amount is exact (checkout,
- * invoices, Studio). The Arabic riyal sign loses its trailing dot in catalog
- * mode («188 ر.س», not «188 ر.س.»).
+ * invoices, Studio). Saudi riyals use the riyal sign «⃁ 188» (U+20C1).
  *
  * Direction (site audit, Nov 2026). In Arabic, Intl prints a foreign amount
  * as number-then-symbol with a right-to-left mark ("‏26.67 US$"), which the
@@ -68,6 +67,16 @@ export function formatMoneyText(
     return code !== 'USD' && narrow.indexOf('$') !== -1 ? format(tag, 'symbol') : narrow
   }
   try {
+    // Saudi riyals: the official riyal sign (U+20C1, SAMA 2025), on the left
+    // of the number with a space in every language (SAMA usage rules), as one
+    // left-to-right run. The site embeds a face for it (styles/fonts.ts).
+    if (code === 'SAR') {
+      var digits = new Intl.NumberFormat(intl, {
+        minimumFractionDigits: isWhole ? 0 : 2,
+        maximumFractionDigits: isWhole ? 0 : 2,
+      }).format(value)
+      return '\u2066\u20c1\u00a0' + digits + '\u2069'
+    }
     if (!arabic) {
       return code === 'USD' && intl !== 'en-US' ? format(intl, 'symbol') : plain(intl)
     }

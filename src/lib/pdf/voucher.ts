@@ -25,7 +25,7 @@ import { orderItems, orders } from '@/db/schema'
 import type { Locale } from '@/i18n/config'
 import { formatInstant, formatPlainDate, toMailLocale, translator } from '@/lib/email/catalogue'
 import { pick } from '@/lib/content/localize'
-import { formatMoney } from '@/lib/money'
+import { formatMoneyPlain } from '@/lib/money'
 import { adjustmentLabel, adjustmentSign, type AdjustmentWords } from '@/lib/finance/labels'
 import {
   presignedGet,
@@ -146,7 +146,7 @@ export async function generateOrderVoucher(orderId: string): Promise<GeneratedVo
         name: pick(line.nameSnapshot, locale, order.orderNumber),
         detail: details.length > 0 ? details.join(' · ') : null,
         quantity: number.format(line.quantity),
-        amount: formatMoney(line.lineTotalMinor, order.currency, locale),
+        amount: formatMoneyPlain(line.lineTotalMinor, order.currency, locale),
       }
     })
 
@@ -161,10 +161,10 @@ export async function generateOrderVoucher(orderId: string): Promise<GeneratedVo
     lines: rows,
     adjustments: (order.adjustments ?? []).map((line) => ({
       label: adjustmentLabel(line, locale, adjustmentWords(t)),
-      amount: `${adjustmentSign(line)}${formatMoney(line.amountMinor, order.currency, locale)}`,
+      amount: `${adjustmentSign(line)}${formatMoneyPlain(line.amountMinor, order.currency, locale)}`,
     })),
     totalLabel: t('c_total'),
-    totalAmount: formatMoney(order.totalMinor, order.currency, locale),
+    totalAmount: formatMoneyPlain(order.totalMinor, order.currency, locale),
     labels: {
       brand: BRAND,
       title: t('pdf_voucher_t'),

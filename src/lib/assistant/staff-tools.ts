@@ -25,7 +25,7 @@ import { MAP_FREE_CATEGORY_KEYS } from '@/lib/content/map-access'
 import { can, isElevated, type Capability, type Role } from '@/lib/auth/roles'
 import { BOOKING_STATUSES } from '@/lib/orders/booking-status'
 import { ORDER_STATUSES } from '@/lib/orders/state'
-import { formatMoney } from '@/lib/money'
+import { formatMoneyPlain } from '@/lib/money'
 
 import type { MapRegion } from '@/lib/search/query'
 
@@ -191,7 +191,7 @@ export interface StaffCtx {
    Helpers
    -------------------------------------------------------------------------- */
 
-const money = (minor: number, currency: string) => formatMoney(minor, currency, 'en')
+const money = (minor: number, currency: string) => formatMoneyPlain(minor, currency, 'en')
 const UUID = z
   .string()
   .trim()

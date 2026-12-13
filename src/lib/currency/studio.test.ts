@@ -7,7 +7,7 @@ const rates = { ...DEFAULT_FX.rates, USD: 1 / 3.75 }
 
 describe('Studio money is always SAR', () => {
   it('a SAR amount is printed as SAR', () => {
-    expect(studioMoney(22_100, 'SAR', 'en', rates)).toContain('SAR')
+    expect(studioMoney(22_100, 'SAR', 'en', rates)).toContain('\u20c1')
     expect(studioMoney(22_100, 'SAR', 'en', rates)).not.toContain('$')
   })
 

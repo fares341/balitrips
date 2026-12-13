@@ -22,7 +22,7 @@ import { readSetting } from '@/app/(admin)/_lib/settings'
 import { isPastInBali } from '@/lib/booking-rules'
 import { pick } from '@/lib/content/localize'
 import { getPackageBySlug } from '@/lib/content/queries'
-import { formatMoney } from '@/lib/money'
+import { formatMoneyPlain } from '@/lib/money'
 import { notifyStaff, notifyUser } from '@/lib/notify'
 import { estimatePackage, packageDayPlan } from '@/lib/packages/estimate'
 
@@ -141,7 +141,7 @@ export async function requestPackageAction(
         notes: [
           `Package: ${packageName}`,
           `Vehicle: ${vehicleName}`,
-          `Estimate: ${formatMoney(estimate.totalMinor, estimate.currency, 'en')}${
+          `Estimate: ${formatMoneyPlain(estimate.totalMinor, estimate.currency, 'en')}${
             estimate.incomplete ? ' (incomplete)' : ''
           }`,
           `Locale: ${locale}`,
@@ -157,7 +157,7 @@ export async function requestPackageAction(
         name,
         package: packageName,
         travellers,
-        total: formatMoney(estimate.totalMinor, estimate.currency, 'en'),
+        total: formatMoneyPlain(estimate.totalMinor, estimate.currency, 'en'),
       },
       `/leads/${row.id}`,
     )

@@ -309,7 +309,7 @@ describe('proposals never act on their own', () => {
     expect(result.action?.summary).toMatchObject({
       activity: 'Ubud swing',
       people: 2,
-      total: '$90.00',
+      total: '$90',
     })
     expect(d.calls).not.toContain('myTrip')
   })

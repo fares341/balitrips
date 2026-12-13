@@ -38,14 +38,8 @@ describe('display currency', () => {
   })
 
   it('keeps SAR exact and shows other currencies as whole catalog figures, no «≈»', () => {
-    expect(formatInCurrency(22_100, 'SAR', 'SAR', 'ar')).toBe(
-      new Intl.NumberFormat('ar-SA-u-nu-latn', {
-        style: 'currency',
-        currency: 'SAR',
-        currencyDisplay: 'narrowSymbol',
-        maximumFractionDigits: 0,
-      }).format(221),
-    )
+    // Saudi riyals: the riyal sign (U+20C1) on the left, in every language.
+    expect(formatInCurrency(22_100, 'SAR', 'SAR', 'ar')).toBe('\u2066\u20c1\u00a0221\u2069')
     expect(formatInCurrency(18_750, 'SAR', 'SAR', 'en')).toMatch(/187\.50/)
     expect(formatInCurrency(22_100, 'SAR', 'EGP', 'en', DEFAULT_FX.rates)).not.toContain('≈')
   })
@@ -54,13 +48,9 @@ describe('display currency', () => {
     expect(formatMoneyText(26.67, 'USD', 'en', true)).toBe('$27')
     expect(formatMoneyText(86.01, 'USD', 'en', true)).toBe('$87')
     expect(formatMoneyText(50.0000000001, 'USD', 'en', true)).toBe('$50')
-    expect(formatMoneyText(187.5, 'SAR', 'en', true)).toMatch(/^SAR\s188$/)
+    expect(formatMoneyText(187.5, 'SAR', 'en', true)).toBe('\u2066\u20c1\u00a0188\u2069')
     expect(formatMoneyText(435_001, 'IDR', 'id', true)).toMatch(/^Rp\s436\.000$/)
-    expect(
-      formatCatalog(18_750, 'SAR', 'SAR', 'ar')
-        .replace(/[\u200f\u00a0]/g, ' ')
-        .trim(),
-    ).toBe('188 ر.س')
+    expect(formatCatalog(18_750, 'SAR', 'SAR', 'ar')).toBe('\u2066\u20c1\u00a0188\u2069')
     expect(formatCatalog(18_750, 'SAR', 'USD', 'en', { USD: 1 / 3.75 })).toBe('$50')
   })
 
@@ -98,20 +88,14 @@ describe('display currency', () => {
     expect(aed.replace(/\u00a0/g, ' ')).toContain('98 د.إ')
     expect(aed.replace(/\u00a0/g, ' ')).not.toContain('د.إ.')
     expect(formatMoneyText(1293, 'EGP', 'ar', true)).toContain('ج.م')
-    // SAR is byte-identical to Intl's own output (server-rendered everywhere).
-    expect(formatMoneyText(150, 'SAR', 'ar')).toBe(
-      new Intl.NumberFormat('ar-SA-u-nu-latn', {
-        style: 'currency',
-        currency: 'SAR',
-        currencyDisplay: 'narrowSymbol',
-        maximumFractionDigits: 0,
-      }).format(150),
-    )
+    // SAR: the riyal sign, left of the number, one left-to-right run.
+    expect(formatMoneyText(150, 'SAR', 'ar')).toBe('\u2066\u20c1\u00a0150\u2069')
+    expect(formatMoneyText(246.9, 'SAR', 'ar')).toBe('\u2066\u20c1\u00a0246.90\u2069')
   })
 
   it('English and Indonesian need no isolates; other dollars are not shown as «$»', () => {
     expect(formatMoneyText(26.67, 'USD', 'en')).toBe('$26.67')
-    expect(formatMoneyText(150, 'SAR', 'en')).toMatch(/^SAR\s150$/)
+    expect(formatMoneyText(150, 'SAR', 'en')).toBe('\u2066\u20c1\u00a0150\u2069')
     expect(formatMoneyText(40, 'AUD', 'en')).toBe('A$40')
     expect(formatMoneyText(40, 'AUD', 'ar')).toBe('\u2066A$40\u2069')
     expect(formatMoneyText(435_400, 'IDR', 'id')).toMatch(/^Rp\s435\.000$/)

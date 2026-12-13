@@ -46,7 +46,7 @@ import {
   type FullMapPlace,
 } from '@/lib/entitlements/redaction'
 import { FEATURES } from '@/lib/features'
-import { formatMoney } from '@/lib/money'
+import { formatMoneyPlain } from '@/lib/money'
 import type { PlaceSearchInput, PlaceSearchResult } from '@/lib/search/places'
 
 import type { AssistantTool, ToolResult } from './engine'
@@ -164,7 +164,7 @@ export interface PublicCtx {
    Helpers
    -------------------------------------------------------------------------- */
 
-const money = (minor: number, currency: string) => formatMoney(minor, currency, 'en')
+const money = (minor: number, currency: string) => formatMoneyPlain(minor, currency, 'en')
 const SLUG = z
   .string()
   .trim()

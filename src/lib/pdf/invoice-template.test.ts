@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatMoney } from '@/lib/money'
+import { formatMoney, formatMoneyPlain } from '@/lib/money'
 
 import { brandAssets } from './brand-assets'
 import { invoiceMoney, RIYAL_SIGN, signedMoney } from './invoice-money'
@@ -59,10 +59,15 @@ describe('signedMoney', () => {
   })
 
   it('keeps the sign with the digits and the currency in place in Arabic', () => {
-    const value = signedMoney('−', formatMoney(15500, 'SAR', 'ar'))
-    // The sign and the digits sit in their own LTR isolate, right after the
-    // opening marks, and «ر.س.» still follows the number.
-    expect(value).toMatch(/^⁦?‏⁦−155\.00⁩ ر\.س\./)
+    // The text form (e-mail, WhatsApp): the sign and the digits sit in their
+    // own LTR isolate, right after the opening marks; «ر.س.» follows.
+    expect(signedMoney('−', formatMoneyPlain(15500, 'SAR', 'ar'))).toMatch(
+      /^\u2066?\u200f\u2066−155\u2069\sر\.س\./,
+    )
+    // The riyal-sign form (pages, invoice): the sign joins the isolate.
+    expect(signedMoney('−', formatMoney(15550, 'SAR', 'ar'))).toBe(
+      '\u2066−\u20c1\u00a0155.50\u2069',
+    )
   })
 
   it('puts the sign in front of a Latin amount', () => {
