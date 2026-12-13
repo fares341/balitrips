@@ -175,7 +175,7 @@ export async function generateOrderVoucher(orderId: string): Promise<GeneratedVo
       placedValue: formatInstant(placedAt, locale),
       columnItem: t('mail_col_item'),
       columnQuantity: t('cart_qty'),
-      columnAmount: t('cart_total'),
+      columnAmount: t('pdf_col_amount'),
       confidential: t('pdf_confidential'),
     },
   })

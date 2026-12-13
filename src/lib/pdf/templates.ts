@@ -37,7 +37,10 @@ const COLOR = {
 } as const
 
 const LATIN_STACK = "'Noto Sans','DejaVu Sans','Liberation Sans',Arial,sans-serif"
-const ARABIC_STACK = "'Noto Naskh Arabic','Noto Sans Arabic','Noto Kufi Arabic',serif"
+// Latin inside an Arabic document (names, e-mails, «Bali Trips») falls through
+// to Noto Sans rather than a serif default.
+const ARABIC_STACK =
+  "'Noto Naskh Arabic','Noto Sans Arabic','Noto Kufi Arabic','Noto Sans','DejaVu Sans',sans-serif"
 
 function baseStyles(locale: Locale): string {
   const { dir } = localeConfig[locale]
@@ -414,6 +417,12 @@ export interface InvoicePdfInput {
   total: { label: string; amount: string }
   /** What the card was actually debited (SAR), when it differs from the total's currency. */
   charged?: { label: string; amount: string } | null
+  /** Embedded logo + faces (./brand-assets). Without them: text wordmark, Noto faces. */
+  assets?: { logo: string | null; fontCss: string } | null
+  /** Ticket facts: the first travel date across the lines, already formatted. */
+  firstTravel?: string | null
+  /** QR on the ticket stub: an inline SVG (`qrSvg`) of the invoice's own link, and its caption. */
+  qr?: { svg: string; caption: string } | null
   labels: {
     brand: string
     title: string
@@ -426,71 +435,285 @@ export interface InvoicePdfInput {
     columnQuantity: string
     columnAmount: string
     paidNote: string
+    /** Short status badge next to the title («مدفوعة»). */
+    paid?: string
+    /** Ticket labels: «العميل», «عدد الخدمات», «أول رحلة», «حجزك» → «بالي». */
+    customer?: string
+    services?: string
+    firstTravel?: string
+    routeFrom?: string
+    routeTo?: string
   }
 }
 
+/** Bali Trips brand guideline (src/styles/tokens.css). */
+const BT = {
+  forest: '#26552e',
+  forestDeep: '#1b3f22',
+  forestInk: '#13301a',
+  palm: '#71ff85',
+  orange: '#ff9000',
+  orangeDeep: '#e07e00',
+  orangeSoft: '#ffebd1',
+  ivory: '#fffbf8',
+  ivory2: '#f6f0e9',
+  ivory3: '#ede5db',
+  ink: '#1c2a1f',
+  text: '#2f4234',
+  muted: '#5f6e62',
+  line: 'rgba(38, 85, 46, 0.16)',
+} as const
+
+/**
+ * The invoice prints on ivory paper edge to edge: zero Gotenberg margins, and
+ * the page margins below come from CSS (`@page`).
+ */
+export const INVOICE_PAGE_MARGINS = { top: 0, bottom: 0, left: 0, right: 0 } as const
+
+/** Width of the ticket's dark stub, used by the stub and the two punched notches. */
+const STUB = '64mm'
+
+function invoiceStyles(locale: Locale): string {
+  const rtl = localeConfig[locale].dir === 'rtl'
+  // Jakarta first in both stacks (as on the site): Latin words, prices and
+  // ids use it; Arabic letters fall through to Almarai.
+  const family = `'BT Riyal','BT Jakarta','BT Almarai',${rtl ? ARABIC_STACK : LATIN_STACK}`
+  const caps = rtl ? '' : 'text-transform: uppercase; letter-spacing: 0.06em;'
+  return `
+    /* Page 1 keeps its own padding; later pages of a long invoice get a margin. */
+    @page { size: A4; margin: 12mm 0; background: ${BT.ivory2}; }
+    @page :first { margin: 0; }
+    * { box-sizing: border-box; }
+    html { background: ${BT.ivory2}; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: ${family};
+      font-size: ${rtl ? '10.5pt' : '10pt'};
+      line-height: ${rtl ? '1.65' : '1.5'};
+      color: ${BT.ink};
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    bdi { unicode-bidi: isolate; }
+    .num { font-family: 'BT Riyal','BT Jakarta','BT Almarai',${LATIN_STACK}; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .page { min-height: 297mm; padding: 14mm 14mm 11mm; display: flex; flex-direction: column; gap: 6mm; }
+
+    .top { display: flex; justify-content: space-between; align-items: center; }
+    .logo { height: 13mm; width: auto; display: block; }
+    .logo-text { font-size: 22pt; font-weight: 800; color: ${BT.forest}; }
+    .logo-text b { color: ${BT.orange}; }
+    .top-meta { font-size: 9pt; color: ${BT.muted}; text-align: end; line-height: 1.5; }
+    .top-meta b { display: block; font-size: 11pt; color: ${BT.forestInk}; }
+
+    /* The ticket */
+    .ticket {
+      position: relative; display: flex; overflow: hidden;
+      background: #fff; border-radius: 6mm;
+      box-shadow: 0 1mm 4mm rgba(19, 48, 26, 0.08);
+      break-inside: avoid;
+    }
+    .ticket-main { flex: 1; min-width: 0; padding: 8mm 9mm; }
+    .route { display: flex; align-items: center; gap: 4mm; margin: 0 0 6mm; }
+    .city { font-size: 20pt; font-weight: 800; color: ${BT.forestInk}; line-height: 1; }
+    .city small { display: block; margin: 1.6mm 0 0; font-size: 8pt; font-weight: 400; color: ${BT.muted}; letter-spacing: 0.02em; }
+    .city.to { text-align: end; }
+    .path { flex: 1; height: 0; border-top: 0.5mm dashed ${BT.orange}; position: relative; }
+    .path i {
+      position: absolute; top: -3.6mm; left: 50%; transform: translateX(-50%)${rtl ? ' scaleX(-1)' : ''};
+      background: #fff; padding: 0 1.5mm; color: ${BT.orange}; font-size: 12pt; font-style: normal; line-height: 1;
+    }
+    .facts { display: grid; grid-template-columns: 1.45fr 1fr 1fr; gap: 4mm 5mm; padding: 5mm 0 0; border-top: 0.3mm solid ${BT.ivory3}; }
+    .k { display: block; font-size: 7.6pt; color: ${BT.muted}; ${caps} }
+    .v { font-weight: 700; color: ${BT.forestInk}; }
+    .stub {
+      position: relative; width: ${STUB}; flex: 0 0 ${STUB};
+      background: linear-gradient(165deg, ${BT.forest} 0%, ${BT.forestDeep} 60%, ${BT.forestInk} 100%);
+      color: #fff; padding: 8mm 7mm;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 6mm;
+    }
+    .stub::before { content: ''; position: absolute; inset-inline-start: -0.5mm; top: 7mm; bottom: 7mm; border-inline-start: 0.9mm dashed rgba(255, 255, 255, 0.35); }
+    .stub .k { color: rgba(255, 251, 248, 0.65); }
+    .stub .big { display: block; margin: 0.6mm 0 0; font-size: 19pt; font-weight: 800; line-height: 1.2; color: #fff; }
+    .stub .charged { display: block; margin: 1.4mm 0 0; font-size: 8pt; color: rgba(255, 251, 248, 0.7); }
+    .paid { display: inline-block; margin: 2.6mm 0 0; padding: 0.8mm 3mm; border-radius: 9mm; background: ${BT.palm}; color: ${BT.forestInk}; font-size: 8.5pt; font-weight: 800; }
+    .qr { display: flex; align-items: center; gap: 3mm; padding: 2.4mm; background: #fff; border-radius: 3mm; }
+    .qr-code { flex: 0 0 22mm; width: 22mm; height: 22mm; }
+    .qr-code svg { display: block; width: 100%; height: 100%; }
+    .qr-caption { font-size: 7.6pt; line-height: 1.45; color: ${BT.forestInk}; font-weight: 700; }
+    .qr-caption small { display: block; margin: 0.8mm 0 0; font-weight: 400; color: ${BT.muted}; font-size: 7pt; }
+    .notch { position: absolute; width: 10mm; height: 10mm; border-radius: 50%; background: ${BT.ivory2}; inset-inline-end: calc(${STUB} - 5mm); }
+    .notch.a { top: -5mm; }
+    .notch.b { bottom: -5mm; }
+
+    .card { background: #fff; border-radius: 6mm; padding: 7mm 9mm; }
+    .parties { display: flex; gap: 8mm; break-inside: avoid; }
+    .party { flex: 1; min-width: 0; }
+    .party h2 { margin: 0 0 2mm; font-size: 8pt; font-weight: 700; color: ${BT.orangeDeep}; ${caps} }
+    .party div { font-size: 9.5pt; color: ${BT.text}; }
+    .party .pn { font-weight: 700; font-size: 11pt; color: ${BT.ink}; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th { font-size: 8pt; font-weight: 700; color: ${BT.muted}; text-align: start; padding: 0 0 2.5mm; border-bottom: 0.4mm solid ${BT.forestInk}; ${caps} }
+    td { padding: 3.6mm 0; border-bottom: 0.3mm solid ${BT.ivory3}; vertical-align: top; text-align: start; }
+    tr { break-inside: avoid; }
+    .item { font-weight: 700; color: ${BT.ink}; }
+    .detail { display: block; font-size: 8.5pt; color: ${BT.muted}; font-weight: 400; }
+    .c { text-align: center; width: 16mm; }
+    .e { text-align: end; white-space: nowrap; width: 38mm; }
+    .sum { width: 82mm; margin: 4mm 0 0; margin-inline-start: auto; break-inside: avoid; }
+    .sum-row { display: flex; justify-content: space-between; gap: 4mm; padding: 1.4mm 0; font-size: 9.5pt; color: ${BT.text}; }
+    .sum-total { display: flex; justify-content: space-between; gap: 4mm; margin: 2mm 0 0; padding: 3mm 0 0; border-top: 0.4mm solid ${BT.forestInk}; font-size: 14pt; font-weight: 800; color: ${BT.forestInk}; }
+    .sum-charged { display: flex; justify-content: space-between; gap: 4mm; padding: 1.4mm 0 0; font-size: 8.5pt; color: ${BT.muted}; }
+
+    .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 6mm; font-size: 8.5pt; color: ${BT.muted}; }
+    .foot b { color: ${BT.orangeDeep}; }
+  `
+}
+
+/**
+ * Every value that can mix scripts (a phone number, an e-mail, an amount, an
+ * id) is isolated, so «+966 55 247 2655» does not come out reversed inside an
+ * Arabic document. `<bdi>` takes its direction from its own first strong
+ * character and falls back to left-to-right.
+ */
+const iso = (value: string) => `<bdi>${escapeHtml(value)}</bdi>`
+/** An id, phone, date or amount: isolated and set in the Latin face. */
+const num = (value: string) => `<bdi class="num">${escapeHtml(value)}</bdi>`
+
+const SITE = 'balitrips.co'
+
 export function invoicePdfHtml(input: InvoicePdfInput): string {
   const { labels } = input
-  const block = (title: string, lines: readonly string[]) =>
+  const { dir } = localeConfig[input.locale]
+  const logo = input.assets?.logo ?? null
+
+  const party = (title: string, lines: readonly string[]) =>
     lines.length === 0
       ? ''
-      : `<div style="flex:1;min-width:0">
-        <h2>${escapeHtml(title)}</h2>
-        ${lines.map((line) => `<div>${escapeHtml(line)}</div>`).join('\n        ')}
-      </div>`
+      : `<div class="party">
+          <h2>${escapeHtml(title)}</h2>
+          ${lines
+            .map((line, index) => `<div${index === 0 ? ' class="pn"' : ''}>${iso(line)}</div>`)
+            .join('\n          ')}
+        </div>`
+
+  const fact = (label: string | undefined, value: string | null | undefined, asNumber = false) =>
+    !label || !value
+      ? ''
+      : `<div><span class="k">${escapeHtml(label)}</span><span class="v">${asNumber ? num(value) : iso(value)}</span></div>`
+
   const rows = input.lines
     .map(
-      (line) => `      <tr>
-        <td>${escapeHtml(line.name)}${
-          line.detail === null ? '' : `<br><span class="day-area">${escapeHtml(line.detail)}</span>`
-        }</td>
-        <td class="numeric">${escapeHtml(line.quantity)}</td>
-        <td class="numeric">${escapeHtml(line.amount)}</td>
-      </tr>`,
+      (line) => `        <tr>
+          <td class="item">${escapeHtml(line.name)}${
+            line.detail === null ? '' : `<span class="detail">${escapeHtml(line.detail)}</span>`
+          }</td>
+          <td class="c">${num(line.quantity)}</td>
+          <td class="e">${num(line.amount)}</td>
+        </tr>`,
     )
     .join('\n')
 
-  const body = `    <p class="wordmark">${escapeHtml(labels.brand)}</p>
-    <h1>${escapeHtml(labels.title)}</h1>
-    <div class="meta">
-      <span>${escapeHtml(labels.invoiceNumber)}: ${escapeHtml(input.invoiceNumber)}</span>
-      <span>${escapeHtml(labels.orderNumber)}: ${escapeHtml(input.orderNumber)}</span>
-      <span>${escapeHtml(labels.issued)}: ${escapeHtml(input.issuedValue)}</span>
-    </div>
-    <div style="display:flex;gap:10mm;margin:0 0 6mm">
-      ${block(labels.seller, input.seller)}
-      ${block(labels.buyer, input.buyer)}
-    </div>
-    <table>
-      <thead>
-        <tr>
-          <th>${escapeHtml(labels.columnItem)}</th>
-          <th class="numeric">${escapeHtml(labels.columnQuantity)}</th>
-          <th class="numeric">${escapeHtml(labels.columnAmount)}</th>
-        </tr>
-      </thead>
-      <tbody>
-${rows}
-        <tr>
-          <td colspan="2">${escapeHtml(input.subtotal.label)}</td>
-          <td class="numeric">${escapeHtml(input.subtotal.amount)}</td>
-        </tr>
-${adjustmentRows(input.adjustments)}
-        <tr class="total">
-          <td colspan="2">${escapeHtml(input.total.label)}</td>
-          <td class="numeric">${escapeHtml(input.total.amount)}</td>
-        </tr>${
-          input.charged
-            ? `
-        <tr>
-          <td colspan="2">${escapeHtml(input.charged.label)}</td>
-          <td class="numeric">${escapeHtml(input.charged.amount)}</td>
-        </tr>`
+  const showSubtotal = input.adjustments.length > 0 || input.subtotal.amount !== input.total.amount
+  const sumRows = [showSubtotal ? input.subtotal : null, ...input.adjustments]
+    .filter((row): row is { label: string; amount: string } => row !== null)
+    .map(
+      (row) =>
+        `<div class="sum-row"><span>${escapeHtml(row.label)}</span><span>${num(row.amount)}</span></div>`,
+    )
+    .join('\n        ')
+
+  const body = `<div class="page">
+    <header class="top">
+      ${
+        logo === null
+          ? `<div class="logo-text">Bali <b>Trips</b></div>`
+          : `<img class="logo" src="${logo}" alt="${escapeHtml(labels.brand)}">`
+      }
+      <div class="top-meta"><b>${escapeHtml(labels.title)}</b><bdi>${SITE}</bdi></div>
+    </header>
+
+    <section class="ticket">
+      <i class="notch a"></i><i class="notch b"></i>
+      <div class="ticket-main">
+        <div class="route">
+          <div class="city">${escapeHtml(labels.routeFrom ?? labels.brand)}<small>Bali Trips</small></div>
+          <div class="path"><i>✈</i></div>
+          <div class="city to">${escapeHtml(labels.routeTo ?? 'Bali')}<small>Indonesia</small></div>
+        </div>
+        <div class="facts">
+          ${fact(labels.invoiceNumber, input.invoiceNumber, true)}
+          ${fact(labels.orderNumber, input.orderNumber, true)}
+          ${fact(labels.issued, input.issuedValue, true)}
+          ${fact(labels.customer, input.buyer[0])}
+          ${fact(labels.services, String(input.lines.length), true)}
+          ${fact(labels.firstTravel, input.firstTravel)}
+        </div>
+      </div>
+      <div class="stub">
+        <div>
+          <span class="k">${escapeHtml(input.total.label)}</span>
+          <span class="big">${num(input.total.amount)}</span>${
+            input.charged
+              ? `
+          <span class="charged">${escapeHtml(input.charged.label)}: ${num(input.charged.amount)}</span>`
+              : ''
+          }
+          ${labels.paid ? `<span class="paid">✓ ${escapeHtml(labels.paid)}</span>` : ''}
+        </div>
+        ${
+          input.qr
+            ? `<div class="qr"><div class="qr-code">${input.qr.svg}</div><div class="qr-caption">${escapeHtml(input.qr.caption)}<small><bdi>${SITE}</bdi></small></div></div>`
             : ''
         }
-      </tbody>
-    </table>
-    <p class="fine">${escapeHtml(labels.paidNote)}</p>`
+      </div>
+    </section>
 
-  return documentShell(input.locale, `${labels.title} ${input.invoiceNumber}`, body)
+    <section class="card parties">
+      ${party(labels.seller, input.seller)}
+      ${party(labels.buyer, input.buyer)}
+    </section>
+
+    <section class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>${escapeHtml(labels.columnItem)}</th>
+            <th class="c">${escapeHtml(labels.columnQuantity)}</th>
+            <th class="e">${escapeHtml(labels.columnAmount)}</th>
+          </tr>
+        </thead>
+        <tbody>
+${rows}
+        </tbody>
+      </table>
+      <div class="sum">
+        ${sumRows}
+        <div class="sum-total"><span>${escapeHtml(input.total.label)}</span><span>${num(input.total.amount)}</span></div>${
+          input.charged
+            ? `
+        <div class="sum-charged"><span>${escapeHtml(input.charged.label)}</span><span>${num(input.charged.amount)}</span></div>`
+            : ''
+        }
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>${escapeHtml(labels.paidNote)}</span>
+      <b><bdi>${SITE}</bdi></b>
+    </footer>
+  </div>`
+
+  return `<!doctype html>
+<html lang="${input.locale}" dir="${dir}">
+  <head>
+    <meta charset="utf-8">
+    <title>${escapeHtml(`${labels.title} ${input.invoiceNumber}`)}</title>
+    <style>${input.assets?.fontCss ?? ''}
+${invoiceStyles(input.locale)}</style>
+  </head>
+  <body dir="${dir}">
+${body}
+  </body>
+</html>`
 }
