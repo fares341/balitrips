@@ -106,6 +106,9 @@ const ROUTES: readonly Rule[] = [
 
   [/^\/protection(\/(alerts|sessions|devices|activity))?$/, ['security.read']],
   [/^\/translations$/, ['translations.write']],
+  // Owner, Dec 2026: the live WhatsApp chats (answering customers) and the
+  // media customers send there.
+  [/^\/whatsapp\/inbox(\/media\/[^/]+)?$/, ['crm.write']],
   [/^\/(config|marketing|whatsapp)$/, ['config.write']],
   [/^\/audit$/, ['audit.read']],
   [/^\/team$/, ['users.manage']],

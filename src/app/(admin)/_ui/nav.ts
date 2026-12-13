@@ -71,6 +71,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     items: [
       { path: '/customers', labelKey: 'nav.customers', icon: 'users' },
       { path: '/tasks', labelKey: 'nav.tasks', icon: 'check' },
+      { path: '/whatsapp/inbox', labelKey: 'nav.wa_inbox', icon: 'message' },
       { path: '/support', labelKey: 'nav.support', icon: 'send' },
       { path: '/assistant/conversations', labelKey: 'nav.conversations', icon: 'message' },
       { path: '/duplicates', labelKey: 'nav.duplicates', icon: 'users' },

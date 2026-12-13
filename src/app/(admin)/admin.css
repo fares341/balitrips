@@ -3923,3 +3923,428 @@ ul.a-ocards {
   color: #1d4a25;
   text-decoration: none;
 }
+
+/* ---------------------------------------------------------------------------
+   WhatsApp chats (Studio → محادثات واتساب, Dec 2026)
+   --------------------------------------------------------------------------- */
+.wai {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) 1fr;
+  height: calc(100dvh - 210px);
+  min-height: 520px;
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius);
+  background: var(--a-surface);
+  overflow: hidden;
+}
+.wai-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-inline-end: 1px solid var(--a-line);
+  background: var(--a-surface-2);
+}
+.wai-list-head {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 1px solid var(--a-line);
+}
+.wai-filters {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--a-muted);
+}
+.wai-new {
+  display: flex;
+  gap: 6px;
+}
+.wai-new .a-input {
+  flex: 1;
+  min-width: 0;
+}
+.wai-live {
+  font-size: 12px;
+  color: var(--a-good);
+}
+.wai-live::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: wai-pulse 2s infinite;
+}
+.wai-live.off {
+  color: var(--a-warn);
+}
+@keyframes wai-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wai-live::before {
+    animation: none;
+  }
+}
+.wai-convs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  flex: 1;
+}
+.wai-conv {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--a-line);
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+  color: var(--a-ink);
+  font: inherit;
+}
+.wai-conv:hover {
+  background: var(--a-sunken);
+}
+.wai-conv.active {
+  background: var(--a-primary-soft);
+}
+.wai-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--a-primary);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+}
+.wai-conv-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.wai-conv-top,
+.wai-conv-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.wai-conv-top b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wai-conv-top time {
+  flex: none;
+  font-size: 12px;
+  color: var(--a-muted);
+}
+.wai-preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--a-muted);
+}
+.wai-conv.unread .wai-preview,
+.wai-conv.unread .wai-conv-top time {
+  color: var(--a-good);
+  font-weight: 700;
+}
+.wai-badge {
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #25d366;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+.wai-empty,
+.wai-placeholder {
+  padding: 24px;
+  color: var(--a-muted);
+}
+.wai-placeholder {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+.wai-setup {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: var(--a-radius-sm);
+  background: var(--a-info-bg);
+  color: var(--a-info);
+  font-size: 13px;
+}
+.wai-setup p {
+  margin: 0;
+}
+.wai-setup code {
+  word-break: break-all;
+  font-size: 12px;
+}
+.wai-thread {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: #efeae2;
+}
+.wai-thread-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--a-surface);
+  border-bottom: 1px solid var(--a-line);
+}
+.wai-thread-title {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.wai-thread-title b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wai-thread-title > bdi {
+  display: block;
+  font-size: 12px;
+  color: var(--a-muted);
+  text-align: start;
+}
+.wai-thread-links {
+  display: flex;
+  gap: 6px;
+}
+.wai-back {
+  display: none;
+}
+.wai-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 5%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.wai-day {
+  align-self: center;
+  margin: 10px auto 6px;
+  padding: 4px 12px;
+  width: fit-content;
+  border-radius: 8px;
+  background: var(--a-surface);
+  font-size: 12px;
+  color: var(--a-muted);
+  box-shadow: var(--a-shadow);
+}
+.wai-msg {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  max-width: min(75%, 560px);
+  width: fit-content;
+  padding: 6px 10px 4px;
+  border-radius: 10px;
+  background: var(--a-surface);
+  box-shadow: var(--a-shadow);
+  font-size: 14.5px;
+}
+.wai-msg.out {
+  margin-inline-start: auto;
+  background: #d9fdd3;
+}
+.wai-msg.out.auto {
+  background: #e7effa;
+}
+.wai-msg.failed {
+  outline: 1px solid var(--a-bad);
+}
+.wai-msg p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wai-tag,
+.wai-kind {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--a-primary);
+}
+.wai-kind {
+  color: var(--a-ink-2);
+}
+.wai-img {
+  max-width: 100%;
+  max-height: 320px;
+  border-radius: 8px;
+}
+.wai-audio {
+  max-width: 260px;
+}
+.wai-error {
+  font-size: 12px;
+  color: var(--a-bad);
+}
+.wai-meta {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--a-muted);
+}
+.wai-tick {
+  letter-spacing: -3px;
+  padding-inline-end: 3px;
+}
+.wai-tick.read {
+  color: #53bdeb;
+}
+.wai-tick.bad {
+  color: var(--a-bad);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.wai-compose {
+  display: grid;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--a-surface);
+  border-top: 1px solid var(--a-line);
+}
+.wai-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--a-muted);
+}
+.wai-note.warn {
+  color: var(--a-warn);
+}
+.wai-note.bad {
+  color: var(--a-bad);
+}
+.wai-template {
+  display: grid;
+  gap: 6px;
+}
+.wai-template-body {
+  margin: 0;
+  max-height: 120px;
+  overflow-y: auto;
+  padding: 8px 10px;
+  border-radius: var(--a-radius-sm);
+  background: #d9fdd3;
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+.wai-box {
+  resize: none;
+  min-height: 48px;
+  max-height: 160px;
+}
+.wai-compose-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wai-compose-tools {
+  display: flex;
+  gap: 6px;
+}
+.wai-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius-sm);
+  background: var(--a-surface-2);
+  font-size: 13px;
+}
+.wai-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wai-file {
+  font-size: 13.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.wai-thread {
+  position: relative;
+}
+.wai-thread.dragging::after {
+  content: attr(data-drop);
+  position: absolute;
+  inset: 8px;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--a-primary);
+  border-radius: var(--a-radius);
+  background: rgba(232, 240, 231, 0.92);
+  color: var(--a-primary);
+  font-weight: 700;
+  font-size: 16px;
+  pointer-events: none;
+  z-index: 5;
+}
+@media (max-width: 860px) {
+  .wai {
+    grid-template-columns: 1fr;
+    height: calc(100dvh - 160px);
+  }
+  .wai .wai-thread {
+    display: none;
+  }
+  .wai.wai-has-thread .wai-list {
+    display: none;
+  }
+  .wai.wai-has-thread .wai-thread {
+    display: flex;
+  }
+  /* An open conversation fills the screen under the top bar, like the app. */
+  .wai.wai-has-thread {
+    position: fixed;
+    inset: 60px 0 0 0;
+    z-index: 150;
+    height: auto;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  .wai-back {
+    display: inline-flex;
+  }
+  .wai-thread-links .a-btn {
+    padding-inline: 10px;
+  }
+  .wai-msg {
+    max-width: 88%;
+  }
+}
