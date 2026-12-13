@@ -751,10 +751,10 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
               </li>
               <li>
                 <span className="pm-txt">
-                  <b dir="ltr">Apple Pay</b>
+                  <b>{t('co_pm_apple')}</b>
                   <small className="muted">{t('co_pm_wallet')}</small>
                 </span>
-                <PayMarks ids={['applepay']} label="Apple Pay" />
+                <PayMarks ids={['applepay']} label={t('co_pm_apple')} />
               </li>
               <li>
                 <span className="pm-txt">
