@@ -1,7 +1,7 @@
 /**
  * Invoices (phase 4).
  *
- * One PDF per paid order, numbered BT-INV-YYYY-NNNNN (`orders.invoice_number`,
+ * One PDF per paid order, numbered INV-YY-NNN (`orders.invoice_number`,
  * issued in the payment transaction — see `src/lib/finance/paid.ts`). Built
  * like the voucher: the worker renders it through the same single-Chromium
  * queue, the object key is derived from the order and locale, and the seller

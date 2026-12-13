@@ -51,6 +51,7 @@ import {
   type Quote,
   type QuoteRequestItem,
 } from '@/lib/pricing/quote'
+import { formatOrderNumber } from './order-number'
 import { captureModeFor } from './capture'
 import { loadTransport } from '@/lib/transport/store'
 
@@ -739,7 +740,9 @@ function orderItemOptions(
 }
 
 /**
- * Human-facing reference, e.g. BT-2026-0184.
+ * Human-facing reference, e.g. BT-1184 (owner, Dec 2026: short; earlier orders
+ * keep their BT-YYYY-NNNN form). The sequence never resets, so no year is
+ * needed for uniqueness; the 1000 offset keeps every number at four digits.
  *
  * Drawn from a Postgres sequence rather than counting existing rows:
  * `count(*) + 1` is a classic collision under concurrency, and orders.
@@ -747,13 +750,12 @@ function orderItemOptions(
  * nextval is atomic and never hands the same value to two callers.
  */
 async function nextOrderNumber(): Promise<string> {
-  const year = new Date().getUTCFullYear()
   const rows = await db.execute<{ n: string }>(sql`select nextval('order_number_seq') as n`)
   const raw = rows[0]?.n
   if (raw === undefined) {
     throw new CheckoutError('Could not allocate an order number', 'order_number_failed')
   }
-  return `BT-${year}-${String(raw).padStart(4, '0')}`
+  return formatOrderNumber(Number(raw))
 }
 
 function isUniqueViolation(error: unknown): boolean {

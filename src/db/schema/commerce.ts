@@ -213,7 +213,7 @@ export const orders = pgTable(
   'orders',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    /** Human-facing reference, e.g. BT-2026-0184. */
+    /** Human-facing reference, e.g. BT-1184 (earlier orders: BT-2026-0184). */
     orderNumber: varchar('order_number', { length: 32 }).notNull().unique(),
     userId: uuid('user_id').references(() => users.id),
 
@@ -308,7 +308,7 @@ export const orders = pgTable(
      * fee, tax) with their labels and rates, for the receipt and invoice.
      */
     adjustments: jsonb('adjustments').$type<OrderAdjustmentLine[]>(),
-    /** BT-INV-YYYY-NNNNN, gap-free per year, issued when the order is paid. */
+    /** INV-YY-NNN (earlier: BT-INV-YYYY-NNNNN), gap-free per year, issued when the order is paid. */
     invoiceNumber: varchar('invoice_number', { length: 32 }).unique(),
     invoicedAt: timestamp('invoiced_at', { withTimezone: true }),
     ...timestamps,

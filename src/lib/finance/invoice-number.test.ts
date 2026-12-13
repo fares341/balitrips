@@ -9,8 +9,11 @@ import {
 
 describe('invoice numbers', () => {
   it('are BT-INV-YYYY-NNNNN', () => {
-    expect(formatInvoiceNumber(2026, 1)).toBe('BT-INV-2026-00001')
-    expect(formatInvoiceNumber(2026, 123_456)).toBe('BT-INV-2026-123456')
+    expect(formatInvoiceNumber(2026, 1)).toBe('INV-26-001')
+    expect(formatInvoiceNumber(2026, 5)).toBe('INV-26-005')
+    expect(formatInvoiceNumber(2026, 123_456)).toBe('INV-26-123456')
+    expect(parseInvoiceNumber('INV-26-042')).toEqual({ year: 2026, sequence: 42 })
+    // Invoices issued before the short form still parse.
     expect(parseInvoiceNumber('BT-INV-2026-00042')).toEqual({ year: 2026, sequence: 42 })
     expect(() => formatInvoiceNumber(2026, 0)).toThrow()
   })
@@ -26,7 +29,7 @@ describe('invoice numbers', () => {
       store: null,
       number: 'BT-INV-2026-00003',
     })
-    expect(nextInvoiceState(null, null, 2027)).toEqual({ store: 1, number: 'BT-INV-2027-00001' })
+    expect(nextInvoiceState(null, null, 2027)).toEqual({ store: 1, number: 'INV-27-001' })
   })
 
   /**
@@ -65,5 +68,14 @@ describe('invoice numbers', () => {
     expect(new Set(issued).size).toBe(issued.length)
     expect(sequences).toEqual(Array.from({ length: issued.length }, (_, i) => i + 1))
     expect(stored).toBe(issued.length)
+  })
+})
+
+describe('order numbers (short form, Dec 2026)', () => {
+  it('turns the sequence into BT-1NNN', async () => {
+    const { formatOrderNumber } = await import('@/lib/orders/order-number')
+    expect(formatOrderNumber(18)).toBe('BT-1018')
+    expect(formatOrderNumber(9500)).toBe('BT-10500')
+    expect(() => formatOrderNumber(0)).toThrow()
   })
 })
