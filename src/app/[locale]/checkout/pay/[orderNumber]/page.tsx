@@ -10,7 +10,7 @@
  * the guest browser that did. Anything else is a 404.
  */
 
-import { eq } from 'drizzle-orm'
+import { and, asc, eq, isNull } from 'drizzle-orm'
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
@@ -19,9 +19,10 @@ import { formatPrice } from '@/components/bt'
 import { Icon } from '@/components/ui'
 import { PayMarks } from '@/components/ui/pay-marks'
 import { db } from '@/db'
-import { orders } from '@/db/schema'
+import { orderItems, orders } from '@/db/schema'
 import { getPathname } from '@/i18n/routing'
 import { getSessionUser } from '@/lib/cart'
+import { pick } from '@/lib/content/localize'
 import { canViewOrder, readGuestTokenHash } from '@/lib/orders/guest'
 import {
   isClientSecret,
@@ -130,58 +131,108 @@ export default async function PayPage({
     publicKey,
     clientSecret,
   )
+  const lines = await db
+    .select({
+      id: orderItems.id,
+      name: orderItems.nameSnapshot,
+      quantity: orderItems.quantity,
+      lineTotalMinor: orderItems.lineTotalMinor,
+    })
+    .from(orderItems)
+    .where(and(eq(orderItems.orderId, order.id), isNull(orderItems.parentItemId)))
+    .orderBy(asc(orderItems.createdAt), asc(orderItems.id))
+  const money = (minor: number) => formatPrice(minor, order.presentmentCurrency, locale)
+  const total = money(order.totalMinor)
 
   return (
-    <main className="trip-page ck-page pay-page">
+    <main className="trip-page pay-page">
       <div className="wrap">
-        <h1 className="h1 trip-h1 ck-h1">{t('pay_t')}</h1>
-        <section className="panel pay-card" aria-labelledby="pay-amount">
-          <div className="pay-head">
-            <span className="muted">
-              {t('cf_order')} <bdi dir="ltr">{order.orderNumber}</bdi>
-            </span>
-            <b id="pay-amount" className="pay-total">
-              <span className="muted">{t('pay_amount')}</span>{' '}
-              <bdi dir="auto">
-                {formatPrice(order.totalMinor, order.presentmentCurrency, locale)}
-              </bdi>
-            </b>
+        <header className="pay-top">
+          <span className="pay-lock" aria-hidden="true">
+            <Icon name="lock" size={20} />
+          </span>
+          <div>
+            <h1 className="h2">{t('pay_t')}</h1>
+            <p className="muted">{t('pay_sub')}</p>
           </div>
-          <div className="pay-method">
-            <span>{t('pay_card_t')}</span>
-            <PayMarks ids={['visa', 'mastercard', 'mada', 'applepay']} label={t('pay_card_t')} />
-          </div>
-          <PixelForm
-            publicKey={publicKey}
-            clientSecret={clientSecret}
-            rtl={locale === 'ar'}
-            fallbackUrl={paymobPage}
-            texts={{
-              loading: t('pay_loading'),
-              failed: t('pay_failed'),
-              failedCta: t('pay_failed_cta'),
-              form: locale === 'ar' ? ARABIC_FORM : null,
-            }}
-          />
-          <a className="pay-alt" href={paymobPage}>
-            {t('pay_alt')}
-          </a>
-          <p className="ck-secure">
-            <Icon name="shield" size={16} /> {t('pay_secure')}
-          </p>
-        </section>
-        <section className="panel pay-later">
-          <div className="pay-method">
-            <span>
-              <b>{t('pay_later_t')}</b>
-              <small className="muted">{t('co_pm_later_b')}</small>
-            </span>
-            <PayMarks ids={['tamara', 'madfu']} label={t('pay_later_t')} />
-          </div>
-          <a className="btn btn-ghost" href={paymobPage}>
-            {t('pay_later_cta')}
-          </a>
-        </section>
+        </header>
+
+        <div className="pay-grid">
+          <section className="panel pay-card" aria-labelledby="pay-due">
+            <div className="pay-due">
+              <span id="pay-due" className="muted">
+                {t('pay_amount')}
+              </span>
+              <b>
+                <bdi dir="auto">{total}</bdi>
+              </b>
+            </div>
+            <div className="pay-method">
+              <b>{t('pay_card_t')}</b>
+              <PayMarks ids={['mada', 'visa', 'mastercard', 'applepay']} label={t('pay_card_t')} />
+            </div>
+            <PixelForm
+              publicKey={publicKey}
+              clientSecret={clientSecret}
+              rtl={locale === 'ar'}
+              fallbackUrl={paymobPage}
+              texts={{
+                loading: t('pay_loading'),
+                failed: t('pay_failed'),
+                failedCta: t('pay_failed_cta'),
+                form: locale === 'ar' ? ARABIC_FORM : null,
+              }}
+            />
+            <p className="ck-secure pay-secure">
+              <Icon name="shield" size={16} /> {t('pay_secure')}
+            </p>
+            <a className="pay-alt" href={paymobPage}>
+              {t('pay_alt')}
+            </a>
+          </section>
+
+          <aside className="pay-side">
+            <section className="panel pay-sum" aria-labelledby="pay-sum-t">
+              <div className="pay-sum-h">
+                <h2 className="h4" id="pay-sum-t">
+                  {t('co_sum_t')}
+                </h2>
+                <small className="muted">
+                  {t('cf_order')} <bdi dir="ltr">{order.orderNumber}</bdi>
+                </small>
+              </div>
+              <ul className="pay-lines">
+                {lines.map((line) => (
+                  <li key={line.id}>
+                    <span>
+                      {pick(line.name, locale)}
+                      {line.quantity > 1 ? ` × ${line.quantity}` : ''}
+                    </span>
+                    <bdi dir="auto">{money(line.lineTotalMinor)}</bdi>
+                  </li>
+                ))}
+              </ul>
+              <div className="pay-sum-total">
+                <span>{t('co_final_total')}</span>
+                <b>
+                  <bdi dir="auto">{total}</bdi>
+                </b>
+              </div>
+            </section>
+            <section className="panel pay-later" aria-labelledby="pay-later-t">
+              <div className="pay-method">
+                <span>
+                  <b id="pay-later-t">{t('pay_later_t')}</b>
+                  <small className="muted">{t('co_pm_later_b')}</small>
+                </span>
+                <PayMarks ids={['tamara', 'madfu']} label={t('pay_later_t')} />
+              </div>
+              <a className="btn btn-ghost" href={paymobPage}>
+                {t('pay_later_cta')}
+              </a>
+            </section>
+          </aside>
+        </div>
       </div>
     </main>
   )

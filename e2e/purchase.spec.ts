@@ -45,8 +45,8 @@ async function payTrip(page: Page): Promise<string> {
   await expect(toReview, 'checkout did not open with the trip').toBeVisible()
   await toReview.click()
   await page.locator('input[name="terms"]').check()
-  await page.getByRole('button', { name: 'Continue to payment' }).click()
-  // The gateway only takes SAR: the payment step says so, with the amount.
+  // Owner, Dec 2026: review and pay are one step.
+  // The gateway only takes SAR: the review-and-pay step says so, with the amount.
   const chargeNote = page.locator('[data-testid="charge-note"]')
   await expect(chargeNote.first(), 'no SAR charge note on the payment step').toContainText(
     /charged in Saudi riyals: SAR\s?[\d,.]+/,

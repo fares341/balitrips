@@ -924,28 +924,67 @@ html[data-cur='SAR'] .cur-foreign-only {
 
 /* «الدفع داخل الموقع» — Paymob Pixel page (owner, Dec 2026) */
 .pay-page .wrap {
-  max-width: 560px;
+  max-width: 1040px;
+  padding-block: 28px 72px;
+}
+.pay-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-block-end: 22px;
+}
+.pay-top h1 {
+  margin: 0;
+}
+.pay-top p {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+.pay-lock {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--palm-soft);
+  color: var(--forest);
+}
+.pay-grid {
+  display: grid;
+  gap: 18px;
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .pay-grid {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 28px;
+  }
+  .pay-side {
+    position: sticky;
+    top: 96px;
+  }
 }
 .pay-page .panel {
   display: grid;
   gap: 16px;
 }
-.pay-page .pay-later {
-  margin-top: 16px;
+.pay-side {
+  display: grid;
+  gap: 18px;
 }
-.pay-head {
+.pay-due {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--ivory-2);
 }
-.pay-total {
-  font-size: 1.25rem;
-}
-.pay-total .muted {
-  font-size: 0.9rem;
-  font-weight: 400;
+.pay-due b {
+  font-size: 1.6rem;
+  color: var(--forest-deep);
 }
 .pay-method {
   display: flex;
@@ -959,14 +998,63 @@ html[data-cur='SAR'] .cur-foreign-only {
   gap: 2px;
 }
 .pay-pixel {
-  min-height: 220px;
+  min-height: 260px;
 }
 .pay-pixel .alert .btn {
   margin-top: 10px;
 }
+.pay-secure {
+  margin: 0;
+}
 .pay-alt {
-  font-size: 14px;
-  color: var(--forest);
+  justify-self: center;
+  font-size: 13px;
+  color: var(--muted);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.pay-sum-h {
+  display: grid;
+  gap: 2px;
+}
+.pay-sum-h h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.pay-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+}
+.pay-lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pay-sum-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-block-start: 12px;
+  border-top: 1px dashed var(--ivory-3);
+}
+.pay-sum-total b {
+  font-size: 1.2rem;
+}
+.pay-later .btn {
+  width: 100%;
+}
+.ck-pay-h {
+  margin: 6px 0 0;
+}
+.ck-pay-marks {
+  padding: 12px 14px;
+  border: 1px solid var(--ivory-3);
+  border-radius: 14px;
+}
+.ck-pay-marks .paymarks {
+  grid-template-columns: repeat(auto-fill, var(--pm-w, 72px));
 }
