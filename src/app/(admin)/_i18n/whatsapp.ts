@@ -138,6 +138,10 @@ const section: Section = {
     'wa.when': 'When',
     'wa.vars': 'Variables',
     'wa.template_id': 'Approved template id ({lang})',
+    'wa.rich': 'Template with a picture and a button (new layout)',
+    'wa.image': 'Message picture',
+    'wa.image_hint':
+      'A jpg or png under the site (e.g. /media/…/photo.jpg), at most 2 MB. Empty = the default picture. Change it any time: the template stays approved.',
     'wa.reset_hint': 'Clear a text to go back to the default.',
     'wa.save_automations': 'Save automations',
     'wa.log': 'Message log',
@@ -335,6 +339,10 @@ const section: Section = {
     'wa.when': 'متى تُرسل',
     'wa.vars': 'المتغيرات',
     'wa.template_id': 'معرّف القالب المعتمد ({lang})',
+    'wa.rich': 'قالب بصورة وزر (الشكل الجديد)',
+    'wa.image': 'صورة الرسالة',
+    'wa.image_hint':
+      'صورة jpg أو png على الموقع (مثل ‎/media/…/photo.jpg) بحد أقصى 2 ميجابايت. فارغ = الصورة الافتراضية. يمكن تغييرها في أي وقت دون إعادة اعتماد القالب.',
     'wa.reset_hint': 'امسح النص للعودة إلى النص الافتراضي.',
     'wa.save_automations': 'حفظ الرسائل التلقائية',
     'wa.log': 'سجل الرسائل',

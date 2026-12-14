@@ -3,7 +3,7 @@ import { desc, eq } from 'drizzle-orm'
 import { db } from '@/db'
 import { orders, whatsappMessages } from '@/db/schema'
 import { localeConfig, locales } from '@/i18n/config'
-import { AUTOMATION_KEYS, AUTOMATIONS } from '@/lib/whatsapp/automations'
+import { AUTOMATION_KEYS, AUTOMATIONS, RICH } from '@/lib/whatsapp/automations'
 import {
   automationSetting,
   DEFAULT_MAZBOT_URL,
@@ -358,8 +358,40 @@ export default async function WhatsappPage({
                       defaultValue={setting.templates[locale]}
                     />
                   </Field>
+                  {RICH[key] && (
+                    <label className="a-check">
+                      <input
+                        type="checkbox"
+                        name={`${key}.rich.${locale}`}
+                        defaultChecked={setting.rich[locale]}
+                      />{' '}
+                      {t('wa.rich')}
+                    </label>
+                  )}
                 </div>
               ))}
+              {RICH[key]?.image && (
+                <Field label={t('wa.image')} htmlFor={`${key}.image`} hint={t('wa.image_hint')}>
+                  <div className="a-row" style={{ alignItems: 'center' }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={setting.image || RICH[key]?.image || ''}
+                      alt=""
+                      width={120}
+                      height={63}
+                      style={{ borderRadius: 8, objectFit: 'cover' }}
+                    />
+                    <input
+                      className="a-input"
+                      id={`${key}.image`}
+                      name={`${key}.image`}
+                      dir="ltr"
+                      placeholder={RICH[key]?.image ?? ''}
+                      defaultValue={setting.image}
+                    />
+                  </div>
+                </Field>
+              )}
             </details>
           )
         })}

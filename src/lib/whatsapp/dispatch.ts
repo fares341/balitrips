@@ -28,6 +28,9 @@ import { toWhatsappNumber } from '@/lib/notify/whatsapp'
 import {
   messageLocale,
   renderText,
+  RICH,
+  richButtonSuffix,
+  richValues,
   skipReasonFor,
   templateValues,
   type AutomationKey,
@@ -44,13 +47,17 @@ import {
   type InvoiceStep,
 } from '@/lib/pdf/invoice-delivery'
 
+import { loadHeaderImage } from './header-image'
 import {
   createProvider,
   type OutgoingDocument,
+  type OutgoingImage,
   type OutgoingMessage,
   type SendResult,
 } from './providers'
 import {
+  automationRich,
+  automationSetting,
   automationTemplate,
   automationText,
   isAutomationOn,
@@ -412,7 +419,34 @@ interface PreparedSend {
   text: string
   template: string | null
   params: string[]
+  buttonParams?: string[]
   document: OutgoingDocument | null
+  image?: OutgoingImage | null
+}
+
+/**
+ * The parameters for this language's template: the rich layout (image header,
+ * body in `RICH` order, the link as the URL button) when Studio says so,
+ * otherwise the plain values as before.
+ */
+export async function templateParts(
+  settings: WhatsappSettings,
+  key: AutomationKey,
+  locale: Locale,
+  vars: Record<string, string>,
+): Promise<Pick<PreparedSend, 'params' | 'buttonParams' | 'image'>> {
+  const spec = RICH[key]
+  if (!spec || !automationRich(settings, key, locale)) {
+    return { params: templateValues(key, vars), buttonParams: [], image: null }
+  }
+  const suffix = spec.button ? richButtonSuffix(vars.link) : null
+  const override = automationSetting(settings, key).image
+  const image = spec.image === null ? null : await loadHeaderImage(override || spec.image)
+  return {
+    params: richValues(key, vars),
+    buttonParams: spec.button ? [suffix ?? ''] : [],
+    image,
+  }
 }
 
 type Row = typeof whatsappMessages.$inferSelect
@@ -485,7 +519,7 @@ async function preparePaymentMessage(
       key: 'payment_invoice',
       text: renderText(automationText(settings, 'payment_invoice', locale), vars),
       template: invoiceTemplate,
-      params: templateValues('payment_invoice', vars),
+      ...(await templateParts(settings, 'payment_invoice', locale, vars)),
       document: { bytes: file.bytes, filename: file.filename },
     }
   }
@@ -501,7 +535,7 @@ async function preparePaymentMessage(
     key: 'payment_success',
     text: row.body ?? '',
     template: automationTemplate(settings, 'payment_success', locale),
-    params: templateValues('payment_success', row.vars),
+    ...(await templateParts(settings, 'payment_success', locale, row.vars)),
     document: null,
   }
 }
@@ -534,7 +568,7 @@ export async function deliverWhatsappMessage(
           key,
           text: row.body ?? '',
           template: automationTemplate(settings, key, locale),
-          params: templateValues(key, row.vars),
+          ...(await templateParts(settings, key, locale, row.vars)),
           document: null,
         }
   if (prepared === null) return
@@ -545,7 +579,9 @@ export async function deliverWhatsappMessage(
     locale,
     template: prepared.template,
     params: prepared.params,
+    buttonParams: prepared.buttonParams ?? [],
     document: prepared.document,
+    image: prepared.image ?? null,
   })
   if (result.ok) {
     await db

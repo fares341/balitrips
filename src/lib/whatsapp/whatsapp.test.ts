@@ -147,3 +147,60 @@ describe('consent gate: transactional vs marketing', () => {
     }
   })
 })
+
+describe('rich templates (Dec 2026)', () => {
+  it('only uses each automation’s own variables, in a body Meta accepts', async () => {
+    const { RICH } = await import('./automations')
+    for (const [key, spec] of Object.entries(RICH)) {
+      for (const name of spec!.vars) {
+        expect(AUTOMATIONS[key as keyof typeof AUTOMATIONS].vars).toContain(name)
+      }
+      const placeholders = [...spec!.body.ar.matchAll(/\{\{(\d+)\}\}/g)].map((m) => Number(m[1]))
+      expect(Math.max(...placeholders)).toBe(spec!.vars.length)
+      // Meta: a body may not start or end with a placeholder.
+      expect(spec!.body.ar.trimStart().startsWith('{{')).toBe(false)
+      expect(spec!.body.ar.trimEnd().endsWith('}}')).toBe(false)
+    }
+  })
+  it('turns the link into the URL button suffix', async () => {
+    const { richButtonSuffix, richValues } = await import('./automations')
+    expect(richButtonSuffix('https://balitrips.co/ar/checkout/confirmation/BT-1018')).toBe(
+      'ar/checkout/confirmation/BT-1018',
+    )
+    expect(richButtonSuffix(undefined)).toBeNull()
+    expect(
+      richValues('booking_confirmed', { name: 'أحمد', activity: 'نوسا', date: '24', people: '2' }),
+    ).toEqual(['أحمد', 'نوسا', '24', '2'])
+  })
+  it('sends a header picture to Mazbot as the `image` file', async () => {
+    const { mazbotTemplateForm } = await import('./providers')
+    const form = mazbotTemplateForm({
+      to: '966500000000',
+      text: '',
+      locale: 'ar',
+      template: '4001',
+      params: ['أحمد'],
+      buttonParams: ['ar/account'],
+      image: {
+        bytes: new Uint8Array([1, 2]),
+        filename: 'thanks.jpg',
+        type: 'image/jpeg',
+        url: null,
+      },
+    })
+    expect(form.get('image')).toBeInstanceOf(Blob)
+    expect(form.get('button_values[1]')).toBe('ar/account')
+    expect(form.get('document')).toBeNull()
+  })
+  it('reads the shipped header pictures', async () => {
+    const { loadHeaderImage } = await import('./header-image')
+    const { RICH } = await import('./automations')
+    for (const spec of Object.values(RICH)) {
+      if (spec!.image === null) continue
+      const image = await loadHeaderImage(spec!.image)
+      expect(image?.type).toBe('image/jpeg')
+      expect(image!.bytes.byteLength).toBeLessThan(2 * 1024 * 1024)
+    }
+    expect(await loadHeaderImage('/../etc/passwd')).toBeNull()
+  })
+})

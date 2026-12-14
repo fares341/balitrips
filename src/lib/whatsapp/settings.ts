@@ -43,6 +43,20 @@ const automationSchema = z.object({
    * template name. '' = send the text as a normal (session) message.
    */
   templates: localeTexts.default({ en: '', ar: '', id: '' }),
+  /**
+   * The language's template is the «rich» one (image header + URL button,
+   * `RICH` in ./automations): send its values in that order. Off = the plain
+   * template, as before.
+   */
+  rich: z
+    .object(
+      Object.fromEntries(locales.map((l) => [l, z.boolean().default(false)])) as {
+        [L in Locale]: z.ZodDefault<z.ZodBoolean>
+      },
+    )
+    .default({ en: false, ar: false, id: false }),
+  /** Header picture for rich templates: a path under /public; '' = the shipped one. */
+  image: z.string().trim().max(300).default(''),
 })
 export type AutomationSetting = z.infer<typeof automationSchema>
 
@@ -116,6 +130,11 @@ export function automationTemplate(
 ): string | null {
   const ref = automationSetting(s, key).templates[locale].trim()
   return ref === '' ? null : ref
+}
+
+/** The rich template is on for this language. */
+export function automationRich(s: WhatsappSettings, key: AutomationKey, locale: Locale): boolean {
+  return automationSetting(s, key).rich[locale] === true
 }
 
 export function isAutomationOn(s: WhatsappSettings, key: AutomationKey): boolean {
