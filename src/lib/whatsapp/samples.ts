@@ -82,7 +82,7 @@ export async function sampleInvoice(locale: Locale): Promise<OutgoingDocument | 
     const bytes = await readFile(
       join(process.cwd(), 'public', 'samples', `invoice-sample-${locale}.pdf`),
     )
-    return { bytes: new Uint8Array(bytes), filename: 'Bali-Trips-Invoice-INV-26-042.pdf' }
+    return { bytes: new Uint8Array(bytes), filename: 'INV-26-042.pdf' }
   } catch {
     return null
   }
