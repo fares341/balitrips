@@ -155,11 +155,17 @@ describe('rich templates (Dec 2026)', () => {
       for (const name of spec!.vars) {
         expect(AUTOMATIONS[key as keyof typeof AUTOMATIONS].vars).toContain(name)
       }
-      const placeholders = [...spec!.body.ar.matchAll(/\{\{(\d+)\}\}/g)].map((m) => Number(m[1]))
-      expect(Math.max(...placeholders)).toBe(spec!.vars.length)
-      // Meta: a body may not start or end with a placeholder.
-      expect(spec!.body.ar.trimStart().startsWith('{{')).toBe(false)
-      expect(/\}\}[\s*_~.]*$/.test(spec!.body.ar)).toBe(false)
+      for (const locale of ['ar', 'en', 'id'] as const) {
+        const body = spec!.body[locale]
+        const placeholders = [...body.matchAll(/\{\{(\d+)\}\}/g)].map((m) => Number(m[1]))
+        expect(Math.max(...placeholders)).toBe(spec!.vars.length)
+        // Meta: a body may not start or end with a placeholder.
+        expect(body.trimStart().startsWith('{{')).toBe(false)
+        expect(/\}\}[\s*_~.]*$/.test(body)).toBe(false)
+        // Meta: a button's words are 25 characters at most.
+        if (spec!.buttonText) expect(spec!.buttonText[locale].length).toBeLessThanOrEqual(25)
+        expect(Boolean(spec!.buttonText)).toBe(spec!.button)
+      }
     }
   })
   it('turns the link into the URL button suffix', async () => {
