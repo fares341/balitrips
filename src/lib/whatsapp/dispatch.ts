@@ -24,6 +24,7 @@ import { getPathname } from '@/i18n/routing'
 import { pick } from '@/lib/content/localize'
 import { formatMoneyPlain } from '@/lib/money'
 import { toWhatsappNumber } from '@/lib/notify/whatsapp'
+import { createOfferCoupon, offerToken } from '@/lib/orders/offer'
 
 import {
   messageLocale,
@@ -714,6 +715,34 @@ export async function runWhatsappSweep(): Promise<Record<string, number>> {
     counts.payment_incomplete = due.length
   }
 
+  if (isAutomationOn(settings, 'payment_offer')) {
+    // «خصم إكمال الحجز»: an unpaid checkout (still pending, or cancelled by the
+    // expiry sweep — never one staff cancelled) a day old, with no code on it,
+    // whose customer has not paid for another order since. Once per order;
+    // `triggerPaymentOffer` keeps it to once per customer.
+    const after = settings.offerAfterHours
+    const due = await rows<{ id: string }>(sql`
+      select o.id from orders o
+      where (o.status = 'pending' or (o.status = 'cancelled' and exists (
+          select 1 from audit_log a where a.entity_id = o.id and a.action = 'order.expired')))
+        and coalesce(o.placed_at, o.created_at) <= now() - make_interval(hours => ${after})
+        and coalesce(o.placed_at, o.created_at) > now() - make_interval(hours => ${after + 24})
+        and o.coupon_id is null and o.total_minor > 0
+        and not exists (select 1 from payments p where p.order_id = o.id
+          and p.status in ('succeeded','processing'))
+        and not exists (select 1 from orders o2 where o2.id <> o.id
+          and o2.status not in ('pending','cancelled')
+          and o2.created_at > o.created_at
+          and ((o.user_id is not null and o2.user_id = o.user_id)
+            or (o.customer_snapshot->>'email' is not null
+              and o2.customer_snapshot->>'email' = o.customer_snapshot->>'email')))
+        and not exists (select 1 from whatsapp_messages w
+          where w.dedupe_key = 'payment_offer:' || o.id::text)
+      limit 100`)
+    for (const order of due) await triggerPaymentOffer(order.id, settings)
+    counts.payment_offer = due.length
+  }
+
   // Lost enqueues (queue briefly down): put stale queued rows back.
   const stale = await db
     .select({ id: whatsappMessages.id })
@@ -739,6 +768,79 @@ export async function runWhatsappSweep(): Promise<Record<string, number>> {
   }
   counts.requeued = stale.length
   return counts
+}
+
+/**
+ * One «خصم إكمال الحجز» message. The code is made only when the message will
+ * really go out (consent, a number, no STOP, no offer to this person in the
+ * last 30 days); otherwise the row is written as skipped so the sweep moves on.
+ */
+async function triggerPaymentOffer(orderId: string, settings: WhatsappSettings): Promise<void> {
+  try {
+    const order = await loadOrder(orderId)
+    if (!order) return
+    const recipient = orderRecipient(order)
+    const { locale } = recipient
+    const to = toWhatsappNumber(recipient.phone)
+    const dedupeKey = `payment_offer:${order.id}`
+    const vars: Record<string, string> = {
+      name: recipient.name || '-',
+      order: order.orderNumber,
+      percent: String(settings.offerPercent),
+      code: '-',
+      hours: String(settings.offerValidHours),
+      link: link(`/checkout/resume/${offerToken(order.id)}`, locale),
+    }
+    const recent =
+      to === null && recipient.userId === null
+        ? []
+        : await db
+            .select({ id: whatsappMessages.id })
+            .from(whatsappMessages)
+            .where(
+              and(
+                eq(whatsappMessages.automation, 'payment_offer'),
+                eq(whatsappMessages.status, 'sent'),
+                sql`${whatsappMessages.createdAt} > now() - interval '30 days'`,
+                or(
+                  to === null ? undefined : eq(whatsappMessages.toPhone, to),
+                  recipient.userId === null
+                    ? undefined
+                    : eq(whatsappMessages.userId, recipient.userId),
+                ),
+              ),
+            )
+            .limit(1)
+    if (recent.length > 0 || skipReasonFor('payment_offer', recipient, to) !== null) {
+      // Written as skipped (the recipient's real reason, or no consent for a
+      // repeat), so it is visible in Studio and never retried.
+      await queueMessage(
+        settings,
+        'payment_offer',
+        dedupeKey,
+        recent.length > 0 ? { ...recipient, consent: false } : recipient,
+        vars,
+        order.id,
+      )
+      return
+    }
+    const coupon = await createOfferCoupon(
+      order.orderNumber,
+      settings.offerPercent,
+      settings.offerValidHours,
+    )
+    if (!coupon) return
+    await queueMessage(
+      settings,
+      'payment_offer',
+      dedupeKey,
+      recipient,
+      { ...vars, code: coupon.code },
+      order.id,
+    )
+  } catch (error) {
+    console.error('[whatsapp] payment offer failed', { orderId, error })
+  }
 }
 
 async function triggerItemTimed(
