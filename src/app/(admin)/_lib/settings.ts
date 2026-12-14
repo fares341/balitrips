@@ -112,6 +112,12 @@ export const feesSchema = z.object({
    * stays the price and the tax inside it is shown. Off = added on top.
    */
   taxInclusive: z.boolean().default(false),
+  /**
+   * Paymob only (owner, Dec 2026): card and Apple Pay are paid on our own
+   * page (Paymob Pixel) instead of Paymob's. Tamara and Madfu still open
+   * Paymob's page. Off by default — Paymob has to enable Pixel first.
+   */
+  embeddedPayment: z.boolean().default(false),
 })
 
 /**
@@ -425,6 +431,7 @@ export const SETTING_DEFAULTS: SettingsShape = {
     taxRateBps: 0,
     taxLabel: { en: '', ar: '', id: '' },
     taxInclusive: false,
+    embeddedPayment: false,
   },
   contact: {
     whatsappNumber: FALLBACK_CONTACT.whatsappDigits ?? DEFAULT_WHATSAPP_NUMBER,

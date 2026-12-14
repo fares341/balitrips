@@ -373,6 +373,12 @@ export default async function ConfigPage({
             hint={t('fin.tax_enabled_hint')}
             defaultChecked={fees.taxEnabled}
           />
+          <Checkbox
+            name="embeddedPayment"
+            label={t('fin.embedded_payment')}
+            hint={t('fin.embedded_payment_hint')}
+            defaultChecked={fees.embeddedPayment}
+          />
           <div className="a-actions">
             <button className="a-btn" type="submit">
               {t('config.save_fees')}

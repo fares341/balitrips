@@ -3352,5 +3352,15 @@
   "auth_reset_code_btn": "Ubah kata sandi",
   "auth_reset_code_ok": "Kata sandi Anda sudah diubah. Masuk dengan kata sandi baru.",
   "notif_reset_code_t": "Kode reset kata sandi Anda",
-  "notif_reset_code_b": "Kode reset kata sandi Anda adalah {code}. Berlaku 10 menit. Jika Anda tidak memintanya, abaikan pesan ini."
+  "notif_reset_code_b": "Kode reset kata sandi Anda adalah {code}. Berlaku 10 menit. Jika Anda tidak memintanya, abaikan pesan ini.",
+  "pay_t": "Selesaikan pembayaran",
+  "pay_amount": "Jumlah",
+  "pay_card_t": "Bayar dengan kartu atau Apple Pay",
+  "pay_loading": "Memuat formulir pembayaran…",
+  "pay_failed": "Formulir pembayaran tidak dapat dimuat di sini. Anda dapat menyelesaikannya di halaman pembayaran yang aman.",
+  "pay_failed_cta": "Lanjutkan ke pembayaran",
+  "pay_secure": "Data kartu Anda dikirim terenkripsi langsung ke gateway pembayaran tersertifikasi. Kami tidak pernah melihat atau menyimpannya.",
+  "pay_later_t": "Ingin mencicil?",
+  "pay_later_cta": "Bayar dengan Tamara atau Madfu",
+  "pay_alt": "Ada kendala? Selesaikan di halaman pembayaran yang aman"
 }

@@ -921,3 +921,52 @@ html[data-cur='SAR'] .cur-foreign-only {
   min-width: 0;
   flex: 1 1 220px;
 }
+
+/* «الدفع داخل الموقع» — Paymob Pixel page (owner, Dec 2026) */
+.pay-page .wrap {
+  max-width: 560px;
+}
+.pay-page .panel {
+  display: grid;
+  gap: 16px;
+}
+.pay-page .pay-later {
+  margin-top: 16px;
+}
+.pay-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pay-total {
+  font-size: 1.25rem;
+}
+.pay-total .muted {
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+.pay-method {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pay-method > span {
+  display: grid;
+  gap: 2px;
+}
+.pay-pixel {
+  min-height: 220px;
+}
+.pay-pixel .alert .btn {
+  margin-top: 10px;
+}
+.pay-alt {
+  font-size: 14px;
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
