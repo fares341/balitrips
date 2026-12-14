@@ -54,6 +54,15 @@ export async function saveWhatsappConnection(form: FormData): Promise<void> {
         24 * 60,
         Math.max(15, fint(form, 'incompleteAfterMinutes', 60)),
       ),
+      offerPercent: Math.min(50, Math.max(1, fint(form, 'offerPercent', current.offerPercent))),
+      offerAfterHours: Math.min(
+        72,
+        Math.max(1, fint(form, 'offerAfterHours', current.offerAfterHours)),
+      ),
+      offerValidHours: Math.min(
+        168,
+        Math.max(6, fint(form, 'offerValidHours', current.offerValidHours)),
+      ),
     }
     if (next.staffAlertNumber !== '' && toWhatsappNumber(next.staffAlertNumber) === null) {
       throw new Error(t('wa.err_staff_number'))

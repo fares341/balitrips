@@ -236,6 +236,39 @@ export default async function WhatsappPage({
               defaultValue={settings.incompleteAfterMinutes}
             />
           </Field>
+          <Field label={t('wa.offer_percent')} htmlFor="offerPercent">
+            <input
+              className="a-input"
+              id="offerPercent"
+              name="offerPercent"
+              type="number"
+              min={1}
+              max={50}
+              defaultValue={settings.offerPercent}
+            />
+          </Field>
+          <Field label={t('wa.offer_after')} htmlFor="offerAfterHours">
+            <input
+              className="a-input"
+              id="offerAfterHours"
+              name="offerAfterHours"
+              type="number"
+              min={1}
+              max={72}
+              defaultValue={settings.offerAfterHours}
+            />
+          </Field>
+          <Field label={t('wa.offer_valid')} htmlFor="offerValidHours">
+            <input
+              className="a-input"
+              id="offerValidHours"
+              name="offerValidHours"
+              type="number"
+              min={6}
+              max={168}
+              defaultValue={settings.offerValidHours}
+            />
+          </Field>
         </div>
         <div className="a-actions">
           <button className="a-btn accent" type="submit">

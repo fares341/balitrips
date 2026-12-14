@@ -24,6 +24,8 @@ export const AUTOMATION_KEYS = [
   'payment_invoice',
   'payment_incomplete',
   'payment_failed',
+  // Owner, Dec 2026: a single-use code a day after an unpaid checkout.
+  'payment_offer',
   'itinerary_purchased',
   'custom_itinerary_ready',
   'driver_confirmed',
@@ -123,6 +125,19 @@ export const AUTOMATIONS: Record<AutomationKey, AutomationSpec> = {
       ar: 'هلا {name} 👋\n*لم تتم عملية الدفع*\n\nلم يتمكن البنك من إتمام الدفع لطلبك *{order}*.\nيمكنك المحاولة مرة أخرى ببطاقة أو وسيلة دفع مختلفة.\n\n{link}',
       en: 'Hi {name} 👋\n*Payment not completed*\n\nThe bank could not complete the payment for your order *{order}*.\nYou can try again with a different card or payment method.\n\n{link}',
       id: 'Halo {name} 👋\n*Pembayaran tidak berhasil*\n\nBank tidak dapat menyelesaikan pembayaran untuk pesanan *{order}*.\nAnda dapat mencoba lagi dengan kartu atau metode pembayaran lain.\n\n{link}',
+    },
+  },
+  /**
+   * «خصم إكمال الحجز» (owner, Dec 2026): once per customer, a day after a
+   * checkout that was not paid — see `@/lib/orders/offer`. Needs the
+   * customer's WhatsApp consent (a Meta «marketing» template).
+   */
+  payment_offer: {
+    vars: ['name', 'order', 'percent', 'code', 'hours', 'link'],
+    defaults: {
+      ar: 'هلا {name} 👋\n*خصم خاص لإكمال حجزك 🎁*\n\nلاحظنا أن حجزك لم يكتمل، فجهّزنا لك خصم *{percent}%* عليه.\n\n🏷️ كود الخصم: *{code}*\n⏳ صالح لمدة {hours} ساعة ولمرة واحدة.\n\nيمكنك إكمال حجزك من الزر أدناه.\n\n{link}',
+      en: 'Hi {name} 👋\n*A special discount to complete your booking 🎁*\n\nWe noticed your booking was not completed, so here is *{percent}%* off.\n\n🏷️ Discount code: *{code}*\n⏳ Valid for {hours} hours, one use.\n\nYou can complete your booking from the button below.\n\n{link}',
+      id: 'Halo {name} 👋\n*Diskon khusus untuk menyelesaikan pemesanan Anda 🎁*\n\nKami melihat pemesanan Anda belum selesai, jadi kami siapkan diskon *{percent}%* untuk Anda.\n\n🏷️ Kode diskon: *{code}*\n⏳ Berlaku {hours} jam, untuk satu kali pemakaian.\n\nAnda dapat menyelesaikan pemesanan melalui tombol di bawah.\n\n{link}',
     },
   },
   itinerary_purchased: {
@@ -308,6 +323,17 @@ export const RICH: Partial<Record<AutomationKey, RichSpec>> = {
       id: 'Halo {{1}} 👋\n*Pembayaran tidak berhasil*\n\nBank tidak dapat menyelesaikan pembayaran untuk pesanan *{{2}}*.\nAnda dapat mencoba lagi dengan kartu atau metode pembayaran lain.',
     },
     buttonText: { ar: 'إعادة المحاولة', en: 'Try again', id: 'Coba lagi' },
+  },
+  payment_offer: {
+    vars: ['name', 'percent', 'code', 'hours'],
+    button: true,
+    image: '/whatsapp/offer.jpg',
+    body: {
+      ar: 'هلا {{1}} 👋\n*خصم خاص لإكمال حجزك 🎁*\n\nلاحظنا أن حجزك لم يكتمل، فجهّزنا لك خصم *{{2}}%* عليه.\n\n🏷️ كود الخصم: *{{3}}*\n⏳ صالح لمدة {{4}} ساعة ولمرة واحدة.\n\nيمكنك إكمال حجزك من الزر أدناه.',
+      en: 'Hi {{1}} 👋\n*A special discount to complete your booking 🎁*\n\nWe noticed your booking was not completed, so here is *{{2}}%* off.\n\n🏷️ Discount code: *{{3}}*\n⏳ Valid for {{4}} hours, one use.\n\nYou can complete your booking from the button below.',
+      id: 'Halo {{1}} 👋\n*Diskon khusus untuk menyelesaikan pemesanan Anda 🎁*\n\nKami melihat pemesanan Anda belum selesai, jadi kami siapkan diskon *{{2}}%* untuk Anda.\n\n🏷️ Kode diskon: *{{3}}*\n⏳ Berlaku {{4}} jam, untuk satu kali pemakaian.\n\nAnda dapat menyelesaikan pemesanan melalui tombol di bawah.',
+    },
+    buttonText: { ar: 'أكمل الحجز', en: 'Complete booking', id: 'Selesaikan pemesanan' },
   },
   booking_confirmed: {
     vars: ['name', 'activity', 'date', 'people'],

@@ -140,7 +140,7 @@ describe('consent gate: transactional vs marketing', () => {
   })
 
   it('marketing automations still need consent', () => {
-    for (const key of ['lead_offer_code', 'cart_reminder'] as const) {
+    for (const key of ['lead_offer_code', 'cart_reminder', 'payment_offer'] as const) {
       expect(TRANSACTIONAL_AUTOMATIONS.has(key)).toBe(false)
       expect(skipReasonFor(key, { consent: false }, to)).toBe('no_consent')
       expect(skipReasonFor(key, { consent: true }, to)).toBeNull()

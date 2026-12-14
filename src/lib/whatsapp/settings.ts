@@ -82,6 +82,10 @@ export const whatsappSettingsSchema = z.object({
     .min(15)
     .max(24 * 60)
     .default(60),
+  /** «خصم إكمال الحجز»: percent off, hours after the unpaid checkout, hours the code lasts. */
+  offerPercent: z.number().int().min(1).max(50).default(5),
+  offerAfterHours: z.number().int().min(1).max(72).default(24),
+  offerValidHours: z.number().int().min(6).max(168).default(48),
   automations: z.record(z.string(), automationSchema).default({}),
 })
 export type WhatsappSettings = z.infer<typeof whatsappSettingsSchema>

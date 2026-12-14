@@ -106,6 +106,9 @@ const section: Section = {
     'wa.sender_hint':
       'The business WhatsApp number (for reference; with Meta, the phone number ID).',
     'wa.incomplete_minutes': '«Payment incomplete» after (minutes)',
+    'wa.offer_percent': 'Completion discount (%)',
+    'wa.offer_after': 'Send the discount after (hours)',
+    'wa.offer_valid': 'Code valid for (hours)',
     'wa.save': 'Save',
     'wa.ok_saved': 'WhatsApp settings saved.',
     'wa.test': 'Send a test message',
@@ -176,6 +179,9 @@ const section: Section = {
     'wa.w_payment_incomplete': 'When an order stays unpaid for the set time (default 1 hour).',
     'wa.a_payment_failed': 'Payment failed',
     'wa.w_payment_failed': 'When the gateway reports the payment declined.',
+    'wa.a_payment_offer': 'Discount to complete the booking',
+    'wa.w_payment_offer':
+      'Once per customer: after a checkout that was not paid, a single-use code with a link that reopens their cart. Only to customers who agreed to WhatsApp messages.',
     'wa.a_itinerary_purchased': 'Ready itinerary purchased',
     'wa.w_itinerary_purchased':
       'After a successful payment for a ready itinerary. Transactional (Meta «utility» template): sent to the order’s phone even without marketing consent; never after the buyer opts out (STOP).',
@@ -308,6 +314,9 @@ const section: Section = {
     'wa.err_staff_number': 'رقم تنبيهات الفريق يحتاج رمز الدولة، مثل ‎+62 812…',
     'wa.sender_hint': 'رقم واتساب للأعمال (للمرجعية؛ ومع Meta: معرّف رقم الهاتف).',
     'wa.incomplete_minutes': '«عدم إكمال الدفع» بعد (دقائق)',
+    'wa.offer_percent': 'خصم إكمال الحجز (%)',
+    'wa.offer_after': 'إرسال الخصم بعد (ساعات)',
+    'wa.offer_valid': 'صلاحية الكود (ساعات)',
     'wa.save': 'حفظ',
     'wa.ok_saved': 'تم حفظ إعدادات واتساب.',
     'wa.test': 'إرسال رسالة تجريبية',
@@ -377,6 +386,9 @@ const section: Section = {
     'wa.w_payment_incomplete': 'بعد مدة محددة من بقاء الطلب دون دفع (افتراضيًا ساعة).',
     'wa.a_payment_failed': 'فشل الدفع',
     'wa.w_payment_failed': 'عندما تُبلغ بوابة الدفع برفض العملية.',
+    'wa.a_payment_offer': 'خصم لإكمال الحجز',
+    'wa.w_payment_offer':
+      'مرة واحدة لكل عميل: بعد طلب لم يُدفع، كود خصم لمرة واحدة مع رابط يعيد فتح سلته. فقط لمن وافق على رسائل واتساب.',
     'wa.a_itinerary_purchased': 'شراء جدول جاهز',
     'wa.w_itinerary_purchased':
       'بعد نجاح الدفع لجدول جاهز. رسالة تشغيلية (قالب Meta من فئة «utility»): تُرسل لرقم الطلب حتى بدون موافقة تسويقية، ولا تُرسل أبدًا بعد إلغاء الاشتراك (STOP).',
