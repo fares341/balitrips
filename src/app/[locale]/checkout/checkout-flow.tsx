@@ -109,7 +109,8 @@ export type CheckoutFlowProps = {
   authorizeOnly?: boolean
 }
 
-type Step = 1 | 2 | 3
+/** Owner, Dec 2026: two steps — details, then review and pay. */
+type Step = 1 | 2
 
 const SERVER_ERROR: Record<Exclude<CheckoutErrorCode, 'contact' | 'terms'>, string> = {
   bookings_closed: 'bk_closed_b',
@@ -128,7 +129,8 @@ const isServer = () => false
 
 function stepInUrl(): Step {
   const value = new URLSearchParams(window.location.search).get('step')
-  return value === '2' ? 2 : value === '3' ? 3 : 1
+  // `?step=3` (the old payment step) lands on review-and-pay.
+  return value === '2' || value === '3' ? 2 : 1
 }
 
 /** This page's URL for a step; step 1 is the bare /checkout. */
@@ -158,7 +160,6 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
   // reload or Forward into `?step=2`), as far as the form allows it.
   const [movedTo, setStep] = useState<Step | null>(null)
   const [errors, setErrors] = useState<Partial<Record<ContactField | 'terms', string>>>({})
-  const [driverAsked, setDriverAsked] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
   const [addingDriver, startDriver] = useTransition()
   const hydrated = useSyncExternalStore(subscribeNothing, isClient, isServer)
@@ -285,8 +286,7 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
       const wanted = stepInUrl()
       const now = latest.current
       const valid = !now.blockedGuest && validateContact(now.contact).ok
-      const allowed: Step =
-        wanted === 1 || !valid ? 1 : wanted === 3 && !termsAccepted() ? 2 : wanted
+      const allowed: Step = wanted === 1 || !valid ? 1 : 2
       if (allowed !== wanted) window.history.replaceState(null, '', urlForStep(allowed))
       setStep((current) => {
         depth.current = Math.max(0, depth.current + allowed - (current ?? allowed))
@@ -350,28 +350,36 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
     return false
   }
 
+  /** Asked once per visit; a ref, so the submit right after the answer sees it. */
+  const driverAskedRef = useRef(false)
+
+  function submitPayment() {
+    formRef.current?.requestSubmit()
+  }
+
   function next(from: Step) {
     if (from === 1) {
       if (blockedGuest) return
       if (validateStep1()) goTo(2)
-      return
-    }
-    if (from === 2) {
-      if (!validateStep2()) return
-      // One offer per visit: "Continue without" is an answer.
-      if (props.driverOffers.length > 0 && !driverAsked) {
-        setModalOpen(true)
-        return
-      }
-      goTo(3)
     }
   }
 
+  /** Step 2's pay button: terms, the one driver offer, then pay. */
+  function readyToPay(): boolean {
+    if (!validateStep2()) return false
+    // One offer per visit: "Continue without" is an answer.
+    if (props.driverOffers.length > 0 && !driverAskedRef.current) {
+      setModalOpen(true)
+      return false
+    }
+    return true
+  }
+
   function answerDriver(add: boolean) {
-    setDriverAsked(true)
+    driverAskedRef.current = true
     setModalOpen(false)
     if (!add) {
-      goTo(3)
+      submitPayment()
       return
     }
     startDriver(async () => {
@@ -384,9 +392,9 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
       } else {
         toast(t('co_drv_added'))
       }
-      // New lines, new total: re-render the server parts before paying.
+      // New lines, new total: re-render the server parts; the traveller sees
+      // the new total on the pay button and pays it.
       router.refresh()
-      goTo(3)
     })
   }
 
@@ -412,7 +420,7 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
   return (
     <>
       <ol className="steps ck-steps" aria-label={t('co_steps')} ref={topRef}>
-        {([1, 2, 3] as const).map((n) => (
+        {([1, 2] as const).map((n) => (
           <li key={n} className={stepState(n)} aria-current={n === step ? 'step' : undefined}>
             <span>
               <span className="num">{`0${n}`}</span> · {t(`co_step${n}`)}
@@ -431,11 +439,12 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
           // and the terms tick whenever the server sends them back to a step.
           onSubmit={(event) => {
             event.preventDefault()
-            // Enter in a field moves to the next step; only step 3 pays.
-            if (step !== 3) {
+            // Enter in a field moves to the next step; only step 2 pays.
+            if (step !== 2) {
               next(step)
               return
             }
+            if (!readyToPay()) return
             const formData = new FormData(event.currentTarget)
             startTransition(() => formAction(formData))
           }}
@@ -701,32 +710,8 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
                 <span>{t('co_marketing')}</span>
               </label>
             </div>
-            <div className="ck-nav">
-              <button type="button" className="btn btn-ghost" onClick={() => goTo(1)}>
-                {t('co_back')}
-              </button>
-              <button
-                type="button"
-                className={`btn btn-primary btn-lg${addingDriver ? ' is-loading' : ''}`}
-                aria-busy={addingDriver || undefined}
-                disabled={addingDriver}
-                onClick={() => next(2)}
-              >
-                {t('co_to_payment')}
-              </button>
-            </div>
-          </section>
-
-          {/* ---------------- 3 · Payment ---------------- */}
-          <section
-            className={stepClass(3)}
-            data-step="3"
-            hidden={step !== 3}
-            aria-labelledby={id('s3')}
-          >
-            <h2 className="h3" id={id('s3')} tabIndex={-1}>
-              {t('co_s3_t')}
-            </h2>
+            {/* ---- Pay (owner, Dec 2026: no separate payment step) ---- */}
+            <h3 className="h4 ck-pay-h">{t('co_s3_t')}</h3>
             {serverError !== null && (
               <div className="alert alert-err" role="alert">
                 <Icon name="alert" size={18} />
@@ -741,35 +726,20 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
                 </span>
               </div>
             )}
-            <ul className="pm pm-brands" aria-label={t('co_methods')}>
-              <li>
-                <span className="pm-txt">
-                  <b>{t('co_pm_card')}</b>
-                  <small className="muted">{t('co_pm_card_b')}</small>
-                </span>
-                <PayMarks ids={['visa', 'mastercard', 'mada']} label={t('co_pm_card')} />
-              </li>
-              <li>
-                <span className="pm-txt">
-                  <b>{t('co_pm_apple')}</b>
-                  <small className="muted">{t('co_pm_wallet')}</small>
-                </span>
-                <PayMarks ids={['applepay']} label={t('co_pm_apple')} />
-              </li>
-              <li>
-                <span className="pm-txt">
-                  <b>{t('co_pm_later')}</b>
-                  <small className="muted">{t('co_pm_later_b')}</small>
-                </span>
-                <PayMarks ids={['tamara', 'madfu']} label={t('co_pm_later')} />
-              </li>
-            </ul>
+            {/* One row of accepted methods: the choice itself is made on the
+                payment page (card / Apple Pay here, Tamara / Madfu at Paymob). */}
+            <div className="ck-pay-marks">
+              <PayMarks
+                ids={['mada', 'visa', 'mastercard', 'applepay', 'tamara', 'madfu']}
+                label={t('co_methods')}
+              />
+            </div>
             {props.chargeNote}
             <p className="ck-secure">
               <Icon name="shield" size={16} /> {t('co_secure')}
             </p>
             <div className="ck-nav">
-              <button type="button" className="btn btn-ghost" onClick={() => goTo(2)}>
+              <button type="button" className="btn btn-ghost" onClick={() => goTo(1)}>
                 {t('co_back')}
               </button>
               <button

@@ -1097,7 +1097,7 @@
   "co_signed_in": "Signed in as",
   "co_sign_up": "Create an account",
   "co_step1": "Your details",
-  "co_step2": "Review",
+  "co_step2": "Review & pay",
   "co_step3": "Payment",
   "co_steps": "Booking steps",
   "co_sub": "Questions about a trip, a booking or a custom plan? Our team in Bali answers within a few hours.",
@@ -3362,5 +3362,6 @@
   "pay_secure": "Your card details go encrypted straight to the certified payment gateway. We never see or store them.",
   "pay_later_t": "Prefer to pay in instalments?",
   "pay_later_cta": "Pay with Tamara or Madfu",
-  "pay_alt": "Having trouble? Finish on the secure payment page"
+  "pay_alt": "Having trouble? Finish on the secure payment page",
+  "pay_sub": "A secure form from our certified payment gateway, right here on our site"
 }

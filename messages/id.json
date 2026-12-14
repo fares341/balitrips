@@ -1097,7 +1097,7 @@
   "co_signed_in": "Masuk sebagai",
   "co_sign_up": "Buat akun baru",
   "co_step1": "Data Anda",
-  "co_step2": "Tinjau",
+  "co_step2": "Tinjau & bayar",
   "co_step3": "Pembayaran",
   "co_steps": "Langkah pemesanan",
   "co_sub": "Pertanyaan tentang perjalanan atau pemesanan? Tim kami di Bali menjawab dalam beberapa jam.",
@@ -3362,5 +3362,6 @@
   "pay_secure": "Data kartu Anda dikirim terenkripsi langsung ke gateway pembayaran tersertifikasi. Kami tidak pernah melihat atau menyimpannya.",
   "pay_later_t": "Ingin mencicil?",
   "pay_later_cta": "Bayar dengan Tamara atau Madfu",
-  "pay_alt": "Ada kendala? Selesaikan di halaman pembayaran yang aman"
+  "pay_alt": "Ada kendala? Selesaikan di halaman pembayaran yang aman",
+  "pay_sub": "Formulir aman dari gateway pembayaran tersertifikasi, langsung di situs kami"
 }
