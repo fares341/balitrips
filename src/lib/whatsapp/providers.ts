@@ -31,6 +31,16 @@ export interface OutgoingMessage {
    * template does not declare, and a declared one that is missing.
    */
   document?: OutgoingDocument | null
+  /** A picture for the template's IMAGE header (rich templates). */
+  image?: OutgoingImage | null
+}
+
+export interface OutgoingImage {
+  bytes: Uint8Array
+  filename: string
+  type: 'image/jpeg' | 'image/png'
+  /** Public URL of the same picture (Cloud API sends a link). */
+  url: string | null
 }
 
 export interface OutgoingDocument {
@@ -120,11 +130,12 @@ export function mazbotTemplatePayload(message: OutgoingMessage) {
 
 /**
  * The same request as multipart/form-data, for a template with a header file
- * (Mazbot: `document` = header PDF, max 5 MB; arrays in bracket notation,
- * 1-based: `body_matchs[1]=input_value`, `body_values[1]=…`). Mazbot has no
- * filename field — the customer sees the uploaded file's own name.
+ * (Mazbot: `document` = header PDF, max 5 MB; `image` = header picture, max
+ * 2 MB jpeg/png; arrays in bracket notation, 1-based: `body_matchs[1]=input_value`,
+ * `body_values[1]=…`). Mazbot has no filename field — the customer sees the
+ * uploaded file's own name.
  */
-export function mazbotTemplateForm(message: OutgoingMessage & { document: OutgoingDocument }) {
+export function mazbotTemplateForm(message: OutgoingMessage) {
   const form = new FormData()
   form.append('template_id', String(Number(message.template)))
   form.append('mobile', message.to)
@@ -136,7 +147,16 @@ export function mazbotTemplateForm(message: OutgoingMessage & { document: Outgoi
     form.append(`button_matchs[${index + 1}]`, 'input_value')
     form.append(`button_values[${index + 1}]`, value)
   })
-  form.append('document', pdfBlob(message.document), message.document.filename)
+  if (message.document) {
+    form.append('document', pdfBlob(message.document), message.document.filename)
+  }
+  if (message.image) {
+    form.append(
+      'image',
+      new Blob([new Uint8Array(message.image.bytes)], { type: message.image.type }),
+      message.image.filename,
+    )
+  }
   return form
 }
 
@@ -225,11 +245,8 @@ export function createMazbotProvider(
         if (!/^\d+$/.test(message.template)) {
           return { ok: false, retryable: false, error: 'Mazbot template id must be a number' }
         }
-        if (message.document) {
-          return post(
-            '/whatsapp/send-template',
-            mazbotTemplateForm({ ...message, document: message.document }),
-          )
+        if (message.document || message.image) {
+          return post('/whatsapp/send-template', mazbotTemplateForm(message))
         }
         return post('/whatsapp/send-template', mazbotTemplatePayload(message))
       }
@@ -285,6 +302,14 @@ export function metaTemplatePayload(
                 ],
               },
             ]),
+        ...(media === null && message.image?.url
+          ? [
+              {
+                type: 'header',
+                parameters: [{ type: 'image', image: { link: message.image.url } }],
+              },
+            ]
+          : []),
         {
           type: 'body',
           parameters: message.params.map((text) => ({ type: 'text', text })),

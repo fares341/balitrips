@@ -11,10 +11,9 @@ import {
   isAutomationKey,
   renderText,
   templateButtonValues,
-  templateValues,
   type AutomationKey,
 } from '@/lib/whatsapp/automations'
-import { retryWhatsappMessage, sendWithSettings } from '@/lib/whatsapp/dispatch'
+import { retryWhatsappMessage, sendWithSettings, templateParts } from '@/lib/whatsapp/dispatch'
 import { sampleInvoice, sampleVars } from '@/lib/whatsapp/samples'
 import {
   automationTemplate,
@@ -121,14 +120,24 @@ export async function saveWhatsappAutomations(form: FormData): Promise<void> {
     for (const key of AUTOMATION_KEYS) {
       const texts = { en: '', ar: '', id: '' }
       const templates = { en: '', ar: '', id: '' }
+      const rich = { en: false, ar: false, id: false }
       for (const locale of locales) {
         const text = (form.get(`${key}.text.${locale}`) ?? '').toString().replace(/\r\n/g, '\n')
         const trimmed = text.trim().slice(0, 2000)
         // Same as the default = keep following the default.
         texts[locale] = trimmed === AUTOMATIONS[key].defaults[locale].trim() ? '' : trimmed
         templates[locale] = (fstr(form, `${key}.template.${locale}`) ?? '').slice(0, 120)
+        rich[locale] = fbool(form, `${key}.rich.${locale}`)
       }
-      automations[key] = { enabled: fbool(form, `${key}.enabled`), texts, templates }
+      const image = (fstr(form, `${key}.image`) ?? '').slice(0, 300)
+      automations[key] = {
+        enabled: fbool(form, `${key}.enabled`),
+        texts,
+        templates,
+        rich,
+        image:
+          /^\/[A-Za-z0-9._\-/]+\.(jpe?g|png)$/i.test(image) && !image.includes('..') ? image : '',
+      }
     }
     await writeWhatsappSettings({ ...current, automations }, actor.userId)
     await writeAudit({
@@ -211,14 +220,19 @@ export async function sendWhatsappAutomationTest(form: FormData): Promise<void> 
         failed.push(`${t(`wa.a_${key}`)}: ${t('wa.try_no_pdf')}`)
         continue
       }
+      const parts = await templateParts(settings, key, locale, vars)
       const { result } = await sendWithSettings(settings, {
         to,
         text: renderText(AUTOMATIONS[key].defaults[locale], vars),
         locale,
         template,
-        params: templateValues(key, vars),
-        buttonParams: templateButtonValues(key, vars),
+        params: parts.params,
+        buttonParams:
+          (parts.buttonParams ?? []).length > 0
+            ? parts.buttonParams
+            : templateButtonValues(key, vars),
         document,
+        image: parts.image ?? null,
       })
       if (result.ok) sent.push(key)
       else failed.push(`${t(`wa.a_${key}`)}: ${result.error}`)

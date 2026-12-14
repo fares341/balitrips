@@ -74,7 +74,7 @@ export const AUTOMATIONS: Record<AutomationKey, AutomationSpec> = {
   booking_confirmed: {
     vars: ['name', 'activity', 'date', 'people', 'link'],
     defaults: {
-      ar: 'مرحبًا {name}،\nتم تأكيد حجزك بنجاح.\n\nالفعالية: {activity}\nالتاريخ: {date}\nعدد الأشخاص: {people}\n\nنتمنى لك تجربة رائعة مع Bali Trips.\nعرض الحجز: {link}',
+      ar: 'هلا {name} 👋\n*حجزك مؤكد ✅*\n\n📍 {activity}\n📅 {date}\n👥 {people}\n\nنتمنى لك تجربة ممتعة.\n\n{link}',
       en: 'Hello {name},\nYour booking is confirmed.\n\nActivity: {activity}\nDate: {date}\nPeople: {people}\n\nWe wish you a wonderful experience with Bali Trips.\nView booking: {link}',
       id: 'Halo {name},\nPemesanan Anda sudah dikonfirmasi.\n\nAktivitas: {activity}\nTanggal: {date}\nJumlah orang: {people}\n\nSemoga pengalaman Anda bersama Bali Trips menyenangkan.\nLihat pemesanan: {link}',
     },
@@ -82,7 +82,7 @@ export const AUTOMATIONS: Record<AutomationKey, AutomationSpec> = {
   booking_cancelled: {
     vars: ['name', 'order', 'link'],
     defaults: {
-      ar: 'مرحبًا {name}،\nتم إلغاء حجزك رقم #{order}. يمكنك مراجعة تفاصيل الإلغاء من خلال حسابك.\n\nعرض التفاصيل: {link}',
+      ar: 'هلا {name} 👋\n*تم إلغاء الحجز*\n\nنود إعلامك بإلغاء حجزك رقم *{order}*.\nالتفاصيل متاحة في حسابك، ونسعد بالرد على أي استفسار هنا.\n\n{link}',
       en: 'Hello {name},\nYour booking #{order} has been cancelled. You can review the cancellation details in your account.\n\nView details: {link}',
       id: 'Halo {name},\nPemesanan Anda #{order} telah dibatalkan. Detail pembatalan bisa Anda lihat di akun Anda.\n\nLihat detail: {link}',
     },
@@ -90,7 +90,7 @@ export const AUTOMATIONS: Record<AutomationKey, AutomationSpec> = {
   payment_success: {
     vars: ['name', 'amount', 'order'],
     defaults: {
-      ar: 'مرحبًا {name}،\nتم استلام دفعتك بقيمة {amount} بنجاح للطلب #{order}.\n\nشكرًا لثقتك بمنصة Bali Trips.',
+      ar: 'هلا {name} 👋\n*تم الدفع بنجاح ✅*\n\nشكرًا لحجزك مع Bali Trips.\n\n🧾 رقم الطلب: *{order}*\n💳 المبلغ: *{amount}*\n\nيمكنك متابعة حجزك من الزر أدناه.',
       en: 'Hello {name},\nWe have received your payment of {amount} for order #{order}.\n\nThank you for trusting Bali Trips.',
       id: 'Halo {name},\nPembayaran Anda sebesar {amount} untuk pesanan #{order} telah kami terima.\n\nTerima kasih atas kepercayaan Anda kepada Bali Trips.',
     },
@@ -104,7 +104,7 @@ export const AUTOMATIONS: Record<AutomationKey, AutomationSpec> = {
   payment_invoice: {
     vars: ['name', 'amount', 'order', 'invoice'],
     defaults: {
-      ar: 'مرحبًا {name}،\nتم استلام دفعتك بقيمة {amount} بنجاح للطلب #{order}.\n\nمرفق فاتورتك رقم {invoice}.\n\nشكرًا لثقتك بمنصة Bali Trips.',
+      ar: 'هلا {name} 👋\n*تم الدفع بنجاح ✅*\n\nشكرًا لحجزك مع Bali Trips.\n\n🧾 رقم الطلب: *{order}*\n💳 المبلغ: *{amount}*\n\nفاتورتك مرفقة بهذه الرسالة.',
       en: 'Hello {name},\nWe have received your payment of {amount} for order #{order}.\n\nYour invoice {invoice} is attached.\n\nThank you for trusting Bali Trips.',
       id: 'Halo {name},\nPembayaran Anda sebesar {amount} untuk pesanan #{order} telah kami terima.\n\nFaktur Anda {invoice} terlampir.\n\nTerima kasih atas kepercayaan Anda kepada Bali Trips.',
     },
@@ -112,7 +112,7 @@ export const AUTOMATIONS: Record<AutomationKey, AutomationSpec> = {
   payment_incomplete: {
     vars: ['name', 'order', 'link'],
     defaults: {
-      ar: 'مرحبًا {name}،\nعملية الدفع الخاصة بحجزك #{order} لم تكتمل بعد.\n\nيمكنك إتمام الدفع بأمان من خلال الرابط التالي:\n{link}',
+      ar: 'هلا {name} 👋\n*طلبك بانتظار الدفع ⏳*\n\nحجزك رقم *{order}* ما زال محفوظًا ولم يُخصم أي مبلغ.\nيمكنك إكمال الدفع بأمان من الزر أدناه.\n\n{link}',
       en: 'Hello {name},\nThe payment for your booking #{order} has not been completed yet.\n\nYou can complete it securely here:\n{link}',
       id: 'Halo {name},\nPembayaran untuk pemesanan Anda #{order} belum selesai.\n\nAnda dapat menyelesaikannya dengan aman di sini:\n{link}',
     },
@@ -120,7 +120,7 @@ export const AUTOMATIONS: Record<AutomationKey, AutomationSpec> = {
   payment_failed: {
     vars: ['name', 'order', 'link'],
     defaults: {
-      ar: 'مرحبًا {name}،\nتعذّر إتمام عملية الدفع الخاصة بطلبك #{order}.\n\nيمكنك إعادة المحاولة من خلال الرابط التالي:\n{link}',
+      ar: 'هلا {name} 👋\n*لم تتم عملية الدفع*\n\nلم يتمكن البنك من إتمام الدفع لطلبك *{order}*.\nيمكنك المحاولة مرة أخرى ببطاقة أو وسيلة دفع مختلفة.\n\n{link}',
       en: 'Hello {name},\nWe could not complete the payment for your order #{order}.\n\nYou can try again here:\n{link}',
       id: 'Halo {name},\nPembayaran untuk pesanan Anda #{order} tidak berhasil.\n\nAnda dapat mencoba lagi di sini:\n{link}',
     },
@@ -128,7 +128,7 @@ export const AUTOMATIONS: Record<AutomationKey, AutomationSpec> = {
   itinerary_purchased: {
     vars: ['name', 'itinerary', 'link'],
     defaults: {
-      ar: 'مرحبًا {name}،\nتم شراء جدولك السياحي «{itinerary}» بنجاح.\n\nيمكنك تحميل الملف والاحتفاظ به على هاتفك والرجوع إليه في أي وقت:\n{link}',
+      ar: 'هلا {name} 👋\n*جدولك جاهز للتحميل 🗺️*\n\n*{itinerary}*\n\nاحفظه على هاتفك وارجع إليه في أي وقت خلال رحلتك.\n\n{link}',
       en: 'Hello {name},\nYour travel itinerary “{itinerary}” is yours.\n\nDownload it, keep it on your phone and come back to it any time:\n{link}',
       id: 'Halo {name},\nItinerary perjalanan “{itinerary}” berhasil Anda beli.\n\nUnduh file-nya, simpan di ponsel, dan buka kapan saja:\n{link}',
     },
@@ -136,7 +136,7 @@ export const AUTOMATIONS: Record<AutomationKey, AutomationSpec> = {
   custom_itinerary_ready: {
     vars: ['name', 'link'],
     defaults: {
-      ar: 'مرحبًا {name}،\nيسعدنا إبلاغك بأن جدولك السياحي المخصص في بالي أصبح جاهزًا.\n\nيمكنك الاطلاع عليه وتحميله من خلال الرابط التالي:\n{link}',
+      ar: 'هلا {name} 👋\n*جدولك المخصص جاهز 🗺️*\n\nأعددنا لك جدول رحلتك في بالي حسب طلبك.\nيمكنك الاطلاع عليه وتحميله من الزر أدناه.\n\n{link}',
       en: 'Hello {name},\nGood news: your custom Bali itinerary is ready.\n\nYou can view and download it here:\n{link}',
       id: 'Halo {name},\nKabar baik: itinerary Bali khusus Anda sudah siap.\n\nAnda dapat melihat dan mengunduhnya di sini:\n{link}',
     },
@@ -144,7 +144,7 @@ export const AUTOMATIONS: Record<AutomationKey, AutomationSpec> = {
   driver_confirmed: {
     vars: ['name', 'date', 'time', 'vehicle', 'link'],
     defaults: {
-      ar: 'مرحبًا {name}،\nتم تأكيد حجز السائق الخاص.\n\nالتاريخ: {date}\nوقت الاستلام: {time}\nالسيارة: {vehicle}\n\nتفاصيل الحجز متاحة في حسابك: {link}',
+      ar: 'هلا {name} 👋\n*سائقك الخاص مؤكد 🚘*\n\n📅 {date}\n⏰ يصلك السائق: {time}\n🚐 السيارة: {vehicle}\n\nسنرسل لك اسم السائق ورقمه قبل الموعد.\n\n{link}',
       en: 'Hello {name},\nYour private driver is confirmed.\n\nDate: {date}\nPick-up time: {time}\nVehicle: {vehicle}\n\nBooking details are in your account: {link}',
       id: 'Halo {name},\nSopir pribadi Anda sudah dikonfirmasi.\n\nTanggal: {date}\nWaktu penjemputan: {time}\nKendaraan: {vehicle}\n\nDetail pemesanan ada di akun Anda: {link}',
     },
@@ -152,7 +152,7 @@ export const AUTOMATIONS: Record<AutomationKey, AutomationSpec> = {
   trip_reminder: {
     vars: ['name', 'activity', 'date', 'time', 'link'],
     defaults: {
-      ar: 'مرحبًا {name}،\nنذكّرك بأن موعد رحلتك غدًا ({date}) الساعة {time}.\n\nالفعالية: {activity}\nعرض الحجز: {link}',
+      ar: 'هلا {name} 👋\n*موعد رحلتك غدًا 🔔*\n\n📍 {activity}\n📅 {date}\n⏰ {time}\n\nنتمنى لك يومًا ممتعًا.\n\n{link}',
       en: 'Hello {name},\nA reminder that your trip is tomorrow ({date}) at {time}.\n\nActivity: {activity}\nView booking: {link}',
       id: 'Halo {name},\nSekadar mengingatkan, perjalanan Anda besok ({date}) pukul {time}.\n\nAktivitas: {activity}\nLihat pemesanan: {link}',
     },
@@ -160,7 +160,7 @@ export const AUTOMATIONS: Record<AutomationKey, AutomationSpec> = {
   trip_thanks: {
     vars: ['name'],
     defaults: {
-      ar: 'مرحبًا {name}،\nنتمنى أنك استمتعت بتجربتك معنا في بالي.\n\nشكرًا لاختيارك Bali Trips.',
+      ar: 'هلا {name} 👋\n*شكرًا لاختيارك Bali Trips 🌴*\n\nنأمل أن رحلتك في بالي كانت كما تمنيت، ويسعدنا أن نكون معك في رحلتك القادمة.',
       en: 'Hello {name},\nWe hope you enjoyed your experience with us in Bali.\n\nThank you for choosing Bali Trips.',
       id: 'Halo {name},\nKami harap Anda menikmati pengalaman bersama kami di Bali.\n\nTerima kasih telah memilih Bali Trips.',
     },
@@ -168,7 +168,7 @@ export const AUTOMATIONS: Record<AutomationKey, AutomationSpec> = {
   review_request: {
     vars: ['name', 'activity', 'link'],
     defaults: {
-      ar: 'رأيك يهمنا!\n\nيسعدنا تقييمك لتجربتك الأخيرة معنا ({activity}).\nقيّم الرحلة: {link}',
+      ar: 'هلا {name} 👋\n*كيف كانت تجربتك؟ ⭐*\n\nيهمنا رأيك في *{activity}*.\nتقييمك يستغرق دقيقة، ويساعدنا على تقديم خدمة أفضل.\n\n{link}',
       en: 'Your opinion matters!\n\nWe would love to hear how your recent experience with us went ({activity}).\nRate your trip: {link}',
       id: 'Pendapat Anda penting!\n\nKami ingin tahu kesan Anda tentang pengalaman terakhir bersama kami ({activity}).\nBeri ulasan: {link}',
     },
@@ -235,6 +235,164 @@ export const AUTOMATIONS: Record<AutomationKey, AutomationSpec> = {
       id: 'Bali Trips — pesanan {ref} dibatalkan\n\nLayanan: {service}\nTanggal: {date}\n\nMohon jangan dijalankan.',
     },
   },
+}
+
+/**
+ * «Rich» templates (owner-approved Dec 2026): an image header, a short body
+ * that greets with «هلا {name} 👋», and the link as a URL button instead of
+ * text. Meta template, per language, built as:
+ *
+ *   header  IMAGE (the picture below; Studio can swap it any time — the image
+ *           travels with each message, the template does not change)
+ *   body    the text in `body.ar`, `{{n}}` = `vars[n-1]`
+ *   button  «Visit website», URL `https://balitrips.co/{{1}}` (the path of
+ *           `{link}` goes in as the suffix)
+ *
+ * A language switches to its rich template in Studio («قالب بصورة وزر»);
+ * until then the plain template keeps working.
+ */
+export interface RichSpec {
+  /** Body placeholders in order: `{{1}}` = vars[0]. */
+  vars: readonly string[]
+  /** A URL button whose suffix is the path of `{link}`. */
+  button: boolean
+  /** Header picture under /public, or null (no header, or the invoice PDF). */
+  image: string | null
+  /** The approved body (Arabic), with `{{n}}` placeholders, for Meta. */
+  body: { ar: string }
+  /** The button's words, for Meta. */
+  buttonText?: { ar: string }
+}
+
+export const RICH: Partial<Record<AutomationKey, RichSpec>> = {
+  payment_invoice: {
+    vars: ['name', 'order', 'amount'],
+    button: true,
+    image: null,
+    body: {
+      ar: 'هلا {{1}} 👋\n*تم الدفع بنجاح ✅*\n\nشكرًا لحجزك مع Bali Trips.\n\n🧾 رقم الطلب: *{{2}}*\n💳 المبلغ: *{{3}}*\n\nفاتورتك مرفقة بهذه الرسالة.',
+    },
+    buttonText: { ar: 'عرض الحجز' },
+  },
+  payment_success: {
+    vars: ['name', 'order', 'amount'],
+    button: true,
+    image: '/whatsapp/payment.jpg',
+    body: {
+      ar: 'هلا {{1}} 👋\n*تم الدفع بنجاح ✅*\n\nشكرًا لحجزك مع Bali Trips.\n\n🧾 رقم الطلب: *{{2}}*\n💳 المبلغ: *{{3}}*\n\nيمكنك متابعة حجزك من الزر أدناه.',
+    },
+    buttonText: { ar: 'عرض الحجز' },
+  },
+  payment_incomplete: {
+    vars: ['name', 'order'],
+    button: true,
+    image: '/whatsapp/incomplete.jpg',
+    body: {
+      ar: 'هلا {{1}} 👋\n*طلبك بانتظار الدفع ⏳*\n\nحجزك رقم *{{2}}* ما زال محفوظًا ولم يُخصم أي مبلغ.\nيمكنك إكمال الدفع بأمان من الزر أدناه.',
+    },
+    buttonText: { ar: 'إكمال الدفع' },
+  },
+  payment_failed: {
+    vars: ['name', 'order'],
+    button: true,
+    image: null,
+    body: {
+      ar: 'هلا {{1}} 👋\n*لم تتم عملية الدفع*\n\nلم يتمكن البنك من إتمام الدفع لطلبك *{{2}}*.\nيمكنك المحاولة مرة أخرى ببطاقة أو وسيلة دفع مختلفة.',
+    },
+    buttonText: { ar: 'إعادة المحاولة' },
+  },
+  booking_confirmed: {
+    vars: ['name', 'activity', 'date', 'people'],
+    button: true,
+    image: '/whatsapp/booking.jpg',
+    body: {
+      ar: 'هلا {{1}} 👋\n*حجزك مؤكد ✅*\n\n📍 {{2}}\n📅 {{3}}\n👥 {{4}}\n\nنتمنى لك تجربة ممتعة.',
+    },
+    buttonText: { ar: 'عرض الحجز' },
+  },
+  booking_cancelled: {
+    vars: ['name', 'order'],
+    button: true,
+    image: null,
+    body: {
+      ar: 'هلا {{1}} 👋\n*تم إلغاء الحجز*\n\nنود إعلامك بإلغاء حجزك رقم *{{2}}*.\nالتفاصيل متاحة في حسابك، ونسعد بالرد على أي استفسار هنا.',
+    },
+    buttonText: { ar: 'عرض التفاصيل' },
+  },
+  driver_confirmed: {
+    vars: ['name', 'date', 'time', 'vehicle'],
+    button: true,
+    image: '/whatsapp/driver.jpg',
+    body: {
+      ar: 'هلا {{1}} 👋\n*سائقك الخاص مؤكد 🚘*\n\n📅 {{2}}\n⏰ يصلك السائق: {{3}}\n🚐 السيارة: {{4}}\n\nسنرسل لك اسم السائق ورقمه قبل الموعد.',
+    },
+    buttonText: { ar: 'تفاصيل الحجز' },
+  },
+  itinerary_purchased: {
+    vars: ['name', 'itinerary'],
+    button: true,
+    image: '/whatsapp/itinerary.jpg',
+    body: {
+      ar: 'هلا {{1}} 👋\n*جدولك جاهز للتحميل 🗺️*\n\n*{{2}}*\n\nاحفظه على هاتفك وارجع إليه في أي وقت خلال رحلتك.',
+    },
+    buttonText: { ar: 'تحميل الجدول' },
+  },
+  custom_itinerary_ready: {
+    vars: ['name'],
+    button: true,
+    image: '/whatsapp/custom.jpg',
+    body: {
+      ar: 'هلا {{1}} 👋\n*جدولك المخصص جاهز 🗺️*\n\nأعددنا لك جدول رحلتك في بالي حسب طلبك.\nيمكنك الاطلاع عليه وتحميله من الزر أدناه.',
+    },
+    buttonText: { ar: 'عرض الجدول' },
+  },
+  trip_reminder: {
+    vars: ['name', 'activity', 'date', 'time'],
+    button: true,
+    image: '/whatsapp/reminder.jpg',
+    body: {
+      ar: 'هلا {{1}} 👋\n*موعد رحلتك غدًا 🔔*\n\n📍 {{2}}\n📅 {{3}}\n⏰ {{4}}\n\nنتمنى لك يومًا ممتعًا.',
+    },
+    buttonText: { ar: 'عرض الحجز' },
+  },
+  trip_thanks: {
+    vars: ['name'],
+    button: false,
+    image: '/whatsapp/thanks.jpg',
+    body: {
+      ar: 'هلا {{1}} 👋\n*شكرًا لاختيارك Bali Trips 🌴*\n\nنأمل أن رحلتك في بالي كانت كما تمنيت، ويسعدنا أن نكون معك في رحلتك القادمة.',
+    },
+  },
+  review_request: {
+    vars: ['name', 'activity'],
+    button: true,
+    image: '/whatsapp/review.jpg',
+    body: {
+      ar: 'هلا {{1}} 👋\n*كيف كانت تجربتك؟ ⭐*\n\nيهمنا رأيك في *{{2}}*.\nتقييمك يستغرق دقيقة، ويساعدنا على تقديم خدمة أفضل.',
+    },
+    buttonText: { ar: 'قيّم تجربتك' },
+  },
+}
+
+/** Rich template values: the body in `RICH[key].vars` order. */
+export function richValues(key: AutomationKey, vars: Record<string, string>): string[] {
+  const spec = RICH[key]
+  return spec ? spec.vars.map((name) => (vars[name] ?? '').trim() || '-') : []
+}
+
+/**
+ * The URL button suffix: `{link}` without the site's origin, for a template
+ * button `https://balitrips.co/{{1}}`. Null when there is no link.
+ */
+export function richButtonSuffix(link: string | undefined): string | null {
+  if (!link) return null
+  try {
+    const url = new URL(link)
+    const path = `${url.pathname}${url.search}`.replace(/^\/+/, '')
+    return path === '' ? null : path
+  } catch {
+    return link.replace(/^\/+/, '') || null
+  }
 }
 
 /** Replace `{var}` placeholders; unknown ones are left visible so an editor notices. */
