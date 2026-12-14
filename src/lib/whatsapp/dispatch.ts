@@ -635,22 +635,30 @@ export async function runWhatsappSweep(): Promise<Record<string, number>> {
 
   for (const key of ['trip_thanks', 'review_request'] as const) {
     if (!isAutomationOn(settings, key)) continue
-    // Thanks: the evening of the (last) day, 20:00 Bali. Review: next day, 11:00 Bali.
-    const at =
+    // Once per order, after its LAST trip day (owner, Dec 2026: a trip with
+    // activities on several days gets one thanks and one review request, not
+    // one per day). Thanks: that evening, 20:00 Bali. Review: next day, 11:00.
+    const at = (day: ReturnType<typeof sql>) =>
       key === 'trip_thanks'
-        ? sql`((${LAST_DAY} + time '20:00') at time zone 'Asia/Makassar')`
-        : sql`(((${LAST_DAY} + 1) + time '11:00') at time zone 'Asia/Makassar')`
+        ? sql`((${day} + time '20:00') at time zone 'Asia/Makassar')`
+        : sql`(((${day} + 1) + time '11:00') at time zone 'Asia/Makassar')`
     const due = await rows<{ id: string; order_id: string }>(sql`
-      select distinct on (oi.order_id) oi.id, oi.order_id
-      from order_items oi join orders o on o.id = oi.order_id
-      where oi.parent_item_id is null and oi.kind in ('activity','package','driver')
-        and oi.booking_status in ('confirmed','in_progress','completed')
-        and o.status not in ('cancelled','refunded','pending')
-        and oi.travel_date is not null
-        and now() >= ${at} and now() < ${at} + interval '12 hours'
+      with eligible as (
+        select oi.id, oi.order_id, ${LAST_DAY} as last_day
+        from order_items oi join orders o on o.id = oi.order_id
+        where oi.parent_item_id is null and oi.kind in ('activity','package','driver')
+          and oi.booking_status not in ('cancelled','failed','cancel_requested')
+          and o.status not in ('cancelled','refunded','pending')
+          and oi.travel_date is not null
+      ), trip as (
+        select order_id, max(last_day) as last_day from eligible group by order_id
+      )
+      select distinct on (t.order_id) e.id, t.order_id
+      from trip t join eligible e on e.order_id = t.order_id and e.last_day = t.last_day
+      where now() >= ${at(sql`t.last_day`)} and now() < ${at(sql`t.last_day`)} + interval '12 hours'
         and not exists (select 1 from whatsapp_messages w
-          where w.dedupe_key = ${key}::text || ':' || oi.order_id::text || ':' || ${LAST_DAY}::text)
-      order by oi.order_id, ${LAST_DAY} desc
+          where w.dedupe_key like ${key}::text || ':' || t.order_id::text || ':%')
+      order by t.order_id, e.id
       limit 200`)
     for (const item of due) await triggerItemTimed(key, item.order_id, item.id)
     counts[key] = due.length
