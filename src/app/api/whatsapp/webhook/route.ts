@@ -9,7 +9,8 @@
  *          (`X-Hub-Signature-256`, WHATSAPP_APP_SECRET);
  *        - Mazbot: `X-Mazbot-Signature: sha256=<HMAC-SHA256 of the raw body>`
  *          with the endpoint's signing secret from Mazbot → Settings →
- *          Webhook, set on the server as WHATSAPP_WEBHOOK_SECRET;
+ *          Webhook, pasted in Studio → WhatsApp (or set on the server as
+ *          WHATSAPP_WEBHOOK_SECRET, which wins);
  *        - others: that same secret in the `X-Webhook-Secret` header or
  *          `?token=`.
  *        Unsigned or wrongly signed → 401; nothing configured → 503.
@@ -36,6 +37,7 @@ import { parseWebhook } from '@/lib/whatsapp/inbound'
 import { applyDeliveryUpdates, storeInbound } from '@/lib/whatsapp/inbox'
 import { inboundTexts, parseStopCommand } from '@/lib/whatsapp/stop'
 import { applyStopCommand } from '@/lib/whatsapp/stop-server'
+import { webhookSecret } from '@/lib/whatsapp/settings'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -66,9 +68,13 @@ export async function GET(request: Request): Promise<Response> {
 }
 
 /** Which check this request passes, or why not. */
-function authorise(request: Request, body: string): 'ok' | 'unauthorised' | 'not_configured' {
+async function authorise(
+  request: Request,
+  body: string,
+): Promise<'ok' | 'unauthorised' | 'not_configured'> {
   const appSecret = process.env.WHATSAPP_APP_SECRET?.trim()
-  const shared = process.env.WHATSAPP_WEBHOOK_SECRET?.trim()
+  // The server's env, or Mazbot's signing secret pasted in Studio → WhatsApp.
+  const shared = await webhookSecret()
   if (!appSecret && !shared) return 'not_configured'
 
   const signature = request.headers.get('x-hub-signature-256')
@@ -104,7 +110,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   const body = await request.text()
   if (Buffer.byteLength(body) > MAX_BODY_BYTES) return reply(413, { error: 'too_large' })
 
-  const auth = authorise(request, body)
+  const auth = await authorise(request, body)
   if (auth === 'not_configured') return reply(503, { error: 'not_configured' })
   if (auth === 'unauthorised') return reply(401, { error: 'invalid_signature' })
 

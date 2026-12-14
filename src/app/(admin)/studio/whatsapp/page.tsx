@@ -60,10 +60,12 @@ export default async function WhatsappPage({
   const status = (STATUSES as readonly string[]).includes(statusFilter ?? '') ? statusFilter : null
 
   const settings = await readWhatsappSettings()
-  const [creds, keyHint, passwordHint, log] = await Promise.all([
+  const hookUrl = `${(process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/+$/, '') || 'https://<domain>'}/api/whatsapp/webhook`
+  const [creds, keyHint, passwordHint, hookHint, log] = await Promise.all([
     resolveCredentials(settings),
     waSecretHint('whatsapp_api_key'),
     waSecretHint('whatsapp_password'),
+    waSecretHint('whatsapp_webhook_secret'),
     db
       .select({
         id: whatsappMessages.id,
@@ -172,6 +174,31 @@ export default async function WhatsappPage({
               dir="ltr"
             />
           </Field>
+        </div>
+        <div className="a-row">
+          <Field
+            label={`${t('wa.webhook_secret')} — ${stored(hookHint)}`}
+            htmlFor="webhookSecret"
+            hint={
+              process.env.WHATSAPP_WEBHOOK_SECRET?.trim()
+                ? t('wa.from_env')
+                : t('wa.webhook_secret_hint', { url: hookUrl })
+            }
+          >
+            <input
+              className="a-input"
+              id="webhookSecret"
+              name="webhookSecret"
+              type="password"
+              autoComplete="off"
+              dir="ltr"
+            />
+          </Field>
+          {hookHint ? (
+            <label className="a-check">
+              <input type="checkbox" name="clearWebhookSecret" /> {t('wa.webhook_secret_clear')}
+            </label>
+          ) : null}
         </div>
         <div className="a-row">
           <Field label={t('wa.sender')} htmlFor="senderNumber" hint={t('wa.sender_hint')}>

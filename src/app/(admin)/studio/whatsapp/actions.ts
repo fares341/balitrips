@@ -71,6 +71,11 @@ export async function saveWhatsappConnection(form: FormData): Promise<void> {
     else if (apiKey) await writeWaSecret('whatsapp_api_key', apiKey, actor.userId)
     const password = fstr(form, 'password')
     if (password) await writeWaSecret('whatsapp_password', password, actor.userId)
+    const webhookSigning = fstr(form, 'webhookSecret')
+    if (fbool(form, 'clearWebhookSecret')) await deleteWaSecret('whatsapp_webhook_secret')
+    else if (webhookSigning) {
+      await writeWaSecret('whatsapp_webhook_secret', webhookSigning.slice(0, 300), actor.userId)
+    }
 
     await writeAudit({
       actor,
@@ -94,6 +99,7 @@ export async function saveWhatsappConnection(form: FormData): Promise<void> {
         staffAlertNumber: next.staffAlertNumber,
         apiKeyChanged: Boolean(apiKey) || fbool(form, 'clearKey'),
         passwordChanged: Boolean(password),
+        webhookSecretChanged: Boolean(webhookSigning) || fbool(form, 'clearWebhookSecret'),
       },
     })
     outcome = { ok: t('wa.ok_saved') }
