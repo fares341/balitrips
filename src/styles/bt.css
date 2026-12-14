@@ -4370,9 +4370,20 @@ html {
     gap: 5px;
   }
 }
-@media (max-width: 374px) {
+/* Owner, Dec 2026: on a phone the header shows the globe alone — the label
+   crowded the logo. The menu still lists the languages by name. */
+@media (max-width: 767px) {
   .hdr .lang-btn .lbl-short {
     display: none;
+  }
+  .hdr .lang-btn {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+    border-radius: 50%;
   }
 }
 
@@ -4496,4 +4507,95 @@ html[lang='ar'] .from .price {
 }
 html[lang='ar'] .from .from-sep {
   display: none;
+}
+
+/* --- Activity card «ج٢» (owner, Dec 2026) ---------------------------------
+   The place and the name over the photo on a dark gradient; one price line
+   and a small arrow under it. No description, no buttons: the stretched
+   title link opens the activity. */
+.acd .acc-loc {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.acd .acc-loc > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.acd-full {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.acd-media {
+  position: relative;
+}
+.acd-ov {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: grid;
+  gap: 2px;
+  padding: 56px 14px 12px;
+  background: linear-gradient(180deg, transparent, rgba(13, 32, 18, 0.86));
+  color: var(--white);
+  pointer-events: none;
+}
+.acd-ov .card-title {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--white);
+}
+.acd-ov .card-title a {
+  color: inherit;
+  pointer-events: auto;
+}
+.acd-ov .acc-loc {
+  color: rgba(255, 255, 255, 0.88);
+}
+.acd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+}
+.acd-price {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.acd-price small,
+.acd-price em {
+  font-size: 12px;
+  font-style: normal;
+  color: var(--muted);
+}
+.acd-price b {
+  font-size: 16px;
+  color: var(--forest-ink);
+}
+.acd-go {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--line-soft);
+  color: var(--forest);
+}
+.act-card-c.acd .acd-foot {
+  margin-top: auto;
+  padding: 6px 0 0;
+}
+.act-card-c.acd .acd-go {
+  width: 26px;
+  height: 26px;
 }
