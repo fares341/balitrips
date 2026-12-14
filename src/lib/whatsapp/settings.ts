@@ -126,7 +126,12 @@ export { AUTOMATION_KEYS }
 
 /* ---------------- Secrets ---------------- */
 
-export const WA_SECRET_KEYS = ['whatsapp_api_key', 'whatsapp_password'] as const
+export const WA_SECRET_KEYS = [
+  'whatsapp_api_key',
+  'whatsapp_password',
+  /** Mazbot → Settings → Webhook signing secret (Studio → WhatsApp, Dec 2026). */
+  'whatsapp_webhook_secret',
+] as const
 export type WaSecretKey = (typeof WA_SECRET_KEYS)[number]
 
 export async function readWaSecret(name: WaSecretKey): Promise<string | null> {
@@ -166,6 +171,21 @@ export async function writeWaSecret(
       target: integrationSecrets.key,
       set: { ciphertext, hint, updatedByActorId: actorId, updatedAt: new Date() },
     })
+}
+
+/**
+ * The secret incoming webhooks are checked with: the server's
+ * WHATSAPP_WEBHOOK_SECRET when set, otherwise the one pasted in Studio →
+ * WhatsApp (Mazbot's signing secret). Null = none.
+ */
+export async function webhookSecret(): Promise<string | null> {
+  const fromEnv = process.env.WHATSAPP_WEBHOOK_SECRET?.trim()
+  if (fromEnv) return fromEnv
+  try {
+    return (await readWaSecret('whatsapp_webhook_secret'))?.trim() || null
+  } catch {
+    return null
+  }
 }
 
 export async function deleteWaSecret(name: WaSecretKey): Promise<void> {

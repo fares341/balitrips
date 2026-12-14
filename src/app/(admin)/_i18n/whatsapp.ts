@@ -94,6 +94,10 @@ const section: Section = {
       'Mazbot needs a staff (not owner) login besides the API key to send messages.',
     'wa.password': 'Mazbot staff password',
     'wa.password_hint': 'Write-only, stored encrypted. Leave empty to keep it.',
+    'wa.webhook_secret': 'Incoming messages: webhook signing secret',
+    'wa.webhook_secret_hint':
+      'In Mazbot → Settings → Webhook, add {url}, save, and paste the signing secret Mazbot shows here. Customer messages then appear in WhatsApp chats. Write-only, stored encrypted.',
+    'wa.webhook_secret_clear': 'Remove the stored signing secret',
     'wa.sender': 'Sender number',
     'wa.staff_number': 'Team alerts number',
     'wa.staff_number_hint':
@@ -289,6 +293,10 @@ const section: Section = {
       'يحتاج Mazbot إلى تسجيل دخول موظف (وليس المالك) إضافةً إلى مفتاح API لإرسال الرسائل.',
     'wa.password': 'كلمة مرور موظف Mazbot',
     'wa.password_hint': 'للكتابة فقط، تُحفظ مشفّرة. اتركها فارغة للإبقاء عليها.',
+    'wa.webhook_secret': 'الرسائل الواردة: سر توقيع الـ Webhook',
+    'wa.webhook_secret_hint':
+      'في Mazbot ← Settings ← Webhook أضف الرابط {url}، واحفظ، ثم الصق هنا السر (Signing secret) الذي يظهره Mazbot. بعدها تظهر رسائل العملاء في محادثات واتساب. للكتابة فقط، يُحفظ مشفّراً.',
+    'wa.webhook_secret_clear': 'حذف السر المحفوظ',
     'wa.sender': 'رقم المرسل',
     'wa.staff_number': 'رقم تنبيهات الفريق',
     'wa.staff_number_hint':
