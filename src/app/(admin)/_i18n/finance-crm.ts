@@ -119,6 +119,9 @@ const section: Section = {
       'On: the customer pays the price as shown and the invoice shows the tax inside it (Saudi VAT). Off: the tax is added on top.',
     'fin.tax_enabled': 'Charge tax',
     'fin.tax_enabled_hint': 'Off by default. Switching it on changes every new price.',
+    'fin.embedded_payment': 'Pay inside the site (card and Apple Pay)',
+    'fin.embedded_payment_hint':
+      'Paymob only. On: the card form appears on our own payment page instead of Paymob’s; Tamara and Madfu still open Paymob’s page. Turn it on only after Paymob has enabled Pixel for the account.',
     'fin.seller_title': 'Invoice details',
     'fin.seller_hint':
       'Your business details printed on every invoice. Leave a field empty to leave it off.',
@@ -539,6 +542,9 @@ const section: Section = {
       'مفعّل: يدفع العميل السعر كما هو، وتظهر الضريبة المشمولة فيه على الفاتورة (ضريبة القيمة المضافة). متوقف: تُضاف الضريبة فوق السعر.',
     'fin.tax_enabled': 'احتساب الضريبة',
     'fin.tax_enabled_hint': 'متوقفة افتراضياً. تفعيلها يغيّر كل سعر جديد.',
+    'fin.embedded_payment': 'الدفع داخل الموقع (البطاقة وآبل باي)',
+    'fin.embedded_payment_hint':
+      'لـ Paymob فقط. مفعّل: يظهر نموذج البطاقة في صفحة دفع داخل موقعنا بدل صفحة Paymob، ويبقى تمارا ومدفوع عبر صفحة Paymob. فعّله فقط بعد أن تفعّل Paymob خدمة Pixel للحساب.',
     'fin.seller_title': 'بيانات الفاتورة',
     'fin.seller_hint':
       'بيانات نشاطك التجاري التي تُطبع على كل فاتورة. اترك الحقل فارغاً ليُحذف من الفاتورة.',

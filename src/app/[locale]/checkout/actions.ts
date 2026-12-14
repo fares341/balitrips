@@ -27,6 +27,7 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
 import { formatPrice } from '@/components/bt/card'
+import { readSetting } from '@/app/(admin)/_lib/settings'
 import { attachOrderAttribution } from '@/lib/analytics/attribution'
 import { db } from '@/db'
 import { orders, payments, users } from '@/db/schema'
@@ -44,6 +45,7 @@ import { CheckoutError, checkout } from '@/lib/orders/checkout'
 import { validateContact } from '@/lib/orders/contact'
 import { canViewOrder, ensureGuestTokenHash, readGuestTokenHash } from '@/lib/orders/guest'
 import { RetryError, retryOrderPayment } from '@/lib/orders/retry'
+import { paymobClientSecret } from '@/lib/payments/paymob-pixel'
 import { consumeRateLimits } from '@/lib/rate-limit'
 import { findActiveBan } from '@/lib/security/bans'
 import { clientIp } from '@/lib/security/ip'
@@ -78,16 +80,36 @@ function returnUrlFor(locale: Locale, key: string): string {
  * settles in-page, or one that needs no step-up, does not fall through to a
  * blank screen.
  */
-function followProvider(nextAction: unknown, locale: Locale, orderNumber: string): never {
+async function followProvider(
+  nextAction: unknown,
+  locale: Locale,
+  orderNumber: string,
+): Promise<never> {
   if (nextAction !== null && typeof nextAction === 'object' && 'type' in nextAction) {
     const action = nextAction as { type: string; url?: string }
     if (action.type === 'redirect' && typeof action.url === 'string') {
+      // Owner, Dec 2026: card and Apple Pay on our own page (Paymob Pixel)
+      // when Studio says so; everything else on the provider's page.
+      const embedded = await embeddedPaymentTarget(action.url, locale, orderNumber)
       // Absolute, provider-owned URL: the plain Next redirect, not the
       // locale-aware one, which would try to prefix it.
-      redirect(action.url)
+      redirect(embedded ?? action.url)
     }
   }
   redirect(getPathname({ href: `${CONFIRMATION_HREF}/${orderNumber}`, locale }))
+}
+
+/** Our payment page for a Paymob checkout URL, or null to use Paymob's own page. */
+async function embeddedPaymentTarget(
+  url: string,
+  locale: Locale,
+  orderNumber: string,
+): Promise<string | null> {
+  const clientSecret = paymobClientSecret(url)
+  if (clientSecret === null) return null
+  const fees = await readSetting('fees').catch(() => null)
+  if (!fees?.embeddedPayment) return null
+  return `${getPathname({ href: `/checkout/pay/${orderNumber}`, locale })}?cs=${encodeURIComponent(clientSecret)}`
 }
 
 export async function startCheckoutAction(
@@ -296,7 +318,7 @@ export async function startCheckoutAction(
     consentText: tr('co_marketing'),
   })
 
-  followProvider(result.payment.nextAction, locale, result.orderNumber)
+  return followProvider(result.payment.nextAction, locale, result.orderNumber)
 }
 
 /**
@@ -341,7 +363,7 @@ export async function retryPaymentAction(formData: FormData): Promise<never> {
     console.error('[retryPaymentAction]', error)
     back('error')
   }
-  followProvider(next, locale, orderNumber)
+  return followProvider(next, locale, orderNumber)
 }
 
 /**

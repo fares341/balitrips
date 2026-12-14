@@ -3352,5 +3352,15 @@
   "auth_reset_code_btn": "Change password",
   "auth_reset_code_ok": "Your password has been changed. Sign in with the new password.",
   "notif_reset_code_t": "Your password reset code",
-  "notif_reset_code_b": "Your password reset code is {code}. It is valid for 10 minutes. If you did not ask for it, ignore this message."
+  "notif_reset_code_b": "Your password reset code is {code}. It is valid for 10 minutes. If you did not ask for it, ignore this message.",
+  "pay_t": "Complete payment",
+  "pay_amount": "Amount",
+  "pay_card_t": "Pay by card or Apple Pay",
+  "pay_loading": "Loading the payment form…",
+  "pay_failed": "The payment form could not load here. You can finish on the secure payment page.",
+  "pay_failed_cta": "Continue to payment",
+  "pay_secure": "Your card details go encrypted straight to the certified payment gateway. We never see or store them.",
+  "pay_later_t": "Prefer to pay in instalments?",
+  "pay_later_cta": "Pay with Tamara or Madfu",
+  "pay_alt": "Having trouble? Finish on the secure payment page"
 }
