@@ -159,7 +159,7 @@ describe('rich templates (Dec 2026)', () => {
       expect(Math.max(...placeholders)).toBe(spec!.vars.length)
       // Meta: a body may not start or end with a placeholder.
       expect(spec!.body.ar.trimStart().startsWith('{{')).toBe(false)
-      expect(/\}\}\W*$/.test(spec!.body.ar.trimEnd())).toBe(false)
+      expect(/\}\}[\s*_~.]*$/.test(spec!.body.ar)).toBe(false)
     }
   })
   it('turns the link into the URL button suffix', async () => {
