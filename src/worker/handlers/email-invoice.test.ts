@@ -28,7 +28,7 @@ function context(emailJob: string | null = 'job-2') {
 
 const file = {
   bytes: new Uint8Array([37, 80, 68, 70]),
-  filename: 'Bali-Trips-Invoice-BT-INV-2026-00042.pdf',
+  filename: 'INV-26-042.pdf',
   invoiceNumber: 'BT-INV-2026-00042',
 }
 

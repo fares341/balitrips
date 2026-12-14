@@ -35,7 +35,7 @@ export interface OutgoingMessage {
 
 export interface OutgoingDocument {
   bytes: Uint8Array
-  /** What the customer sees, e.g. `Bali-Trips-Invoice-INV-26-042.pdf`. */
+  /** What the customer sees, e.g. `INV-26-042.pdf`. */
   filename: string
 }
 

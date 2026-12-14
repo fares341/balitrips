@@ -92,7 +92,7 @@ function json(body: unknown, status = 200): Response {
 
 const pdf = {
   bytes: new TextEncoder().encode('%PDF-1.7 test'),
-  filename: 'Bali-Trips-Invoice-BT-INV-2026-00042.pdf',
+  filename: 'INV-26-042.pdf',
 }
 
 /* ---------------- Payload building ---------------- */
@@ -269,8 +269,9 @@ describe('the payment_invoice automation', () => {
   })
 
   it('names the file after the invoice number', () => {
-    expect(invoiceFilename('BT-INV-2026-00042')).toBe('Bali-Trips-Invoice-BT-INV-2026-00042.pdf')
-    expect(invoiceFilename('a/b c')).toBe('Bali-Trips-Invoice-a-b-c.pdf')
+    expect(invoiceFilename('INV-26-042')).toBe('INV-26-042.pdf')
+    expect(invoiceFilename('BT-INV-2026-00042')).toBe('BT-INV-2026-00042.pdf')
+    expect(invoiceFilename('a/b c')).toBe('a-b-c.pdf')
   })
 })
 
