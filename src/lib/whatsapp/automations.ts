@@ -90,7 +90,7 @@ export const AUTOMATIONS: Record<AutomationKey, AutomationSpec> = {
   payment_success: {
     vars: ['name', 'amount', 'order'],
     defaults: {
-      ar: 'هلا {name} 👋\n*تم الدفع بنجاح ✅*\n\nشكرًا لحجزك مع Bali Trips.\n\n🧾 رقم الطلب: *{order}*\n💳 المبلغ: *{amount}*',
+      ar: 'هلا {name} 👋\n*تم الدفع بنجاح ✅*\n\nشكرًا لحجزك مع Bali Trips.\n\n🧾 رقم الطلب: *{order}*\n💳 المبلغ: *{amount}*\n\nيمكنك متابعة حجزك من الزر أدناه.',
       en: 'Hello {name},\nWe have received your payment of {amount} for order #{order}.\n\nThank you for trusting Bali Trips.',
       id: 'Halo {name},\nPembayaran Anda sebesar {amount} untuk pesanan #{order} telah kami terima.\n\nTerima kasih atas kepercayaan Anda kepada Bali Trips.',
     },
@@ -279,7 +279,7 @@ export const RICH: Partial<Record<AutomationKey, RichSpec>> = {
     button: true,
     image: '/whatsapp/payment.jpg',
     body: {
-      ar: 'هلا {{1}} 👋\n*تم الدفع بنجاح ✅*\n\nشكرًا لحجزك مع Bali Trips.\n\n🧾 رقم الطلب: *{{2}}*\n💳 المبلغ: *{{3}}*',
+      ar: 'هلا {{1}} 👋\n*تم الدفع بنجاح ✅*\n\nشكرًا لحجزك مع Bali Trips.\n\n🧾 رقم الطلب: *{{2}}*\n💳 المبلغ: *{{3}}*\n\nيمكنك متابعة حجزك من الزر أدناه.',
     },
     buttonText: { ar: 'عرض الحجز' },
   },
