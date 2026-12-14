@@ -24,6 +24,16 @@ import { canTransition, shouldRevokeEntitlements } from '@/lib/orders/state'
  */
 const LIVE_PAYMENT_STATES = ['succeeded', 'requires_action', 'processing', 'authorized'] as const
 
+/**
+ * Dec 2026: an attempt still `requires_action` this long after it was opened
+ * is a payment page the customer closed. The provider session is long dead
+ * (Paymob intentions expire after 35 minutes, Stripe sessions after 30) and
+ * the reconcile sweep has had two hours to notice a lost «paid» webhook, so
+ * it no longer vetoes expiry. Before this, every abandoned Paymob checkout
+ * stayed «awaiting payment» — and held its van — for ever.
+ */
+export const DEAD_ATTEMPT_HOURS = 2
+
 /** Returns the number of vehicle-days handed back, or null when skipped. */
 export async function cancelUnpaidOrder(
   orderId: string,
@@ -60,6 +70,9 @@ export async function cancelUnpaidOrder(
           // صف حُجز في معاملة الطلب ولم تُنشأ له جلسة (توقف العملية بين الخطوتين):
           // لا مال في الطريق، فلا يمنع الإلغاء.
           isNotNull(payments.providerPaymentId),
+          // A payment page abandoned hours ago is not money in play.
+          sql`not (${payments.status} = 'requires_action'
+            and ${payments.createdAt} < now() - make_interval(hours => ${DEAD_ATTEMPT_HOURS}))`,
         ),
       )
       .limit(1)
