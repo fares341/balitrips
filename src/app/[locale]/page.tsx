@@ -523,67 +523,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </HeroVideo>
 
-      {/* 2 — what are you planning today? (travel album: owner, Dec 2026) */}
-      {shown('svc') && (
-        <section className="sec-tight svc-sec" aria-labelledby="qd-h">
-          <div className="wrap">
-            <div className="svc-head">
-              <span className="eyebrow">{t('hv4_svc_eyebrow')}</span>
-              <h2 className="h2" id="qd-h">
-                {t('hv3_qd_title')}
-              </h2>
-            </div>
-            <SvcAlbum
-              labelledBy="qd-h"
-              newLabel={t('hv4_svc_new')}
-              items={albumServices.map((service) => ({
-                key: service.key,
-                href: service.href,
-                image:
-                  service.key === 'shop'
-                    ? (shopImage ?? service.image)
-                    : slot(`svc_${service.key}`, service.image),
-                title: t(`hv4_svc_${service.key}_t`),
-                desc: t(`hv4_svc_${service.key}_d`),
-                go: t(`hv4_svc_${service.key}_go`),
-                isNew: ALBUM_NEW.has(service.key),
-                ...(service.key === 'driver' && !FEATURES.driverPage
-                  ? { soon: t('hv6_guide_soon') }
-                  : {}),
-              }))}
-            />
-          </div>
-        </section>
-      )}
-
-      {/* 3 — most requested: activities only (client); above the free guide (owner, 8 Dec 2026) */}
-      {shown('mr') && requestedActivities.length > 0 && (
-        <section className="sec-tight bg-ivory2 mr-sec" aria-labelledby="mr-h">
-          <div className="wrap">
-            <SectionHead
-              id="mr-h"
-              eyebrow={t('hv4_mr_eyebrow')}
-              title={t('hv4_mr_title')}
-              action={
-                <LinkButton href="/activities" variant="ghost">
-                  {t('hv4_mr_all_act')}
-                </LinkButton>
-              }
-            />
-            <div className="mr-panel">
-              <div className="mr-row">
-                {requestedActivities.map((activity) => (
-                  <div key={activity.id} className="mr-item">
-                    <ActivityCard activity={activity} />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 4 — your free Bali guide: five free map categories (owner, Oct 2026) */}
+      {/* 2 — your free Bali guide: five free map categories (owner, Oct 2026), first after the hero (owner, 14 Dec 2026) */}
       {shown('guide') && guideCards.length > 0 && (
         <section className="sec guide-sec" aria-labelledby="fs-h">
           <div className="wrap">
@@ -643,6 +583,66 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+      )}
+
+      {/* 3 — what are you planning today? (travel album: owner, Dec 2026) */}
+      {shown('svc') && (
+        <section className="sec-tight svc-sec" aria-labelledby="qd-h">
+          <div className="wrap">
+            <div className="svc-head">
+              <span className="eyebrow">{t('hv4_svc_eyebrow')}</span>
+              <h2 className="h2" id="qd-h">
+                {t('hv3_qd_title')}
+              </h2>
+            </div>
+            <SvcAlbum
+              labelledBy="qd-h"
+              newLabel={t('hv4_svc_new')}
+              items={albumServices.map((service) => ({
+                key: service.key,
+                href: service.href,
+                image:
+                  service.key === 'shop'
+                    ? (shopImage ?? service.image)
+                    : slot(`svc_${service.key}`, service.image),
+                title: t(`hv4_svc_${service.key}_t`),
+                desc: t(`hv4_svc_${service.key}_d`),
+                go: t(`hv4_svc_${service.key}_go`),
+                isNew: ALBUM_NEW.has(service.key),
+                ...(service.key === 'driver' && !FEATURES.driverPage
+                  ? { soon: t('hv6_guide_soon') }
+                  : {}),
+              }))}
+            />
+          </div>
+        </section>
+      )}
+
+      {/* 4 — most requested: activities only (client) */}
+      {shown('mr') && requestedActivities.length > 0 && (
+        <section className="sec-tight bg-ivory2 mr-sec" aria-labelledby="mr-h">
+          <div className="wrap">
+            <SectionHead
+              id="mr-h"
+              eyebrow={t('hv4_mr_eyebrow')}
+              title={t('hv4_mr_title')}
+              action={
+                <LinkButton href="/activities" variant="ghost">
+                  {t('hv4_mr_all_act')}
+                </LinkButton>
+              }
+            />
+            <div className="mr-panel">
+              <div className="mr-row">
+                {requestedActivities.map((activity) => (
+                  <div key={activity.id} className="mr-item">
+                    <ActivityCard activity={activity} />
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
       )}
