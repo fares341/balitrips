@@ -128,4 +128,4 @@ RUN addgroup --system --gid 1001 nodejs && \
 # Shares the `media_data` volume with the app; writable by the runtime user.
 RUN mkdir -p public/media storage/private && chown -R nextjs:nodejs public/media storage
 USER nextjs
-CMD ["node_modules/.bin/tsx", "src/worker/index.ts"]
+CMD ["node_modules/.bin/tsx", "--require", "./scripts/data-jobs/server-only-shim.cjs", "src/worker/index.ts"]
