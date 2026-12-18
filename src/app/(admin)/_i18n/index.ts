@@ -32,12 +32,14 @@ import leadsCapture from './leads-capture'
 import studioControl from './studio-control'
 import siteContent from './site-content'
 import transport from './transport'
+import sections from './sections'
 import { format, type AdminLocale, type Messages, type Vars } from './types'
 
 export * from './types'
 
 const SECTIONS = [
   transport,
+  sections,
   common,
   dashboard,
   catalog,

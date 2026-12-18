@@ -25,6 +25,8 @@ import { loadAvailability } from '@/lib/booking/extras'
 import { compareOffers } from '@/lib/suppliers/assign'
 import { loadOffers } from '@/lib/suppliers/offers'
 import type { TransportPick } from '@/db/schema/commerce'
+import { readOpenSections } from '@/lib/content/open-sections'
+import { loadDriver } from '@/lib/driver/load'
 import { isTransportZone } from '@/lib/transport/price'
 
 import type {
@@ -149,6 +151,13 @@ export async function bookActivityAction(input: unknown): Promise<BookActivityRe
     return { ok: false, field: 'driver', code: 'missing_pickup' }
 
   try {
+    // The private driver is booked as a hidden activity: while the owner
+    // keeps it «قريبًا» (Studio, 18 Dec 2026) it cannot be added any way.
+    if (!(await readOpenSections()).driverOpen) {
+      const driver = await loadDriver()
+      if (driver && driver.activityId === request.activityId)
+        return { ok: false, field: 'form', code: 'closed', reason: 'bookings_closed' }
+    }
     const { replaceItemId, ...booking } = request
     const result = await addActivityBooking(booking)
     if (!result.ok) {

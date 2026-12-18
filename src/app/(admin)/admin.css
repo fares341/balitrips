@@ -4348,3 +4348,20 @@ ul.a-ocards {
     max-width: 88%;
   }
 }
+
+/* «قريبًا» switch of the driver / packages pages (owner, 18 Dec 2026) */
+.a-sec-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.a-sec-switch h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+.a-sec-switch p {
+  margin: 0;
+  max-width: 70ch;
+}

@@ -18,6 +18,7 @@ import { Icon, type IconName } from '@/components/ui'
 import { locales } from '@/i18n/config'
 import { Link } from '@/i18n/routing'
 import { pick } from '@/lib/content/localize'
+import { readOpenSections } from '@/lib/content/open-sections'
 import { listItineraries, listPackages } from '@/lib/content/queries'
 import { FEATURES } from '@/lib/features'
 
@@ -83,12 +84,18 @@ export default async function ServicesPage({ params }: { params: PageParams }) {
 
   const locale = toLocale(raw)
 
-  const [t, itineraries, packages, view] = await Promise.all([
+  const [t, itineraries, listed, view, open] = await Promise.all([
     getTranslations({ locale }),
     listItineraries(),
     listPackages(),
     pageView('services'),
+    readOpenSections(),
   ])
+  // «قريبًا» in Studio (owner, 18 Dec 2026): the card is not a link and the
+  // quiz offers no package.
+  const packages = open.packagesOpen ? listed : []
+  const soon = (key: string) =>
+    (key === 'pkg' && !open.packagesOpen) || (key === 'drv' && !open.driverOpen)
   const { shown, image } = view
 
   const toOption = (
@@ -132,9 +139,9 @@ export default async function ServicesPage({ params }: { params: PageParams }) {
       <section className="sec">
         <div className="wrap">
           <ul className="sv-grid" role="list">
-            {SERVICES.map((service, index) => (
-              <li key={service.key}>
-                <Link href={service.href} className="sv-card">
+            {SERVICES.map((service, index) => {
+              const body = (
+                <>
                   <div className="m">
                     <BrandImg
                       src={image(`card_${service.key}`, service.image)}
@@ -152,13 +159,31 @@ export default async function ServicesPage({ params }: { params: PageParams }) {
                   <div className="b">
                     <h2>{t(`sv4_${service.key}_t`)}</h2>
                     <span className="muted">{t(`sv4_${service.key}_d`)}</span>
-                    <span className="btn btn-forest btn-sm">
-                      {t(`sv4_${service.key}_go`)} <Icon name="arrow" size={16} className="flip" />
-                    </span>
+                    {soon(service.key) ? (
+                      <span className="tag sv-soon">{t('hv6_guide_soon')}</span>
+                    ) : (
+                      <span className="btn btn-forest btn-sm">
+                        {t(`sv4_${service.key}_go`)}{' '}
+                        <Icon name="arrow" size={16} className="flip" />
+                      </span>
+                    )}
                   </div>
-                </Link>
-              </li>
-            ))}
+                </>
+              )
+              return (
+                <li key={service.key}>
+                  {soon(service.key) ? (
+                    <div className="sv-card is-soon" aria-disabled="true">
+                      {body}
+                    </div>
+                  ) : (
+                    <Link href={service.href} className="sv-card">
+                      {body}
+                    </Link>
+                  )}
+                </li>
+              )
+            })}
           </ul>
         </div>
       </section>

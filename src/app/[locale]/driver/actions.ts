@@ -1,6 +1,7 @@
 'use server'
 
 import { DRIVER_MAX_DAYS } from '@/lib/driver/constants'
+import { readOpenSections } from '@/lib/content/open-sections'
 import { loadDriver } from '@/lib/driver/load'
 import { FEATURES } from '@/lib/features'
 import { HOURLY_OPTIONS, isTransportZone } from '@/lib/transport/price'
@@ -34,6 +35,8 @@ const DATE_CODES = new Set([
  */
 export async function bookDriverAction(input: unknown): Promise<BookDriverResult> {
   if (!FEATURES.driverPage) return { ok: false, code: 'closed' }
+  // «قريبًا» in Studio (owner, 18 Dec 2026): nothing can be booked.
+  if (!(await readOpenSections()).driverOpen) return { ok: false, code: 'closed' }
   if (typeof input !== 'object' || input === null) return { ok: false, code: 'invalid' }
   const v = input as Record<string, unknown>
   const vehicleId = typeof v.vehicleId === 'string' ? v.vehicleId : ''

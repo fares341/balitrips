@@ -10,15 +10,18 @@
 export interface PublicSections {
   packages: boolean
   blog: boolean
+  /** The private driver page, while the owner keeps it «قريبًا» (18 Dec 2026). */
+  driver: boolean
 }
 
-export const ALL_SECTIONS: PublicSections = { packages: true, blog: true }
+export const ALL_SECTIONS: PublicSections = { packages: true, blog: true, driver: true }
 
 /** Paths whose section is empty, for the navigation to leave out. */
 export function hiddenHrefs(sections: PublicSections): string[] {
   const hidden: string[] = []
   if (!sections.packages) hidden.push('/packages')
   if (!sections.blog) hidden.push('/blog')
+  if (!sections.driver) hidden.push('/driver')
   return hidden
 }
 

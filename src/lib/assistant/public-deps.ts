@@ -14,6 +14,7 @@ import { orderItems, orders } from '@/db/schema'
 import type { Locale } from '@/i18n/config'
 import { getCartWithTotals } from '@/lib/cart'
 import { loadCartCatalog } from '@/lib/cart/catalog'
+import { readOpenSections } from '@/lib/content/open-sections'
 import {
   getActivityBySlug,
   getItineraryBySlug,
@@ -203,8 +204,10 @@ export const publicDeps: PublicDeps = {
       locale: options.locale,
     }),
   getActivity: (slug) => getActivityBySlug(slug),
-  listPackages: () => listPackages(),
-  getPackage: (slug) => getPackageBySlug(slug),
+  // «قريبًا» in Studio (owner, 18 Dec 2026): the assistant offers no package.
+  listPackages: async () => ((await readOpenSections()).packagesOpen ? listPackages() : []),
+  getPackage: async (slug) =>
+    (await readOpenSections()).packagesOpen ? getPackageBySlug(slug) : null,
   listItineraries: () => listItineraries(),
   getItinerary: (slug) => getItineraryBySlug(slug),
   taxonomy: async () => {

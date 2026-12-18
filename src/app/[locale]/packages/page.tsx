@@ -21,6 +21,7 @@ import { isLocale, locales, type Locale } from '@/i18n/config'
 import { Link } from '@/i18n/routing'
 import { BUDGET_TIERS, parseBudgetTier, tiersFromPrices, type BudgetTier } from '@/lib/budget-tier'
 import { pick, pickAlt } from '@/lib/content/localize'
+import { readOpenSections } from '@/lib/content/open-sections'
 import { listPackages, packageCollages, type PackageCollage } from '@/lib/content/queries'
 import { ENTITY_PATHS, type MediaDto, type PackageSummary } from '@/lib/content/types'
 import { FEATURES } from '@/lib/features'
@@ -206,11 +207,14 @@ export default async function PackagesPage({
   if (!isLocale(locale)) notFound()
   setRequestLocale(locale)
 
-  const [t, packages, query] = await Promise.all([
+  const [t, listed, query, open] = await Promise.all([
     getTranslations({ locale }),
     listPackages(),
     searchParams,
+    readOpenSections(),
   ])
+  // «قريبًا» in Studio (owner, 18 Dec 2026): the page says they are coming.
+  const packages = open.packagesOpen ? listed : []
   const collages = await packageCollages(packages.map((p) => p.id)).catch(
     () => new Map<string, PackageCollage>(),
   )
