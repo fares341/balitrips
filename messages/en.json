@@ -905,6 +905,7 @@
   "drv_by_hours": "by the hour",
   "drv_cap": "{n, plural, one {1 person} other {up to # people}}",
   "drv_closed": "Driver booking is paused for now; contact us and we will arrange it.",
+  "drv_soon": "The private driver service is coming soon. Booking will open here as soon as it is ready.",
   "drv_days": "{n, plural, one {1 day} other {# days}}",
   "drv_err_closed": "Driver booking is paused for now; contact us and we will arrange it.",
   "drv_err_date": "Choose at least one day, 24 hours or more from now.",

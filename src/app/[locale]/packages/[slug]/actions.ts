@@ -21,6 +21,7 @@ import { fallbackLocale, isLocale } from '@/i18n/config'
 import { readSetting } from '@/app/(admin)/_lib/settings'
 import { isPastInBali } from '@/lib/booking-rules'
 import { pick } from '@/lib/content/localize'
+import { readOpenSections } from '@/lib/content/open-sections'
 import { getPackageBySlug } from '@/lib/content/queries'
 import { formatMoneyPlain } from '@/lib/money'
 import { notifyStaff, notifyUser } from '@/lib/notify'
@@ -85,6 +86,8 @@ export async function requestPackageAction(
   }
 
   try {
+    // «قريبًا» in Studio (owner, 18 Dec 2026): no package can be requested.
+    if (!(await readOpenSections()).packagesOpen) return { ok: false, reason: 'not_found' }
     const pkg = await getPackageBySlug(String(input.slug))
     if (!pkg) return { ok: false, reason: 'not_found' }
     if (travellers > pkg.maxGuests) return { ok: false, reason: 'invalid' }

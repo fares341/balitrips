@@ -3090,6 +3090,22 @@ html {
   outline: 3px solid var(--orange);
   outline-offset: 3px;
 }
+/* «قريبًا» (owner, 18 Dec 2026): shown, not a link. */
+.sv-card.is-soon {
+  cursor: default;
+}
+.sv-card.is-soon:hover {
+  transform: none;
+  box-shadow: var(--sh-1);
+}
+.sv-card.is-soon .m {
+  filter: saturate(0.55);
+}
+.sv-soon {
+  align-self: flex-start;
+  background: var(--sand, #f3ead8);
+  color: var(--orange-ink, #a35a00);
+}
 .sv-card .m {
   position: relative;
   aspect-ratio: 16 / 9;

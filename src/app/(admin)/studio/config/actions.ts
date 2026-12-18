@@ -48,6 +48,7 @@ import { requireCapability } from '../../_lib/session'
 import {
   parseSetting,
   POLICY_IDS,
+  readSetting,
   SETTING_DEFAULTS,
   type PolicyId,
   type SettingKey,
@@ -389,6 +390,28 @@ export async function saveVipSettings(form: FormData): Promise<void> {
     'p3.ok_vip_saved',
     adminHref('/plans/vip'),
     'vip.manage',
+  )
+}
+
+/**
+ * Open or close a «قريبًا» section (owner, 18 Dec 2026): the private driver
+ * or the packages. The switch sits on the section's own Studio page, so the
+ * banner goes back there. Refreshes the whole public site (menu, home cards,
+ * the page itself, the sitemap).
+ */
+export async function saveSectionOpen(form: FormData): Promise<void> {
+  const section = fstr(form, 'section')
+  const back = section === 'driver' ? adminHref('/vehicles') : adminHref('/packages')
+  const current = await readSetting('sections')
+  revalidatePath('/', 'layout')
+  await save(
+    'sections',
+    () => ({
+      driverOpen: section === 'driver' ? fbool(form, 'open') : current.driverOpen,
+      packagesOpen: section === 'packages' ? fbool(form, 'open') : current.packagesOpen,
+    }),
+    'sec.ok_saved',
+    back,
   )
 }
 

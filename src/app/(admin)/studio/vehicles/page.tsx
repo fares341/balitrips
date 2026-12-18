@@ -2,6 +2,9 @@ import { can } from '@/lib/auth/roles'
 import { FEATURES } from '@/lib/features'
 import { readDriverSettings } from '@/lib/itineraries/sales-settings-store'
 
+import { readSetting } from '../../_lib/settings'
+import { SectionSwitch } from '../../_ui/section-switch'
+
 import { getAdminI18n } from '../../_lib/i18n'
 import { requireAnyCapability } from '../../_lib/session'
 import { Flash } from '../../_ui/flash'
@@ -36,6 +39,7 @@ export default async function VehiclesAndDriverPage({
   const fleet = can(session.role, 'capacity.write')
   const packages = can(session.role, 'content.write')
   const settings = fleet ? await readDriverSettings() : null
+  const sections = await readSetting('sections')
 
   const jumps = [
     ...(packages ? [['transport', t('trn.title')]] : []),
@@ -60,6 +64,10 @@ export default async function VehiclesAndDriverPage({
           </a>
         ))}
       </nav>
+
+      {can(session.role, 'config.write') ? (
+        <SectionSwitch section="driver" open={sections.driverOpen} t={t} />
+      ) : null}
 
       {packages ? <TransportSection lockPrices={!can(session.role, 'prices.write')} /> : null}
 

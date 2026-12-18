@@ -905,6 +905,7 @@
   "drv_by_hours": "per jam",
   "drv_cap": "{n, plural, other {hingga # orang}}",
   "drv_closed": "Pemesanan sopir sedang dihentikan sementara; hubungi kami dan kami akan mengaturnya.",
+  "drv_soon": "Layanan sopir pribadi segera hadir. Pemesanan akan dibuka di sini begitu siap.",
   "drv_days": "{n, plural, other {# hari}}",
   "drv_err_closed": "Pemesanan sopir sedang dihentikan sementara; hubungi kami dan kami akan mengaturnya.",
   "drv_err_date": "Pilih minimal satu hari, 24 jam atau lebih dari sekarang.",

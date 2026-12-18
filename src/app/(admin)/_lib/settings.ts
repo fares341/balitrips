@@ -279,6 +279,19 @@ export const homeSchema = z.object({
 
 export type HomeSetting = z.infer<typeof homeSchema>
 
+/**
+ * Sections shown as «قريبًا» until the owner opens them (owner, 18 Dec 2026:
+ * the private driver and the packages). Closed = the home card says «قريبًا»
+ * and is not a link, the menu leaves the page out, the page says it is coming
+ * and nothing can be booked or requested. Studio → the section's own page.
+ */
+export const sectionsSchema = z.object({
+  driverOpen: z.boolean().default(false),
+  packagesOpen: z.boolean().default(false),
+})
+export type SectionsSetting = z.infer<typeof sectionsSchema>
+export type SectionName = 'driver' | 'packages'
+
 /** Home page texts/images/visibility overrides (`@/lib/content/home-content`). */
 const localeText = z.object({
   en: z.string().max(2000).optional(),
@@ -367,6 +380,7 @@ export type SettingKey =
   | 'vehicles'
   | 'transport'
   | 'home'
+  | 'sections'
   | 'homeContent'
   | 'pageContent'
   | `policy.${PolicyId}`
@@ -383,6 +397,7 @@ export interface SettingsShape {
   vehicles: VehiclesSetting
   transport: TransportSetting
   home: HomeSetting
+  sections: SectionsSetting
   homeContent: HomeContentSetting
   pageContent: PageContentSetting
   'policy.terms': PolicySetting
@@ -472,6 +487,7 @@ export const SETTING_DEFAULTS: SettingsShape = {
     visaLink: '',
     shopImageId: '',
   },
+  sections: { driverOpen: false, packagesOpen: false },
   homeContent: { texts: {}, images: {}, hidden: [] },
   pageContent: {
     pages: {},
@@ -502,6 +518,7 @@ const SCHEMAS: { [K in SettingKey]: z.ZodType<SettingsShape[K]> } = {
   vehicles: vehiclesSchema,
   transport: transportSchema,
   home: homeSchema,
+  sections: sectionsSchema,
   homeContent: homeContentSchema,
   pageContent: pageContentSchema,
   'policy.terms': policySchema,

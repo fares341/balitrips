@@ -611,7 +611,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 desc: t(`hv4_svc_${service.key}_d`),
                 go: t(`hv4_svc_${service.key}_go`),
                 isNew: ALBUM_NEW.has(service.key),
-                ...(service.key === 'driver' && !FEATURES.driverPage
+                // «قريبًا» and not a link while the owner keeps it closed
+                // (Studio, 18 Dec 2026) — or, for packages, none is published.
+                ...((service.key === 'driver' && (!FEATURES.driverPage || !sections.driver)) ||
+                (service.key === 'pkg' && !sections.packages)
                   ? { soon: t('hv6_guide_soon') }
                   : {}),
               }))}

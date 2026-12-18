@@ -12,6 +12,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { Icon, type IconName } from '@/components/ui'
 import { BrandImg } from '@/components/ui/brand-img'
 import { isLocale, locales } from '@/i18n/config'
+import { readOpenSections } from '@/lib/content/open-sections'
 import { loadDriver } from '@/lib/driver/load'
 import { FEATURES } from '@/lib/features'
 
@@ -55,7 +56,11 @@ export default async function DriverPage({ params }: { params: Promise<{ locale:
   const { locale } = await params
   if (!isLocale(locale) || !FEATURES.driverPage) notFound()
   setRequestLocale(locale)
-  const [t, catalog] = await Promise.all([getTranslations({ locale }), loadDriver()])
+  const [t, catalog, open] = await Promise.all([
+    getTranslations({ locale }),
+    loadDriver(),
+    readOpenSections(),
+  ])
 
   return (
     <main className="drv">
@@ -81,7 +86,16 @@ export default async function DriverPage({ params }: { params: Promise<{ locale:
       </section>
 
       <div className="wrap">
-        {catalog ? (
+        {/* «قريبًا» until the owner opens it in Studio (18 Dec 2026). */}
+        {!open.driverOpen ? (
+          <div className="drv-closed drv-soon" role="status">
+            <span className="drv-pill">
+              <Icon name="clock" size={16} />
+              {t('hv6_guide_soon')}
+            </span>
+            <p>{t('drv_soon')}</p>
+          </div>
+        ) : catalog ? (
           <DriverPicker cars={catalog.cars} />
         ) : (
           <p className="drv-closed">{t('drv_closed')}</p>

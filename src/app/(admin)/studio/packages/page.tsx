@@ -15,6 +15,8 @@ import { PageHead } from '../../_ui/shell'
 import { Empty, Pager, Pill, PublishPill, Table, When } from '../../_ui/table'
 import { getAdminI18n } from '../../_lib/i18n'
 import { SortableList } from '../../_ui/sortable'
+import { readSetting } from '../../_lib/settings'
+import { SectionSwitch } from '../../_ui/section-switch'
 import { reorderPackages, setPackageStatus } from './actions'
 
 export const dynamic = 'force-dynamic'
@@ -85,6 +87,14 @@ export default async function PackagesPage({
         }
       />
       <Flash searchParams={params} />
+
+      {can(session.role, 'config.write') ? (
+        <SectionSwitch
+          section="packages"
+          open={(await readSetting('sections')).packagesOpen}
+          t={t}
+        />
+      ) : null}
 
       <form className="a-row a-card" method="get" action={LIST}>
         <div className="a-field">

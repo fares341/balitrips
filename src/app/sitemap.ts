@@ -30,6 +30,7 @@ import {
   listRegions,
   regionParentKeys,
 } from '@/lib/content/queries'
+import { readOpenSections } from '@/lib/content/open-sections'
 import { FEATURES } from '@/lib/features'
 import { listMapCategoriesCached, listMapPlacesCached } from '@/lib/map/cached'
 import { SHARE_ORIGIN } from '@/lib/seo/site-origin'
@@ -120,7 +121,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     await Promise.all([
       safe(() => listActivities({ limit: 200 })),
       safe(() => listItineraries()),
-      safe(() => listPackages()),
+      // «قريبًا» in Studio (owner, 18 Dec 2026): no package page is listed.
+      safe(async () => ((await readOpenSections()).packagesOpen ? listPackages() : [])),
       safe(() => listArticles({ limit: 200 })),
       safe(() => listMapPlacesCached()),
       safe(() => listMapCategoriesCached()),
