@@ -358,6 +358,16 @@ export function MapExplorer(props: Props) {
     const from = anchor ?? { point: places[0]!, firstId: places[0]!.id }
     return sweepOrder(places, from.point, from.firstId, CARD_MAX_STEP_KM)
   }, [places, anchor])
+  /**
+   * The list view shows every place (owner video, 18 Dec 2026: it ended with
+   * the ~6 restaurants of Sanur because it reused the swipe cards, which stop
+   * at the edge of an area). Same walk, no stop.
+   */
+  const listed = useMemo(() => {
+    if (places.length === 0) return places
+    const from = anchor ?? { point: places[0]!, firstId: places[0]!.id }
+    return sweepOrder(places, from.point, from.firstId)
+  }, [places, anchor])
   const cardsRef = useRef(cards)
   useLayoutEffect(() => {
     cardsRef.current = cards
@@ -911,7 +921,7 @@ export function MapExplorer(props: Props) {
         <section className="mx3-list" aria-label={t('mx3_places_in')}>
           {places.length === 0 && !loading && <p className="mx3-list-empty">{t('mx3_no_match')}</p>}
           <ul>
-            {cards.map((place) => (
+            {listed.map((place) => (
               <li key={place.id}>
                 <button
                   type="button"
@@ -924,7 +934,7 @@ export function MapExplorer(props: Props) {
                 >
                   <Thumb src={place.thumb} category={catByKey.get(place.categoryKey)} />
                   <span className="mx3-row-text">
-                    <strong>{place.name}</strong>
+                    <strong dir="auto">{place.name}</strong>
                     <small>
                       <PinGlyph categoryKey={place.categoryKey} size={16} />
                       {catByKey.get(place.categoryKey)?.label}
@@ -1665,7 +1675,7 @@ const Card = memo(function Card({
       <Thumb src={place.thumb} category={category} eager />
       <PinGlyph categoryKey={place.categoryKey} size={22} className="mx4-card-glyph" />
       <div className="mx3-card-body">
-        <h2 className="mx3-card-name">
+        <h2 className="mx3-card-name" dir="auto">
           <button
             type="button"
             className="mx3-card-link"
@@ -1677,7 +1687,9 @@ const Card = memo(function Card({
           </button>
         </h2>
         {place.desc ? (
-          <p className="mx3-card-desc">{place.desc}</p>
+          <p className="mx3-card-desc" dir="auto">
+            {place.desc}
+          </p>
         ) : (
           category && <p className="mx3-card-desc">{category.label}</p>
         )}
