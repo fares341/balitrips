@@ -25,6 +25,7 @@ import { siteSettings } from '@/db/schema'
 import { locales, type Locale } from '@/i18n/config'
 import { CURRENCIES_DEFAULT, currenciesSchema, type CurrenciesSetting } from '@/lib/currency/fx'
 import { VEHICLES_DEFAULT, vehiclesSchema, type VehiclesSetting } from '@/lib/packages/vehicles'
+import { normalizeIban } from '@/lib/payments/bank-transfer'
 import { TRANSPORT_DEFAULT, transportSchema, type TransportSetting } from '@/lib/transport/setting'
 
 /**
@@ -307,7 +308,7 @@ export const bankTransferSchema = z.object({
   iban: z
     .string()
     .trim()
-    .transform((v) => v.replace(/\s+/g, '').toUpperCase())
+    .transform(normalizeIban)
     .pipe(z.string().regex(/^$|^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/, 'IBAN'))
     .default(''),
   /** How long an order waits for its transfer receipt before it is released. */

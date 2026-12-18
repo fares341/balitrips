@@ -26,6 +26,14 @@ export function bankTransferActive(config: BankTransferConfig | null | undefined
   return !!config && config.enabled && config.iban !== '' && config.accountName !== ''
 }
 
+/**
+ * The IBAN as stored: letters and digits only, upper case. Pasted from
+ * WhatsApp it carries invisible direction marks (U+200F), spaces or dashes.
+ */
+export function normalizeIban(value: string): string {
+  return value.replace(/[^A-Za-z0-9]/g, '').toUpperCase()
+}
+
 /** «SA48 8000 0206 …» — the IBAN in groups of four, as banks print it. */
 export function groupIban(iban: string): string {
   return iban.replace(/\s+/g, '').replace(/(.{4})(?=.)/g, '$1 ')
