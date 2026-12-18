@@ -65,7 +65,7 @@ import {
 } from '@/lib/map/explore'
 
 import type { AreaLabelPoint } from '@/lib/map/area-labels'
-import { sweepOrder } from '@/lib/map/carousel-order'
+import { densestPlace, sweepOrder } from '@/lib/map/carousel-order'
 import { formatDistance, haversineMeters, type LatLon } from '@/lib/map/distance'
 import { PIN_KINDS, PIN_LOOK, pinImageId, pinKindFor } from '@/lib/map/pins'
 import {
@@ -355,7 +355,8 @@ export function MapExplorer(props: Props) {
   // 8 km stop of 12 Dec left only ~6 restaurants of Sanur under the map.
   const cards = useMemo(() => {
     if (places.length === 0) return places
-    const from = anchor ?? { point: places[0]!, firstId: places[0]!.id }
+    const start = densestPlace(places) ?? places[0]!
+    const from = anchor ?? { point: start, firstId: start.id }
     return sweepOrder(places, from.point, from.firstId)
   }, [places, anchor])
   const listed = cards
