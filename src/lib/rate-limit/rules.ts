@@ -34,6 +34,8 @@ export const RATE_RULES = {
   availabilityAlert: { window: 60 * 60, max: 8 },
   /** «First booking» offer form, per IP. */
   leadOffer: { window: 60 * 60, max: 6 },
+  /** Bank-transfer receipts uploaded, per IP and per order. */
+  receipt: { window: 60 * 60, max: 10 },
   /** Inbound supplier webhooks, per connection. */
   webhook: { window: 60, max: 120 },
 } as const satisfies Record<string, RateRule>

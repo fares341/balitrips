@@ -710,6 +710,9 @@ export async function runWhatsappSweep(): Promise<Record<string, number>> {
         and o.created_at > now() - interval '24 hours'
         and not exists (select 1 from whatsapp_messages w where w.order_id = o.id
           and w.automation in ('payment_incomplete','payment_failed','payment_success','payment_invoice'))
+        -- A bank transfer whose receipt is in (owner, 18 Dec 2026) is not unpaid.
+        and not exists (select 1 from payments p where p.order_id = o.id
+          and p.method = 'bank_transfer' and p.status = 'processing')
       limit 200`)
     for (const order of due) await triggerOrderAutomation('payment_incomplete', order.id)
     counts.payment_incomplete = due.length

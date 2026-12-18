@@ -14,7 +14,10 @@ afterEach(async () => {
   for (const id of created.splice(0)) await deleteTestOrder(id)
 })
 
-async function unpaidOrderWithAttempt(attemptHoursAgo: number) {
+async function unpaidOrderWithAttempt(
+  attemptHoursAgo: number,
+  bank: { status: 'requires_action' | 'processing' } | null = null,
+) {
   const number = `${FIXTURE_ORDER_PREFIX}${randomUUID().slice(0, 8)}`
   const [order] = await db
     .insert(orders)
@@ -34,9 +37,10 @@ async function unpaidOrderWithAttempt(attemptHoursAgo: number) {
     .insert(payments)
     .values({
       orderId: order.id,
-      provider: 'paymob',
-      providerPaymentId: String(Math.floor(Math.random() * 1e9)),
-      status: 'requires_action',
+      provider: bank ? 'manual' : 'paymob',
+      providerPaymentId: bank ? `bank:${number}` : String(Math.floor(Math.random() * 1e9)),
+      ...(bank ? { method: 'bank_transfer' } : {}),
+      status: bank?.status ?? 'requires_action',
       amountMinor: 10000,
       currency: 'SAR',
       idempotencyKey: `itest:${order.id}`,
@@ -65,5 +69,23 @@ describe('expiring an unpaid order', () => {
     const order = await unpaidOrderWithAttempt(DEAD_ATTEMPT_HOURS + 1)
     expect(await cancelUnpaidOrder(order.id, order.number, 'test')).toBe(0)
     expect(await statusOf(order.id)).toBe('cancelled')
+  })
+
+  // Bank transfer (owner, 18 Dec 2026): held for the Studio's hold hours (24).
+  it('holds a bank-transfer order for its hold hours, then releases it', async () => {
+    const fresh = await unpaidOrderWithAttempt(DEAD_ATTEMPT_HOURS + 1, {
+      status: 'requires_action',
+    })
+    expect(await cancelUnpaidOrder(fresh.id, fresh.number, 'test')).toBeNull()
+    expect(await statusOf(fresh.id)).toBe('pending')
+    const late = await unpaidOrderWithAttempt(25, { status: 'requires_action' })
+    expect(await cancelUnpaidOrder(late.id, late.number, 'test')).toBe(0)
+    expect(await statusOf(late.id)).toBe('cancelled')
+  })
+
+  it('keeps a bank-transfer order whose receipt is in, however old', async () => {
+    const order = await unpaidOrderWithAttempt(72, { status: 'processing' })
+    expect(await cancelUnpaidOrder(order.id, order.number, 'test')).toBeNull()
+    expect(await statusOf(order.id)).toBe('pending')
   })
 })

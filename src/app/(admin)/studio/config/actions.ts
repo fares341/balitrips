@@ -394,6 +394,26 @@ export async function saveVipSettings(form: FormData): Promise<void> {
 }
 
 /**
+ * «تحويل بنكي فقط» (owner, 18 Dec 2026): the bank account customers transfer
+ * to, how long an order waits for its receipt, and the switch that turns the
+ * card gateway off. The switch only takes effect with an IBAN and a name.
+ */
+export async function saveBankTransfer(form: FormData): Promise<void> {
+  revalidatePath('/', 'layout')
+  await save(
+    'bankTransfer',
+    () => ({
+      enabled: fbool(form, 'bankEnabled'),
+      bankName: (fstr(form, 'bankName') ?? '').slice(0, 80),
+      accountName: (fstr(form, 'accountName') ?? '').slice(0, 120),
+      iban: fstr(form, 'iban') ?? '',
+      holdHours: fint(form, 'holdHours', 24),
+    }),
+    'fin.ok_bank',
+  )
+}
+
+/**
  * Open or close a «قريبًا» section (owner, 18 Dec 2026): the private driver
  * or the packages. The switch sits on the section's own Studio page, so the
  * banner goes back there. Refreshes the whole public site (menu, home cards,

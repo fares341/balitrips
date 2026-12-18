@@ -100,6 +100,8 @@ export const STAFF_NOTIFICATION_TYPES = {
   staff_authorization_reminder: { email: true, whatsapp: true },
   /** Client, Oct 2026: a customer asks for a package (request, not a payment). */
   staff_package_request: { email: true, whatsapp: false },
+  /** Owner, 18 Dec 2026: a bank-transfer receipt was uploaded; check and mark paid. */
+  staff_transfer_receipt: { email: true, whatsapp: false },
   /** الوثيقة 4.3: "دخول من جهاز جديد لمستخدم مدفوع". */
   staff_paid_new_device: { email: false, whatsapp: false },
   /** جهاز جديد ينتظر موافقة الإدارة (الوثيقة 14.2). */

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { db } from '@/db'
+import { BANK_METHOD, type TransferReceipt } from '@/lib/payments/bank-transfer'
 import {
   activityTiers,
   entitlements,
@@ -138,6 +139,8 @@ export default async function OrderDetailPage({
       .orderBy(desc(refunds.createdAt)),
     db.select().from(entitlements).where(eq(entitlements.grantedByOrderId, id)),
   ])
+  // Bank transfer (owner, 18 Dec 2026): the receipts the customer uploaded.
+  const transferReceipts = transferReceiptsOf(paymentRows)
 
   // Phase 2: who runs each activity line, and the offers that could.
   const tierIds = lines
@@ -346,6 +349,22 @@ export default async function OrderDetailPage({
           <p className="a-hint" style={{ width: '100%' }}>
             {t('orders.offline_hint')}
           </p>
+          {transferReceipts.length > 0 ? (
+            <div className="a-flash warn" role="status" style={{ width: '100%' }}>
+              <b>{t('orders.transfer_receipts')}</b>{' '}
+              {transferReceipts.map((receipt, i) => (
+                <a
+                  key={receipt.key}
+                  className="a-btn ghost"
+                  href={adminHref(`/orders/${row.id}/transfer?i=${i}`)}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  {t('orders.transfer_receipt_n', { n: i + 1 })}
+                </a>
+              ))}
+            </div>
+          ) : null}
           <div className="a-field">
             <label htmlFor="reference">{t('orders.offline_reference')}</label>
             <input className="a-input" id="reference" name="reference" required minLength={3} />
@@ -970,4 +989,13 @@ function TransportNote({
       {pickCar.pickup ? ` · ${t('trn.order_pickup')}: ${pickCar.pickup}` : ''}
     </div>
   )
+}
+
+/** Receipts uploaded for the order's bank transfer, oldest first. */
+function transferReceiptsOf(
+  rows: readonly { method: string | null; rawPayload: unknown }[],
+): TransferReceipt[] {
+  const row = rows.find((one) => one.method === BANK_METHOD)
+  const receipts = (row?.rawPayload as { receipts?: TransferReceipt[] } | null)?.receipts
+  return Array.isArray(receipts) ? receipts : []
 }

@@ -10,7 +10,7 @@
  * the guest browser that did. Anything else is a 404.
  */
 
-import { and, asc, eq, isNull } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNull } from 'drizzle-orm'
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
@@ -19,11 +19,13 @@ import { formatPrice } from '@/components/bt'
 import { Icon } from '@/components/ui'
 import { PayMarks } from '@/components/ui/pay-marks'
 import { db } from '@/db'
-import { orderItems, orders } from '@/db/schema'
+import { orderItems, orders, payments } from '@/db/schema'
+import { readSetting } from '@/app/(admin)/_lib/settings'
 import { getPathname } from '@/i18n/routing'
 import { getSessionUser } from '@/lib/cart'
 import { pick } from '@/lib/content/localize'
 import { canViewOrder, readGuestTokenHash } from '@/lib/orders/guest'
+import { BANK_METHOD, groupIban, type TransferReceipt } from '@/lib/payments/bank-transfer'
 import {
   isClientSecret,
   isPublicKey,
@@ -33,7 +35,10 @@ import {
 
 import { toLocale } from '../../../_seo-hreflang'
 import { CONFIRMATION_HREF } from '../../constants'
+import { uploadTransferReceiptAction } from './actions'
+import { CopyValue } from './copy-value'
 import { PixelForm } from './pixel-form'
+import { ReceiptInput } from './receipt-input'
 
 import '@/styles/bt-trip.css'
 
@@ -104,6 +109,8 @@ export default async function PayPage({
       guestTokenHash: orders.guestTokenHash,
       presentmentCurrency: orders.presentmentCurrency,
       totalMinor: orders.totalMinor,
+      settlementCurrency: orders.settlementCurrency,
+      settlementTotalMinor: orders.settlementTotalMinor,
     })
     .from(orders)
     .where(eq(orders.orderNumber, orderNumber))
@@ -116,7 +123,153 @@ export default async function PayPage({
   // Paid, cancelled, or anything but «awaiting payment»: the order page says what.
   if (order.status !== 'pending') redirect(orderPage)
 
-  const rawSecret = (await searchParams).cs
+  const query = await searchParams
+
+  // A bank-transfer order (owner, 18 Dec 2026): the account and the receipt.
+  const [transfer] = await db
+    .select({
+      status: payments.status,
+      rawPayload: payments.rawPayload,
+      createdAt: payments.createdAt,
+    })
+    .from(payments)
+    .where(
+      and(
+        eq(payments.orderId, order.id),
+        eq(payments.method, BANK_METHOD),
+        inArray(payments.status, ['requires_action', 'processing']),
+      ),
+    )
+    .limit(1)
+  if (transfer) {
+    const bank = await readSetting('bankTransfer')
+    const items = await orderLines(order.id)
+    const receipts =
+      ((transfer.rawPayload ?? {}) as { receipts?: TransferReceipt[] }).receipts ?? []
+    const state = typeof query.receipt === 'string' ? query.receipt : ''
+    const sar = formatPrice(
+      order.settlementTotalMinor ?? order.totalMinor,
+      order.settlementCurrency ?? order.presentmentCurrency,
+      locale,
+    )
+    const money = (minor: number) => formatPrice(minor, order.presentmentCurrency, locale)
+    const deadline = new Date(transfer.createdAt.getTime() + bank.holdHours * 3_600_000)
+    const deadlineText = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG-u-nu-latn' : locale, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone: 'Asia/Riyadh',
+    }).format(deadline)
+    const copy = { copyLabel: t('bt_copy'), copiedLabel: t('bt_copied') }
+    return (
+      <main className="trip-page pay-page">
+        <div className="wrap">
+          <header className="pay-top">
+            <span className="pay-lock" aria-hidden="true">
+              <Icon name="card" size={20} />
+            </span>
+            <div>
+              <h1 className="h2">{t('bt_t')}</h1>
+              <p className="muted">{t('bt_sub')}</p>
+            </div>
+          </header>
+
+          <div className="pay-grid">
+            <section className="panel pay-card" aria-labelledby="bt-due">
+              {state === 'sent' || transfer.status === 'processing' ? (
+                <p className="bank-ok" role="status">
+                  <Icon name="check" size={18} /> {t('bt_received')}
+                </p>
+              ) : null}
+              {state !== '' && state !== 'sent' ? (
+                <p className="bank-err" role="alert">
+                  {t(
+                    `bt_err_${state === 'missing' || state === 'type' || state === 'rate' ? state : 'error'}`,
+                  )}
+                </p>
+              ) : null}
+              <div className="pay-due">
+                <span id="bt-due" className="muted">
+                  {t('bt_amount')}
+                </span>
+                <b>
+                  <bdi dir="auto">{sar}</bdi>
+                </b>
+              </div>
+              <div className="bank-box">
+                <CopyValue label={t('bt_bank')} value={bank.bankName} {...copy} />
+                <CopyValue label={t('bt_name')} value={bank.accountName} {...copy} />
+                <CopyValue
+                  label={t('bt_iban')}
+                  value={groupIban(bank.iban)}
+                  copyText={bank.iban}
+                  mono
+                  {...copy}
+                />
+                <CopyValue label={t('bt_ref')} value={order.orderNumber} mono {...copy} />
+              </div>
+              <ol className="bank-steps">
+                <li>{t('bt_step1', { amount: sar })}</li>
+                <li>{t('bt_step2', { order: order.orderNumber })}</li>
+                <li>{t('bt_step3')}</li>
+              </ol>
+              {transfer.status === 'requires_action' ? (
+                <p className="muted bank-deadline">
+                  <Icon name="clock" size={15} /> {t('bt_deadline', { when: deadlineText })}
+                </p>
+              ) : null}
+              <form action={uploadTransferReceiptAction} className="bank-upload">
+                <input type="hidden" name="locale" value={locale} />
+                <input type="hidden" name="orderNumber" value={order.orderNumber} />
+                <label className="bank-file">
+                  <span>{receipts.length > 0 ? t('bt_upload_again') : t('bt_upload_t')}</span>
+                  <small className="muted">{t('bt_upload_hint')}</small>
+                  <ReceiptInput choose={t('bt_choose')} chosen={t('bt_chosen')} />
+                </label>
+                <button type="submit" className="btn btn-primary">
+                  {t('bt_send')}
+                </button>
+              </form>
+              {receipts.length > 0 ? (
+                <p className="muted bank-sent">{t('bt_sent_n', { n: receipts.length })}</p>
+              ) : null}
+            </section>
+
+            <aside className="pay-side">
+              <section className="panel pay-sum" aria-labelledby="pay-sum-t">
+                <div className="pay-sum-h">
+                  <h2 className="h4" id="pay-sum-t">
+                    {t('co_sum_t')}
+                  </h2>
+                  <small className="muted">
+                    {t('cf_order')} <bdi dir="ltr">{order.orderNumber}</bdi>
+                  </small>
+                </div>
+                <ul className="pay-lines">
+                  {items.map((line) => (
+                    <li key={line.id}>
+                      <span>
+                        {pick(line.name, locale)}
+                        {line.quantity > 1 ? ` × ${line.quantity}` : ''}
+                      </span>
+                      <bdi dir="auto">{money(line.lineTotalMinor)}</bdi>
+                    </li>
+                  ))}
+                </ul>
+                <div className="pay-sum-total">
+                  <span>{t('co_final_total')}</span>
+                  <b>
+                    <bdi dir="auto">{money(order.totalMinor)}</bdi>
+                  </b>
+                </div>
+              </section>
+            </aside>
+          </div>
+        </div>
+      </main>
+    )
+  }
+
+  const rawSecret = query.cs
   const clientSecret = typeof rawSecret === 'string' ? rawSecret : ''
   const publicKey = process.env.PAYMOB_PUBLIC_KEY ?? ''
   if (
@@ -131,16 +284,7 @@ export default async function PayPage({
     publicKey,
     clientSecret,
   )
-  const lines = await db
-    .select({
-      id: orderItems.id,
-      name: orderItems.nameSnapshot,
-      quantity: orderItems.quantity,
-      lineTotalMinor: orderItems.lineTotalMinor,
-    })
-    .from(orderItems)
-    .where(and(eq(orderItems.orderId, order.id), isNull(orderItems.parentItemId)))
-    .orderBy(asc(orderItems.createdAt), asc(orderItems.id))
+  const lines = await orderLines(order.id)
   const money = (minor: number) => formatPrice(minor, order.presentmentCurrency, locale)
   const total = money(order.totalMinor)
 
@@ -236,4 +380,18 @@ export default async function PayPage({
       </div>
     </main>
   )
+}
+
+/** The order's own lines (not the ones another line pays for), in order. */
+async function orderLines(orderId: string) {
+  return db
+    .select({
+      id: orderItems.id,
+      name: orderItems.nameSnapshot,
+      quantity: orderItems.quantity,
+      lineTotalMinor: orderItems.lineTotalMinor,
+    })
+    .from(orderItems)
+    .where(and(eq(orderItems.orderId, orderId), isNull(orderItems.parentItemId)))
+    .orderBy(asc(orderItems.createdAt), asc(orderItems.id))
 }

@@ -1058,3 +1058,161 @@ html[data-cur='SAR'] .cur-foreign-only {
 .ck-pay-marks .paymarks {
   grid-template-columns: repeat(auto-fill, var(--pm-w, 72px));
 }
+
+/* «الدفع بالتحويل البنكي» (owner, 18 Dec 2026) */
+.bank-box {
+  display: grid;
+  gap: 2px;
+  margin-block: 14px 6px;
+  border: 1px solid var(--line-soft, #ece6da);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.bank-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'l c' 'v c';
+  align-items: center;
+  gap: 2px 10px;
+  padding: 10px 12px;
+  background: var(--ivory, #fbf8f2);
+}
+.bank-row > span {
+  grid-area: l;
+  font-size: 12.5px;
+}
+.bank-row > b {
+  grid-area: v;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.bank-mono {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  text-align: start;
+}
+.bank-copy {
+  grid-area: c;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid var(--line, #e2dbcd);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--forest-deep, #1b3f22);
+  cursor: pointer;
+}
+.bank-steps {
+  margin: 12px 0;
+  padding-inline-start: 20px;
+  display: grid;
+  gap: 6px;
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+.bank-deadline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.bank-upload {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.bank-file {
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  border: 1.5px dashed var(--line, #d8cfbd);
+  border-radius: 14px;
+  background: #fff;
+  font-weight: 700;
+}
+.bank-file input {
+  margin-top: 6px;
+  font: inherit;
+  font-weight: 400;
+  max-width: 100%;
+}
+.bank-ok,
+.bank-err {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+.bank-ok {
+  background: var(--palm-soft, #eef9ea);
+  color: var(--forest-deep, #1b3f22);
+}
+.bank-err {
+  background: #fdecea;
+  color: #8a1c12;
+}
+.bank-sent {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+.ck-bank-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--ivory, #fbf8f2);
+  border: 1px solid var(--line-soft, #ece6da);
+}
+.ck-bank-note span {
+  display: grid;
+  gap: 2px;
+}
+.ck-bank-note small {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.bank-pick {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  margin-top: 6px;
+}
+.bank-pick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+}
+.bank-pick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--forest-deep, #1b3f22);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+.bank-pick input:focus-visible + .bank-pick-btn {
+  outline: 3px solid var(--orange, #f39200);
+  outline-offset: 2px;
+}
+.bank-pick-name {
+  font-weight: 400;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}

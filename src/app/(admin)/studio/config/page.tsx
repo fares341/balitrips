@@ -14,6 +14,7 @@ import { localeFieldName } from '../../_lib/form'
 import { getAdminI18n } from '../../_lib/i18n'
 import { param } from '../../_lib/result'
 import { requireCapability } from '../../_lib/session'
+import { bankTransferActive } from '@/lib/payments/bank-transfer'
 import {
   POLICY_IDS,
   readSettings,
@@ -29,6 +30,7 @@ import { loadPickerMedia, MediaPicker } from '../../_ui/media-picker'
 import {
   saveContact,
   saveCurrencies,
+  saveBankTransfer,
   saveFees,
   saveHomeSettings,
   savePolicy,
@@ -124,6 +126,7 @@ export default async function ConfigPage({
   )
   const contact = values.contact
   const seller = values.seller
+  const bank = values.bankTransfer
   const home = values.home
 
   return (
@@ -382,6 +385,63 @@ export default async function ConfigPage({
           <div className="a-actions">
             <button className="a-btn" type="submit">
               {t('config.save_fees')}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div className="a-card" id="bank">
+        <h2>{t('fin.bank_title')}</h2>
+        <p className="a-hint">{t('fin.bank_hint')}</p>
+        <p>
+          <span
+            className={`a-pill ${bankTransferActive(bank) ? 'good' : bank.enabled ? 'warn' : 'neutral'}`}
+          >
+            {t(
+              bankTransferActive(bank)
+                ? 'fin.bank_on'
+                : bank.enabled
+                  ? 'fin.bank_incomplete'
+                  : 'fin.bank_off',
+            )}
+          </span>
+        </p>
+        <form className="a-form" action={saveBankTransfer} style={{ marginBlockStart: 12 }}>
+          <div className="a-row">
+            <Field label={t('fin.bank_name')} htmlFor="bankName">
+              <TextInput id="bankName" name="bankName" defaultValue={bank.bankName} />
+            </Field>
+            <Field label={t('fin.bank_account_name')} htmlFor="accountName">
+              <TextInput id="accountName" name="accountName" defaultValue={bank.accountName} />
+            </Field>
+            <Field label={t('fin.bank_iban')} htmlFor="iban">
+              <TextInput
+                id="iban"
+                name="iban"
+                dir="ltr"
+                autoComplete="off"
+                spellCheck={false}
+                defaultValue={bank.iban}
+              />
+            </Field>
+            <Field label={t('fin.bank_hold')} htmlFor="holdHours" hint={t('fin.bank_hold_hint')}>
+              <TextInput
+                id="holdHours"
+                name="holdHours"
+                inputMode="numeric"
+                dir="ltr"
+                defaultValue={String(bank.holdHours)}
+              />
+            </Field>
+          </div>
+          <Checkbox
+            name="bankEnabled"
+            label={t('fin.bank_enabled')}
+            defaultChecked={bank.enabled}
+          />
+          <div className="a-actions">
+            <button className="a-btn" type="submit">
+              {t('fin.bank_save')}
             </button>
           </div>
         </form>

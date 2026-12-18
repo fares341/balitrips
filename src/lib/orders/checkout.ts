@@ -38,6 +38,7 @@ import { assertBookingsOpen } from '@/lib/bookings-open'
 import { adjustQuote } from '@/lib/finance/pricing'
 import { itineraryBundleDiscounts } from '@/lib/itineraries/bundle-server'
 import { getPaymentProvider } from '@/lib/payments'
+import { BANK_METHOD, BANK_PROVIDER, bankPaymentId } from '@/lib/payments/bank-transfer'
 import { cancelUnpaidOrder } from '@/lib/orders/expire'
 import {
   customQuotePriceMap,
@@ -103,6 +104,11 @@ export interface CheckoutInput {
   returnUrl: string
   /** Stable per checkout attempt, so a double-click cannot charge twice. */
   idempotencyKey: string
+  /**
+   * «تحويل بنكي فقط» (owner, 18 Dec 2026): place the order without a card
+   * session. The customer is sent to the transfer page; staff mark it paid.
+   */
+  bankTransfer?: boolean
 }
 
 export interface CheckoutResult {
@@ -509,8 +515,11 @@ export async function checkout(input: CheckoutInput): Promise<CheckoutResult> {
     try {
       await tx.insert(payments).values({
         orderId: order.id,
-        provider: provider.name,
-        providerPaymentId: null,
+        provider: input.bankTransfer ? BANK_PROVIDER : provider.name,
+        // A transfer has no provider session: its own key, so the expiry
+        // sweep sees money that may be on its way (lib/orders/expire).
+        providerPaymentId: input.bankTransfer ? bankPaymentId(orderNumber) : null,
+        ...(input.bankTransfer ? { method: BANK_METHOD } : {}),
         status: 'requires_action',
         amountMinor: charge.amountMinor,
         currency: charge.currency,
@@ -525,6 +534,21 @@ export async function checkout(input: CheckoutInput): Promise<CheckoutResult> {
 
     return { orderId: order.id }
   })
+
+  // Bank transfer: nothing to ask a provider for. The transfer page shows the
+  // account and takes the receipt; staff confirm the money.
+  if (input.bankTransfer) {
+    return {
+      orderId,
+      orderNumber,
+      quote,
+      charge,
+      payment: {
+        providerPaymentId: bankPaymentId(orderNumber),
+        nextAction: { type: 'bank_transfer' },
+      },
+    }
+  }
 
   // Only now, with the order durably written and capacity held, do we ask
   // the provider for money. The reverse order would risk a charge with no
