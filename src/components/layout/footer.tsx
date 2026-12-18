@@ -27,6 +27,8 @@ import { getContact } from './contact-server'
 import { withoutHidden } from '@/lib/content/public-sections'
 import { linkLabel, safeHref, sectionShown, type SiteLink } from '@/lib/content/page-content'
 import { readPageContent } from '@/lib/content/page-content-server'
+import { readSetting } from '@/app/(admin)/_lib/settings'
+import { bankTransferActive } from '@/lib/payments/bank-transfer'
 
 import {
   FOOTER_QUICK_ROUTES,
@@ -78,6 +80,8 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
 
 export async function Footer({ hidden = [] }: { hidden?: readonly string[] } = {}) {
   const t = await getTranslations()
+  // «تحويل بنكي فقط» (owner, 18 Dec 2026): the footer says so instead of card marks.
+  const bankOnly = bankTransferActive(await readSetting('bankTransfer').catch(() => null))
   const locale = await getLocale()
   const year = new Date().getFullYear()
   const contact = await getContact()
@@ -179,8 +183,15 @@ export async function Footer({ hidden = [] }: { hidden?: readonly string[] } = {
                   <Link href="/payment-methods" className="ftr-pay-label">
                     {t('pm_title')}
                   </Link>
-                  {/* Owner, Dec 2026: the brands' marks, with Tabby and Tamara. */}
-                  <PayMarks label={t('ft_pay')} ground="dark" />
+                  {/* Owner, Dec 2026: the brands' marks, with Tabby and Tamara —
+                      or, while Studio says «تحويل بنكي فقط» (18 Dec), that. */}
+                  {bankOnly ? (
+                    <span className="ftr-bank">
+                      <Icon name="card" size={16} /> {t('co_pm_bank_t')}
+                    </span>
+                  ) : (
+                    <PayMarks label={t('ft_pay')} ground="dark" />
+                  )}
                 </li>
                 <li className="ftr-contact" style={{ marginTop: 8 }}>
                   {wa !== null && WHATSAPP_DISPLAY !== null && (
