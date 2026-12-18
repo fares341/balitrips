@@ -115,9 +115,6 @@ import { LANDMARKS, landmarkImageId, landmarkPoints, type LandmarkPoint } from '
 import { PlaceSheet, type NearbyItem } from './place-sheet'
 import { createRealMap } from './real-map'
 
-/** The cards walk one area: a step longer than this ends them (owner, 12 Dec). */
-const CARD_MAX_STEP_KM = 8
-
 export interface AreaItem {
   key: string
   label: string
@@ -353,21 +350,15 @@ export function MapExplorer(props: Props) {
    * Re-ordering never touches the map (it draws `places`, not `cards`).
    */
   const [anchor, setAnchor] = useState<{ point: LatLon; firstId: string | null } | null>(null)
+  // Owner, 18 Dec 2026 (option «أ»): the cards go on past the area's last
+  // place to the nearest place of the next area, and the map follows. The
+  // 8 km stop of 12 Dec left only ~6 restaurants of Sanur under the map.
   const cards = useMemo(() => {
-    if (places.length === 0) return places
-    const from = anchor ?? { point: places[0]!, firstId: places[0]!.id }
-    return sweepOrder(places, from.point, from.firstId, CARD_MAX_STEP_KM)
-  }, [places, anchor])
-  /**
-   * The list view shows every place (owner video, 18 Dec 2026: it ended with
-   * the ~6 restaurants of Sanur because it reused the swipe cards, which stop
-   * at the edge of an area). Same walk, no stop.
-   */
-  const listed = useMemo(() => {
     if (places.length === 0) return places
     const from = anchor ?? { point: places[0]!, firstId: places[0]!.id }
     return sweepOrder(places, from.point, from.firstId)
   }, [places, anchor])
+  const listed = cards
   const cardsRef = useRef(cards)
   useLayoutEffect(() => {
     cardsRef.current = cards
