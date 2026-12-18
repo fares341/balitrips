@@ -75,7 +75,7 @@ import { bookActivityAction, loadBookingFactsAction, loadTripBookingAction } fro
 import { alertPrefillAction, subscribeAlertAction } from './alert-actions'
 import type { BookingFacts, BookingField } from './booking-contract'
 import { capFor, couplesOnly, isPriced, minFor } from './party'
-import { SeeMore } from './detail-client'
+import { Gallery, SeeMore, type GalleryImage, type GalleryVideo } from './detail-client'
 
 // ---------------------------------------------------------------------------
 // Data handed over by the server (already localized)
@@ -120,9 +120,13 @@ export type BookingPackage = {
   compareAtPriceMinor: number | null
   badge: { label: string | null; color: string | null } | null
   imageUrl: string | null
+  /** The package's own photos; when not empty they replace the page gallery while it is chosen. */
+  gallery: PackagePhoto[]
   duration: string | null
   description: string | null
 }
+
+export type PackagePhoto = GalleryImage
 
 /** A list line of the activity; `pkg` = shown with that package only. */
 export type ScopedLine = { text: string; pkg: string | null }
@@ -1659,6 +1663,27 @@ function IncludedList({ items }: { items: BookingIncluded[] }) {
  * rule, and the cancellation line. «Book now» leads to the booking form on a
  * phone; on a wide screen the form sits beside it.
  */
+/**
+ * The page gallery. A package with photos of its own takes the gallery over
+ * while it is chosen (its boat, its restaurant…); any other package shows the
+ * activity's photos and video. Remounted on the switch so it opens on the
+ * package's first photo.
+ */
+export function PackageGallery({
+  images,
+  mobileHero = null,
+  video = null,
+}: {
+  images: GalleryImage[]
+  mobileHero?: GalleryImage | null
+  video?: GalleryVideo | null
+}) {
+  const { pkgInfo } = useBooking()
+  const own = pkgInfo && pkgInfo.gallery.length > 0 ? pkgInfo : null
+  if (own) return <Gallery key={own.id} images={own.gallery} />
+  return <Gallery key="activity" images={images} mobileHero={mobileHero} video={video} />
+}
+
 /**
  * The chosen package explained. `spot="after"` (owner, Dec 2026) is the
  * phone copy under the booking form: the visitor picks a package and the

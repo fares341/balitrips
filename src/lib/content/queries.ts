@@ -858,9 +858,11 @@ export async function getActivityBySlug(
   // Package pictures and the share picture (v2).
   const extraImageIds = [
     ...new Set(
-      [...tierRows.map((tier) => tier.imageId), row.activity.ogImageId].filter(
-        (id): id is string => id !== null,
-      ),
+      [
+        ...tierRows.map((tier) => tier.imageId),
+        ...tierRows.flatMap((tier) => (Array.isArray(tier.galleryIds) ? tier.galleryIds : [])),
+        row.activity.ogImageId,
+      ].filter((id): id is string => id !== null),
     ),
   ]
   const extraImages =
@@ -1010,6 +1012,9 @@ export async function getActivityBySlug(
       badgeLabel: tier.badgeLabel,
       badgeColor: tier.badgeColor,
       image: tier.imageId === null ? null : (extraImages.get(tier.imageId) ?? null),
+      gallery: (Array.isArray(tier.galleryIds) ? tier.galleryIds : [])
+        .map((id) => extraImages.get(id))
+        .filter((image): image is MediaDto => image !== undefined),
       duration: tier.duration,
       description: tier.description,
     })),

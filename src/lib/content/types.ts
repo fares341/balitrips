@@ -213,6 +213,8 @@ export interface ActivityTierDto {
   badgeColor: string | null
   /** v2: package picture (null = the activity's hero), duration, longer text. */
   image: MediaDto | null
+  /** The package's own photos; empty = it shows the activity's gallery. */
+  gallery: MediaDto[]
   duration: LocalizedText | null
   description: LocalizedText | null
 }

@@ -34,6 +34,7 @@ function tier(over: Partial<ActivityTierDto>): ActivityTierDto {
     badgeLabel: null,
     badgeColor: null,
     image: null,
+    gallery: [],
     duration: null,
     description: null,
     ...over,
