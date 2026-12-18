@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { bankPaymentId, bankTransferActive, groupIban } from './bank-transfer'
+import { bankPaymentId, bankTransferActive, groupIban, normalizeIban } from './bank-transfer'
 
 const base = { enabled: true, bankName: 'Bank', accountName: 'Owner', iban: 'SA00', holdHours: 24 }
 
@@ -20,5 +20,11 @@ describe('bank transfer', () => {
 
   it('keys the payment row by order', () => {
     expect(bankPaymentId('BT-1022')).toBe('bank:BT-1022')
+  })
+})
+
+describe('normalizeIban', () => {
+  it('keeps letters and digits of an IBAN pasted with a direction mark and spaces', () => {
+    expect(normalizeIban('\u200fsa00 8000-0000 0000 0000 0000')).toBe('SA0080000000000000000000')
   })
 })
