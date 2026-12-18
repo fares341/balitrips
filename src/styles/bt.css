@@ -4615,3 +4615,15 @@ html[lang='ar'] .from .from-sep {
   width: 26px;
   height: 26px;
 }
+/* «تحويل بنكي فقط» in the footer (owner, 18 Dec 2026) */
+.ftr-bank {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 13.5px;
+  font-weight: 700;
+}

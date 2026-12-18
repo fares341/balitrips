@@ -17,6 +17,9 @@ import { locales } from '@/i18n/config'
 import { Link } from '@/i18n/routing'
 
 import { pageView } from '@/lib/content/page-content-server'
+import { readSetting } from '@/app/(admin)/_lib/settings'
+import { bankTransferActive } from '@/lib/payments/bank-transfer'
+
 import { pageMetadata } from '../_meta'
 import { toLocale } from '../_seo-hreflang'
 import { PageBanner } from '../_ui/page-banner'
@@ -56,6 +59,15 @@ export default async function PaymentMethodsPage({ params }: PageProps) {
 
   const t = await getTranslations({ locale })
   const { shown } = await pageView('payment-methods')
+  // «تحويل بنكي فقط» (owner, 18 Dec 2026): until Paymob is switched back on,
+  // the page lists the transfer only.
+  const bankOnly = bankTransferActive(await readSetting('bankTransfer').catch(() => null))
+  const methods = bankOnly
+    ? [
+        { icon: 'card' as IconName, title: 'pm_bank_only_t', body: 'pm_bank_only_b' },
+        ...METHODS.filter((one) => one.title === 'pm_currency_t'),
+      ]
+    : METHODS
 
   return (
     <main>
@@ -70,7 +82,7 @@ export default async function PaymentMethodsPage({ params }: PageProps) {
       <div className="bt-band bt-band-ivory">
         <div className="wrap" style={{ maxWidth: 920 }}>
           <ul className="bt-pmlist">
-            {METHODS.map((method) => (
+            {methods.map((method) => (
               <li key={method.title} className="bt-inc bt-pm">
                 <span className="bt-inc-ic" aria-hidden="true">
                   <Icon name={method.icon} size={24} stroke={1.6} />
@@ -78,7 +90,7 @@ export default async function PaymentMethodsPage({ params }: PageProps) {
                 <div>
                   <h2 className="bt-inc-t">{t(method.title)}</h2>
                   <p className="bt-inc-b">{t(method.body)}</p>
-                  {method.marks !== undefined && (
+                  {'marks' in method && method.marks !== undefined && (
                     <div className="bt-pm-marks">
                       <PayMarks ids={method.marks} label={t(method.title)} />
                     </div>
