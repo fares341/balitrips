@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { stepsKm, sweepOrder } from './carousel-order'
+import { densestPlace, stepsKm, sweepOrder } from './carousel-order'
 import { nearestChain } from './explore'
 
 const at = (id: string, lat: number, lon: number) => ({ id, lat, lon })
@@ -95,5 +95,14 @@ describe('sweepOrder maxStepKm', () => {
       { id: 'b', lat: -8.24, lon: 115.32 },
     ]
     expect(sweepOrder(list, list[0]!, 'a')).toHaveLength(2)
+  })
+})
+
+describe('densestPlace', () => {
+  it('starts in the busiest area, not at a lone far pin', () => {
+    const lone = { id: 'lone', lat: -8.39, lon: 115.63 }
+    const cluster = [0, 1, 2, 3].map((i) => ({ id: `c${i}`, lat: -8.7 + i * 0.005, lon: 115.17 }))
+    expect(densestPlace([lone, ...cluster])?.id).toBe('c0')
+    expect(densestPlace([])).toBeNull()
   })
 })

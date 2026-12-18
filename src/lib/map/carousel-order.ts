@@ -96,3 +96,27 @@ export function stepsKm(places: readonly LatLon[]): number[] {
   }
   return out
 }
+
+/**
+ * Where the cards start before the visitor has tapped, panned or asked for
+ * «Near me» (owner, 18 Dec 2026): the place with the most others within
+ * `radiusKm` — the heart of the busiest area — instead of whichever place the
+ * API listed first (that put a lone pin in the far east, Lempuyang, first).
+ * Ties keep the input order. O(n²): a few ms for a few hundred places.
+ */
+export function densestPlace<T extends Located>(places: readonly T[], radiusKm = 5): T | null {
+  if (places.length === 0) return null
+  const r = radiusKm / KM_PER_DEG
+  const r2 = r * r
+  let best = places[0]!
+  let bestCount = -1
+  for (const one of places) {
+    let count = 0
+    for (const other of places) if (d2(one, other) <= r2) count += 1
+    if (count > bestCount) {
+      bestCount = count
+      best = one
+    }
+  }
+  return best
+}
