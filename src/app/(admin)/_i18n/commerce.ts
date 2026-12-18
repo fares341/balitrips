@@ -36,6 +36,9 @@ const section: Section = {
     'orders.terms_hint':
       'The date and time the customer accepted your terms. Keep it — it is your proof if a customer disputes a payment with their bank later.',
     'orders.offline_heading': 'Record a bank transfer or cash payment',
+    'orders.transfer_receipts':
+      'The customer uploaded a transfer receipt. Check it reached the bank before marking paid:',
+    'orders.transfer_receipt_n': 'Receipt {n}',
     'orders.offline_hint':
       'For money received outside the website’s payment page. This marks the order as paid, gives the customer what they bought, notifies them and creates the receipt.',
     'orders.offline_reference': 'Transfer / receipt reference',
@@ -372,6 +375,9 @@ const section: Section = {
     'orders.terms_hint':
       'تاريخ ووقت قبول العميل لشروطك. احتفظ به — فهو دليلك إذا اعترض العميل على الدفعة لدى بنكه لاحقاً.',
     'orders.offline_heading': 'تسجيل دفعة بتحويل بنكي أو نقداً',
+    'orders.transfer_receipts':
+      'العميل رفع إيصال تحويل. تأكد من وصول المبلغ للبنك قبل تسجيل الدفع:',
+    'orders.transfer_receipt_n': 'الإيصال {n}',
     'orders.offline_hint':
       'للمبالغ المستلَمة خارج صفحة الدفع في الموقع. يحدّد الطلب كمدفوع، ويمنح العميل ما اشتراه، ويُشعره، ويُنشئ الإيصال.',
     'orders.offline_reference': 'مرجع التحويل / الإيصال',

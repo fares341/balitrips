@@ -22,7 +22,7 @@
 
 import { randomUUID } from 'node:crypto'
 
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
@@ -45,6 +45,7 @@ import { CheckoutError, checkout } from '@/lib/orders/checkout'
 import { validateContact } from '@/lib/orders/contact'
 import { canViewOrder, ensureGuestTokenHash, readGuestTokenHash } from '@/lib/orders/guest'
 import { RetryError, retryOrderPayment } from '@/lib/orders/retry'
+import { BANK_METHOD, bankTransferActive } from '@/lib/payments/bank-transfer'
 import { paymobClientSecret } from '@/lib/payments/paymob-pixel'
 import { consumeRateLimits } from '@/lib/rate-limit'
 import { findActiveBan } from '@/lib/security/bans'
@@ -87,6 +88,10 @@ async function followProvider(
 ): Promise<never> {
   if (nextAction !== null && typeof nextAction === 'object' && 'type' in nextAction) {
     const action = nextAction as { type: string; url?: string }
+    // Bank transfer: the account details and the receipt upload.
+    if (action.type === 'bank_transfer') {
+      redirect(getPathname({ href: `/checkout/pay/${orderNumber}`, locale }))
+    }
     if (action.type === 'redirect' && typeof action.url === 'string') {
       // Owner, Dec 2026: card and Apple Pay on our own page (Paymob Pixel)
       // when Studio says so; everything else on the provider's page.
@@ -97,6 +102,16 @@ async function followProvider(
     }
   }
   redirect(getPathname({ href: `${CONFIRMATION_HREF}/${orderNumber}`, locale }))
+}
+
+/** The order was placed for a bank transfer (its first payment row says so). */
+async function isBankTransferOrder(orderId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: payments.id })
+    .from(payments)
+    .where(and(eq(payments.orderId, orderId), eq(payments.method, BANK_METHOD)))
+    .limit(1)
+  return !!row
 }
 
 /** Our payment page for a Paymob checkout URL, or null to use Paymob's own page. */
@@ -229,7 +244,10 @@ export async function startCheckoutAction(
 
   let result
   try {
+    // «تحويل بنكي فقط» in Studio (owner, 18 Dec 2026): no card session.
+    const bankTransfer = bankTransferActive(await readSetting('bankTransfer').catch(() => null))
     result = await checkout({
+      bankTransfer,
       cartId: cart.cartId,
       userId: user?.id ?? null,
       guestTokenHash,
@@ -348,6 +366,15 @@ export async function retryPaymentAction(formData: FormData): Promise<never> {
   const viewer = { userId: user?.id ?? null, guestTokenHash: await readGuestTokenHash() }
   if (!order || !canViewOrder(order, viewer)) back('not_found')
   if (user && (await activeUserOrNull('checkout')) === null) back('not_found')
+
+  // An order placed for a bank transfer (or any order while Studio says
+  // «تحويل بنكي فقط») goes to the transfer page, never to a card session.
+  if (
+    (await isBankTransferOrder(order.id)) ||
+    bankTransferActive(await readSetting('bankTransfer').catch(() => null))
+  ) {
+    redirect(getPathname({ href: `/checkout/pay/${orderNumber}`, locale }))
+  }
 
   let next: unknown
   try {

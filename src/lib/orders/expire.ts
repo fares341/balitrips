@@ -9,9 +9,11 @@ import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm'
 
 import { db } from '@/db'
 import { auditLog, entitlements, orderItems, orders, payments } from '@/db/schema'
+import { readSetting, SETTING_DEFAULTS } from '@/app/(admin)/_lib/settings'
 import { releaseDriverCapacity } from '@/lib/availability/capacity'
 import type { VehicleClass } from '@/lib/booking-rules'
 import { canTransition, shouldRevokeEntitlements } from '@/lib/orders/state'
+import { BANK_METHOD } from '@/lib/payments/bank-transfer'
 
 /**
  * Payment states that veto expiry.
@@ -34,6 +36,19 @@ const LIVE_PAYMENT_STATES = ['succeeded', 'requires_action', 'processing', 'auth
  */
 export const DEAD_ATTEMPT_HOURS = 2
 
+/**
+ * A bank transfer (owner, 18 Dec 2026) waits longer: the customer has the
+ * Studio's «hold hours» (24 by default) to send the money and upload the
+ * receipt. Once the receipt is in (`processing`) the order waits for staff.
+ */
+async function bankHoldHours(): Promise<number> {
+  try {
+    return (await readSetting('bankTransfer')).holdHours
+  } catch {
+    return SETTING_DEFAULTS.bankTransfer.holdHours
+  }
+}
+
 /** Returns the number of vehicle-days handed back, or null when skipped. */
 export async function cancelUnpaidOrder(
   orderId: string,
@@ -47,6 +62,7 @@ export async function cancelUnpaidOrder(
    */
   fromStatus: 'pending' | 'authorized' = 'pending',
 ): Promise<number | null> {
+  const holdHours = await bankHoldHours()
   return db.transaction(async (tx) => {
     const [locked] = await tx
       .select({ status: orders.status })
@@ -72,7 +88,8 @@ export async function cancelUnpaidOrder(
           isNotNull(payments.providerPaymentId),
           // A payment page abandoned hours ago is not money in play.
           sql`not (${payments.status} = 'requires_action'
-            and ${payments.createdAt} < now() - make_interval(hours => ${DEAD_ATTEMPT_HOURS}))`,
+            and ${payments.createdAt} < now() - make_interval(hours => (case when ${payments.method} = ${BANK_METHOD}
+              then ${holdHours} else ${DEAD_ATTEMPT_HOURS} end)::int))`,
         ),
       )
       .limit(1)

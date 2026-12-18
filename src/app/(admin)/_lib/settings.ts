@@ -292,6 +292,29 @@ export const sectionsSchema = z.object({
 export type SectionsSetting = z.infer<typeof sectionsSchema>
 export type SectionName = 'driver' | 'packages'
 
+/**
+ * «تحويل بنكي فقط» (owner, 18 Dec 2026): card, Apple Pay, Tamara and Madfu
+ * are switched off and the customer pays by bank transfer: checkout places
+ * the order, shows the account and takes a photo of the transfer receipt,
+ * and staff mark the order paid once the money is in. On only when the IBAN
+ * and the account name are filled in.
+ */
+export const bankTransferSchema = z.object({
+  enabled: z.boolean().default(false),
+  bankName: z.string().trim().max(80).default(''),
+  accountName: z.string().trim().max(120).default(''),
+  /** Saudi IBAN as typed; shown grouped. Empty = transfer cannot be offered. */
+  iban: z
+    .string()
+    .trim()
+    .transform((v) => v.replace(/\s+/g, '').toUpperCase())
+    .pipe(z.string().regex(/^$|^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/, 'IBAN'))
+    .default(''),
+  /** How long an order waits for its transfer receipt before it is released. */
+  holdHours: z.number().int().min(1).max(168).default(24),
+})
+export type BankTransferSetting = z.infer<typeof bankTransferSchema>
+
 /** Home page texts/images/visibility overrides (`@/lib/content/home-content`). */
 const localeText = z.object({
   en: z.string().max(2000).optional(),
@@ -381,6 +404,7 @@ export type SettingKey =
   | 'transport'
   | 'home'
   | 'sections'
+  | 'bankTransfer'
   | 'homeContent'
   | 'pageContent'
   | `policy.${PolicyId}`
@@ -398,6 +422,7 @@ export interface SettingsShape {
   transport: TransportSetting
   home: HomeSetting
   sections: SectionsSetting
+  bankTransfer: BankTransferSetting
   homeContent: HomeContentSetting
   pageContent: PageContentSetting
   'policy.terms': PolicySetting
@@ -488,6 +513,7 @@ export const SETTING_DEFAULTS: SettingsShape = {
     shopImageId: '',
   },
   sections: { driverOpen: false, packagesOpen: false },
+  bankTransfer: { enabled: false, bankName: '', accountName: '', iban: '', holdHours: 24 },
   homeContent: { texts: {}, images: {}, hidden: [] },
   pageContent: {
     pages: {},
@@ -519,6 +545,7 @@ const SCHEMAS: { [K in SettingKey]: z.ZodType<SettingsShape[K]> } = {
   transport: transportSchema,
   home: homeSchema,
   sections: sectionsSchema,
+  bankTransfer: bankTransferSchema,
   homeContent: homeContentSchema,
   pageContent: pageContentSchema,
   'policy.terms': policySchema,

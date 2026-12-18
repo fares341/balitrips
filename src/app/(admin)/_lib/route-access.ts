@@ -51,7 +51,7 @@ const ROUTES: readonly Rule[] = [
   [/^\/(tasks|support)(\/.*)?$/, ['crm.write']],
   [/^\/(duplicates|entitlements)$/, ['customers.read']],
 
-  [/^\/orders(\/[^/]+(\/(invoice|receipt))?)?$/, ['orders.read']],
+  [/^\/orders(\/[^/]+(\/(invoice|receipt|transfer))?)?$/, ['orders.read']],
   [/^\/payments$/, ['payments.read']],
   [/^\/plans$/, ['content.read']],
   [/^\/plans\/vip$/, ['vip.manage']],

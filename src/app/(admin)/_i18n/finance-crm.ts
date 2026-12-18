@@ -122,6 +122,22 @@ const section: Section = {
     'fin.embedded_payment': 'Pay inside the site (card and Apple Pay)',
     'fin.embedded_payment_hint':
       'Paymob only. On: the card form appears on our own payment page instead of Paymob’s; Tamara and Madfu still open Paymob’s page. Turn it on only after Paymob has enabled Pixel for the account.',
+    'fin.bank_title': 'Bank transfer only',
+    'fin.bank_hint':
+      'On: card, Apple Pay, Tamara and Madfu are switched off. Customers place the order, see this account, transfer and upload a photo of the receipt. You check the bank and press «Mark paid» on the order. Works only with the IBAN and the account name filled in.',
+    'fin.bank_enabled': 'Take bank transfers only (switch the card gateway off)',
+    'fin.bank_name': 'Bank',
+    'fin.bank_account_name': 'Account holder',
+    'fin.bank_iban': 'IBAN',
+    'fin.bank_hold': 'Hold an order for (hours)',
+    'fin.bank_hold_hint':
+      'Without a receipt in this time the order is cancelled and its places freed. With a receipt it waits for you.',
+    'fin.bank_save': 'Save bank transfer',
+    'fin.bank_on': 'Live: customers pay by bank transfer.',
+    'fin.bank_off': 'Off: customers pay online (Paymob).',
+    'fin.bank_incomplete':
+      'Switched on but the IBAN or the name is missing, so the site still takes cards.',
+    'fin.ok_bank': 'Saved. Checkout is updated.',
     'fin.seller_title': 'Invoice details',
     'fin.seller_hint':
       'Your business details printed on every invoice. Leave a field empty to leave it off.',
@@ -545,6 +561,21 @@ const section: Section = {
     'fin.embedded_payment': 'الدفع داخل الموقع (البطاقة وآبل باي)',
     'fin.embedded_payment_hint':
       'لـ Paymob فقط. مفعّل: يظهر نموذج البطاقة في صفحة دفع داخل موقعنا بدل صفحة Paymob، ويبقى تمارا ومدفوع عبر صفحة Paymob. فعّله فقط بعد أن تفعّل Paymob خدمة Pixel للحساب.',
+    'fin.bank_title': 'التحويل البنكي فقط',
+    'fin.bank_hint':
+      'مفعّل: تتوقف البطاقة وآبل باي وتمارا ومدفوع. العميل يكمل الطلب فيظهر له هذا الحساب، يحوّل ويرفع صورة الإيصال، وأنت تراجع البنك ثم تضغط «تم الدفع» في الطلب. لا يعمل إلا مع إدخال الآيبان واسم صاحب الحساب.',
+    'fin.bank_enabled': 'استقبال التحويل البنكي فقط (إيقاف الدفع بالبطاقة)',
+    'fin.bank_name': 'البنك',
+    'fin.bank_account_name': 'اسم صاحب الحساب',
+    'fin.bank_iban': 'رقم الآيبان',
+    'fin.bank_hold': 'مدة حجز الطلب (ساعات)',
+    'fin.bank_hold_hint':
+      'إن لم يصل الإيصال خلال هذه المدة يُلغى الطلب وتعود أماكنه. بعد وصول الإيصال ينتظر قرارك.',
+    'fin.bank_save': 'حفظ التحويل البنكي',
+    'fin.bank_on': 'مفعّل: العملاء يدفعون بالتحويل البنكي.',
+    'fin.bank_off': 'متوقف: العملاء يدفعون أونلاين (Paymob).',
+    'fin.bank_incomplete': 'مفعّل لكن الآيبان أو الاسم ناقص، فالموقع ما زال يقبل البطاقة.',
+    'fin.ok_bank': 'تم الحفظ، وصفحة الدفع اتحدّثت.',
     'fin.seller_title': 'بيانات الفاتورة',
     'fin.seller_hint':
       'بيانات نشاطك التجاري التي تُطبع على كل فاتورة. اترك الحقل فارغاً ليُحذف من الفاتورة.',

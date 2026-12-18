@@ -107,6 +107,8 @@ export type CheckoutFlowProps = {
   driverOffers: DriverOffer[]
   /** The card is only held until the supplier confirms (bookings). */
   authorizeOnly?: boolean
+  /** «تحويل بنكي فقط» (owner, 18 Dec 2026): no card, the order goes to the transfer page. */
+  bankTransfer?: boolean
 }
 
 /** Owner, Dec 2026: two steps — details, then review and pay. */
@@ -728,12 +730,22 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
             )}
             {/* One row of accepted methods: the choice itself is made on the
                 payment page (card / Apple Pay here, Tamara / Madfu at Paymob). */}
-            <div className="ck-pay-marks">
-              <PayMarks
-                ids={['mada', 'visa', 'mastercard', 'applepay', 'tamara', 'madfu']}
-                label={t('co_methods')}
-              />
-            </div>
+            {props.bankTransfer === true ? (
+              <div className="ck-bank-note">
+                <Icon name="card" size={18} />
+                <span>
+                  <b>{t('co_pm_bank_t')}</b>
+                  <small className="muted">{t('co_pm_bank_b')}</small>
+                </span>
+              </div>
+            ) : (
+              <div className="ck-pay-marks">
+                <PayMarks
+                  ids={['mada', 'visa', 'mastercard', 'applepay', 'tamara', 'madfu']}
+                  label={t('co_methods')}
+                />
+              </div>
+            )}
             {props.chargeNote}
             <p className="ck-secure">
               <Icon name="shield" size={16} /> {t('co_secure')}
@@ -748,7 +760,8 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
                 aria-busy={busy || undefined}
                 disabled={busy}
               >
-                {t('co_pay')} <bdi dir="auto">{props.totalLabel}</bdi>
+                {t(props.bankTransfer === true ? 'co_pay_bank' : 'co_pay')}{' '}
+                <bdi dir="auto">{props.totalLabel}</bdi>
               </button>
             </div>
           </section>

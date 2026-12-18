@@ -61,6 +61,7 @@ import { CheckoutFlow, type DriverOffer } from './checkout-flow'
 import { VipUpsellButton } from './vip-upsell'
 import { ACCOUNT_ONLY_KINDS } from './constants'
 import { captureModeFor } from '@/lib/orders/capture'
+import { bankTransferActive } from '@/lib/payments/bank-transfer'
 
 import '@/styles/bt-trip.css'
 
@@ -277,6 +278,8 @@ export default async function CheckoutPage({
   // itinerary or activities, nothing in it already gives VIP, and the
   // traveller does not hold VIP. Unticked by default; a separate paid line.
   const vipSettings = await readSetting('vip')
+  // «تحويل بنكي فقط» (owner, 18 Dec 2026): the button and methods say so.
+  const bankTransfer = bankTransferActive(await readSetting('bankTransfer').catch(() => null))
   const vipUpsell =
     user !== null &&
     vipSettings.checkoutUpsell &&
@@ -510,7 +513,8 @@ export default async function CheckoutPage({
       review={review}
       summary={summary}
       driverOffers={driverOffers}
-      authorizeOnly={captureModeFor(lines.map((line) => line.kind)) === 'manual'}
+      authorizeOnly={!bankTransfer && captureModeFor(lines.map((line) => line.kind)) === 'manual'}
+      bankTransfer={bankTransfer}
     />,
   )
 }
