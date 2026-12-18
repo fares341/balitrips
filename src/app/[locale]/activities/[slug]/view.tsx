@@ -34,21 +34,14 @@ import {
   InfoBoxes,
   MobileBookBar,
   PackageCards,
+  PackageGallery,
   PackagePanel,
   PartyLimitLines,
   PartySizeText,
   type BookingData,
 } from './booking'
 import { partyRange } from './party'
-import {
-  Gallery,
-  Reveal,
-  RelatedRow,
-  SaveButton,
-  SectionNav,
-  SeeMore,
-  ShareButton,
-} from './detail-client'
+import { Reveal, RelatedRow, SaveButton, SectionNav, SeeMore, ShareButton } from './detail-client'
 import { dedupeImages } from '@/lib/content/image-dedupe'
 import { Money } from '@/components/currency/currency-context'
 import { DEFAULT_FX, toSarMinor } from '@/lib/currency/fx'
@@ -170,6 +163,15 @@ export async function ActivityView({
           ? { label: pickOptional(tier.badgeLabel, lang), color: tier.badgeColor }
           : null,
       imageUrl: tier.image?.url ?? null,
+      gallery: dedupeImages(tier.gallery).map((image, index) => ({
+        id: image.id,
+        url: image.url,
+        alt:
+          ownAlt(image.alt, lang) ??
+          t('act_gal_alt', { name: pick(tier.name, lang), n: index + 1 }),
+        srcSetAvif: image.srcSetAvif,
+        srcSetWebp: image.srcSetWebp,
+      })),
       duration: pickOptional(tier.duration, lang),
       description: pickOptional(tier.description, lang),
     })),
@@ -463,7 +465,7 @@ export async function ActivityView({
 
         <BookingProvider data={booking}>
           <div className="a4-gal">
-            <Gallery
+            <PackageGallery
               images={galleryImages}
               mobileHero={
                 activity.mobileHero

@@ -417,6 +417,12 @@ export const activityTiers = pgTable(
     badgeColor: varchar('badge_color', { length: 16 }),
     /** Picture of the package. Null = the activity's hero. */
     imageId: uuid('image_id').references(() => media.id, { onDelete: 'set null' }),
+    /**
+     * The package's own photos (media ids, in order). When the customer picks
+     * the package on the activity page they replace the activity's gallery.
+     * Null or empty = the package shows the activity's photos.
+     */
+    galleryIds: jsonb('gallery_ids').$type<string[]>(),
     /** Duration of this package when it differs from the activity's. */
     duration: localized('duration'),
     /** Longer text for the selected-package card. */

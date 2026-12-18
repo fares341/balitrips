@@ -498,6 +498,13 @@
       "when": 1796500100000,
       "tag": "0070_whatsapp_inbox",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1796600100000,
+      "tag": "0071_tier_gallery",
+      "breakpoints": true
     }
   ]
 }
