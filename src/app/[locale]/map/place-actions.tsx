@@ -12,7 +12,13 @@ import { useTranslations } from 'next-intl'
 
 import { Button, LinkButton } from '@/components/bt'
 import { Icon } from '@/components/ui'
-import { useRouter } from '@/i18n/routing'
+import { useToast } from '@/components/shared/toast'
+import {
+  FAVORITES_CHANGED_EVENT,
+  favoriteKey,
+  setFavorite,
+  useFavorites,
+} from '@/components/bt/favorites-store'
 
 import {
   addPlaceToTrip,
@@ -134,25 +140,21 @@ export function PlaceActions({
 }
 
 /**
- * The heart on a phone carousel card. It asks the server for the saved state
- * only while its card is the active one, so a row of 30 cards is not 30 calls.
+ * The heart on a map card and in the place sheet. Same favourites as every
+ * other heart on the site (`favorites-store`): saved shows on every card at
+ * once, the header counter follows, and each tap answers with a toast
+ * (owner, 20 Dec 2026: «the heart doesn't work» — it changed colour only on
+ * the front card and a refusal sent the visitor to another page unasked).
  */
-export function FavoriteHeart({ placeId, active }: { placeId: string; active: boolean }) {
+export function FavoriteHeart({ placeId }: { placeId: string; active?: boolean }) {
   const t = useTranslations()
+  const { toast } = useToast()
+  const favorites = useFavorites()
   const [pending, startTransition] = useTransition()
-  const [saved, setSaved] = useState(false)
-  const router = useRouter()
-
-  useEffect(() => {
-    if (!active) return
-    let live = true
-    void placeUserState(placeId).then((state) => {
-      if (live && state !== null) setSaved(state.saved)
-    })
-    return () => {
-      live = false
-    }
-  }, [placeId, active])
+  const key = favoriteKey('place', placeId)
+  const saved = favorites.keys.has(key)
+  const signIn = () =>
+    toast(t('bt_fav_signin'), { link: { href: '/account', label: t('bt_login') } })
 
   return (
     <button
@@ -160,15 +162,38 @@ export function FavoriteHeart({ placeId, active }: { placeId: string; active: bo
       className="mp-heart"
       aria-pressed={saved}
       aria-label={saved ? t('mp_faved') : t('map_save')}
-      disabled={pending}
+      aria-busy={pending || undefined}
       onClick={(event) => {
+        event.preventDefault()
         event.stopPropagation()
+        if (pending) return
+        if (favorites.loaded && !favorites.signedIn) {
+          signIn()
+          return
+        }
+        // Answer the tap at once; the server's word follows.
+        setFavorite(key, !saved)
         startTransition(async () => {
           const next = await toggleFavoritePlace(placeId)
-          if (next.ok && next.state === 'saved') setSaved(true)
-          if (next.ok && next.state === 'removed') setSaved(false)
-          if (!next.ok && next.reason === 'signed_out') router.push('/account')
-          if (!next.ok && next.reason === 'upgrade') router.push('/plans')
+          if (next.ok) {
+            const now = next.state === 'saved'
+            setFavorite(key, now)
+            toast(
+              t(now ? 'bt_fav_added' : 'bt_fav_removed'),
+              now ? { link: { href: '/account/favorites', label: t('bt_view') } } : {},
+            )
+            window.dispatchEvent(new Event(FAVORITES_CHANGED_EVENT))
+            return
+          }
+          setFavorite(key, saved)
+          window.dispatchEvent(new Event(FAVORITES_CHANGED_EVENT))
+          if (next.reason === 'signed_out') signIn()
+          else if (next.reason === 'upgrade')
+            toast(t('bt_fav_upgrade'), {
+              error: true,
+              link: { href: '/plans', label: t('bt_view') },
+            })
+          else toast(t('c_error'), { error: true })
         })
       }}
     >
