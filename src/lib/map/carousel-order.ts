@@ -120,3 +120,76 @@ export function densestPlace<T extends Located>(places: readonly T[], radiusKm =
   }
   return best
 }
+
+/**
+ * The cards area by area (owner, 20 Dec 2026 — iPhone video: Ubud → Kintamani
+ * → Denpasar → the Bukit in four swipes, the map racing north and south).
+ * A nearest-neighbour chain over the whole island wanders between areas; this
+ * walks one area to its end before the next, and the next area is always the
+ * one closest to the area just finished.
+ *
+ * Within an area: the usual walk (`sweepOrder`) from where the visitor is
+ * (the first area) or from the place nearest the last card (the others).
+ * Places without an area go with the area whose centre is nearest.
+ */
+export function areaTour<T extends Located & { area: string | null }>(
+  places: readonly T[],
+  from: LatLon,
+  firstId: string | null,
+): T[] {
+  if (places.length < 2) return [...places]
+  const groups = new Map<string, T[]>()
+  for (const one of places) {
+    if (one.area === null) continue
+    const list = groups.get(one.area)
+    if (list) list.push(one)
+    else groups.set(one.area, [one])
+  }
+  if (groups.size === 0) return sweepOrder(places, from, firstId)
+  const centre = (list: readonly T[]): LatLon => ({
+    lat: list.reduce((s, p) => s + p.lat, 0) / list.length,
+    lon: list.reduce((s, p) => s + p.lon, 0) / list.length,
+  })
+  const centres = new Map([...groups].map(([key, list]) => [key, centre(list)]))
+  for (const one of places) {
+    if (one.area !== null) continue
+    let best = ''
+    let bestD = Infinity
+    for (const [key, c] of centres) {
+      const d = d2(one, c)
+      if (d < bestD) {
+        bestD = d
+        best = key
+      }
+    }
+    groups.get(best)!.push(one)
+  }
+  // First area: the first place's, else the one nearest the visitor.
+  const first = firstId === null ? undefined : places.find((one) => one.id === firstId)
+  let key =
+    first !== undefined
+      ? ([...groups].find(([, list]) => list.includes(first))?.[0] ?? '')
+      : [...centres].reduce((a, b) => (d2(from, b[1]) < d2(from, a[1]) ? b : a))[0]
+  const out: T[] = []
+  let at: LatLon = from
+  let lead: string | null = firstId
+  while (key !== '') {
+    const walk = sweepOrder(groups.get(key)!, at, lead)
+    out.push(...walk)
+    const done = key
+    groups.delete(key)
+    at = walk[walk.length - 1] ?? at
+    lead = null
+    const here = centres.get(done)!
+    key = ''
+    let bestD = Infinity
+    for (const [next] of groups) {
+      const d = d2(here, centres.get(next)!)
+      if (d < bestD) {
+        bestD = d
+        key = next
+      }
+    }
+  }
+  return out
+}

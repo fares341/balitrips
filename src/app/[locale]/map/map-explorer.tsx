@@ -65,7 +65,7 @@ import {
 } from '@/lib/map/explore'
 
 import type { AreaLabelPoint } from '@/lib/map/area-labels'
-import { densestPlace, sweepOrder } from '@/lib/map/carousel-order'
+import { areaTour, densestPlace } from '@/lib/map/carousel-order'
 import { formatDistance, haversineMeters, type LatLon } from '@/lib/map/distance'
 import { PIN_KINDS, PIN_LOOK, pinImageId, pinKindFor } from '@/lib/map/pins'
 import {
@@ -358,14 +358,14 @@ export function MapExplorer(props: Props) {
     const pool = shown.length > 0 ? shown : places
     const start = densestPlace(pool) ?? pool[0]!
     const from = anchor ?? { point: start, firstId: start.id }
-    return sweepOrder(pool, from.point, from.firstId)
+    return areaTour(pool, from.point, from.firstId)
   }, [places, anchor, inView, selectedId])
   /** The list view shows every result, nearest first. */
   const listed = useMemo(() => {
     if (places.length === 0) return places
     const start = densestPlace(places) ?? places[0]!
     const from = anchor ?? { point: start, firstId: start.id }
-    return sweepOrder(places, from.point, from.firstId)
+    return areaTour(places, from.point, from.firstId)
   }, [places, anchor])
   const cardsRef = useRef(cards)
   useLayoutEffect(() => {
@@ -2085,6 +2085,9 @@ function onMapClick(
   if (typeof id === 'string') onPin(id)
 }
 
+/** Zoom above the whole-island frame within which a swipe never moves the map. */
+const ISLAND_SLACK = 0.6
+
 /** The phone cards' height before they are measured (card + gap). */
 const CARDS_RESERVE_PX = 150
 
@@ -2248,6 +2251,10 @@ function ResultsMap({
         if (!map || !place || !el || !pad || gesture.current) return
         const { width, height } = el.getBoundingClientRect()
         const zoom = map.getZoom()
+        // The whole island on screen (owner video, 20 Dec 2026): a swipe only
+        // lights the pin up. Nudging to a pin under the header or the cards
+        // sent the map racing north and south on a phone.
+        if (islandZoom.current !== null && zoom <= islandZoom.current + ISLAND_SLACK) return
         const move = planGlide({
           point: map.project([place.lon, place.lat]),
           zoom,
