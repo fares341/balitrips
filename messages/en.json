@@ -464,6 +464,8 @@
   "act_per_person": "per person",
   "act_price_on_request": "Price on request",
   "act_pkg_popular": "Most popular",
+  "act_pkg_show_pick": "Choose this experience",
+  "act_pkg_show_on": "Selected",
   "act_pkg_unavailable": "Not available right now",
   "act_pkg_terms": "Package terms",
   "act_pkgs_compare": "Compare packages",

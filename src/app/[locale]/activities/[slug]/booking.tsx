@@ -1386,8 +1386,21 @@ export function PackageCards() {
         {t('act_pkg_kind')}
       </p>
       <div className="plist" role="radiogroup" aria-labelledby="plist-label">
-        {data.packages.map((p) => {
+        {showcaseFirst(data.packages).map((p) => {
           const on = state.pkg === p.id
+          if (isShowcase(p)) {
+            return (
+              <ShowcaseRow
+                key={p.id}
+                p={p}
+                on={on}
+                chips={cardChips(p, perLabel(t, p)).filter(
+                  (line) => !normalizeFeature(line).includes(normalizeFeature(perLabel(t, p))),
+                )}
+                onPick={(target) => setPackage(p.id, target)}
+              />
+            )
+          }
           const sellable = p.available && isPriced(p)
           const twoPrices = p.pricing === 'per_couple' && p.singlePriceMinor !== null
           const chips = cardChips(p, perLabel(t, p))
@@ -1434,6 +1447,118 @@ export function PackageCards() {
       <PackagePanel />
       {compare ? <CompareTable ref={cmpRef} rows={rows} /> : null}
     </>
+  )
+}
+
+/**
+ * A package with photos of its own is a showcase (owner, Dec 2026: the First
+ * Class yacht inside the Nusa Penida tour must stand out from the ordinary
+ * packages): a full-width card with its cover photo, at the top of the list.
+ * With the dark («ink») ribbon it takes the night-and-gold look.
+ */
+function isShowcase(p: BookingPackage): boolean {
+  return p.gallery.length > 0
+}
+
+/** Showcase packages first; the others keep their order. */
+function showcaseFirst(packages: BookingPackage[]): BookingPackage[] {
+  return [...packages.filter(isShowcase), ...packages.filter((p) => !isShowcase(p))]
+}
+
+function ShowcaseRow({
+  p,
+  on,
+  chips,
+  onPick,
+}: {
+  p: BookingPackage
+  on: boolean
+  chips: string[]
+  onPick: (target: HTMLElement) => void
+}) {
+  const t = useTranslations()
+  const sellable = p.available && isPriced(p)
+  const twoPrices = p.pricing === 'per_couple' && p.singlePriceMinor !== null
+  const cover = p.gallery[0]
+  const label = p.badge?.label ?? (p.popular ? t('act_pkg_popular') : null)
+  const lux = p.badge?.color === 'ink'
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={on}
+      disabled={!sellable}
+      className={`prow prow-show${lux ? ' lux' : ''}${on ? ' on' : ''}${sellable ? '' : ' off'}`}
+      onClick={(event) => onPick(event.currentTarget)}
+    >
+      {cover ? (
+        <span className="show-media" aria-hidden="true">
+          <picture>
+            {cover.srcSetAvif ? (
+              <source
+                type="image/avif"
+                srcSet={cover.srcSetAvif}
+                sizes="(max-width: 1023px) 100vw, 360px"
+              />
+            ) : null}
+            {cover.srcSetWebp ? (
+              <source
+                type="image/webp"
+                srcSet={cover.srcSetWebp}
+                sizes="(max-width: 1023px) 100vw, 360px"
+              />
+            ) : null}
+            <img src={cover.url} alt="" loading="lazy" decoding="async" />
+          </picture>
+          {p.gallery.length > 1 ? (
+            <span className="show-count">
+              <Icon name="camera" size={13} /> {p.gallery.length}
+            </span>
+          ) : null}
+        </span>
+      ) : null}
+      <span className="show-body">
+        <span className="show-top">
+          {label ? (
+            <span className="show-badge">
+              <Icon name="gem" size={13} /> {label}
+            </span>
+          ) : null}
+          <span className="prow-ck" aria-hidden="true">
+            {on ? <Icon name="check" size={13} stroke={3} /> : null}
+          </span>
+        </span>
+        <b className="prow-name">{p.name}</b>
+        {p.tagline ? <small className="prow-tag">{p.tagline}</small> : null}
+        {chips.length > 0 ? (
+          <span className="show-chips">
+            {chips.slice(0, 4).map((line) => (
+              <span key={line}>
+                <Icon name="sparkle" size={12} /> {line}
+              </span>
+            ))}
+          </span>
+        ) : null}
+        {!sellable ? <small className="why">{t('act_pkg_unavailable')}</small> : null}
+        <span className="show-foot">
+          <span className="prow-price">
+            <PackagePrice p={p} />
+            {isPriced(p) && !twoPrices ? <small className="punit">{perLabel(t, p)}</small> : null}
+          </span>
+          {sellable ? (
+            <span className="show-cta">
+              {on ? (
+                <>
+                  <Icon name="check" size={14} stroke={3} /> {t('act_pkg_show_on')}
+                </>
+              ) : (
+                t('act_pkg_show_pick')
+              )}
+            </span>
+          ) : null}
+        </span>
+      </span>
+    </button>
   )
 }
 
@@ -2264,9 +2389,11 @@ export function BookingBox() {
             >
               {data.packages.map((p) => (
                 <option key={p.id} value={p.id} disabled={!p.available || !isPriced(p)}>
-                  {isPriced(p)
-                    ? `${p.name} — ${moneyText(p.priceMinor)} ${perLabel(t, p)}`
-                    : `${p.name} — ${t('act_price_on_request')}`}
+                  {`${isShowcase(p) ? '✦ ' : ''}${p.name} — ${
+                    isPriced(p)
+                      ? `${moneyText(p.priceMinor)} ${perLabel(t, p)}`
+                      : t('act_price_on_request')
+                  }`}
                 </option>
               ))}
             </select>
