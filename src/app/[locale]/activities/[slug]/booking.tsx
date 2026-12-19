@@ -1423,7 +1423,14 @@ function PackageRow() {
     if (!el || !card) return
     const rail = el.getBoundingClientRect()
     const box = card.getBoundingClientRect()
-    el.scrollBy({ left: box.left + box.width / 2 - (rail.left + rail.width / 2), behavior })
+    // Never past either end: iPhones really scroll there, leave an empty gap
+    // beside the first card and bounce back (owner's photo, 20 Dec 2026).
+    // In Arabic the row runs from 0 down to -max.
+    const max = el.scrollWidth - el.clientWidth
+    const rtl = getComputedStyle(el).direction === 'rtl'
+    const wanted = el.scrollLeft + box.left + box.width / 2 - (rail.left + rail.width / 2)
+    const left = rtl ? Math.min(0, Math.max(-max, wanted)) : Math.max(0, Math.min(max, wanted))
+    if (Math.abs(left - el.scrollLeft) > 1) el.scrollTo({ left, behavior })
   }, [state.pkg])
 
   const scroll = (direction: 1 | -1) => {
@@ -1532,10 +1539,10 @@ function PackageCard({
           {p.picture ? (
             <picture>
               {p.picture.srcSetAvif ? (
-                <source type="image/avif" srcSet={p.picture.srcSetAvif} sizes="200px" />
+                <source type="image/avif" srcSet={p.picture.srcSetAvif} sizes="220px" />
               ) : null}
               {p.picture.srcSetWebp ? (
-                <source type="image/webp" srcSet={p.picture.srcSetWebp} sizes="200px" />
+                <source type="image/webp" srcSet={p.picture.srcSetWebp} sizes="220px" />
               ) : null}
               <img src={p.picture.url} alt="" loading="lazy" decoding="async" />
             </picture>
