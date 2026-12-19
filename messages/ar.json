@@ -464,6 +464,8 @@
   "act_per_person": "للشخص",
   "act_price_on_request": "السعر عند الطلب",
   "act_pkg_popular": "الأكثر طلبًا",
+  "act_pkg_show_pick": "اختر هذه التجربة",
+  "act_pkg_show_on": "تم الاختيار",
   "act_pkg_unavailable": "غير متاحة حاليًا",
   "act_pkg_terms": "شروط الباقة",
   "act_pkgs_compare": "قارن بين الباقات",
