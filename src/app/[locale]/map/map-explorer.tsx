@@ -101,13 +101,7 @@ import {
 
 import { CategoryGlyph } from './category-glyph'
 import { MapWatermark, protectionHandlers } from './map-protect'
-import {
-  attributionsFor,
-  MAP_FONT_BOLD,
-  OPENING_VIEW,
-  REAL_MAX_ZOOM,
-  type MapSettings,
-} from './map-style'
+import { attributionsFor, MAP_FONT_BOLD, REAL_MAX_ZOOM, type MapSettings } from './map-style'
 import { loadMapLibre, type MapLike } from './maplibre-loader'
 import { FavoriteHeart } from './place-actions'
 import { drawCirclePin, drawPin, PinGlyph } from './pin-glyph'
@@ -350,16 +344,29 @@ export function MapExplorer(props: Props) {
    * Re-ordering never touches the map (it draws `places`, not `cards`).
    */
   const [anchor, setAnchor] = useState<{ point: LatLon; firstId: string | null } | null>(null)
-  // Owner, 18 Dec 2026 (option «أ»): the cards go on past the area's last
-  // place to the nearest place of the next area, and the map follows. The
-  // 8 km stop of 12 Dec left only ~6 restaurants of Sanur under the map.
+  /**
+   * The cards are the pins on screen (owner, 19 Dec 2026): a swipe never
+   * pans the map to a far place (the fast whip to the east), and every place
+   * is reachable — zoomed out, all of them; zoomed in, the ones in view.
+   * `inView` comes from the map after every move; null until it reports.
+   */
+  const [inView, setInView] = useState<ReadonlySet<string> | null>(null)
   const cards = useMemo(() => {
+    if (places.length === 0) return places
+    const shown =
+      inView === null ? places : places.filter((one) => inView.has(one.id) || one.id === selectedId)
+    const pool = shown.length > 0 ? shown : places
+    const start = densestPlace(pool) ?? pool[0]!
+    const from = anchor ?? { point: start, firstId: start.id }
+    return sweepOrder(pool, from.point, from.firstId)
+  }, [places, anchor, inView, selectedId])
+  /** The list view shows every result, nearest first. */
+  const listed = useMemo(() => {
     if (places.length === 0) return places
     const start = densestPlace(places) ?? places[0]!
     const from = anchor ?? { point: start, firstId: start.id }
     return sweepOrder(places, from.point, from.firstId)
   }, [places, anchor])
-  const listed = cards
   const cardsRef = useRef(cards)
   useLayoutEffect(() => {
     cardsRef.current = cards
@@ -864,6 +871,7 @@ export function MapExplorer(props: Props) {
         onPin={onPin}
         onEmpty={closeSheet}
         onSelect={onViewSelect}
+        onInView={setInView}
       />
 
       <MapTools geo={geo} />
@@ -2077,6 +2085,9 @@ function onMapClick(
   if (typeof id === 'string') onPin(id)
 }
 
+/** The phone cards' height before they are measured (card + gap). */
+const CARDS_RESERVE_PX = 150
+
 function ResultsMap({
   ref,
   locale,
@@ -2092,6 +2103,7 @@ function ResultsMap({
   onPin,
   onEmpty,
   onSelect,
+  onInView,
 }: {
   ref: Ref<ResultsMapHandle>
   locale: string
@@ -2113,6 +2125,8 @@ function ResultsMap({
    * selected pin out of view (a pin that is on screen).
    */
   onSelect: (id: string) => void
+  /** The places whose pin is on screen, after every move (the cards). */
+  onInView: (ids: ReadonlySet<string>) => void
 }) {
   const t = useTranslations()
   const box = useRef<HTMLDivElement>(null)
@@ -2125,12 +2139,23 @@ function ResultsMap({
     onPin,
     onEmpty,
     onSelect,
+    onInView,
     labels,
     sheetStop,
     desktop,
   })
   useLayoutEffect(() => {
-    latest.current = { places, selectedId, onPin, onEmpty, onSelect, labels, sheetStop, desktop }
+    latest.current = {
+      places,
+      selectedId,
+      onPin,
+      onEmpty,
+      onSelect,
+      onInView,
+      labels,
+      sheetStop,
+      desktop,
+    }
   })
 
   /**
@@ -2155,7 +2180,14 @@ function ResultsMap({
       bottom = cover + 12
     } else {
       const cards = main?.querySelector('.mx3-bottom')?.getBoundingClientRect()
-      bottom = (cards && cards.height > 0 ? Math.max(0, rect.bottom - cards.top) : 0) + 12
+      // Before the cards are laid out (the first frame), keep their room so
+      // no pin starts under them (each such pin cost a nudge on its swipe).
+      bottom =
+        (cards && cards.height > 0
+          ? Math.max(0, rect.bottom - cards.top)
+          : wide
+            ? 0
+            : CARDS_RESERVE_PX) + 12
     }
     const panel = wide && stop !== 'closed' ? PANEL_W + 12 + SIDE_PX : SIDE_PX
     const rtl = document.documentElement.dir === 'rtl'
@@ -2256,6 +2288,25 @@ function ResultsMap({
     }
   }, [insets])
 
+  /**
+   * Tells the cards which pins are on the map box — including the ones under
+   * the cards or the header (a nudge shows them), so the whole island counts
+   * every result, as its title says.
+   */
+  const reportInView = useCallback(() => {
+    const map = mapRef.current
+    const el = box.current
+    if (!map || !el) return
+    const rect = el.getBoundingClientRect()
+    if (rect.width === 0 || rect.height === 0) return
+    const ids = new Set<string>()
+    for (const one of latest.current.places) {
+      const pt = map.project([one.lon, one.lat])
+      if (pt.x >= 0 && pt.x <= rect.width && pt.y >= 0 && pt.y <= rect.height) ids.add(one.id)
+    }
+    latest.current.onInView(ids)
+  }, [])
+
   // Create the map once. Locale / settings are fixed for the page's life.
   useEffect(() => {
     let live = true
@@ -2306,7 +2357,11 @@ function ResultsMap({
           })
         }
         m.on('moveend', (event) => {
+          // Only the visitor's own pan / zoom refreshes the cards' pins (and
+          // a new frame of results, below); our glide to a card never does —
+          // it would reshuffle the cards under the visitor's finger.
           if (!gesture.current && !fromUser(event)) return
+          reportInView()
           gesture.current = false
           followView()
         })
@@ -2358,15 +2413,18 @@ function ResultsMap({
     }
     if (deep) {
       map.jumpTo({ center: [deep.lon, deep.lat], zoom: 13, padding: pad })
+      reportInView()
       return
     }
     if (!bounds) return
     if (first) {
       // Whole island first, without animating: the Tiqets frame when the
       // results cover the island, the results' own box for one area.
-      const view = areaOfKey(resultKey) === ALL_AREA ? OPENING_VIEW : bounds
-      map.fitBounds(view, { padding: pad, maxZoom: 14, duration: 0 })
+      // Every result's pin on screen (owner, 19 Dec 2026): the cards are the
+      // pins in view, so the first frame holds all of them.
+      map.fitBounds(bounds, { padding: pad, maxZoom: 14, duration: 0 })
       islandZoom.current = Math.min(islandZoom.current ?? Infinity, map.getZoom())
+      reportInView()
       return
     }
     // A filter change keeps the view while any new pin is already on screen
@@ -2383,13 +2441,16 @@ function ResultsMap({
       areaChanged,
     })
     if (plan.frame) {
+      map.once('moveend', reportInView)
       map.fitBounds(bounds, { padding: pad, maxZoom: 14, duration: reducedMotion() ? 0 : FIT_MS })
       islandZoom.current = map.cameraForBounds(bounds, { padding: pad })?.zoom ?? null
     }
     if (plan.selectId !== null && plan.selectId !== latest.current.selectedId) {
       latest.current.onSelect(plan.selectId)
     }
-  }, [styled, places, resultKey, insets, initialSlug])
+    // New results without a move: their pins on screen now.
+    if (!plan.frame) reportInView()
+  }, [styled, places, resultKey, insets, initialSlug, reportInView])
 
   // Selected pin: its own one-feature source, drawn above the clusters.
   const sentOn = useRef<string | null>(null)
@@ -2432,8 +2493,11 @@ function ResultsMap({
     if (!pad) return
     const from = map.getZoom()
     const to = Math.max(from, 13)
+    // «Near me» is the visitor's own choice of view: the cards become the
+    // pins around them once the map gets there.
+    map.once('moveend', reportInView)
     moveTo([userPos.lon, userPos.lat], to, moveDuration(400, to - from, reducedMotion()), pad)
-  }, [styled, userPos, insets, moveTo])
+  }, [styled, userPos, insets, moveTo, reportInView])
 
   return (
     <div className="mx-map mx3-map">
