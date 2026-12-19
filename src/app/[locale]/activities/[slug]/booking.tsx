@@ -8,7 +8,8 @@ import { formatCatalog } from '@/lib/currency/shared'
  * handoff "Pricing & add-ons").
  *
  * One client state shared by three places on the page through context:
- *   - <PackageCards>  the selectable package cards + compare table (main column);
+ *   - <PackageCards>  the package cards (swiped sideways), the chosen one's
+ *                     details under them + compare table (main column);
  *   - <BookingBox>    the numbered booking form in the sticky aside (#book);
  *   - <MobileBookBar> the bottom bar on phones while the form is off screen.
  *
@@ -44,6 +45,7 @@ import {
 import { FEATURES } from '@/lib/features'
 import { showsGroupSize } from '@/lib/content/activity-status'
 import type { FromPrice } from '@/lib/content/from-price'
+import type { CardPicture } from '@/lib/content/package-pictures'
 import { compareRows, normalizeFeature, withoutRepeats } from '@/lib/booking/compare'
 import {
   addonState,
@@ -120,6 +122,8 @@ export type BookingPackage = {
   compareAtPriceMinor: number | null
   badge: { label: string | null; color: string | null } | null
   imageUrl: string | null
+  /** The picture on its card: its own, else borrowed from the activity (lib/content/package-pictures). */
+  picture: CardPicture | null
   /** The package's own photos; when not empty they replace the page gallery while it is chosen. */
   gallery: PackagePhoto[]
   duration: string | null
@@ -1243,15 +1247,9 @@ function ChildSteppers() {
 }
 
 /**
- * The ticked list of a package: what it includes. Its «features» are short
- * conditions («per person», «minimum two») and show as chips, never as ticks.
- * A package with no inclusions typed falls back to its features.
+ * The condition chips of a package («per person», «minimum two»): never ticks.
+ * Empty when they already stand in for a missing list of inclusions.
  */
-function cardChecks(p: BookingPackage): string[] {
-  return [...new Set(p.includes.length > 0 ? p.includes : p.features)]
-}
-
-/** The condition chips of a package (empty when they already serve as its ticks). */
 function cardChips(p: BookingPackage, unit: string): string[] {
   if (p.includes.length === 0) return []
   // «Per person» typed as a feature repeats the unit under the price.
@@ -1332,7 +1330,7 @@ function PackagePrice({ p }: { p: BookingPackage }) {
 
 export function PackageCards() {
   const t = useTranslations()
-  const { data, state, setPackage } = useBooking()
+  const { data } = useBooking()
   const [compare, setCompare] = useState(false)
   const cmpRef = useRef<HTMLDivElement>(null)
   useFabAside(cmpRef, compare)
@@ -1369,7 +1367,8 @@ export function PackageCards() {
     <>
       <div className="sec-head">
         <h2 className="a4-h">{data.multiDay ? t('act_choose_t') : t('act_choose_date_pkg')}</h2>
-        {data.packages.length > 1 && rows.length > 0 ? (
+        {/* A table where every package ticks the same rows compares nothing. */}
+        {data.packages.length > 1 && rows.some((row) => row.differs) ? (
           <button
             type="button"
             className="btn btn-ghost btn-sm cmp-toggle"
@@ -1382,71 +1381,477 @@ export function PackageCards() {
         ) : null}
       </div>
       {data.bookable && !data.multiDay ? <DateChips /> : null}
-      <p className="a4-lbl" id="plist-label">
-        {t('act_pkg_kind')}
-      </p>
-      <div className="plist" role="radiogroup" aria-labelledby="plist-label">
-        {showcaseFirst(data.packages).map((p) => {
-          const on = state.pkg === p.id
-          if (isShowcase(p)) {
-            return (
-              <ShowcaseRow
-                key={p.id}
-                p={p}
-                on={on}
-                chips={cardChips(p, perLabel(t, p)).filter(
-                  (line) => !normalizeFeature(line).includes(normalizeFeature(perLabel(t, p))),
-                )}
-                onPick={(target) => setPackage(p.id, target)}
-              />
-            )
-          }
-          const sellable = p.available && isPriced(p)
-          const twoPrices = p.pricing === 'per_couple' && p.singlePriceMinor !== null
-          const chips = cardChips(p, perLabel(t, p))
-          const shownChips = chips.slice(0, 2)
-          return (
-            <button
-              key={p.id}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              disabled={!sellable}
-              className={`prow${on ? ' on' : ''}${sellable ? '' : ' off'}`}
-              onClick={(event) => setPackage(p.id, event.currentTarget)}
-            >
-              <PackageBadge p={p} />
-              <span className="prow-ck" aria-hidden="true">
-                {on ? <Icon name="check" size={13} stroke={3} /> : null}
-              </span>
-              <span className="prow-txt">
-                <b className="prow-name">{p.name}</b>
-                {p.tagline ? <small className="prow-tag">{p.tagline}</small> : null}
-                {shownChips.length > 0 ? (
-                  <span className="prow-chips">
-                    {shownChips.map((line) => (
-                      <span key={line}>{line}</span>
-                    ))}
-                    {chips.length > shownChips.length ? (
-                      <span dir="ltr">+{chips.length - shownChips.length}</span>
-                    ) : null}
-                  </span>
-                ) : null}
-                {!sellable ? <small className="why">{t('act_pkg_unavailable')}</small> : null}
-              </span>
-              <span className="prow-price">
-                <PackagePrice p={p} />
-                {isPriced(p) && !twoPrices ? (
-                  <small className="punit">{perLabel(t, p)}</small>
-                ) : null}
-              </span>
-            </button>
-          )
-        })}
-      </div>
-      <PackagePanel />
+      <PackageRow />
+      <ChosenPackage />
       {compare ? <CompareTable ref={cmpRef} rows={rows} /> : null}
     </>
+  )
+}
+
+/**
+ * The packages side by side, swiped sideways (owner, Dec 2026): picture, name,
+ * condition chips, price. The chosen one's details open right under the row.
+ * Showcase packages keep their full-width card above it, and an activity with
+ * a single ordinary package keeps the plain row card: nothing to swipe.
+ */
+function PackageRow() {
+  const t = useTranslations()
+  const { data, state, setPackage } = useBooking()
+  const showcases = data.packages.filter(isShowcase)
+  const ordinary = data.packages.filter((p) => !isShowcase(p))
+  const swipe = ordinary.length > 1
+  const railRef = useRef<HTMLDivElement>(null)
+  const [overflows, setOverflows] = useState(false)
+
+  // «Swipe for more» and the arrows only when some cards are off the edge.
+  useEffect(() => {
+    const el = railRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => setOverflows(el.scrollWidth > el.clientWidth + 4))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [swipe])
+
+  // The chosen card is brought to the middle of the row, whether it was tapped
+  // here or picked in the booking form. Only the row moves, never the page.
+  const settled = useRef(false)
+  useEffect(() => {
+    const el = railRef.current
+    const card = el?.querySelector<HTMLElement>('[aria-checked="true"]')
+    const behavior = settled.current && !reducedMotion() ? 'smooth' : 'auto'
+    settled.current = true
+    if (!el || !card) return
+    const rail = el.getBoundingClientRect()
+    const box = card.getBoundingClientRect()
+    el.scrollBy({ left: box.left + box.width / 2 - (rail.left + rail.width / 2), behavior })
+  }, [state.pkg])
+
+  const scroll = (direction: 1 | -1) => {
+    const el = railRef.current
+    if (!el) return
+    const rtl = document.documentElement.dir === 'rtl'
+    el.scrollBy({
+      left: direction * (rtl ? -1 : 1) * Math.max(200, el.clientWidth * 0.7),
+      behavior: reducedMotion() ? 'auto' : 'smooth',
+    })
+  }
+
+  return (
+    <>
+      <div className="pk-lblrow">
+        <p className="a4-lbl" id="plist-label">
+          {overflows ? t('act_pkg_swipe', { n: ordinary.length }) : t('act_pkg_kind')}
+        </p>
+        {overflows ? (
+          <span className="pk-arrows">
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={t('c_prev')}
+              onClick={() => scroll(-1)}
+            >
+              <Icon name="chevronr" size={18} className="flip-ltr" />
+            </button>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={t('c_next')}
+              onClick={() => scroll(1)}
+            >
+              <Icon name="chevronr" size={18} className="flip" />
+            </button>
+          </span>
+        ) : null}
+      </div>
+      <div className="plist" role="radiogroup" aria-labelledby="plist-label">
+        {showcases.map((p) => (
+          <ShowcaseRow
+            key={p.id}
+            p={p}
+            on={state.pkg === p.id}
+            chips={cardChips(p, perLabel(t, p)).filter(
+              (line) => !normalizeFeature(line).includes(normalizeFeature(perLabel(t, p))),
+            )}
+            onPick={(target) => setPackage(p.id, target)}
+          />
+        ))}
+        {swipe ? (
+          <div className="pk-rail" ref={railRef}>
+            {ordinary.map((p) => (
+              <PackageCard
+                key={p.id}
+                p={p}
+                on={state.pkg === p.id}
+                pictured={ordinary.some((other) => other.picture !== null)}
+                onPick={() => setPackage(p.id)}
+              />
+            ))}
+          </div>
+        ) : (
+          ordinary.map((p) => (
+            <PlainRow
+              key={p.id}
+              p={p}
+              on={state.pkg === p.id}
+              onPick={(target) => setPackage(p.id, target)}
+            />
+          ))
+        )}
+      </div>
+    </>
+  )
+}
+
+/** One card of the swiped row. */
+function PackageCard({
+  p,
+  on,
+  pictured,
+  onPick,
+}: {
+  p: BookingPackage
+  on: boolean
+  /** Some card of the row has a picture: one without keeps its place. */
+  pictured: boolean
+  onPick: () => void
+}) {
+  const t = useTranslations()
+  const sellable = p.available && isPriced(p)
+  const twoPrices = p.pricing === 'per_couple' && p.singlePriceMinor !== null
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={on}
+      disabled={!sellable}
+      className={`pk-card${on ? ' on' : ''}${sellable ? '' : ' off'}`}
+      onClick={onPick}
+    >
+      {pictured ? (
+        <span className="pk-pic" aria-hidden="true">
+          {p.picture ? (
+            <picture>
+              {p.picture.srcSetAvif ? (
+                <source type="image/avif" srcSet={p.picture.srcSetAvif} sizes="200px" />
+              ) : null}
+              {p.picture.srcSetWebp ? (
+                <source type="image/webp" srcSet={p.picture.srcSetWebp} sizes="200px" />
+              ) : null}
+              <img src={p.picture.url} alt="" loading="lazy" decoding="async" />
+            </picture>
+          ) : null}
+        </span>
+      ) : null}
+      <PackageBadge p={p} />
+      <span className="prow-ck" aria-hidden="true">
+        {on ? <Icon name="check" size={13} stroke={3} /> : null}
+      </span>
+      <span className="pk-body">
+        <b className="prow-name">{p.name}</b>
+        <PackageChips p={p} />
+        {!sellable ? <small className="why">{t('act_pkg_unavailable')}</small> : null}
+        <span className="prow-price">
+          <PackagePrice p={p} />
+          {isPriced(p) && !twoPrices ? <small className="punit">{perLabel(t, p)}</small> : null}
+        </span>
+      </span>
+    </button>
+  )
+}
+
+/** The first two condition chips of a package, then how many more there are. */
+function PackageChips({ p }: { p: BookingPackage }) {
+  const t = useTranslations()
+  const chips = cardChips(p, perLabel(t, p))
+  const shown = chips.slice(0, 2)
+  if (shown.length === 0) return null
+  return (
+    <span className="prow-chips">
+      {shown.map((line) => (
+        <span key={line}>{line}</span>
+      ))}
+      {chips.length > shown.length ? <span dir="ltr">+{chips.length - shown.length}</span> : null}
+    </span>
+  )
+}
+
+/** The only ordinary package of an activity: a full-width row. */
+function PlainRow({
+  p,
+  on,
+  onPick,
+}: {
+  p: BookingPackage
+  on: boolean
+  onPick: (target: HTMLElement) => void
+}) {
+  const t = useTranslations()
+  const sellable = p.available && isPriced(p)
+  const twoPrices = p.pricing === 'per_couple' && p.singlePriceMinor !== null
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={on}
+      disabled={!sellable}
+      className={`prow${on ? ' on' : ''}${sellable ? '' : ' off'}`}
+      onClick={(event) => onPick(event.currentTarget)}
+    >
+      <PackageBadge p={p} />
+      <span className="prow-ck" aria-hidden="true">
+        {on ? <Icon name="check" size={13} stroke={3} /> : null}
+      </span>
+      <span className="prow-txt">
+        <b className="prow-name">{p.name}</b>
+        {p.tagline ? <small className="prow-tag">{p.tagline}</small> : null}
+        <PackageChips p={p} />
+        {!sellable ? <small className="why">{t('act_pkg_unavailable')}</small> : null}
+      </span>
+      <span className="prow-price">
+        <PackagePrice p={p} />
+        {isPriced(p) && !twoPrices ? <small className="punit">{perLabel(t, p)}</small> : null}
+      </span>
+    </button>
+  )
+}
+
+/** What the chosen package includes and does not: its own lists, the activity's general lines, its extras. */
+function chosenLists(data: BookingData, pkgInfo: BookingPackage | null, pkg: string | null) {
+  const { included, excluded } = data.info
+  const only = (lines: readonly ScopedLine[]) =>
+    lines.filter((l) => l.pkg !== null && l.pkg === pkg).map((l) => l.text)
+  const general = (lines: readonly ScopedLine[]) =>
+    lines.filter((l) => l.pkg === null).map((l) => l.text)
+  // The package's own inclusions (never its condition chips), the lines tied
+  // to it, then the extras it contains — each thing once, however it was typed.
+  const own = pkgInfo ? pkgInfo.includes : []
+  const typed = [
+    ...new Set([
+      ...own,
+      // The activity's general lines hold for every package.
+      ...withoutRepeats(general(included), own),
+      ...only(included),
+    ]),
+  ]
+  return {
+    includes: [
+      ...typed,
+      ...withoutRepeats(
+        packageExtras(data, pkgInfo).included.map((a) => a.name),
+        typed,
+      ),
+    ],
+    excludes: [
+      ...new Set([
+        ...(pkgInfo && pkgInfo.excludes.length > 0 ? pkgInfo.excludes : general(excluded)),
+        ...only(excluded),
+      ]),
+    ],
+  }
+}
+
+/**
+ * The chosen package's details, right under the cards on every screen (owner,
+ * Dec 2026): a tap on a package changes this panel, with one short tab per
+ * question — what it includes, what it does not, more about it, the prices.
+ * Every tab is in the page (hidden), so nothing is lost to search engines.
+ */
+function ChosenPackage() {
+  const t = useTranslations()
+  const uid = useId()
+  const { data, state, pkgInfo: p } = useBooking()
+  const [tab, setTab] = useState('inc')
+  const panelRef = useRef<HTMLElement>(null)
+  useFabAside(panelRef)
+  if (!p) return null
+
+  const { includes, excludes } = chosenLists(data, p, state.pkg)
+  const chips = cardChips(p, perLabel(t, p))
+  // A package with no inclusions typed falls back to its features.
+  const checks = includes.length > 0 ? includes : [...new Set(p.features)]
+  const list = (items: readonly string[], icon: IconName) => (
+    <ul className="pk-list">
+      {items.map((line) => (
+        <li key={line}>
+          <Icon name={icon} size={16} stroke={2.4} />
+          <span>{line}</span>
+        </li>
+      ))}
+    </ul>
+  )
+  const hasMore =
+    p.description !== null || p.highlights.length + p.details.length + p.notes.length > 0
+  const tabs: { key: string; label: string; body: ReactNode }[] = [
+    ...(checks.length + chips.length + p.includedActivities.length > 0
+      ? [
+          {
+            key: 'inc',
+            label: t('act_pkg_tab_inc'),
+            body: (
+              <>
+                {chips.length > 0 ? <div className="pk-key">{list(chips, 'check')}</div> : null}
+                {list(checks, 'check')}
+                {p.includedActivities.length > 0 ? (
+                  <>
+                    <b className="pk-sub">{t('act_detail_included_acts')}</b>
+                    <IncludedList items={p.includedActivities} />
+                  </>
+                ) : null}
+              </>
+            ),
+          },
+        ]
+      : []),
+    ...(excludes.length > 0
+      ? [{ key: 'exc', label: t('act_pkg_tab_exc'), body: list(excludes, 'cross') }]
+      : []),
+    ...(hasMore
+      ? [
+          {
+            key: 'more',
+            label: t('act_sec_details'),
+            body: (
+              <>
+                {p.description ? <p className="pk-text">{p.description}</p> : null}
+                {p.highlights.length > 0 ? list(p.highlights, 'sparkle') : null}
+                {p.details.length > 0 ? list(p.details, 'check') : null}
+                {p.notes.length > 0 ? (
+                  <>
+                    <b className="pk-sub">{t('act_box_notes')}</b>
+                    {list(p.notes, 'info')}
+                  </>
+                ) : null}
+              </>
+            ),
+          },
+        ]
+      : []),
+    { key: 'price', label: t('act_pkg_tab_price'), body: <ChosenPrices p={p} /> },
+  ]
+  const active = tabs.find((item) => item.key === tab) ?? tabs[0]
+  return (
+    <section
+      ref={panelRef}
+      className={`pk-panel${isShowcase(p) ? '' : ' under-rail'}`}
+      aria-labelledby={`${uid}-h`}
+      id="pkg-detail"
+    >
+      {/* Keyed inside the section: the floating buttons watch the section itself. */}
+      <div key={p.id} className="pk-in">
+        <div className="pk-head">
+          <div>
+            <h3 id={`${uid}-h`}>{p.name}</h3>
+            {p.tagline || p.duration ? (
+              <small>{[p.tagline, p.duration].filter(Boolean).join(' · ')}</small>
+            ) : null}
+          </div>
+          <PackagePrice p={p} />
+        </div>
+        <div className="pk-tabs" role="tablist" aria-labelledby={`${uid}-h`}>
+          {tabs.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              role="tab"
+              id={`${uid}-t-${item.key}`}
+              aria-selected={item === active}
+              aria-controls={`${uid}-p-${item.key}`}
+              onClick={() => setTab(item.key)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        {tabs.map((item) => (
+          <div
+            key={item.key}
+            role="tabpanel"
+            id={`${uid}-p-${item.key}`}
+            aria-labelledby={`${uid}-t-${item.key}`}
+            className="pk-tabpanel"
+            hidden={item !== active}
+          >
+            {item.body}
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+/** The prices of the chosen package by who pays, its price rule and the cancellation line. */
+function ChosenPrices({ p }: { p: BookingPackage }) {
+  const t = useTranslations()
+  const { data, childMode, money } = useBooking()
+  const ages = data.childAges
+  const named = ages !== null && ages.explicit !== false
+  const cells: { label: string; value: ReactNode }[] = []
+  if (childMode && ages && p.childPriceMinor !== null) {
+    cells.push(
+      { label: adultsLabel(t, ages), value: money(p.priceMinor) },
+      {
+        label: named
+          ? t('act_s_children', { min: ages.min, max: ages.max })
+          : t('act_s_children_plain'),
+        value: money(p.childPriceMinor),
+      },
+    )
+    if (ages.min > 0) {
+      cells.push({
+        label: named ? t('act_s_infants', { min: ages.min }) : t('act_s_infants_plain'),
+        value: t('act_infants_free'),
+      })
+    }
+  } else if (p.pricing === 'per_couple' && p.singlePriceMinor !== null) {
+    cells.push(
+      { label: t('act_one_person'), value: money(p.singlePriceMinor) },
+      { label: t('act_two_people'), value: money(p.priceMinor) },
+    )
+  } else if (isPriced(p)) {
+    cells.push({ label: perLabel(t, p), value: money(p.priceMinor) })
+  }
+  return (
+    <>
+      <dl className="pk-prices">
+        {cells.map((cell) => (
+          <div key={cell.label}>
+            <dt>{cell.label}</dt>
+            <dd>{cell.value}</dd>
+          </div>
+        ))}
+      </dl>
+      {p.pricing === 'per_group' ? (
+        <p className="pk-text">{t('act_ppl_note_group', { n: p.groupMax ?? capFor(p, data) })}</p>
+      ) : null}
+      {childMode && !named ? <p className="pk-text">{t('act_ages_note')}</p> : null}
+      <CancelLine />
+    </>
+  )
+}
+
+/** Free cancellation, or the first line of the activity's own rule. */
+function CancelLine() {
+  const t = useTranslations()
+  const { info } = useBooking().data
+  if (info.freeCancellationHours !== null) {
+    return (
+      <p className="ppanel-cancel ok">
+        <Icon name="shield" size={16} />
+        <span>{t('act_detail_free_cancel', { n: info.freeCancellationHours })}</span>
+      </p>
+    )
+  }
+  if (!info.cancelShort) return null
+  return (
+    <p className="ppanel-cancel">
+      <Icon name="shield" size={16} />
+      <span>
+        <b>{t('act_spec_cancel')}:</b> {info.cancelShort}{' '}
+        <a className="link" href="#acc-cancel">
+          {t('act_cancel_read')}
+        </a>
+      </span>
+    </p>
   )
 }
 
@@ -1458,11 +1863,6 @@ export function PackageCards() {
  */
 function isShowcase(p: BookingPackage): boolean {
   return p.gallery.length > 0
-}
-
-/** Showcase packages first; the others keep their order. */
-function showcaseFirst(packages: BookingPackage[]): BookingPackage[] {
-  return [...packages.filter(isShowcase), ...packages.filter((p) => !isShowcase(p))]
 }
 
 function ShowcaseRow({
@@ -1718,46 +2118,6 @@ function CompareTable({
   )
 }
 
-/** Cards show this many ticks before "see all features". */
-const TIER_CHECKS = 5
-
-/** Every list a package carries, for its expanded card. */
-function TierLists({ p }: { p: BookingPackage }) {
-  const t = useTranslations()
-  const lists: { key: string; title: string; items: string[]; no?: boolean }[] = [
-    { key: 'inc', title: t('act_box_inc'), items: cardChecks(p) },
-    { key: 'exc', title: t('act_box_exc'), items: p.excludes, no: true },
-    { key: 'hl', title: t('act_highlights_t'), items: p.highlights },
-    { key: 'dt', title: t('act_sec_details'), items: p.details },
-    { key: 'nt', title: t('act_box_notes'), items: p.notes },
-  ]
-  return (
-    <>
-      {lists
-        .filter((list) => list.items.length > 0)
-        .map((list) => (
-          <div key={list.key} className="tlist">
-            <b>{list.title}</b>
-            <ul className="tchecks">
-              {list.items.map((line) => (
-                <li key={line} className={list.no ? 'no' : undefined}>
-                  <Icon name={list.no ? 'cross' : 'check'} size={15} stroke={2.4} />
-                  <span>{line}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      {p.includedActivities.length > 0 ? (
-        <div className="tlist">
-          <b>{t('act_detail_included_acts')}</b>
-          <IncludedList items={p.includedActivities} />
-        </div>
-      ) : null}
-    </>
-  )
-}
-
 function IncludedList({ items }: { items: BookingIncluded[] }) {
   const t = useTranslations()
   return (
@@ -1783,12 +2143,6 @@ function IncludedList({ items }: { items: BookingIncluded[] }) {
 }
 
 /**
- * The chosen package under the list: its name and text, what it takes in
- * (stops, conditions), what it includes, the party stepper and its price
- * rule, and the cancellation line. «Book now» leads to the booking form on a
- * phone; on a wide screen the form sits beside it.
- */
-/**
  * The page gallery. A package with photos of its own takes the gallery over
  * while it is chosen (its boat, its restaurant…); any other package shows the
  * activity's photos and video. Remounted on the switch so it opens on the
@@ -1810,136 +2164,50 @@ export function PackageGallery({
 }
 
 /**
- * The chosen package explained. `spot="after"` (owner, Dec 2026) is the
- * phone copy under the booking form: the visitor picks a package and the
- * form follows straight away, the explanation after it — without the
- * people stepper and «Book now», which the form right above already has.
- * The copy in the package section shows on wide screens only (CSS).
+ * An activity sold without packages: its own price, the party stepper and the
+ * cancellation line. `spot="after"` is the phone copy under the booking form,
+ * without the stepper and «Book now», which the form right above already has;
+ * the other copy shows on wide screens only (CSS). With packages, the chosen
+ * one is explained by <ChosenPackage>.
  */
 export function PackagePanel({ spot = 'pick' }: { spot?: 'pick' | 'after' }) {
   const after = spot === 'after'
   const hid = after ? 'ppanel-h-after' : 'ppanel-h'
   const t = useTranslations()
-  const { data, pkgInfo, money, moneyText } = useBooking()
-  const [all, setAll] = useState(false)
-  const info = data.info
-  const p = pkgInfo
-  const text = p?.description ?? null
-  const chips = p ? cardChips(p, perLabel(t, p)) : []
-  const checks = p ? cardChecks(p) : []
-  const extra =
-    p !== null &&
-    (checks.length > TIER_CHECKS ||
-      p.excludes.length + p.highlights.length + p.details.length + p.notes.length > 0)
+  const { data, money, moneyText } = useBooking()
   const panelRef = useRef<HTMLElement>(null)
   useFabAside(panelRef)
-  const rule =
-    p === null
-      ? data.basePriceMinor > 0
-        ? t('act_ppl_note_person', { price: moneyText(data.basePriceMinor) })
-        : null
-      : !isPriced(p)
-        ? null
-        : p.pricing === 'per_couple' && p.singlePriceMinor !== null
-          ? t('act_ppl_note_single', {
-              single: moneyText(p.singlePriceMinor),
-              couple: moneyText(p.priceMinor),
-            })
-          : p.pricing === 'per_group'
-            ? t('act_ppl_note_group', { n: p.groupMax ?? capFor(p, data) })
-            : p.pricing === 'per_couple'
-              ? t('act_ppl_note_couple', { price: moneyText(p.priceMinor) })
-              : p.pricing === 'fixed'
-                ? perLabel(t, p)
-                : t('act_ppl_note_person', { price: moneyText(p.priceMinor) })
   return (
     <section
       ref={panelRef}
-      key={p?.id ?? 'base'}
       className={`ppanel ppanel-${spot}`}
       aria-labelledby={hid}
       id={after ? 'pkg-info' : 'pkg-detail'}
     >
       <h3 id={hid} className="ppanel-h">
-        {p?.name ?? t('act_base_line')}
+        {t('act_base_line')}
       </h3>
-      {text ? <p className="muted ppanel-text">{text}</p> : null}
-      {chips.length > 0 ? (
-        <>
-          <small className="ppanel-sub">{t('act_pkg_takes')}</small>
-          <ul className="pstops">
-            {chips.map((line, i) => (
-              <li key={line} style={{ '--i': i } as React.CSSProperties}>
-                <Icon name="pin" size={13} /> {line}
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : null}
-      {checks.length > 0 && !all ? (
-        <ul className="pchecks">
-          {checks.slice(0, TIER_CHECKS).map((line) => (
-            <li key={line}>
-              <Icon name="check" size={15} stroke={2.4} />
-              <span>{line}</span>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {p && all ? (
-        <div id={after ? 'ppanel-all-after' : 'ppanel-all'} className="tall">
-          <TierLists p={p} />
-        </div>
-      ) : null}
-      {p && p.includedActivities.length > 0 && !all ? (
-        <div className="tlist">
-          <b>{t('act_detail_included_acts')}</b>
-          <IncludedList items={p.includedActivities} />
-        </div>
-      ) : null}
-      {extra ? (
-        <button
-          type="button"
-          className="link pmore"
-          aria-expanded={all}
-          aria-controls={after ? 'ppanel-all-after' : 'ppanel-all'}
-          onClick={() => setAll((value) => !value)}
-        >
-          {all ? t('act_less_features') : t('act_all_features')}
-        </button>
-      ) : null}
-      {!after && data.bookable && (p === null || (p.available && isPriced(p))) ? (
+      {!after && data.bookable ? (
         <div className="ppanel-qty">
           <span>
-            <b>{couplesOnly(p) ? t('act_qty_couples') : t('act_qty_people')}</b>
-            {rule ? <small className="muted">{rule}</small> : null}
+            <b>{t('act_qty_people')}</b>
+            {data.basePriceMinor > 0 ? (
+              <small className="muted">
+                {t('act_ppl_note_person', { price: moneyText(data.basePriceMinor) })}
+              </small>
+            ) : null}
           </span>
           <PartyStepper size="sm" />
         </div>
       ) : null}
-      {p === null && data.basePriceMinor > 0 ? (
+      {data.basePriceMinor > 0 ? (
         <p className="pprice">
           <b className="price" dir="ltr">
             {money(data.basePriceMinor)}
           </b>
         </p>
       ) : null}
-      {info.freeCancellationHours !== null ? (
-        <p className="ppanel-cancel ok">
-          <Icon name="shield" size={16} />
-          <span>{t('act_detail_free_cancel', { n: info.freeCancellationHours })}</span>
-        </p>
-      ) : info.cancelShort ? (
-        <p className="ppanel-cancel">
-          <Icon name="shield" size={16} />
-          <span>
-            <b>{t('act_spec_cancel')}:</b> {info.cancelShort}{' '}
-            <a className="link" href="#acc-cancel">
-              {t('act_cancel_read')}
-            </a>
-          </span>
-        </p>
-      ) : null}
+      <CancelLine />
       {!after && data.bookable ? (
         <a
           className="btn btn-primary btn-block ppanel-book"
@@ -1962,40 +2230,17 @@ export function PackagePanel({ spot = 'pick' }: { spot?: 'pick' | 'after' }) {
 /**
  * تشمل الباقة / لا تشمل الباقة / مناسبة لـ / ملاحظات مهمة — for the chosen
  * package: its own lists (or the activity's general lines when it has none),
- * plus the activity lines the Studio tied to this package.
+ * plus the activity lines the Studio tied to this package. The first two are
+ * in the package's own panel (<ChosenPackage>) when the activity has packages,
+ * so they are not said twice.
  */
 export function InfoBoxes() {
   const t = useTranslations()
   const { data, pkgInfo, state } = useBooking()
   const info = data.info
-  const only = (lines: readonly ScopedLine[]) =>
-    lines.filter((l) => l.pkg !== null && l.pkg === state.pkg).map((l) => l.text)
-  const general = (lines: readonly ScopedLine[]) =>
-    lines.filter((l) => l.pkg === null).map((l) => l.text)
-  // The package's own inclusions (never its condition chips), the lines tied
-  // to it, then the extras it contains — each thing once, however it was typed.
-  const own = pkgInfo ? pkgInfo.includes : []
-  const typed = [
-    ...new Set([
-      ...own,
-      // The activity's general lines hold for every package.
-      ...withoutRepeats(general(info.included), own),
-      ...only(info.included),
-    ]),
-  ]
-  const includes = [
-    ...typed,
-    ...withoutRepeats(
-      packageExtras(data, pkgInfo).included.map((a) => a.name),
-      typed,
-    ),
-  ]
-  const excludes = [
-    ...new Set([
-      ...(pkgInfo && pkgInfo.excludes.length > 0 ? pkgInfo.excludes : general(info.excluded)),
-      ...only(info.excluded),
-    ]),
-  ]
+  const { includes, excludes } = pkgInfo
+    ? { includes: [], excludes: [] }
+    : chosenLists(data, null, state.pkg)
   const notes = [
     ...new Set([...(pkgInfo?.notes ?? []), ...forPackage(info.importantNotes, state.pkg)]),
   ]

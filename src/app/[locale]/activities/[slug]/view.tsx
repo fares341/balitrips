@@ -43,6 +43,7 @@ import {
 import { partyRange } from './party'
 import { Reveal, RelatedRow, SaveButton, SectionNav, SeeMore, ShareButton } from './detail-client'
 import { dedupeImages } from '@/lib/content/image-dedupe'
+import { packagePictures } from '@/lib/content/package-pictures'
 import { Money } from '@/components/currency/currency-context'
 import { DEFAULT_FX, toSarMinor } from '@/lib/currency/fx'
 import { JsonLd } from '@/components/seo/json-ld'
@@ -112,6 +113,11 @@ export async function ActivityView({
   const schedule = timeSlots.length > 0 ? timeSlots.join(' · ') : shortSchedule(meetingTime)
   const scheduleIsTime = schedule !== null && /^[\d:·–\s]+$/.test(schedule)
 
+  const pictures = packagePictures(
+    activity.tiers.map((tier) => tier.image ?? tier.gallery[0] ?? null),
+    dedupeImages(activity.gallery),
+  )
+
   const booking: BookingData = {
     activityId: activity.id,
     name,
@@ -126,7 +132,7 @@ export async function ActivityView({
     bookingCutoff: activity.bookingCutoff,
     timeSlots,
     multiDay: activity.multiDay,
-    packages: activity.tiers.map((tier) => ({
+    packages: activity.tiers.map((tier, tierIndex) => ({
       id: tier.id,
       name: pick(tier.name, lang, tier.key),
       tagline: pickOptional(tier.tagline, lang),
@@ -163,6 +169,10 @@ export async function ActivityView({
           ? { label: pickOptional(tier.badgeLabel, lang), color: tier.badgeColor }
           : null,
       imageUrl: tier.image?.url ?? null,
+      picture: ((image) =>
+        image
+          ? { url: image.url, srcSetAvif: image.srcSetAvif, srcSetWebp: image.srcSetWebp }
+          : null)(pictures[tierIndex] ?? null),
       gallery: dedupeImages(tier.gallery).map((image, index) => ({
         id: image.id,
         url: image.url,
@@ -565,9 +575,10 @@ export async function ActivityView({
                 </section>
               ) : null}
 
-              {/* Phones: the chosen package explained, under the booking form
-                  (owner, Dec 2026); wide screens show it with the packages. */}
-              {activity.bookable || hasPackages ? (
+              {/* Phones, an activity without packages: its price line, under the
+                  booking form. A chosen package is explained right under the
+                  cards instead (owner, Dec 2026). */}
+              {activity.bookable && !hasPackages ? (
                 <section className="a4-blk a4-after a4-pkinfo">
                   <PackagePanel spot="after" />
                 </section>
