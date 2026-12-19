@@ -88,6 +88,11 @@ export function sweepOrder<T extends Located>(
 /** Kilometres per degree of latitude (the d2 units). */
 const KM_PER_DEG = 111.32
 
+/** Distance in km (same approximation as `d2`). */
+function km(a: LatLon, b: LatLon): number {
+  return Math.sqrt(d2(a, b)) * KM_PER_DEG
+}
+
 /** Step lengths (km) between consecutive cards: for tests and reports. */
 export function stepsKm(places: readonly LatLon[]): number[] {
   const out: number[] = []
@@ -121,6 +126,9 @@ export function densestPlace<T extends Located>(places: readonly T[], radiusKm =
   return best
 }
 
+/** How far from an area's heart a place still belongs to it. */
+const AREA_KM = 9
+
 /**
  * The cards area by area (owner, 20 Dec 2026 — iPhone video: Ubud → Kintamani
  * → Denpasar → the Bukit in four swipes, the map racing north and south).
@@ -138,31 +146,56 @@ export function areaTour<T extends Located & { area: string | null }>(
   firstId: string | null,
 ): T[] {
   if (places.length < 2) return [...places]
-  const groups = new Map<string, T[]>()
+  const labelled = new Map<string, T[]>()
   for (const one of places) {
     if (one.area === null) continue
-    const list = groups.get(one.area)
+    const list = labelled.get(one.area)
     if (list) list.push(one)
-    else groups.set(one.area, [one])
+    else labelled.set(one.area, [one])
   }
-  if (groups.size === 0) return sweepOrder(places, from, firstId)
-  const centre = (list: readonly T[]): LatLon => ({
-    lat: list.reduce((s, p) => s + p.lat, 0) / list.length,
-    lon: list.reduce((s, p) => s + p.lon, 0) / list.length,
-  })
-  const centres = new Map([...groups].map(([key, list]) => [key, centre(list)]))
+  if (labelled.size === 0) return sweepOrder(places, from, firstId)
+  // An area's heart: the median point, so a few far members cannot drag it.
+  const median = (values: number[]) => {
+    const sorted = [...values].sort((x, y) => x - y)
+    return sorted[Math.floor(sorted.length / 2)]!
+  }
+  const hearts = new Map(
+    [...labelled].map(([key, list]) => [
+      key,
+      { lat: median(list.map((p) => p.lat)), lon: median(list.map((p) => p.lon)) },
+    ]),
+  )
+  // The label alone is not trusted (owner video, 20 Dec 2026: a wide area
+  // label sent the cards Kerobokan → the south cliffs → Blangsinga → the
+  // northern lakes). A place stays in its area when it is near the area's
+  // heart, else joins the nearest heart close by, else is a stop of its own.
+  const groups = new Map<string, T[]>()
+  const centres = new Map<string, LatLon>()
+  const join = (key: string, one: T, centre: LatLon) => {
+    const list = groups.get(key)
+    if (list) list.push(one)
+    else {
+      groups.set(key, [one])
+      centres.set(key, centre)
+    }
+  }
   for (const one of places) {
-    if (one.area !== null) continue
+    const own = one.area === null ? undefined : hearts.get(one.area)
+    if (own !== undefined && km(one, own) <= AREA_KM) {
+      join(one.area!, one, own)
+      continue
+    }
     let best = ''
-    let bestD = Infinity
-    for (const [key, c] of centres) {
-      const d = d2(one, c)
-      if (d < bestD) {
-        bestD = d
+    let bestKm = AREA_KM
+    for (const [key, heart] of hearts) {
+      const d = km(one, heart)
+      if (d <= bestKm) {
+        bestKm = d
         best = key
       }
     }
-    groups.get(best)!.push(one)
+    if (best !== '') join(best, one, hearts.get(best)!)
+    else join(`\u0000${one.id}`, one, one)
   }
   // First area: the first place's, else the one nearest the visitor.
   const first = firstId === null ? undefined : places.find((one) => one.id === firstId)
