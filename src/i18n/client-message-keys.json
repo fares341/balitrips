@@ -188,6 +188,8 @@
   "act_pkg_kind",
   "act_pkg_popular",
   "act_pkg_save_pct",
+  "act_pkg_show_on",
+  "act_pkg_show_pick",
   "act_pkg_takes",
   "act_pkg_terms",
   "act_pkg_unavailable",
