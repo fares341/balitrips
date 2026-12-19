@@ -618,7 +618,8 @@
   margin-inline: calc(var(--pk-bleed) * -1);
   padding: 12px var(--pk-bleed) 16px;
   overflow-x: auto;
-  overscroll-behavior-x: contain;
+  /* No bounce past the first or last card (an empty gap on iPhones). */
+  overscroll-behavior-x: none;
   scroll-snap-type: x proximity;
   scroll-padding-inline: var(--pk-bleed);
   scrollbar-width: none;
@@ -633,7 +634,8 @@
 }
 .act4 .pk-card {
   position: relative;
-  flex: 1 0 152px;
+  /* Phones: two cards fill the row, the next ones are a swipe away. */
+  flex: 1 0 calc(50% - 5px);
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -648,9 +650,9 @@
   scroll-snap-align: start;
   transition: border-color 0.2s;
 }
-@media (min-width: 1024px) {
+@media (min-width: 640px) {
   .act4 .pk-card {
-    flex-basis: 176px;
+    flex-basis: 208px;
   }
 }
 .act4 .pk-card:hover:not(:disabled) {
@@ -676,15 +678,16 @@
 }
 .act4 .pk-pic {
   display: block;
-  height: 92px;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 14px 14px 0 0;
   background: var(--ivory-2);
 }
+.act4 .pk-pic picture,
 .act4 .pk-pic img {
   display: block;
   width: 100%;
-  height: 92px;
+  height: 100%;
   object-fit: cover;
 }
 .act4 .pk-card .prow-ck {
