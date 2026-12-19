@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { densestPlace, stepsKm, sweepOrder } from './carousel-order'
+import { areaTour, densestPlace, stepsKm, sweepOrder } from './carousel-order'
 import { nearestChain } from './explore'
 
 const at = (id: string, lat: number, lon: number) => ({ id, lat, lon })
@@ -104,5 +104,33 @@ describe('densestPlace', () => {
     const cluster = [0, 1, 2, 3].map((i) => ({ id: `c${i}`, lat: -8.7 + i * 0.005, lon: 115.17 }))
     expect(densestPlace([lone, ...cluster])?.id).toBe('c0')
     expect(densestPlace([])).toBeNull()
+  })
+})
+
+describe('areaTour', () => {
+  const p = (id: string, area: string | null, lat: number, lon: number) => ({ id, area, lat, lon })
+  const places = [
+    p('kin1', 'Kintamani', -8.25, 115.35),
+    p('ubud1', 'Ubud', -8.51, 115.26),
+    p('buk1', 'Bukit', -8.81, 115.15),
+    p('ubud2', 'Ubud', -8.5, 115.27),
+    p('den1', 'Denpasar', -8.66, 115.22),
+    p('ubud3', 'Ubud', -8.52, 115.25),
+    p('kin2', 'Kintamani', -8.26, 115.36),
+    p('buk2', 'Bukit', -8.82, 115.16),
+    p('lone', null, -8.505, 115.265),
+  ]
+
+  it('walks one area to its end, then the nearest area', () => {
+    const order = areaTour(places, places[1]!, 'ubud1').map((one) => one.area ?? 'Ubud')
+    // Ubud (with the place that has no area) first, then no area twice.
+    const runs = order.filter((a, i) => i === 0 || a !== order[i - 1])
+    expect(runs).toEqual(['Ubud', 'Denpasar', 'Bukit', 'Kintamani'])
+    expect(order.slice(0, 4).every((a) => a === 'Ubud')).toBe(true)
+    expect(order).toHaveLength(places.length)
+  })
+
+  it('starts at the given place', () => {
+    expect(areaTour(places, places[0]!, 'kin1')[0]!.id).toBe('kin1')
   })
 })
