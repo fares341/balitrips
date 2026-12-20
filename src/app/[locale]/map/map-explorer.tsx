@@ -358,11 +358,20 @@ export function MapExplorer(props: Props) {
    * until it reports.
    */
   const [inView, setInView] = useState<ReadonlySet<string> | null>(null)
-  const cards = useMemo(() => {
-    if (inView === null) return route
-    const shown = route.filter((one) => inView.has(one.id) || one.id === selectedId)
-    return shown.length > 0 ? shown : route
+  // Which places are cards, as one string: the same cards keep the same
+  // array. A new array tells the carousel «new cards» (it re-centres, and its
+  // re-snap is not a swipe), so a swipe that only moves the selection along
+  // cards already shown must not make one.
+  const cardKey = useMemo(() => {
+    if (inView === null) return ''
+    const ids = route.filter((one) => inView.has(one.id) || one.id === selectedId)
+    return ids.map((one) => one.id).join(',')
   }, [route, inView, selectedId])
+  const cards = useMemo(() => {
+    if (cardKey === '') return route
+    const keep = new Set(cardKey.split(','))
+    return route.filter((one) => keep.has(one.id))
+  }, [route, cardKey])
   /** The card the carousel opens on while nothing is selected. */
   const startCard = useMemo(() => {
     if (cards.length === 0) return null
@@ -548,6 +557,9 @@ export function MapExplorer(props: Props) {
     },
     [openSheet],
   )
+
+  /** The visitor's own map move: a re-snap of the rail now is not a swipe. */
+  const onMapGesture = useCallback(() => carouselApi.current?.forget(), [])
 
   /**
    * New results, or a pan that left the selected pin off screen, picked the
@@ -870,6 +882,7 @@ export function MapExplorer(props: Props) {
         onEmpty={closeSheet}
         onSelect={onViewSelect}
         onInView={setInView}
+        onGesture={onMapGesture}
       />
 
       <MapTools geo={geo} />
@@ -1410,12 +1423,19 @@ interface CarouselHandle {
    * swipe would (a tap on a side card); otherwise the move is ours and quiet.
    */
   scrollToId(id: string, behavior?: ScrollBehavior, announce?: boolean): void
+  /** The visitor moved the map: the next settle of the rail is not theirs. */
+  forget(): void
 }
 
 /** Cards rendered on each side of the current one. */
 const WINDOW = 10
 /** A settle this long after the visitor last moved the rail is not theirs. */
 const USER_SETTLE_MS = 2500
+/**
+ * After the cards change (a pan changes the pins in view), settles this soon
+ * are the browser re-snapping to the new snap points, never a choice.
+ */
+const LIST_QUIET_MS = 1200
 const GAP = 10
 
 function Carousel({
@@ -1449,10 +1469,12 @@ function Carousel({
    */
   const touchedAt = useRef(0)
   const [center, setCenter] = useState(index)
-  const latest = useRef({ places, onSettle, cardW })
+  const latest = useRef({ places, onSettle, cardW, index })
   useLayoutEffect(() => {
-    latest.current = { places, onSettle, cardW }
+    latest.current = { places, onSettle, cardW, index }
   })
+  /** Until when a settle is the browser re-snapping after new cards. */
+  const quietUntil = useRef(0)
 
   const rtl = () => box.current !== null && getComputedStyle(box.current).direction === 'rtl'
   const step = cardW + GAP
@@ -1520,6 +1542,9 @@ function Carousel({
         if (announce) markUser()
         scrollToIndex(i, behavior, !announce)
       },
+      forget() {
+        touchedAt.current = 0
+      },
     }),
     [scrollToIndex, markUser],
   )
@@ -1538,8 +1563,13 @@ function Carousel({
     return () => ro.disconnect()
   }, [])
 
-  // New results: start at the selected card without animating.
+  // New results: start at the selected card without animating. New cards
+  // are never the visitor's swipe (owner, 20 Dec 2026: a pan changed the
+  // pins in view, iOS re-snapped the rail onto another card, and that card
+  // was taken as chosen — the card changed while the pin stayed).
   useLayoutEffect(() => {
+    touchedAt.current = 0
+    quietUntil.current = Date.now() + LIST_QUIET_MS
     const [from, to] = windowRange(places.length, centerRef.current, WINDOW)
     // eslint-disable-next-line react-hooks/set-state-in-effect -- re-centre the window on new data
     setCenter(index)
@@ -1562,6 +1592,14 @@ function Carousel({
       if (i < from + 3 || i >= to - 3) setCenter(i)
       const place = latest.current.places[i]
       if (!place) return
+      // The browser re-snapping after new cards: back to the chosen card,
+      // quietly, and nothing is selected.
+      if (Date.now() < quietUntil.current) {
+        driving.current = null
+        const want = latest.current.index
+        if (want >= 0 && i !== want) scrollNow(want, 'instant', true)
+        return
+      }
       // Our own scroll never echoes back to the map, even if it ended a
       // card off (a programmatic jump is not the visitor choosing a card).
       if (driving.current !== null) {
@@ -1591,7 +1629,7 @@ function Carousel({
       el.removeEventListener('scroll', onScroll)
       el.removeEventListener('scrollend', settle)
     }
-  }, [indexAt])
+  }, [indexAt, scrollNow])
 
   const [start, end] = windowRange(places.length, center, WINDOW)
   const style = { '--card-w': `${cardW}px`, '--gap': `${GAP}px` } as CSSProperties
@@ -2105,6 +2143,7 @@ function ResultsMap({
   onEmpty,
   onSelect,
   onInView,
+  onGesture,
 }: {
   ref: Ref<ResultsMapHandle>
   locale: string
@@ -2128,6 +2167,8 @@ function ResultsMap({
   onSelect: (id: string) => void
   /** The places whose pin is on screen, after every move (the cards). */
   onInView: (ids: ReadonlySet<string>) => void
+  /** The visitor started a pan / pinch / rotate of their own. */
+  onGesture: () => void
 }) {
   const t = useTranslations()
   const box = useRef<HTMLDivElement>(null)
@@ -2141,6 +2182,7 @@ function ResultsMap({
     onEmpty,
     onSelect,
     onInView,
+    onGesture,
     labels,
     sheetStop,
     desktop,
@@ -2153,6 +2195,7 @@ function ResultsMap({
       onEmpty,
       onSelect,
       onInView,
+      onGesture,
       labels,
       sheetStop,
       desktop,
@@ -2337,7 +2380,9 @@ function ResultsMap({
           Boolean((event as { originalEvent?: unknown } | undefined)?.originalEvent)
         for (const type of ['dragstart', 'zoomstart', 'rotatestart']) {
           m.on(type, (event) => {
-            if (fromUser(event)) gesture.current = true
+            if (!fromUser(event)) return
+            gesture.current = true
+            latest.current.onGesture()
           })
         }
         m.on('moveend', (event) => {
