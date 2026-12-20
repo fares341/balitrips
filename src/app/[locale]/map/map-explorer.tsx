@@ -65,7 +65,7 @@ import {
 } from '@/lib/map/explore'
 
 import type { AreaLabelPoint } from '@/lib/map/area-labels'
-import { areaTour, densestPlace } from '@/lib/map/carousel-order'
+import { densestPlace, routeLine, sweepOrder } from '@/lib/map/carousel-order'
 import { formatDistance, haversineMeters, type LatLon } from '@/lib/map/distance'
 import { PIN_KINDS, PIN_LOOK, pinImageId, pinKindFor } from '@/lib/map/pins'
 import {
@@ -338,35 +338,40 @@ export function MapExplorer(props: Props) {
   const placeById = useMemo(() => new Map(places.map((one) => [one.id, one])), [places])
 
   /**
-   * The cards' order: a walk from the anchor to its nearest neighbours. The
-   * anchor is the pin the visitor tapped / panned to / chose by filter, or
-   * their own position («Near me»); before any of that, the first result.
-   * Re-ordering never touches the map (it draws `places`, not `cards`).
+   * Where the cards open: the pin the visitor tapped / panned to / chose by
+   * filter, or their own position («Near me»); before any of that, the
+   * densest spot. It picks the first card on screen, not the order.
    */
   const [anchor, setAnchor] = useState<{ point: LatLon; firstId: string | null } | null>(null)
   /**
+   * The cards' order: one line through every result (`routeLine`), worked
+   * out once per result set. A swipe walks along it either way; nothing a
+   * visitor taps re-orders it (owner, 20 Dec 2026: cards jumping between
+   * areas, «the map gets muddled by the tenth card»).
+   */
+  const route = useMemo(() => routeLine(places), [places])
+  /**
    * The cards are the pins on screen (owner, 19 Dec 2026): a swipe never
    * pans the map to a far place (the fast whip to the east), and every place
-   * is reachable — zoomed out, all of them; zoomed in, the ones in view.
-   * `inView` comes from the map after every move; null until it reports.
+   * is reachable — zoomed out, all of them; zoomed in, the ones in view, in
+   * the line's order. `inView` comes from the map after every move; null
+   * until it reports.
    */
   const [inView, setInView] = useState<ReadonlySet<string> | null>(null)
   const cards = useMemo(() => {
-    if (places.length === 0) return places
-    const shown =
-      inView === null ? places : places.filter((one) => inView.has(one.id) || one.id === selectedId)
-    const pool = shown.length > 0 ? shown : places
-    const start = densestPlace(pool) ?? pool[0]!
-    const from = anchor ?? { point: start, firstId: start.id }
-    return areaTour(pool, from.point, from.firstId)
-  }, [places, anchor, inView, selectedId])
-  /** The list view shows every result, nearest first. */
-  const listed = useMemo(() => {
-    if (places.length === 0) return places
-    const start = densestPlace(places) ?? places[0]!
-    const from = anchor ?? { point: start, firstId: start.id }
-    return areaTour(places, from.point, from.firstId)
-  }, [places, anchor])
+    if (inView === null) return route
+    const shown = route.filter((one) => inView.has(one.id) || one.id === selectedId)
+    return shown.length > 0 ? shown : route
+  }, [route, inView, selectedId])
+  /** The card the carousel opens on while nothing is selected. */
+  const startCard = useMemo(() => {
+    if (cards.length === 0) return null
+    if (anchor === null) return densestPlace(cards) ?? cards[0]!
+    const hit = anchor.firstId === null ? undefined : cards.find((one) => one.id === anchor.firstId)
+    return hit ?? sweepOrder(cards, anchor.point, null)[0] ?? cards[0]!
+  }, [cards, anchor])
+  /** The list view shows every result along the same line. */
+  const listed = route
   const cardsRef = useRef(cards)
   useLayoutEffect(() => {
     cardsRef.current = cards
@@ -431,7 +436,7 @@ export function MapExplorer(props: Props) {
   // results (filter change) used to hide the cards with nothing in their place.
   const sheetVisible = sheetOpen && sheetPlace !== null
   const selected = selectedId === null ? null : (placeById.get(selectedId) ?? null)
-  const current = (sheetOpen ? sheetPlace : null) ?? selected ?? cards[0] ?? null
+  const current = (sheetOpen ? sheetPlace : null) ?? selected ?? startCard ?? null
   const currentIndex = current === null ? 0 : Math.max(0, cards.indexOf(current))
   const currentRef = useRef(current)
   useLayoutEffect(() => {
@@ -444,39 +449,29 @@ export function MapExplorer(props: Props) {
   const carouselApi = useRef<CarouselHandle>(null)
 
   /**
-   * Makes `id` the selected place and brings its card on screen. A card a
-   * swipe or two away slides in; a farther one re-anchors the cards on it (it
-   * becomes the first card, its neighbours follow), so the next swipes stay
-   * near it instead of jumping back to where the old order was. `anchor`:
-   * always re-anchor (the sheet opens on it: the cards hide meanwhile, and
-   * start at this place when they come back).
+   * Makes `id` the selected place and brings its card on screen: a card a
+   * swipe or two away slides in, a farther one is jumped to. The order stays
+   * (one line, `routeLine`), so the next swipes are its neighbours on the
+   * line. A place outside the cards (off screen) joins them through
+   * `selectedId`. It also becomes the anchor: the cards open on it when they
+   * come back after a filter change.
    */
-  const focus = useCallback((id: string, anchor = false) => {
+  const focus = useCallback((id: string) => {
     const list = cardsRef.current
     const at = list.findIndex((one) => one.id === id)
     const now = currentRef.current === null ? -1 : list.indexOf(currentRef.current)
     setSelectedId(id)
+    const place = at >= 0 ? list[at]! : placeIdsRef.current.get(id)
+    if (place) setAnchor({ point: place, firstId: id })
     // Already the card on screen (the usual way into the sheet): nothing moves.
-    if (at >= 0 && at === now) return
-    if (!anchor && at >= 0 && now >= 0 && Math.abs(at - now) <= 2) {
-      carouselApi.current?.scrollToId(id, 'smooth')
-      return
-    }
-    if (at === 0) return
-    // Not among the cards (they hold one area only): re-anchor on it too.
-    const place = at > 0 ? list[at]! : placeIdsRef.current.get(id)
-    if (!place) return
-    setAnchor({ point: place, firstId: id })
+    if (at < 0 || at === now) return
+    const near = now >= 0 && Math.abs(at - now) <= 2
+    carouselApi.current?.scrollToId(id, near ? 'smooth' : 'instant')
   }, [])
 
-  /**
-   * Opens (or swaps) the place sheet. One history entry per opening.
-   * `reanchor`: the cards start at this place when they come back (off for
-   * a desktop swipe beside the open panel: re-ordering under a swipe would
-   * send the next swipe straight back).
-   */
+  /** Opens (or swaps) the place sheet. One history entry per opening. */
   const openSheet = useCallback(
-    (id: string, stop: 'peek' | 'half', reanchor = true) => {
+    (id: string, stop: 'peek' | 'half') => {
       const entry = { ...window.history.state, mxSheet: true, mxPlace: id }
       if (!sheetOpenRef.current) {
         window.history.pushState(entry, '', window.location.href)
@@ -485,7 +480,7 @@ export function MapExplorer(props: Props) {
         // A swap keeps the one entry, now naming the place on screen.
         window.history.replaceState(entry, '', window.location.href)
       }
-      focus(id, reanchor)
+      focus(id)
       // Phones never use the peek stop: the cards are the peek.
       dispatchSheet({ type: 'open', id, stop: desktopRef.current ? stop : 'half' })
     },
@@ -543,7 +538,7 @@ export function MapExplorer(props: Props) {
   const onCard = useCallback(
     (id: string) => {
       if (sheetOpenRef.current) {
-        if (desktopRef.current) openSheet(id, 'peek', false)
+        if (desktopRef.current) openSheet(id, 'peek')
         return
       }
       setSelectedId((prev) => {
@@ -556,14 +551,17 @@ export function MapExplorer(props: Props) {
 
   /**
    * New results, or a pan that left the selected pin off screen, picked the
-   * card to show (a pin in view): it becomes the first card, its neighbours
-   * follow. An open sheet keeps its own place.
+   * card to show (a pin in view): the carousel jumps to it once the cards
+   * (the pins now in view) are rendered. An open sheet keeps its own place.
    */
   const onViewSelect = useCallback((id: string) => {
     if (sheetOpenRef.current) return
     const place = placeIdsRef.current.get(id)
     setSelectedId(id)
     if (place) setAnchor({ point: place, firstId: id })
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => carouselApi.current?.scrollToId(id, 'instant')),
+    )
   }, [])
 
   /**
@@ -2273,28 +2271,6 @@ function ResultsMap({
     [insets, moveTo, placeById],
   )
 
-  /** After the visitor's pan: keep a card whose pin can be seen. */
-  const followView = useCallback(() => {
-    const map = mapRef.current
-    const el = box.current
-    const pad = insets()
-    if (!map || !el || !pad) return
-    const { places: list, selectedId: sel, sheetStop: stop } = latest.current
-    if (stop !== 'closed' || list.length === 0) return
-    const rect = el.getBoundingClientRect()
-    const plan = planFilterView({
-      items: list.map((one) => ({ id: one.id, point: map.project([one.lon, one.lat]) })),
-      selectedId: sel,
-      view: { width: rect.width, height: rect.height },
-      insets: pad,
-      areaChanged: false,
-    })
-    // Nothing in view (panned out to sea): the cards stay as they are.
-    if (!plan.frame && plan.selectId !== null && plan.selectId !== sel) {
-      latest.current.onSelect(plan.selectId)
-    }
-  }, [insets])
-
   /**
    * Tells the cards which pins are on the map box — including the ones under
    * the cards or the header (a nudge shows them), so the whole island counts
@@ -2353,9 +2329,10 @@ function ResultsMap({
             insets,
           ),
         )
-        // The visitor's own pan / pinch: our eases wait for it to end, and
-        // if it left the selected pin out of view, the card follows to a pin
-        // that can be seen (the cards then start there).
+        // The visitor's own pan / pinch: our eases wait for it to end. The
+        // chosen place stays chosen even when the pan leaves its pin out of
+        // view (owner, 20 Dec 2026: «I choose by hand, it must not move by
+        // itself»); the cards become the pins in view, with it among them.
         const fromUser = (event: unknown) =>
           Boolean((event as { originalEvent?: unknown } | undefined)?.originalEvent)
         for (const type of ['dragstart', 'zoomstart', 'rotatestart']) {
@@ -2370,7 +2347,6 @@ function ResultsMap({
           if (!gesture.current && !fromUser(event)) return
           reportInView()
           gesture.current = false
-          followView()
         })
         for (const id of [L_PIN, L_ON, L_CLUSTER]) {
           m.on('mouseenter', id, () => {

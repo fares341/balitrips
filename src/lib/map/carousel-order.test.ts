@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { areaTour, densestPlace, stepsKm, sweepOrder } from './carousel-order'
+import { densestPlace, routeLine, stepsKm, sweepOrder } from './carousel-order'
 import { nearestChain } from './explore'
 
 const at = (id: string, lat: number, lon: number) => ({ id, lat, lon })
@@ -107,61 +107,56 @@ describe('densestPlace', () => {
   })
 })
 
-describe('areaTour', () => {
-  const p = (id: string, area: string | null, lat: number, lon: number) => ({ id, area, lat, lon })
+describe('routeLine', () => {
+  const p = (id: string, lat: number, lon: number) => ({ id, lat, lon })
+  // Live activities, 20 Dec 2026 (rounded): most carry no area label.
   const places = [
-    p('kin1', 'Kintamani', -8.25, 115.35),
-    p('ubud1', 'Ubud', -8.51, 115.26),
-    p('buk1', 'Bukit', -8.81, 115.15),
-    p('ubud2', 'Ubud', -8.5, 115.27),
-    p('den1', 'Denpasar', -8.66, 115.22),
-    p('ubud3', 'Ubud', -8.52, 115.25),
-    p('kin2', 'Kintamani', -8.26, 115.36),
-    p('buk2', 'Bukit', -8.82, 115.16),
-    p('lone', null, -8.505, 115.265),
+    p('ubud-swing', -8.47, 115.27),
+    p('lovina', -8.16, 115.03),
+    p('canggu-golf', -8.65, 115.13),
+    p('uluwatu-kecak', -8.83, 115.09),
+    p('ubud-forest', -8.52, 115.26),
+    p('bedugul-gate', -8.28, 115.16),
+    p('sanur-horse', -8.69, 115.26),
+    p('tanah-lot', -8.62, 115.09),
+    p('batur', -8.24, 115.38),
+    p('gwk', -8.81, 115.17),
+    p('tegallalang', -8.43, 115.28),
+    p('nusa-dua-jetski', -8.77, 115.22),
+    p('wanagiri', -8.25, 115.12),
+    p('kuta-waterbom', -8.73, 115.17),
+    p('tirta-gangga', -8.41, 115.59),
+    p('denpasar-park', -8.64, 115.21),
+    p('jatiluwih', -8.37, 115.13),
+    p('besakih', -8.37, 115.45),
   ]
 
-  it('walks one area to its end, then the nearest area', () => {
-    const order = areaTour(places, places[1]!, 'ubud1').map((one) => one.area ?? 'Ubud')
-    // Ubud (with the place that has no area) first, then no area twice.
-    const runs = order.filter((a, i) => i === 0 || a !== order[i - 1])
-    expect(runs).toEqual(['Ubud', 'Denpasar', 'Bukit', 'Kintamani'])
-    expect(order.slice(0, 4).every((a) => a === 'Ubud')).toBe(true)
-    expect(order).toHaveLength(places.length)
+  it('keeps every place once', () => {
+    const order = routeLine(places)
+    expect(new Set(order.map((one) => one.id))).toEqual(new Set(places.map((one) => one.id)))
   })
 
-  it('starts at the given place', () => {
-    expect(areaTour(places, places[0]!, 'kin1')[0]!.id).toBe('kin1')
+  it('is shorter than the nearest-neighbour walk, with no longer jump', () => {
+    const line = stepsKm(routeLine(places))
+    const greedy = stepsKm(sweepOrder(places, places[0]!, places[0]!.id))
+    const sum = (list: number[]) => list.reduce((a, b) => a + b, 0)
+    expect(sum(line)).toBeLessThan(sum(greedy) * 0.9)
+    expect(Math.max(...line)).toBeLessThanOrEqual(Math.max(...greedy))
   })
-})
 
-describe('areaTour with a wide area label', () => {
-  const p = (id: string, area: string | null, lat: number, lon: number) => ({ id, area, lat, lon })
-  // «Bali» labels places all over the island (as on the live map, 20 Dec 2026).
-  const places = [
-    p('ker', 'Canggu', -8.66, 115.15),
-    p('cang2', 'Canggu', -8.65, 115.14),
-    p('cang3', 'Canggu', -8.64, 115.13),
-    p('para', 'Bali', -8.81, 115.1),
-    p('uluwatu1', 'Uluwatu', -8.82, 115.09),
-    p('uluwatu2', 'Uluwatu', -8.83, 115.1),
-    p('glass', 'Bali', -8.47, 115.34),
-    p('wanagiri', 'Bali', -8.25, 115.12),
-    p('ubud1', 'Ubud', -8.51, 115.26),
-    p('ubud2', 'Ubud', -8.5, 115.27),
-    p('ubud3', 'Bali', -8.505, 115.265),
-  ]
+  it('walks one area before the next', () => {
+    const ids = routeLine(places).map((one) => one.id)
+    const at = (id: string) => ids.indexOf(id)
+    // Ubud's places sit side by side, as do the north's and the south's.
+    expect(Math.abs(at('ubud-swing') - at('tegallalang'))).toBeLessThanOrEqual(2)
+    expect(Math.abs(at('ubud-forest') - at('ubud-swing'))).toBeLessThanOrEqual(2)
+    expect(Math.abs(at('gwk') - at('uluwatu-kecak'))).toBeLessThanOrEqual(2)
+    expect(Math.abs(at('wanagiri') - at('bedugul-gate'))).toBeLessThanOrEqual(1)
+  })
 
-  it('never jumps back to an area it already left', () => {
-    const order = areaTour(places, places[0]!, 'ker')
-    expect(order).toHaveLength(places.length)
-    const where = (id: string) =>
-      id.startsWith('ubud') ? 'Ubud' : id.startsWith('uluwatu') || id === 'para' ? 'South' : id
-    const runs = order
-      .map((one) => where(one.id))
-      .filter((a, i, all) => i === 0 || a !== all[i - 1])
-    expect(new Set(runs).size).toBe(runs.length)
-    // The paragliding place rides with Uluwatu, the third «Bali» place with Ubud.
-    expect(runs.filter((r) => r === 'South')).toHaveLength(1)
+  it('does not depend on the input order', () => {
+    const a = routeLine(places).map((one) => one.id)
+    const b = routeLine([...places].reverse()).map((one) => one.id)
+    expect(b).toEqual(a)
   })
 })

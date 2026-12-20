@@ -88,11 +88,6 @@ export function sweepOrder<T extends Located>(
 /** Kilometres per degree of latitude (the d2 units). */
 const KM_PER_DEG = 111.32
 
-/** Distance in km (same approximation as `d2`). */
-function km(a: LatLon, b: LatLon): number {
-  return Math.sqrt(d2(a, b)) * KM_PER_DEG
-}
-
 /** Step lengths (km) between consecutive cards: for tests and reports. */
 export function stepsKm(places: readonly LatLon[]): number[] {
   const out: number[] = []
@@ -126,103 +121,145 @@ export function densestPlace<T extends Located>(places: readonly T[], radiusKm =
   return best
 }
 
-/** How far from an area's heart a place still belongs to it. */
-const AREA_KM = 9
+/** Neighbours tried per place when shortening the line. */
+const NEIGHBOURS = 10
 
 /**
- * The cards area by area (owner, 20 Dec 2026 — iPhone video: Ubud → Kintamani
- * → Denpasar → the Bukit in four swipes, the map racing north and south).
- * A nearest-neighbour chain over the whole island wanders between areas; this
- * walks one area to its end before the next, and the next area is always the
- * one closest to the area just finished.
+ * The cards as one line over the island (owner, 20 Dec 2026, live data: most
+ * places carry no area, so grouping by label could not keep the swipe smooth
+ * — Sukawati → Kintamani → Bedugul → Ubud → Tabanan → Denpasar).
  *
- * Within an area: the usual walk (`sweepOrder`) from where the visitor is
- * (the first area) or from the place nearest the last card (the others).
- * Places without an area go with the area whose centre is nearest.
+ * One short path through every place, both ends free: nearest neighbour from
+ * an outermost place, then 2-opt and or-opt moves until none helps. A short
+ * path has no crossings and no back-and-forth, so the next card is the next
+ * place along the way, area after area. The order does not depend on where
+ * the visitor starts: the carousel opens on their card in the middle of the
+ * line and a swipe either way walks on from there; tapping a pin jumps along
+ * the same line instead of re-ordering the cards under the visitor's thumb.
+ *
+ * Deterministic. O(n²) per pass, a handful of passes: a few ms for the few
+ * hundred places of one result set.
  */
-export function areaTour<T extends Located & { area: string | null }>(
-  places: readonly T[],
-  from: LatLon,
-  firstId: string | null,
-): T[] {
-  if (places.length < 2) return [...places]
-  const labelled = new Map<string, T[]>()
+export function routeLine<T extends Located>(places: readonly T[]): T[] {
+  const n = places.length
+  if (n < 3) return [...places]
+  const mid = {
+    lat: places.reduce((sum, p) => sum + p.lat, 0) / n,
+    lon: places.reduce((sum, p) => sum + p.lon, 0) / n,
+  }
+  let far = places[0]!
+  for (const one of places) if (d2(one, mid) > d2(far, mid)) far = one
+  const path = sweepOrder(places, far, far.id)
+  const dist = (a: T | undefined, b: T | undefined) =>
+    a === undefined || b === undefined ? 0 : Math.sqrt(d2(a, b))
+  // Moves are only tried towards a place's nearest neighbours: a good move
+  // joins near places, and it keeps a pass at O(n·K) instead of O(n²).
+  const K = Math.min(NEIGHBOURS, n - 1)
+  const near = new Map<T, T[]>()
   for (const one of places) {
-    if (one.area === null) continue
-    const list = labelled.get(one.area)
-    if (list) list.push(one)
-    else labelled.set(one.area, [one])
+    near.set(
+      one,
+      places
+        .filter((other) => other !== one)
+        .map((other) => ({ other, d: d2(one, other) }))
+        .sort((x, y) => x.d - y.d)
+        .slice(0, K)
+        .map((x) => x.other),
+    )
   }
-  if (labelled.size === 0) return sweepOrder(places, from, firstId)
-  // An area's heart: the median point, so a few far members cannot drag it.
-  const median = (values: number[]) => {
-    const sorted = [...values].sort((x, y) => x - y)
-    return sorted[Math.floor(sorted.length / 2)]!
+  const pos = new Map<T, number>()
+  const index = (from = 0, to = n - 1) => {
+    for (let i = from; i <= to; i += 1) pos.set(path[i]!, i)
   }
-  const hearts = new Map(
-    [...labelled].map(([key, list]) => [
-      key,
-      { lat: median(list.map((p) => p.lat)), lon: median(list.map((p) => p.lon)) },
-    ]),
-  )
-  // The label alone is not trusted (owner video, 20 Dec 2026: a wide area
-  // label sent the cards Kerobokan → the south cliffs → Blangsinga → the
-  // northern lakes). A place stays in its area when it is near the area's
-  // heart, else joins the nearest heart close by, else is a stop of its own.
-  const groups = new Map<string, T[]>()
-  const centres = new Map<string, LatLon>()
-  const join = (key: string, one: T, centre: LatLon) => {
-    const list = groups.get(key)
-    if (list) list.push(one)
-    else {
-      groups.set(key, [one])
-      centres.set(key, centre)
+  index()
+  const reverse = (lo: number, hi: number) => {
+    for (let a = lo, b = hi; a < b; a += 1, b -= 1) {
+      const t = path[a]!
+      path[a] = path[b]!
+      path[b] = t
     }
+    index(lo, hi)
   }
-  for (const one of places) {
-    const own = one.area === null ? undefined : hearts.get(one.area)
-    if (own !== undefined && km(one, own) <= AREA_KM) {
-      join(one.area!, one, own)
-      continue
-    }
-    let best = ''
-    let bestKm = AREA_KM
-    for (const [key, heart] of hearts) {
-      const d = km(one, heart)
-      if (d <= bestKm) {
-        bestKm = d
-        best = key
+  const EPS = 1e-12
+  for (let pass = 0; pass < 60; pass += 1) {
+    let improved = false
+    // 2-opt: reverse path[i+1..j] when a–c + b–d is shorter than a–b + c–d.
+    for (let i = 0; i < n - 1; i += 1) {
+      const a = path[i]!
+      for (const c of near.get(a)!) {
+        const j = pos.get(c)!
+        if (j <= i + 1) continue
+        const b = path[i + 1]!
+        const d = path[j + 1]
+        if (dist(a, c) + dist(b, d) + EPS < dist(a, b) + dist(c, d)) {
+          reverse(i + 1, j)
+          improved = true
+          break
+        }
       }
     }
-    if (best !== '') join(best, one, hearts.get(best)!)
-    else join(`\u0000${one.id}`, one, one)
-  }
-  // First area: the first place's, else the one nearest the visitor.
-  const first = firstId === null ? undefined : places.find((one) => one.id === firstId)
-  let key =
-    first !== undefined
-      ? ([...groups].find(([, list]) => list.includes(first))?.[0] ?? '')
-      : [...centres].reduce((a, b) => (d2(from, b[1]) < d2(from, a[1]) ? b : a))[0]
-  const out: T[] = []
-  let at: LatLon = from
-  let lead: string | null = firstId
-  while (key !== '') {
-    const walk = sweepOrder(groups.get(key)!, at, lead)
-    out.push(...walk)
-    const done = key
-    groups.delete(key)
-    at = walk[walk.length - 1] ?? at
-    lead = null
-    const here = centres.get(done)!
-    key = ''
-    let bestD = Infinity
-    for (const [next] of groups) {
-      const d = d2(here, centres.get(next)!)
-      if (d < bestD) {
-        bestD = d
-        key = next
+    // Free ends: turn a head or a tail round when that shortens the line.
+    for (let j = 1; j < n - 1; j += 1) {
+      if (dist(path[0], path[j + 1]) + EPS < dist(path[j], path[j + 1])) {
+        reverse(0, j)
+        improved = true
       }
     }
+    for (let i = 1; i < n - 1; i += 1) {
+      if (dist(path[i], path[n - 1]) + EPS < dist(path[i], path[i + 1])) {
+        reverse(i + 1, n - 1)
+        improved = true
+      }
+    }
+    // Or-opt: move a run of 1–3 places next to a near place (either way round).
+    for (let len = 1; len <= 3; len += 1) {
+      for (let i = 0; i + len <= n; i += 1) {
+        const head = path[i]!
+        const tail = path[i + len - 1]!
+        const prev = path[i - 1]
+        const next = path[i + len]
+        const cut = dist(prev, head) + dist(tail, next) - dist(prev, next)
+        if (cut <= EPS) continue
+        let best = -2
+        let gain = EPS
+        let flip = false
+        const spots = new Set<number>([-1, n - 1])
+        for (const one of [...near.get(head)!, ...near.get(tail)!]) {
+          const k = pos.get(one)!
+          spots.add(k)
+          spots.add(k - 1)
+        }
+        // Insert between path[k] and path[k+1]; k = -1 is the very front.
+        for (const k of spots) {
+          if (k < -1 || k >= n || (k >= i - 1 && k < i + len)) continue
+          const p = path[k]
+          const q = path[k + 1]
+          const base = dist(p, q)
+          const keep = dist(p, head) + dist(tail, q) - base
+          const back = dist(p, tail) + dist(head, q) - base
+          if (cut - keep > gain) {
+            gain = cut - keep
+            best = k
+            flip = false
+          }
+          if (cut - back > gain) {
+            gain = cut - back
+            best = k
+            flip = true
+          }
+        }
+        if (best > -2) {
+          const run = path.splice(i, len)
+          if (flip) run.reverse()
+          path.splice(best < i ? best + 1 : best + 1 - len, 0, ...run)
+          index()
+          improved = true
+        }
+      }
+    }
+    if (!improved) break
   }
-  return out
+  // West end first, so the same places always read the same way.
+  if (path[0]!.lon > path[n - 1]!.lon) path.reverse()
+  return path
 }
