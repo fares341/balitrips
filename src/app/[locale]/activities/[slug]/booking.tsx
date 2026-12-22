@@ -1073,22 +1073,6 @@ function perLabel(
 }
 
 /**
- * One person's price when the «from» package is a couples package that sells
- * a single place (Nusa Penida: «from $50 per person», not «$86.67 for two»).
- */
-function singleFrom(data: BookingData): number | null {
-  const pkg = data.packages.find(
-    (p) =>
-      p.available &&
-      isPriced(p) &&
-      p.pricing === 'per_couple' &&
-      p.singlePriceMinor !== null &&
-      p.priceMinor === data.from?.priceMinor,
-  )
-  return pkg?.singlePriceMinor ?? null
-}
-
-/**
  * «From 100 SAR per person» under the title (full QA, Nov 2026): the first
  * screen of a phone showed the photos, the title and the facts but no price
  * at all; it first appeared ~1,000px down, in the package cards. Unpriced
@@ -1099,8 +1083,7 @@ export function HeroPrice() {
   const { data, money } = useBooking()
   if (!data.bookable) return null
   const from = data.from
-  const single = singleFrom(data)
-  const minor = single ?? from?.priceMinor ?? data.basePriceMinor
+  const minor = from?.priceMinor ?? data.basePriceMinor
   return (
     <a className="ahero-price" href="#book">
       {/* «From» is a small label above the amount (owner, Dec 2026). */}
@@ -1110,9 +1093,7 @@ export function HeroPrice() {
           <b className="price" dir="ltr">
             {money(minor)}
           </b>{' '}
-          <small>
-            {single !== null ? t('act_per_person') : from ? perLabel(t, from) : t('act_per_person')}
-          </small>
+          <small>{from ? perLabel(t, from) : t('act_per_person')}</small>
         </span>
       ) : (
         <b className="price price-ask">{t('act_price_on_request')}</b>
@@ -2632,15 +2613,9 @@ export function BookingBox() {
         {/* L8: price before its unit, so the text reads "From US$22 per person". */}
         <span className="bk-price">
           <b className="price" dir="ltr">
-            {money(singleFrom(data) ?? from?.priceMinor ?? data.basePriceMinor)}
+            {money(from?.priceMinor ?? data.basePriceMinor)}
           </b>
-          <small>
-            {singleFrom(data) !== null
-              ? t('act_per_person')
-              : from
-                ? perLabel(t, from)
-                : t('act_per_person')}
-          </small>
+          <small>{from ? perLabel(t, from) : t('act_per_person')}</small>
         </span>
       </div>
 

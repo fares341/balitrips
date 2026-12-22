@@ -13,6 +13,10 @@
  *  3. the cheapest of the rest wins; on a tie the package flagged «popular»,
  *     then the owner's order.
  *
+ *  4. a couples package that also sells a single place counts with the price of
+ *     one person (Nusa Penida: «from 188 per person» on the card as on the page,
+ *     not «325 for two» on one and 188 on the other — QA, 21 Dec 2026).
+ *
  * The price always travels with its unit (per person, per couple, per group,
  * per booking), so a card can never print «/ person» beside a couples price.
  *
@@ -20,7 +24,7 @@
  * (`null`): pages show «price on request», never a zero.
  */
 
-import type { PackagePricing } from '@/lib/booking/price'
+import { singlePrice, type PackagePricing } from '@/lib/booking/price'
 
 export interface FromPriceTier {
   /** Stable key of the package (`foreign-ticket`, `lounge-pass`…). */
@@ -30,6 +34,8 @@ export interface FromPriceTier {
   priceMinor: number
   currency: string
   pricing: PackagePricing
+  /** One person's price of a couples package; null / absent = not sold singly. */
+  singlePriceMinor?: number | null
   groupMax: number | null
   available: boolean
   isPopular: boolean
@@ -95,6 +101,11 @@ export function isSellable(
   return tier.available && tier.priceMinor > 0 && tier.currency === currency
 }
 
+/** What one buyer pays to get in: one person of a couples package, else the price. */
+function entryPrice(tier: FromPriceTier): number {
+  return singlePrice(tier) ?? tier.priceMinor
+}
+
 /**
  * The package (or base price) behind the «from» line; null when the activity
  * has nothing to sell. `tiers` are the published packages of the activity.
@@ -120,16 +131,17 @@ export function fromPrice(
   const pool = open.length > 0 ? open : sellable
   const best = [...pool].sort(
     (a, b) =>
-      a.priceMinor - b.priceMinor ||
+      entryPrice(a) - entryPrice(b) ||
       Number(b.isPopular) - Number(a.isPopular) ||
       a.sortOrder - b.sortOrder,
   )[0]
   if (!best) return null
+  const single = singlePrice(best)
   return {
-    priceMinor: best.priceMinor,
+    priceMinor: single ?? best.priceMinor,
     currency: best.currency,
-    pricing: best.pricing,
-    groupMax: best.groupMax,
+    pricing: single === null ? best.pricing : 'per_person',
+    groupMax: single === null ? best.groupMax : null,
     tierKey: best.key,
   }
 }
