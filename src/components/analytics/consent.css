@@ -20,13 +20,14 @@ html[data-consent='ask'] .bt-consent[data-pending] {
   display: flex;
 }
 
-/* Desktop: a compact card in the start corner, clear of the hero and of the
-   assistant button (which sits in the end corner). */
+/* Desktop: a compact card in the end corner, above the assistant and
+   WhatsApp buttons. The start corner holds the hero's text and search (QA,
+   21 Dec 2026: at 1348 px the card covered the search). */
 @media (min-width: 1024px) {
   .bt-consent {
-    bottom: 20px;
-    inset-inline: 20px auto;
-    justify-content: flex-start;
+    bottom: 150px;
+    inset-inline: auto 20px;
+    justify-content: flex-end;
   }
 
   .bt-consent .bt-consent-inner {

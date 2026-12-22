@@ -18,6 +18,7 @@
  *    the rows above it (3 × $27 = $81).
  *  - `data-money-mode="approx"`: the visitor's amount when the currency is
  *    not SAR, empty otherwise (the line next to the SAR charge at checkout).
+ *  - `data-money-mode="exact"`: to the cent (taxes and fees), as checkout.
  *  - no `data-money`: the text is never touched (SAR at checkout, invoices).
  */
 
@@ -71,6 +72,8 @@ function runtime(
     if (!fromRate || !toRate) return null
     var sarMajor = minor / Math.pow(10, exp(from)) / fromRate
     if (cur === cfg.base && mode === 'approx') return ''
+    // Taxes and fees: to the cent, as the checkout shows them.
+    if (mode === 'exact') return fmt(sarMajor * toRate, cur, lang, false)
     var parts = el.getAttribute('data-money-parts')
     if (parts) {
       var sum = 0

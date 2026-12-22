@@ -3014,8 +3014,8 @@
   "itl_pick_t": "Choose the itinerary that fits your trip",
   "itl_pick_b": "Take any itinerary on its own, or together with the interactive map.",
   "itl_popular": "Most requested",
-  "itl_map_line": "+ the map for <price></price> instead of <full></full> — save <saving></saving>",
-  "itl_map_line_plain": "+ the interactive map for <price></price>",
+  "itl_map_line": "+ Add the map for <price></price> extra instead of <full></full> — save <saving></saving>",
+  "itl_map_line_plain": "+ Add the interactive map for <price></price> extra",
   "itl_custom_t": "Didn’t find the right one?",
   "itl_custom_b": "We’ll design a personal itinerary around your dates and interests.",
   "itl_custom_cta": "Customise your itinerary",
@@ -3402,5 +3402,14 @@
   "pay_later_t": "Prefer to pay in instalments?",
   "pay_later_cta": "Pay with Tamara or Madfu",
   "pay_alt": "Having trouble? Finish on the secure payment page",
-  "pay_sub": "A secure form from our certified payment gateway, right here on our site"
+  "pay_sub": "A secure form from our certified payment gateway, right here on our site",
+  "sv4_q_none": "No ready itinerary for {n} days or fewer yet. Design your own trip or pick single activities.",
+  "sv4_q_acts": "Browse activities",
+  "sr4_all": "All results",
+  "sr4_t_help": "Help & policies",
+  "sr4_help_policy": "Policy",
+  "sr4_none_type": "No «{q}» results in «{type}»",
+  "sr4_show_all": "Show all results ({n})",
+  "phb_save": "Save changes",
+  "act_trn_too_small": "«{car}» seats only {n}. Pick a car for everyone from the list, or lower the number."
 }

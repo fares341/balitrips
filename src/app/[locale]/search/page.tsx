@@ -24,6 +24,11 @@ import type { SearchHit, SearchHitType } from '@/lib/content/types'
 import { toLocale } from '../_seo-hreflang'
 import { PlainHead } from '../_ui/plain-head'
 import { CUSTOM_HREF } from '../_ui/routes-extra'
+import { POLICY_ROUTES, policyLink } from '@/components/layout/routes'
+import { resolveFaq } from '@/lib/content/page-content'
+import { pageView } from '@/lib/content/page-content-server'
+import { POLICY_KEYWORDS, searchHelp, type HelpEntry } from '@/lib/content/help-search'
+import { FAQ_GROUPS } from '../faq/groups'
 
 type PageParams = Promise<{ locale: string }>
 type PageSearch = Promise<Record<string, string | string[] | undefined>>
@@ -87,6 +92,32 @@ export default async function SearchPage({
       console.error('[search] query failed', error)
     }
   }
+
+  // The help centre's box lands here too: answers and policies come first
+  // (QA, 21 Dec 2026: «الإلغاء» found nothing but the trips catalogue).
+  let help: ReturnType<typeof searchHelp> = []
+  if (q.length >= 2) {
+    const { content } = await pageView('faq')
+    const faq = resolveFaq(content.faq, FAQ_GROUPS, locale, (key) => t(key))
+    const entries: HelpEntry[] = [
+      ...POLICY_ROUTES.map((route) => ({
+        kind: 'policy' as const,
+        title: t(route.key),
+        body: POLICY_KEYWORDS[route.href] ?? '',
+        href: policyLink(route.href, locale),
+      })),
+      ...faq.flatMap((group) =>
+        group.items.map((item) => ({
+          kind: 'faq' as const,
+          title: item.q,
+          body: item.a,
+          href: `/faq#faq-${group.id}`,
+        })),
+      ),
+    ]
+    help = searchHelp(entries, q)
+  }
+  const showHelp = help.length > 0 && active === null
 
   const action = getPathname({ href: '/search', locale })
   const href = (type: SearchHitType | null) => ({
@@ -157,9 +188,9 @@ export default async function SearchPage({
                   href={href(null)}
                   aria-current={active === null ? 'page' : undefined}
                 >
-                  {t('bud_all')}{' '}
+                  {t('sr4_all')}{' '}
                   <span className="ct" dir="ltr">
-                    {hits.length}
+                    {hits.length + help.length}
                   </span>
                 </Link>
                 {TYPES.map((entry) => (
@@ -177,7 +208,53 @@ export default async function SearchPage({
                 ))}
               </nav>
 
-              {groups.length === 0 ? (
+              {showHelp && (
+                <section className="sr-group" aria-labelledby="sr-help">
+                  <h2 className="h3" id="sr-help">
+                    <Icon name="info" size={18} /> {t('sr4_t_help')}{' '}
+                    <span className="sr-n" dir="ltr">
+                      {help.length}
+                    </span>
+                  </h2>
+                  <ul className="sr-list" role="list">
+                    {help.map((hit) => (
+                      <li key={`${hit.kind}:${hit.href}:${hit.title}`}>
+                        <Link href={hit.href} className="sr-row">
+                          <span className="sr-ph" aria-hidden="true">
+                            <Icon name={hit.kind === 'policy' ? 'doc' : 'chat'} size={22} />
+                          </span>
+                          <span className="sr-b">
+                            <b>{hit.title}</b>
+                            <small className="muted">
+                              {hit.kind === 'policy' ? t('sr4_help_policy') : t('faq_title')}
+                            </small>
+                          </span>
+                          <Icon name="chevronr" size={18} className="flip" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {groups.length === 0 && active !== null && hits.length + help.length > 0 ? (
+                // An empty tab while others hold results (QA, 21 Dec 2026:
+                // «no results» under «Itineraries» for Ubud, with 10 hits in
+                // the other tabs): say which tab is empty, and lead back.
+                <div className="panel empty sr-empty">
+                  <b>
+                    {t('sr4_none_type', {
+                      q,
+                      type: t(TYPES.find((x) => x.type === active)!.label),
+                    })}
+                  </b>
+                  <div className="row" style={{ justifyContent: 'center' }}>
+                    <LinkButton href={`/search?q=${encodeURIComponent(q)}`} variant="forest">
+                      {t('sr4_show_all', { n: hits.length + help.length })}
+                    </LinkButton>
+                  </div>
+                </div>
+              ) : groups.length === 0 && !showHelp ? (
                 <div className="panel empty sr-empty">
                   <span className="ill" aria-hidden="true">
                     <Icon name="search" size={34} />

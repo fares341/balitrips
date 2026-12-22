@@ -17,6 +17,7 @@ import {
   catalogPartsTotal,
   DEFAULT_DISPLAY_CURRENCY,
   formatCatalog,
+  formatExact,
   isDisplayCurrency,
   type DisplayCurrency,
 } from '@/lib/currency/shared'
@@ -139,11 +140,14 @@ export function Money({
   currency,
   className,
   parts,
+  exact = false,
 }: {
   minor: number
   currency: string
   className?: string
   parts?: readonly (readonly [number, number])[]
+  /** To the cent (taxes, fees), not rounded up like a catalogue price. */
+  exact?: boolean
 }) {
   const locale = useLocale()
   const sum = parts && parts.length > 0 ? catalogPartsTotal(parts, currency, BASE_CURRENCY) : null
@@ -152,6 +156,7 @@ export function Money({
       className={className}
       data-money={minor}
       data-from={currency}
+      data-money-mode={exact ? 'exact' : undefined}
       data-money-parts={
         parts && parts.length > 0 ? parts.map(([u, q]) => `${u}*${q}`).join(',') : undefined
       }
@@ -159,7 +164,9 @@ export function Money({
     >
       {sum !== null
         ? formatMoneyText(sum, BASE_CURRENCY, locale, true)
-        : formatCatalog(minor, currency, BASE_CURRENCY, locale)}
+        : exact
+          ? formatExact(minor, currency, BASE_CURRENCY, locale)
+          : formatCatalog(minor, currency, BASE_CURRENCY, locale)}
     </bdi>
   )
 }

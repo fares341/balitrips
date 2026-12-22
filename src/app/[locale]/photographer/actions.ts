@@ -25,12 +25,15 @@ export async function bookPhotographerAction(input: unknown): Promise<BookPhotog
   const area: PhotoArea | null = v.area === 'south' || v.area === 'north' ? v.area : null
   const people = typeof v.people === 'number' && Number.isInteger(v.people) ? v.people : 0
   const time = typeof v.time === 'string' && TIME.test(v.time) ? v.time : null
+  const replaceItemId = typeof v.replaceItemId === 'string' ? v.replaceItemId : null
   const dates = Array.isArray(v.dates)
     ? [...new Set(v.dates.filter((d): d is string => typeof d === 'string' && DATE.test(d)))].sort()
     : []
   const rules = photoPackage(key)
   if (!rules || !area || people < 1 || people > 20 || dates.length === 0 || dates.length > MAX_DAYS)
     return { ok: false, code: 'invalid' }
+  // An edit replaces one day with one day.
+  if (replaceItemId !== null && dates.length !== 1) return { ok: false, code: 'invalid' }
   const allowed = packageAllows(rules, area, dates[0] as string)
   if (allowed !== 'ok') return { ok: false, code: allowed }
 
@@ -52,6 +55,7 @@ export async function bookPhotographerAction(input: unknown): Promise<BookPhotog
       addons: [],
       included: [],
       driver: false,
+      replaceItemId,
     })
     if (!result.ok) {
       console.warn('[photographer] booking refused', result.code)
