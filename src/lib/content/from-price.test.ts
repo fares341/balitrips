@@ -41,6 +41,27 @@ describe('fromPrice', () => {
     ).toMatchObject({ priceMinor: 32500, pricing: 'per_couple', tierKey: 'shared' })
   })
 
+  it("uses one person's price of a couples package that sells a single place", () => {
+    expect(
+      fromPrice(activity, [
+        tier({
+          key: 'west',
+          priceMinor: 32500,
+          singlePriceMinor: 18800,
+          pricing: 'per_couple',
+          groupMax: 2,
+        }),
+        tier({ key: 'east', priceMinor: 30000, pricing: 'per_couple', groupMax: 2 }),
+      ]),
+    ).toEqual({
+      priceMinor: 18800,
+      currency: 'SAR',
+      pricing: 'per_person',
+      groupMax: null,
+      tierKey: 'west',
+    })
+  })
+
   it('skips a resident ticket and a companion pass', () => {
     expect(
       fromPrice(activity, [

@@ -477,6 +477,7 @@ function toFromTier(tier: TierRow): FromPriceTier {
     priceMinor: tier.priceMinor ?? 0,
     currency: tier.currency,
     pricing: tierPricing(tier.pricingMode),
+    singlePriceMinor: tier.singlePriceMinor,
     groupMax: tier.groupMax,
     available: tier.available,
     isPopular: tier.isPopular,
