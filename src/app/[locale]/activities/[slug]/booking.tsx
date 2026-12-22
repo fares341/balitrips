@@ -3190,14 +3190,17 @@ export function MobileBookBar() {
 
   return (
     <div className={show ? 'mbar show' : 'mbar'} aria-hidden={!show || undefined}>
+      {/* The package on its own line (cut when long), then the total with the
+          party beside it: the name no longer pushes the people count off
+          (owner, 21 Dec 2026). */}
       <div className="from">
-        <small className="mbar-pkg">
-          {pkgInfo ? `${pkgInfo.name} · ` : ''}
-          {t('act_people_n', { n: state.people })}
-        </small>
-        <b key={price.totalMinor} className="price mbar-total" dir="ltr">
-          {money(price.totalMinor, totalParts(price))}
-        </b>
+        {pkgInfo ? <small className="mbar-pkg">{pkgInfo.name}</small> : null}
+        <span className="mbar-line">
+          <b key={price.totalMinor} className="price mbar-total" dir="ltr">
+            {money(price.totalMinor, totalParts(price))}
+          </b>
+          <small className="mbar-n">{t('act_people_n', { n: state.people })}</small>
+        </span>
       </div>
       <a
         className="btn btn-primary"

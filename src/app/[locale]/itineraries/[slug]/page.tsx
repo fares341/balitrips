@@ -243,7 +243,20 @@ export default async function ItineraryPage({
           label: pickL10n(row.label, locale),
           text: pickL10n(row.text, locale),
         }))
-      : howKeys.map((key) => ({ key, label: t(`${key}_t`), text: t(`${key}_b`) }))
+      : howKeys.map((key) => ({
+          key,
+          label: t(`${key}_t`),
+          // One package only (the 10-day one: the map is in it): no promise
+          // of a choice the box does not offer (QA, 21 Dec 2026).
+          text:
+            key === 'itd_how1' && options.length === 1
+              ? t(
+                  options[0]?.key === 'withMap' || itinerary.includesMap
+                    ? 'itd_how1_b_map'
+                    : 'itd_how1_b_only',
+                )
+              : t(`${key}_b`),
+        }))
   const order = visibleSections(page)
   const shows = (key: PageSectionKey) => order.includes(key)
 
@@ -397,6 +410,16 @@ export default async function ItineraryPage({
                         <h2 className="itp-h" id="itp-days">
                           {text('daysTitle', t('itd_days_t'))}
                         </h2>
+                        {/* Only a few of the days shown: say so (QA, 21 Dec 2026:
+                            three untitled days on a 10-day itinerary). */}
+                        {itinerary.teaserDays.length < itinerary.days && (
+                          <p className="muted" style={{ margin: '0 0 10px' }}>
+                            {t('itd_days_sample', {
+                              n: itinerary.teaserDays.length,
+                              total: itinerary.days,
+                            })}
+                          </p>
+                        )}
                         <ol className="itp-days" role="list">
                           {itinerary.teaserDays.map((day) => (
                             <li key={day.dayNumber} className="itp-day">

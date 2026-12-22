@@ -2140,3 +2140,154 @@ html[data-cur]:not([data-cur='SAR']) .act4 .bk-sarnote {
   background: transparent;
   box-shadow: inset 0 0 0 1.5px var(--lux-gold);
 }
+
+/* ---------- Phones: a tighter page (owner, 21 Dec 2026) ----------
+   «The facts and the description take a lot of space; the package cards are
+   too tall; the card and what it includes should be seen together without
+   scrolling; tidy the price in the bottom bar.» */
+@media (max-width: 639px) {
+  /* Facts: four small chips, two per row. */
+  .act4 .a4-facts {
+    margin-top: 10px;
+    gap: 6px;
+  }
+  .act4 .a4-facts li {
+    gap: 7px;
+    padding: 6px 8px;
+    border-radius: 10px;
+  }
+  .act4 .a4-facts .a4-ic {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+  }
+  .act4 .a4-facts .a4-ic svg {
+    width: 14px;
+    height: 14px;
+  }
+  .act4 .a4-facts b {
+    font-size: 12.5px;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .act4 .a4-facts small {
+    font-size: 10.5px;
+  }
+  .act4 .a4-lede {
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  /* Package cards: a short picture and a compact body. */
+  .act4 .pk-rail {
+    padding-top: 10px;
+    padding-bottom: 12px;
+  }
+  .act4 .pk-pic {
+    aspect-ratio: 16 / 9;
+  }
+  .act4 .pk-body {
+    gap: 4px;
+    padding: 8px 9px 9px;
+  }
+  .act4 .pk-card .prow-name {
+    font-size: 13px;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .act4 .pk-card .prow-chips > span {
+    font-size: 10.5px;
+    padding: 1px 6px;
+  }
+  .act4 .pk-card .price {
+    font-size: 16px;
+  }
+  .act4 .pk-card .punit,
+  .act4 .pk-card .pp-row small {
+    font-size: 10.5px;
+  }
+  /* A showcase package (photos of its own): a banner, not a poster. */
+  .act4 .prow-show .show-media {
+    aspect-ratio: auto;
+    height: 150px;
+  }
+
+  /* What the package includes: small, in two columns, no empty height. */
+  .act4 .pk-panel {
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 14px;
+  }
+  .act4 .pk-tabs {
+    margin: 8px 0;
+    padding: 3px;
+  }
+  .act4 .pk-tabs button {
+    min-height: 32px;
+    font-size: 12.5px;
+  }
+  .act4 .pk-tabpanel {
+    min-height: 0;
+    font-size: 13px;
+  }
+  .act4 .pk-list:has(li:nth-child(4)) {
+    columns: 2;
+    column-gap: 12px;
+  }
+  .act4 .pk-list li {
+    gap: 5px;
+    padding: 2px 0;
+    line-height: 1.4;
+    break-inside: avoid;
+  }
+  .act4 .pk-list svg {
+    width: 13px;
+    height: 13px;
+    margin-top: 2px;
+  }
+  .act4 .pk-text {
+    margin-bottom: 4px;
+    line-height: 1.55;
+  }
+
+  /* Bottom bar: the package on one line, the total with the party beside it. */
+  .act4 .mbar .from {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .act4 .mbar-pkg {
+    max-width: calc(100vw - 170px);
+    font-size: 12px;
+  }
+  .act4 .mbar-line {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .act4 .mbar .from b.price {
+    font-size: 20px;
+  }
+  .act4 .mbar-n {
+    font-size: 12px;
+    color: var(--muted);
+  }
+}
+.act4 .mbar-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+.act4 .mbar-n {
+  font-size: 12px;
+  color: var(--muted);
+}

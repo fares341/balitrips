@@ -49,6 +49,8 @@ const ALL_SERVICES: readonly Service[] = [
   // The owner's own photo (10 Dec 2026: the stock office photo was replaced).
   { icon: 'wand', key: 'cust', image: '/brand/photo/family-garden.webp', href: CUSTOM_HREF },
   { icon: 'car', key: 'drv', image: '/brand/driver-car.webp', href: '/driver' },
+  // Bookable from the home page, missing here (QA, 21 Dec 2026).
+  { icon: 'camera', key: 'phg', image: '/brand/photo/couple-field.webp', href: '/photographer' },
 ]
 
 /** The driver card is listed only while the driver page is on (lib/features.ts). */
