@@ -340,6 +340,9 @@ export async function ActivityView({
           </p>
         ) : null}
         <p className="pre a4-policy">{cancellation}</p>
+        {/* Which rule wins (QA, 21 Dec 2026: «no cash refund assumed» here,
+            a refund in the general policy when no alternative works). */}
+        <p className="muted">{t('act_cancel_rule')}</p>
         <Link
           className="link"
           href={policyLink('/refund', lang)}
