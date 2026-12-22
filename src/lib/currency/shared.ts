@@ -181,6 +181,27 @@ export function formatCatalog(
 }
 
 /**
+ * An amount to the cent in `to` (a tax or a fee line): not rounded up, so the
+ * trip summary and the checkout show the same 29.35 (QA, 21 Dec 2026: «30»
+ * on the trip, «29.35» at checkout, same order).
+ */
+export function formatExact(
+  minor: number,
+  from: string,
+  to: DisplayCurrency,
+  locale: string,
+  rates: Readonly<Record<string, number>> = DEFAULT_FX.rates,
+): string {
+  const target = to.toUpperCase()
+  const amount = convertMinor(minor, from, target, rates)
+  if (amount === null) {
+    const sar = toSarMinor(minor, from, rates)
+    return formatMoneyText((sar ?? minor) / 100, BASE_CURRENCY, locale, false)
+  }
+  return formatMoneyText(amount, target, locale, false)
+}
+
+/**
  * The catalogue total of priced parts (unit × quantity): each unit rounded
  * up first, then multiplied, so the total always equals what the rows say
  * (3 × $27 = $81, never the $80 of 300 ر.س converted at once).

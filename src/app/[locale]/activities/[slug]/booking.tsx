@@ -276,7 +276,15 @@ type CarState = {
 const NO_CAR: CarState = { on: false, id: null, hours: 8, stay: null, pickup: '' }
 
 /** The car the booking carries now: the one picked, else the cheapest that fits the party. */
-type CarChoice = { car: BookingCar; cars: number; unitMinor: number; hours: number; auto: boolean }
+type CarChoice = {
+  car: BookingCar
+  cars: number
+  unitMinor: number
+  hours: number
+  auto: boolean
+  /** The car the traveller picked, which does not seat the party. */
+  tooSmall: BookingCar | null
+}
 
 /** A car's price for this trip: the farther of where they stay and the activity (`tripPrice`). */
 function carPrice(
@@ -299,7 +307,7 @@ function carChoice(state: Pick<State, 'car' | 'people'>, data: BookingData): Car
     const hours = car.pricing === 'hours' ? state.car.hours : 0
     const unit = carPrice(car, data, state.car.stay, hours)
     if (unit === null) return null
-    return { car, cars, unitMinor: unit, hours, auto: false }
+    return { car, cars, unitMinor: unit, hours, auto: false, tooSmall: null }
   }
   const picked = state.car.id ? data.transport.cars.find((c) => c.id === state.car.id) : undefined
   const own = picked ? priced(picked) : null
@@ -313,7 +321,11 @@ function carChoice(state: Pick<State, 'car' | 'people'>, data: BookingData): Car
       best = choice
     }
   }
-  return best ? { ...best, auto: true } : null
+  // A picked car that no longer seats everyone (QA, 21 Dec 2026: the
+  // classic car for 2 silently became a regular car at 3) is named, and the
+  // booking waits for the traveller to pick the replacement themselves.
+  const tooSmall = picked && carsFor(picked, people) === null ? picked : null
+  return best ? { ...best, auto: true, tooSmall } : null
 }
 
 type Errors = Partial<Record<BookingField, string>>
@@ -806,7 +818,13 @@ export function BookingProvider({ data, children }: { data: BookingData; childre
       next.included = t('act_err_included')
     }
     if (!(state.people > 0)) next.people = t('act_err_people')
-    if (carChoice(state, data) && !state.car.pickup.trim()) next.driver = t('act_err_pickup')
+    const pickedCar = carChoice(state, data)
+    if (pickedCar?.tooSmall) {
+      next.driver = t('act_trn_too_small', {
+        car: pickedCar.tooSmall.name,
+        n: pickedCar.tooSmall.capacity,
+      })
+    } else if (pickedCar && !state.car.pickup.trim()) next.driver = t('act_err_pickup')
     if (rules && state.date && !next.date && !next.time) {
       const verdict = checkAvailability(rules, state.date, state.time, state.people)
       if (!verdict.ok) {
@@ -3619,7 +3637,13 @@ function TransportStep() {
               ) : null}
             </span>
             <div className="trn-t">
-              {car.auto ? <span className="trn-auto">✦ {t('act_trn_auto')}</span> : null}
+              {car.tooSmall ? (
+                <span className="trn-auto" role="alert">
+                  {t('act_trn_too_small', { car: car.tooSmall.name, n: car.tooSmall.capacity })}
+                </span>
+              ) : car.auto ? (
+                <span className="trn-auto">✦ {t('act_trn_auto')}</span>
+              ) : null}
               <b>
                 {car.cars > 1 ? `${car.cars} × ` : ''}
                 {car.car.name}

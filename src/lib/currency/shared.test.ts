@@ -8,6 +8,7 @@ import {
   convertMinor,
   currencyForCountry,
   formatCatalog,
+  formatExact,
   formatInCurrency,
 } from './shared'
 
@@ -99,5 +100,12 @@ describe('display currency', () => {
     expect(formatMoneyText(40, 'AUD', 'en')).toBe('A$40')
     expect(formatMoneyText(40, 'AUD', 'ar')).toBe('\u2066A$40\u2069')
     expect(formatMoneyText(435_400, 'IDR', 'id')).toMatch(/^Rp\s435\.000$/)
+  })
+})
+
+describe('formatExact (QA BT-15)', () => {
+  it('keeps the halalas a tax line has, as the checkout does', () => {
+    expect(formatExact(2935, 'SAR', 'SAR', 'en')).toMatch(/29\.35/)
+    expect(formatCatalog(2935, 'SAR', 'SAR', 'en')).toMatch(/30/)
   })
 })

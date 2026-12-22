@@ -127,7 +127,7 @@ export default async function PhotographerPage({
           <p>{t('phg_book_b')}</p>
         </div>
         {catalog ? (
-          <PhotoBooking offers={catalog.offers} />
+          <PhotoBooking offers={catalog.offers} activityId={catalog.activityId} />
         ) : (
           <p className="phg-closed">{t('phg_closed')}</p>
         )}

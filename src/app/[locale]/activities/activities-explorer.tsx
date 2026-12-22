@@ -351,8 +351,10 @@ export function ActivitiesExplorer({
       <section className="sec-tight">
         <div className="wrap stack" style={{ gap: 16 }}>
           <p className="sr-only" aria-live="polite">
+            {/* Bookable only (QA, 21 Dec 2026: «30 available» counted two
+                listed as unavailable). */}
             {t.rich('act_count', {
-              n: results.length,
+              n: results.filter((a) => a.unavailable !== true).length,
               b: (chunks) => (
                 <b className="num" style={{ color: 'var(--forest)' }}>
                   {chunks}

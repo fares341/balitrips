@@ -18,39 +18,17 @@ import { Chip } from '@/components/bt/chip'
 import { Icon } from '@/components/ui'
 import { Link } from '@/i18n/routing'
 
-export type QuizOption = {
-  id: string
-  kind: 'itinerary' | 'package'
-  href: string
-  name: string
-  days: number
-  /** Packages only. */
-  maxGuests: number | null
-  /** Formatted. */
-  price: string
-  /** For the live «≈» display-currency price. */
-  priceMinor: number
-  currency: string
-  image: string | null
-}
+import {
+  DAYS,
+  pickItineraries,
+  WHO,
+  closest,
+  type Days,
+  type QuizOption,
+  type Who,
+} from './quiz-pick'
 
-const DAYS = [
-  { key: '3', days: 3, label: 'sv4_q_d3' },
-  { key: '5', days: 5, label: 'sv4_q_d5' },
-  { key: '7', days: 7, label: 'sv4_q_d7' },
-  { key: '10', days: 10, label: 'sv4_q_d10' },
-] as const
-
-const WHO = [
-  { key: 'couple', guests: 2, label: 'sv4_q_couple' },
-  { key: 'family', guests: 4, label: 'sv4_q_family' },
-  { key: 'friends', guests: 4, label: 'sv4_q_friends' },
-  { key: 'relax', guests: 2, label: 'sv4_q_relax' },
-] as const
-
-function closest(options: readonly QuizOption[], days: number): QuizOption | undefined {
-  return [...options].sort((a, b) => Math.abs(a.days - days) - Math.abs(b.days - days))[0]
-}
+export type { QuizOption }
 
 export function StartQuiz({
   itineraries,
@@ -62,12 +40,17 @@ export function StartQuiz({
   customHref: string
 }) {
   const t = useTranslations()
-  const [days, setDays] = useState<(typeof DAYS)[number] | null>(null)
-  const [who, setWho] = useState<(typeof WHO)[number] | null>(null)
+  const [days, setDays] = useState<Days | null>(null)
+  const [who, setWho] = useState<Who | null>(null)
 
-  const itinerary = days ? closest(itineraries, days.days) : undefined
-  const fitting = who ? packages.filter((p) => (p.maxGuests ?? 0) >= who.guests) : []
-  const pkg = days && who ? closest(fitting.length > 0 ? fitting : packages, days.days) : undefined
+  const ready = days && who ? pickItineraries(itineraries, days, who) : []
+  const fitting = who
+    ? packages.filter(
+        (p) => (p.maxGuests ?? 0) >= who.guests && days !== null && p.days <= days.max,
+      )
+    : []
+  const pkg = days && who ? closest(fitting, days.days) : undefined
+  const suggestions = [...ready, ...(pkg ? [pkg] : [])]
 
   return (
     <div className="wrap sv-quiz">
@@ -118,8 +101,14 @@ export function StartQuiz({
           </div>
         ) : (
           <>
-            <b style={{ color: 'var(--forest)' }}>{t('sv4_q_suggest')}</b>
-            {[itinerary, pkg].map((option) =>
+            {suggestions.length > 0 ? (
+              <b style={{ color: 'var(--forest)' }}>{t('sv4_q_suggest')}</b>
+            ) : (
+              <p className="muted" style={{ margin: 0 }}>
+                {t('sv4_q_none', { n: days.max === Infinity ? days.min : days.max })}
+              </p>
+            )}
+            {suggestions.map((option) =>
               option === undefined ? null : (
                 <Link key={option.id} href={option.href} className="sv-sugg">
                   {option.image !== null ? (
@@ -138,7 +127,8 @@ export function StartQuiz({
                     </span>
                     <b>{option.name}</b>
                     <small className="muted">
-                      {t('c_days_n', { n: option.days })} · <bdi dir="ltr">
+                      {t('c_days_n', { n: option.days })} ·{' '}
+                      <bdi dir="ltr">
                         <Money minor={option.priceMinor} currency={option.currency} />
                       </bdi>
                     </small>
@@ -147,9 +137,16 @@ export function StartQuiz({
                 </Link>
               ),
             )}
-            <Link href={customHref} className="btn btn-ghost" style={{ alignSelf: 'flex-start' }}>
-              {t('sv4_q_custom')}
-            </Link>
+            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+              <Link href={customHref} className="btn btn-ghost">
+                {t('sv4_q_custom')}
+              </Link>
+              {suggestions.length === 0 && (
+                <Link href="/activities" className="btn btn-ghost">
+                  {t('sv4_q_acts')}
+                </Link>
+              )}
+            </div>
           </>
         )}
       </div>

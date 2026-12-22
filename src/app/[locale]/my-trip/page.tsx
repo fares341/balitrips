@@ -47,6 +47,7 @@ import { FEATURES } from '@/lib/features'
 
 import { toLocale } from '../_seo-hreflang'
 import { ClearTripButton, QuantityControl, RemoveItemButton } from './trip-controls'
+import { PHOTOGRAPHER_SLUG } from '@/lib/photographer/packages'
 
 import '@/styles/bt-trip.css'
 
@@ -308,7 +309,7 @@ export default async function MyTripPage({ params }: { params: PageParams }) {
                   </span>
                   <span className="price" dir="ltr">
                     {adjustmentSign(line)}
-                    <Money minor={line.amountMinor} currency={cart.currency} />
+                    <Money minor={line.amountMinor} currency={cart.currency} exact />
                   </span>
                 </div>
               ))}
@@ -409,9 +410,13 @@ async function TripItem({
   // A driver sold with an activity is changed from that activity.
   const editable = line.kind !== 'driver' || line.parentItemId === null
   // An activity booking reopens in its booking box, loaded with this line.
+  // The photographer's line goes back to its own page (area, start time and
+  // the package's notice live there — QA, 21 Dec 2026).
   const editHref =
     line.href !== null && (line.kind === 'activity' || line.kind === 'activity_tier')
-      ? `${line.href}?edit=${line.id}#book`
+      ? line.href.endsWith(`/${PHOTOGRAPHER_SLUG}`)
+        ? `/photographer?edit=${line.id}`
+        : `${line.href}?edit=${line.id}#book`
       : line.href
 
   return (

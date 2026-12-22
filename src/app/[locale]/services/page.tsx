@@ -26,6 +26,7 @@ import { alternatesFor, toLocale } from '../_seo-hreflang'
 import { PageBanner } from '../_ui/page-banner'
 import { CUSTOM_HREF } from '../_ui/routes-extra'
 import { StartQuiz, type QuizOption } from './start-quiz'
+import { audienceKeysOf } from '@/lib/itineraries/public-dto'
 import { DEFAULT_SHARE_IMAGE } from '@/lib/seo/site-origin'
 import { pageView } from '@/lib/content/page-content-server'
 
@@ -110,7 +111,7 @@ export default async function ServicesPage({ params }: { params: PageParams }) {
       currency: string
       hero: { url: string } | null
     },
-    extra: { maxGuests?: number } = {},
+    extra: { maxGuests?: number; audiences?: readonly string[] } = {},
   ): QuizOption => ({
     id: item.id,
     kind,
@@ -118,6 +119,7 @@ export default async function ServicesPage({ params }: { params: PageParams }) {
     name: pick(item.name, locale, item.slug),
     days: item.days,
     maxGuests: extra.maxGuests ?? null,
+    audiences: extra.audiences ?? [],
     price: formatPrice(item.priceMinor, item.currency, locale),
     priceMinor: item.priceMinor,
     currency: item.currency,
@@ -213,7 +215,11 @@ export default async function ServicesPage({ params }: { params: PageParams }) {
       {shown('quiz') && (itineraries.length > 0 || packages.length > 0) && (
         <section className="sec">
           <StartQuiz
-            itineraries={itineraries.map((itinerary) => toOption('itinerary', itinerary))}
+            itineraries={itineraries.map((itinerary) =>
+              toOption('itinerary', itinerary, {
+                audiences: audienceKeysOf(itinerary.audience, itinerary.name),
+              }),
+            )}
             packages={packages.map((pkg) => toOption('package', pkg, { maxGuests: pkg.maxGuests }))}
             customHref={CUSTOM_HREF}
           />

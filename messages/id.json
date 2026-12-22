@@ -3014,8 +3014,8 @@
   "itl_pick_t": "Pilih itinerary yang cocok dengan perjalanan Anda",
   "itl_pick_b": "Ambil itinerary saja, atau bersama peta interaktif.",
   "itl_popular": "Paling diminati",
-  "itl_map_line": "+ peta seharga <price></price>, bukan <full></full> — hemat <saving></saving>",
-  "itl_map_line_plain": "+ peta interaktif seharga <price></price>",
+  "itl_map_line": "+ Tambah peta seharga <price></price> lagi, bukan <full></full> — hemat <saving></saving>",
+  "itl_map_line_plain": "+ Tambah peta interaktif seharga <price></price> lagi",
   "itl_custom_t": "Belum menemukan yang cocok?",
   "itl_custom_b": "Kami rancang itinerary khusus sesuai tanggal dan minat Anda.",
   "itl_custom_cta": "Sesuaikan itinerary Anda",
@@ -3402,5 +3402,14 @@
   "pay_later_t": "Ingin mencicil?",
   "pay_later_cta": "Bayar dengan Tamara atau Madfu",
   "pay_alt": "Ada kendala? Selesaikan di halaman pembayaran yang aman",
-  "pay_sub": "Formulir aman dari gateway pembayaran tersertifikasi, langsung di situs kami"
+  "pay_sub": "Formulir aman dari gateway pembayaran tersertifikasi, langsung di situs kami",
+  "sv4_q_none": "Belum ada itinerary siap untuk {n} hari atau kurang. Rancang perjalananmu atau pilih aktivitas satuan.",
+  "sv4_q_acts": "Lihat aktivitas",
+  "sr4_all": "Semua hasil",
+  "sr4_t_help": "Bantuan & kebijakan",
+  "sr4_help_policy": "Kebijakan",
+  "sr4_none_type": "Tidak ada hasil «{q}» di «{type}»",
+  "sr4_show_all": "Lihat semua hasil ({n})",
+  "phb_save": "Simpan perubahan",
+  "act_trn_too_small": "«{car}» hanya muat {n} orang. Pilih mobil untuk semua dari daftar, atau kurangi jumlahnya."
 }

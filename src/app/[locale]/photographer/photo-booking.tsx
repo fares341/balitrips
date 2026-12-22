@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useRef, useState, useTransition } from 'react'
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { Calendar, type CalendarRange } from '@/components/booking/calendar'
@@ -10,6 +10,7 @@ import { useRouter } from '@/i18n/routing'
 import { earliestDate, type PhotoArea } from '@/lib/photographer/packages'
 import type { PhotoOffer } from '@/lib/photographer/load'
 
+import { loadTripBookingAction } from '../activities/[slug]/actions'
 import { bookPhotographerAction } from './actions'
 
 const TIMES = [
@@ -42,7 +43,7 @@ function daysBetween(a: string, b: string): string[] {
   return out
 }
 
-export function PhotoBooking({ offers }: { offers: PhotoOffer[] }) {
+export function PhotoBooking({ offers, activityId }: { offers: PhotoOffer[]; activityId: string }) {
   const t = useTranslations()
   const locale = useLocale()
   const router = useRouter()
@@ -56,16 +57,48 @@ export function PhotoBooking({ offers }: { offers: PhotoOffer[] }) {
   const [error, setError] = useState<string | null>(null)
   const [pending, start] = useTransition()
   const calRef = useRef<HTMLDivElement>(null)
+  /**
+   * «Edit» on My Trip opens this page with `?edit=<itemId>` (QA, 21 Dec 2026:
+   * it opened the plain activity form, with no area or start time and a
+   * calendar that ignored the package's notice). The line is loaded back
+   * here, one day, and saving replaces it.
+   */
+  const [editing, setEditing] = useState<string | null>(null)
+  useEffect(() => {
+    const itemId = new URLSearchParams(window.location.search).get('edit')
+    if (!itemId) return
+    let alive = true
+    loadTripBookingAction(itemId)
+      .then((booking) => {
+        if (!alive || booking === null || booking.activityId !== activityId) return
+        const found = offers.find((o) => o.id === booking.packageId)
+        if (found) {
+          setKey(found.key)
+          if (!found.areas.includes('south')) setArea('north')
+        }
+        setMode('single')
+        setSingle(booking.date)
+        if (booking.time && TIMES.includes(booking.time)) setTime(booking.time)
+        setPeople(Math.max(1, Math.min(20, booking.people)))
+        setEditing(booking.itemId)
+      })
+      .catch(() => undefined)
+    return () => {
+      alive = false
+    }
+  }, [activityId, offers])
 
   const offer = offers.find((o) => o.key === key) ?? offers[0]
   const today = offer ? earliestDate(offer.noticeDays) : earliestDate(3)
+  // A loaded (or kept) day inside the package's notice is not offered.
+  const singleOk = single !== null && single >= today ? single : null
 
   const dates = useMemo(() => {
-    if (mode === 'single') return single ? [single] : []
+    if (mode === 'single') return singleOk ? [singleOk] : []
     const [a, b] = range
     if (!a) return []
     return daysBetween(a, b ?? a)
-  }, [mode, single, range])
+  }, [mode, singleOk, range])
 
   if (!offer) return null
 
@@ -111,6 +144,7 @@ export function PhotoBooking({ offers }: { offers: PhotoOffer[] }) {
         dates,
         time,
         people,
+        replaceItemId: editing,
       })
       if (result.ok) router.push('/my-trip')
       else setError(t(`phb_err_${result.code}`))
@@ -198,7 +232,7 @@ export function PhotoBooking({ offers }: { offers: PhotoOffer[] }) {
           <Icon name="cal" size={18} />
           {t('phb_date')}
         </div>
-        <div className="phb-mode">
+        <div className="phb-mode" hidden={editing !== null}>
           <button
             type="button"
             className={mode === 'single' ? 'on' : ''}
@@ -223,7 +257,7 @@ export function PhotoBooking({ offers }: { offers: PhotoOffer[] }) {
             <Calendar
               mode="single"
               today={today}
-              value={single}
+              value={singleOk}
               onChange={setSingle}
               label={t('phb_date')}
             />
@@ -290,7 +324,7 @@ export function PhotoBooking({ offers }: { offers: PhotoOffer[] }) {
           </b>
         </div>
         <button type="button" className="btn btn-primary" disabled={pending} onClick={submit}>
-          {pending ? t('phb_adding') : t('phb_book')}
+          {pending ? t('phb_adding') : editing !== null ? t('phb_save') : t('phb_book')}
         </button>
       </div>
       {error && dates.length > 0 && (

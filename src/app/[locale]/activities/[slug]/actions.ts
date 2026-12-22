@@ -1,5 +1,8 @@
 'use server'
 
+import { loadPhotographer } from '@/lib/photographer/load'
+import { earliestDate } from '@/lib/photographer/packages'
+
 /**
  * "Add to My Trip" / "Book now" from the activity booking box.
  *
@@ -157,6 +160,15 @@ export async function bookActivityAction(input: unknown): Promise<BookActivityRe
       const driver = await loadDriver()
       if (driver && driver.activityId === request.activityId)
         return { ok: false, field: 'form', code: 'closed', reason: 'bookings_closed' }
+    }
+    // The photographer's packages carry their own notice (3 or 7 days):
+    // checked here too, so an edit from My Trip cannot move a shoot inside
+    // it (QA, 21 Dec 2026).
+    const photo = await loadPhotographer()
+    if (photo && photo.activityId === request.activityId) {
+      const offer = photo.offers.find((o) => o.id === request.packageId)
+      if (offer && request.date < earliestDate(offer.noticeDays))
+        return { ok: false, field: 'date', code: 'lead_time_passed' }
     }
     const { replaceItemId, ...booking } = request
     const result = await addActivityBooking(booking)
