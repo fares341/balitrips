@@ -19,6 +19,7 @@ import { locales } from '@/i18n/config'
 import { Link } from '@/i18n/routing'
 import { pick } from '@/lib/content/localize'
 import { readOpenSections } from '@/lib/content/open-sections'
+import { sectionByHref } from '@/lib/content/site-sections'
 import { listItineraries, listPackages } from '@/lib/content/queries'
 import { FEATURES } from '@/lib/features'
 
@@ -97,8 +98,16 @@ export default async function ServicesPage({ params }: { params: PageParams }) {
   // «قريبًا» in Studio (owner, 18 Dec 2026): the card is not a link and the
   // quiz offers no package.
   const packages = open.packagesOpen ? listed : []
+  // Studio → أقسام الموقع (owner, 23 Dec 2026): hidden = no card, «قريبًا» = not a link.
+  const stateOf = (href: string) => {
+    const section = sectionByHref(href)
+    return section ? open.all[section.id] : 'open'
+  }
   const soon = (key: string) =>
-    (key === 'pkg' && !open.packagesOpen) || (key === 'drv' && !open.driverOpen)
+    (key === 'pkg' && !open.packagesOpen) ||
+    (key === 'drv' && !open.driverOpen) ||
+    SERVICES.some((service) => service.key === key && stateOf(service.href) === 'soon')
+  const cards = SERVICES.filter((service) => stateOf(service.href) !== 'hidden')
   const { shown, image } = view
 
   const toOption = (
@@ -143,7 +152,7 @@ export default async function ServicesPage({ params }: { params: PageParams }) {
       <section className="sec">
         <div className="wrap">
           <ul className="sv-grid" role="list">
-            {SERVICES.map((service, index) => {
+            {cards.map((service, index) => {
               const body = (
                 <>
                   <div className="m">

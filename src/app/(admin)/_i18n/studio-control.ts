@@ -8,6 +8,7 @@ import type { Messages, Section } from './types'
 const PAIRS: Record<string, readonly [en: string, ar: string]> = {
   'nav.help': ['Studio guide', 'دليل لوحة التحكم'],
   'nav.home_content': ['Home page', 'الصفحة الرئيسية'],
+  'nav.site_sections': ['Site sections', 'أقسام الموقع'],
   'nav.archive': ['Archive bin', 'المحذوفات'],
 
   // Media upload + picker

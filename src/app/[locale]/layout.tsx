@@ -182,7 +182,7 @@ export default async function LocaleLayout({
                 {/* Mobile bottom tab bar. Must stay a direct child of <body>
                 (providers render no DOM): bt.css reserves its height with
                 `body:has(> .tabbar)`. */}
-                <Tabbar />
+                <Tabbar hidden={hidden} />
               </ToastProvider>
             </CurrencyProvider>
           </ContactProvider>

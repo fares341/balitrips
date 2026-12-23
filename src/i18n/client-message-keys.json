@@ -1261,6 +1261,7 @@
   "notif_ticket_resolved_t",
   "notif_welcome_b",
   "notif_welcome_t",
+  "np_title",
   "p3_back_itinerary",
   "p3_custom_based",
   "p3_custom_prefill",

@@ -9,7 +9,6 @@
  */
 
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 
 import { PlaceCard } from '@/components/cards'
@@ -21,7 +20,6 @@ import { listMapPlacesCached } from '@/lib/map/cached'
 import { buildMapPayload, loadEntitlements } from '@/lib/entitlements'
 import type { MapPlaceForClient } from '@/lib/entitlements/redaction'
 import { getUser } from '@/lib/auth/session'
-import { FEATURES } from '@/lib/features'
 
 import { alternatesFor, toLocale } from '../_seo-hreflang'
 import { PageBanner } from '../_ui/page-banner'
@@ -60,7 +58,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function ShoppingPage({ params, searchParams }: PageProps) {
-  if (!FEATURES.shopping) notFound()
+  // Shown or hidden by Studio → أقسام الموقع (./layout.tsx), hidden by default.
   const { locale: raw } = await params
   setRequestLocale(raw)
   const locale = toLocale(raw)

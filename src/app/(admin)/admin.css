@@ -4365,3 +4365,97 @@ ul.a-ocards {
   margin: 0;
   max-width: 70ch;
 }
+
+/* «أقسام الموقع»: open / soon / hidden per public section (owner, 23 Dec 2026) */
+.a-ss-legend p {
+  margin: 0 0 6px;
+}
+.a-ss-legend p:last-child {
+  margin: 0;
+}
+.a-ss-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.a-ss-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--a-line);
+}
+.a-ss-row:last-child {
+  border-bottom: 0;
+}
+.a-ss-name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 160px;
+}
+.a-ss-name a {
+  font-size: 12px;
+  text-decoration: none;
+}
+.a-ss-seg {
+  display: inline-flex;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid var(--a-line);
+  border-radius: 999px;
+  background: var(--a-sunken);
+}
+.a-ss-opt {
+  position: relative;
+  cursor: pointer;
+}
+.a-ss-opt input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.a-ss-opt span {
+  display: block;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--a-muted);
+  white-space: nowrap;
+}
+.a-ss-opt input:focus-visible + span {
+  outline: 2px solid var(--a-focus);
+  outline-offset: 1px;
+}
+.a-ss-opt.is-open input:checked + span {
+  background: var(--a-good-bg);
+  color: var(--a-good);
+}
+.a-ss-opt.is-soon input:checked + span {
+  background: var(--a-warn-bg);
+  color: var(--a-warn);
+}
+.a-ss-opt.is-hidden input:checked + span {
+  background: var(--a-surface);
+  color: var(--a-ink);
+  box-shadow: var(--a-shadow);
+}
+.a-ss-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 14px;
+}
+@media (max-width: 640px) {
+  .a-ss-seg {
+    width: 100%;
+  }
+  .a-ss-opt {
+    flex: 1;
+    text-align: center;
+  }
+}

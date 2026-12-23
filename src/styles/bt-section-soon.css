@@ -1,0 +1,13 @@
+/* «قريبًا» page of a section the owner keeps closed (Studio → أقسام الموقع). */
+.sec-soon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-inline: auto;
+  background: var(--orange-soft, #ffeacc);
+  color: var(--orange-ink, #a35a00);
+  font-weight: 800;
+  font-size: 14px;
+  border-radius: 999px;
+  padding: 7px 14px;
+}

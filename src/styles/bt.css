@@ -1085,7 +1085,9 @@ a.card:hover .card-media img {
   border-top: 1px solid var(--line);
   padding-bottom: var(--safe-b);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  /* 5 tabs, fewer while a section is closed (Studio → أقسام الموقع). */
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
 }
 .tabbar a {
   display: flex;

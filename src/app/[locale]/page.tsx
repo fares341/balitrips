@@ -76,6 +76,7 @@ import { JsonLd } from '@/components/seo/json-ld'
 import { getContact } from '@/components/layout/contact-server'
 import { SHARE_ORIGIN, shareUrl } from '@/lib/seo/site-origin'
 import { hiddenHrefs, withoutHidden } from '@/lib/content/public-sections'
+import { sectionByHref } from '@/lib/content/site-sections'
 import { loadPublicSections } from '@/lib/content/public-sections-server'
 import { readHomeContent } from '@/lib/content/home-content-server'
 import { heroVideoSources } from '@/lib/content/page-content'
@@ -110,16 +111,8 @@ const SERVICES: readonly { href: string; icon: IconName; image: string; key: str
   { href: CUSTOM_HREF, icon: 'wand', image: '/brand/polaroids.webp', key: 'cust' },
   // Owner, Oct 2026: the photo is the Studio pick (Configuration → Home) when
   // set; the fallback is a licensed brand photo (the old `.jpg` did not exist).
-  ...(FEATURES.shopping
-    ? [
-        {
-          href: '/shopping',
-          icon: 'bag' as IconName,
-          image: '/brand/flatlay-wide.webp',
-          key: 'shop',
-        },
-      ]
-    : []),
+  // Shown or hidden from Studio → أقسام الموقع (hidden by default).
+  { href: '/shopping', icon: 'bag', image: '/brand/flatlay-wide.webp', key: 'shop' },
 ]
 
 /**
@@ -248,16 +241,22 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   ])
   // Owner, Oct 2026: no card for an empty section (no published package yet).
   const hidden = hiddenHrefs(sections)
+  const stateOf = (href: string) => {
+    const section = sectionByHref(href)
+    return section ? sections.states[section.id] : 'open'
+  }
   // The album keeps the packages polaroid even before the first package is
   // published (/packages then says they are coming) and adds the driver and
   // photographer polaroids (owner, Dec 2026).
+  // Studio → أقسام الموقع (owner, 23 Dec 2026): a hidden section has no card,
+  // a «قريبًا» one keeps its card with the stamp (below).
   const albumServices = [
     ...withoutHidden(
       SERVICES,
-      hidden.filter((href) => href !== '/packages'),
+      hidden.filter((href) => href !== '/packages' && stateOf(href) !== 'soon'),
     ),
     ...ALBUM_EXTRA,
-  ]
+  ].filter((service) => stateOf(service.href) !== 'hidden')
 
   // --- hero info strip: visa only once the owner has set an amount ----------
   const visa: VisaInfo | null =
@@ -280,7 +279,17 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     const mediaId = homeContent.images[id]
     return (mediaId ? slotUrls.get(mediaId) : undefined) ?? fallback
   }
-  const shown = (id: string): boolean => !homeContent.hidden.includes(id)
+  // A home block about a section the owner closed (Studio → أقسام الموقع)
+  // leaves the page with it.
+  const BLOCK_SECTION: Record<string, string> = {
+    guide: '/map',
+    custom: '/custom',
+    reviews: '/reviews',
+    blog: '/blog',
+  }
+  const shown = (id: string): boolean =>
+    !homeContent.hidden.includes(id) &&
+    (BLOCK_SECTION[id] === undefined || stateOf(BLOCK_SECTION[id]) === 'open')
 
   const shopImage =
     homeSettings.shopImageId === ''
@@ -614,7 +623,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 // «قريبًا» and not a link while the owner keeps it closed
                 // (Studio, 18 Dec 2026) — or, for packages, none is published.
                 ...((service.key === 'driver' && (!FEATURES.driverPage || !sections.driver)) ||
-                (service.key === 'pkg' && !sections.packages)
+                (service.key === 'pkg' && !sections.packages) ||
+                stateOf(service.href) === 'soon'
                   ? { soon: t('hv6_guide_soon') }
                   : {}),
               }))}
