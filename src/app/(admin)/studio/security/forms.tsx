@@ -56,8 +56,10 @@ export function EnrolmentForms({ enabled, pending, recoveryCodesRemaining, secre
     <>
       {codes !== undefined && codes.length > 0 && (
         <div style={{ ...panel, borderColor: 'var(--orange)' }}>
-          <h2 style={{ fontSize: 17, marginBlockEnd: 6 }}>{t('security.recovery_title')}</h2>
-          <p style={{ color: 'var(--muted)', fontSize: 14, marginBlockEnd: 12 }}>
+          <h2 style={{ fontSize: 'var(--a-fs-xl)', marginBlockEnd: 6 }}>
+            {t('security.recovery_title')}
+          </h2>
+          <p style={{ color: 'var(--muted)', fontSize: 'var(--a-fs-md)', marginBlockEnd: 12 }}>
             {t('security.recovery_shown_once')}
           </p>
           <ul
@@ -83,8 +85,10 @@ export function EnrolmentForms({ enabled, pending, recoveryCodesRemaining, secre
 
       {!enabled && !pending && (
         <form action={beginEnrolment} style={panel}>
-          <h2 style={{ fontSize: 17, marginBlockEnd: 6 }}>{t('security.setup_title')}</h2>
-          <p style={{ color: 'var(--muted)', fontSize: 14, marginBlockEnd: 14 }}>
+          <h2 style={{ fontSize: 'var(--a-fs-xl)', marginBlockEnd: 6 }}>
+            {t('security.setup_title')}
+          </h2>
+          <p style={{ color: 'var(--muted)', fontSize: 'var(--a-fs-md)', marginBlockEnd: 14 }}>
             {t('security.setup_text')}
           </p>
           <button type="submit" className="a-btn">
@@ -95,7 +99,9 @@ export function EnrolmentForms({ enabled, pending, recoveryCodesRemaining, secre
 
       {!enabled && pending && (
         <form action={confirmAction} style={panel}>
-          <h2 style={{ fontSize: 17, marginBlockEnd: 6 }}>{t('security.scan_title')}</h2>
+          <h2 style={{ fontSize: 'var(--a-fs-xl)', marginBlockEnd: 6 }}>
+            {t('security.scan_title')}
+          </h2>
 
           {qrSvg !== null && (
             <div
@@ -107,7 +113,7 @@ export function EnrolmentForms({ enabled, pending, recoveryCodesRemaining, secre
           )}
 
           {secret !== null && (
-            <p style={{ fontSize: 13, color: 'var(--muted)', marginBlockEnd: 14 }}>
+            <p style={{ fontSize: 'var(--a-fs-sm)', color: 'var(--muted)', marginBlockEnd: 14 }}>
               {t('security.cannot_scan')}{' '}
               <code
                 dir="ltr"
@@ -118,7 +124,10 @@ export function EnrolmentForms({ enabled, pending, recoveryCodesRemaining, secre
             </p>
           )}
 
-          <label htmlFor="code" style={{ display: 'block', fontSize: 14, marginBlockEnd: 6 }}>
+          <label
+            htmlFor="code"
+            style={{ display: 'block', fontSize: 'var(--a-fs-md)', marginBlockEnd: 6 }}
+          >
             {t('security.six_digit_code')}
           </label>
           <input
@@ -139,7 +148,11 @@ export function EnrolmentForms({ enabled, pending, recoveryCodesRemaining, secre
           {confirmState !== null && !confirmState.ok && (
             <p
               role="alert"
-              style={{ color: 'var(--orange-deep)', marginBlockStart: 10, fontSize: 14 }}
+              style={{
+                color: 'var(--orange-deep)',
+                marginBlockStart: 10,
+                fontSize: 'var(--a-fs-md)',
+              }}
             >
               {confirmState.message}
             </p>
@@ -150,13 +163,15 @@ export function EnrolmentForms({ enabled, pending, recoveryCodesRemaining, secre
       {enabled && (
         <>
           <form action={answerChallenge} style={panel}>
-            <h2 style={{ fontSize: 17, marginBlockEnd: 6 }}>{t('security.verify_title')}</h2>
-            <p style={{ color: 'var(--muted)', fontSize: 14, marginBlockEnd: 14 }}>
+            <h2 style={{ fontSize: 'var(--a-fs-xl)', marginBlockEnd: 6 }}>
+              {t('security.verify_title')}
+            </h2>
+            <p style={{ color: 'var(--muted)', fontSize: 'var(--a-fs-md)', marginBlockEnd: 14 }}>
               {t('security.verify_text')}
             </p>
             <label
               htmlFor="challenge"
-              style={{ display: 'block', fontSize: 14, marginBlockEnd: 6 }}
+              style={{ display: 'block', fontSize: 'var(--a-fs-md)', marginBlockEnd: 6 }}
             >
               {t('security.code')}
             </label>
@@ -175,11 +190,16 @@ export function EnrolmentForms({ enabled, pending, recoveryCodesRemaining, secre
           </form>
 
           <form action={regenAction} style={panel}>
-            <h2 style={{ fontSize: 17, marginBlockEnd: 6 }}>{t('security.recovery_title')}</h2>
-            <p style={{ color: 'var(--muted)', fontSize: 14, marginBlockEnd: 14 }}>
+            <h2 style={{ fontSize: 'var(--a-fs-xl)', marginBlockEnd: 6 }}>
+              {t('security.recovery_title')}
+            </h2>
+            <p style={{ color: 'var(--muted)', fontSize: 'var(--a-fs-md)', marginBlockEnd: 14 }}>
               {t('security.recovery_remaining', { count: recoveryCodesRemaining })}
             </p>
-            <label htmlFor="regen" style={{ display: 'block', fontSize: 14, marginBlockEnd: 6 }}>
+            <label
+              htmlFor="regen"
+              style={{ display: 'block', fontSize: 'var(--a-fs-md)', marginBlockEnd: 6 }}
+            >
               {t('security.current_code')}
             </label>
             <input
@@ -198,7 +218,11 @@ export function EnrolmentForms({ enabled, pending, recoveryCodesRemaining, secre
             {regenState !== null && !regenState.ok && (
               <p
                 role="alert"
-                style={{ color: 'var(--orange-deep)', marginBlockStart: 10, fontSize: 14 }}
+                style={{
+                  color: 'var(--orange-deep)',
+                  marginBlockStart: 10,
+                  fontSize: 'var(--a-fs-md)',
+                }}
               >
                 {regenState.message}
               </p>

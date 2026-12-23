@@ -52,7 +52,7 @@
   border-radius: 999px;
   background: #fff1dc;
   color: #8a4b00;
-  font-size: 0.8rem;
+  font-size: var(--a-fs-sm);
   font-weight: 600;
 }
 .ie-help-btn {
@@ -195,7 +195,7 @@
 }
 .ie-icons legend {
   margin-block-end: 4px;
-  font-size: 0.85rem;
+  font-size: var(--a-fs-md);
 }
 .ie-icon {
   display: grid;
@@ -314,7 +314,7 @@
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
-  font-size: 0.85rem;
+  font-size: var(--a-fs-md);
 }
 .ie-card-actions {
   display: flex;

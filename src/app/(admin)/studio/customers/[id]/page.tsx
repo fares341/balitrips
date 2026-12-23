@@ -226,7 +226,7 @@ export default async function CustomerPage({
           <span>{t('customers.saved_items')}</span>
         </div>
         <div className="a-stat">
-          <b style={{ fontSize: 15 }}>
+          <b style={{ fontSize: 'var(--a-fs-base)' }}>
             {currentAccess.length === 0
               ? t('customers.none')
               : currentAccess.map((access) => accessLine(access, t, intl)).join(' · ')}
@@ -234,7 +234,7 @@ export default async function CustomerPage({
           <span>{t('customers.current_plan')}</span>
         </div>
         <div className="a-stat">
-          <b style={{ fontSize: 15 }}>
+          <b style={{ fontSize: 'var(--a-fs-base)' }}>
             <When value={summary?.lastLogin ?? null} />
           </b>
           <span>{t('customers.last_login')}</span>
@@ -249,7 +249,7 @@ export default async function CustomerPage({
             gridTemplateColumns: 'max-content 1fr',
             gap: '4px 16px',
             margin: 0,
-            fontSize: 13,
+            fontSize: 'var(--a-fs-sm)',
           }}
         >
           <dt className="a-muted">{t('customers.email')}</dt>

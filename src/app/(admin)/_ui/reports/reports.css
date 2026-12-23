@@ -61,7 +61,7 @@
 .rp-period-line {
   margin-block: 10px 4px;
   color: var(--a-muted);
-  font-size: 14px;
+  font-size: var(--a-fs-md);
 }
 
 .rp-period-line b {
@@ -102,13 +102,13 @@
 }
 
 .rp-kpi-label {
-  font-size: 14px;
+  font-size: var(--a-fs-md);
   font-weight: 600;
   color: var(--a-muted);
 }
 
 .rp-kpi-value {
-  font-size: 24px;
+  font-size: var(--a-fs-3xl);
   line-height: 1.25;
   font-weight: 800;
   color: var(--a-primary-deep);
@@ -117,11 +117,11 @@
 }
 
 .rp-kpi-value + .rp-kpi-value {
-  font-size: 17px;
+  font-size: var(--a-fs-xl);
 }
 
 .rp-kpi-value.rp-unavailable {
-  font-size: 15px;
+  font-size: var(--a-fs-base);
   font-weight: 700;
   color: var(--a-muted);
 }
@@ -132,7 +132,7 @@
   align-items: center;
   gap: 6px 10px;
   margin-block-start: auto;
-  font-size: 13px;
+  font-size: var(--a-fs-sm);
   color: var(--a-muted);
 }
 
@@ -143,7 +143,7 @@
   padding: 1px 8px;
   border-radius: 999px;
   font-weight: 700;
-  font-size: 12.5px;
+  font-size: var(--a-fs-sm);
   background: var(--a-sunken);
   color: var(--a-ink-2);
   direction: ltr;
@@ -162,7 +162,7 @@
 
 .rp-kpi-link {
   font-weight: 700;
-  font-size: 13px;
+  font-size: var(--a-fs-sm);
   color: var(--a-primary);
   text-decoration: none;
 }
@@ -187,7 +187,7 @@
   border-radius: 50%;
   border: 1px solid var(--a-line-strong);
   color: var(--a-muted);
-  font-size: 13px;
+  font-size: var(--a-fs-sm);
   font-weight: 800;
   font-family: Georgia, serif;
   cursor: pointer;
@@ -219,7 +219,7 @@
   background: var(--a-ink);
   color: #fff;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: var(--a-fs-sm);
   line-height: 1.55;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
 }
@@ -250,7 +250,7 @@
 }
 
 .rp-chart-head h2 {
-  font-size: 16px;
+  font-size: var(--a-fs-lg);
 }
 
 .rp-line {
@@ -271,7 +271,7 @@
 
 .rp-line .rp-axis-text {
   fill: var(--a-muted);
-  font-size: 11px;
+  font-size: var(--a-fs-xs);
   font-family: inherit;
 }
 
@@ -318,7 +318,7 @@
   border-radius: 10px;
   background: var(--a-ink);
   color: #fff;
-  font-size: 12.5px;
+  font-size: var(--a-fs-sm);
   line-height: 1.5;
   pointer-events: none;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
@@ -326,7 +326,7 @@
 
 .rp-tooltip b {
   display: block;
-  font-size: 13px;
+  font-size: var(--a-fs-sm);
 }
 
 .rp-legend {
@@ -334,7 +334,7 @@
   flex-wrap: wrap;
   gap: 6px 16px;
   margin-block-start: 6px;
-  font-size: 13px;
+  font-size: var(--a-fs-sm);
   color: var(--a-ink-2);
 }
 
@@ -353,13 +353,13 @@
 
 .rp-def {
   margin-block-start: 8px;
-  font-size: 12.5px;
+  font-size: var(--a-fs-sm);
   color: var(--a-muted);
 }
 
 .rp-table-toggle {
   margin-block-start: 8px;
-  font-size: 13px;
+  font-size: var(--a-fs-sm);
 }
 
 .rp-table-toggle summary {
@@ -382,7 +382,7 @@
   grid-template-columns: minmax(0, 38%) minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  font-size: 13.5px;
+  font-size: var(--a-fs-sm);
 }
 
 .rp-bar-label {
@@ -490,19 +490,19 @@
 
 .rp-hub b {
   display: block;
-  font-size: 16px;
+  font-size: var(--a-fs-lg);
 }
 
 .rp-hub span.rp-hub-desc {
   display: block;
-  font-size: 13.5px;
+  font-size: var(--a-fs-sm);
   color: var(--a-muted);
 }
 
 .rp-notes {
   margin-block: 16px;
   padding-inline-start: 18px;
-  font-size: 13px;
+  font-size: var(--a-fs-sm);
   color: var(--a-muted);
   display: grid;
   gap: 4px;
@@ -517,7 +517,7 @@
   grid-template-columns: minmax(140px, 220px) 1fr;
   gap: 6px 14px;
   margin: 0;
-  font-size: 13.5px;
+  font-size: var(--a-fs-sm);
 }
 
 .rp-definitions dt {
@@ -549,7 +549,7 @@
   flex: 1;
   direction: ltr;
   font-family: ui-monospace, Menlo, Consolas, monospace;
-  font-size: 13px;
+  font-size: var(--a-fs-sm);
 }
 
 /* Phase 6: a figure the "Staff" filter cannot narrow — greyed, with a note. */
@@ -566,7 +566,7 @@ th.rp-staff-na {
 }
 
 .rp-staff-na-note {
-  font-size: 12px;
+  font-size: var(--a-fs-xs);
   color: var(--a-muted);
   font-style: italic;
 }
@@ -583,7 +583,7 @@ p.rp-staff-na-note {
 
 .rp-kpi-group-title {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--a-fs-sm);
   font-weight: 700;
   letter-spacing: 0.01em;
   color: var(--a-muted);
@@ -621,19 +621,19 @@ p.rp-staff-na-note {
 }
 
 .rp-kpi-head .rp-kpi-label {
-  font-size: 13.5px;
+  font-size: var(--a-fs-sm);
   line-height: 1.35;
 }
 
 .rp-kpi-group .rp-kpi-value {
-  font-size: clamp(24px, 2.2vw, 30px);
+  font-size: var(--a-fs-num);
   line-height: 1.2;
   letter-spacing: -0.01em;
   margin-block: 6px 2px;
 }
 
 .rp-kpi-foot {
-  font-size: 12px;
+  font-size: var(--a-fs-xs);
 }
 
 /* The whole card opens its records; the info tip stays clickable above it. */
@@ -706,7 +706,7 @@ details.rp-definitions > summary {
   cursor: pointer;
   list-style: none;
   font-weight: 700;
-  font-size: 15px;
+  font-size: var(--a-fs-base);
 }
 
 details.rp-definitions > summary::-webkit-details-marker {
@@ -757,7 +757,7 @@ details.rp-definitions[open] > summary {
   }
 
   .rp-kpi-group .rp-kpi-value {
-    font-size: 19px;
+    font-size: var(--a-fs-2xl);
   }
 
   .rp-kpi-group .rp-kpi-icon {
@@ -766,6 +766,6 @@ details.rp-definitions[open] > summary {
   }
 
   .rp-kpi-group .rp-kpi-head .rp-kpi-label {
-    font-size: 12.5px;
+    font-size: var(--a-fs-sm);
   }
 }

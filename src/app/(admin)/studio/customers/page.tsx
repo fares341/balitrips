@@ -254,12 +254,12 @@ export default async function CustomersPage({
                   <td>
                     <Pill tone="info">{t(`crm.stage_${stages.get(row.id) ?? 'lead'}`)}</Pill>
                     {(tagsOf.get(row.id) ?? []).length > 0 ? (
-                      <div className="a-muted" style={{ fontSize: 12 }}>
+                      <div className="a-muted" style={{ fontSize: 'var(--a-fs-xs)' }}>
                         {(tagsOf.get(row.id) ?? []).map((value) => `#${value}`).join(' ')}
                       </div>
                     ) : null}
                     {row.marketingConsent ? (
-                      <div className="a-muted" style={{ fontSize: 12 }}>
+                      <div className="a-muted" style={{ fontSize: 'var(--a-fs-xs)' }}>
                         {t('crm.consent_yes_short')}
                       </div>
                     ) : null}
@@ -267,7 +267,11 @@ export default async function CustomersPage({
                   <td>
                     {summary && summary.access.length > 0 ? (
                       summary.access.map((access) => (
-                        <div key={access.id} className="a-mono" style={{ fontSize: 12 }}>
+                        <div
+                          key={access.id}
+                          className="a-mono"
+                          style={{ fontSize: 'var(--a-fs-xs)' }}
+                        >
                           {accessLine(access, t, intl)}
                         </div>
                       ))
