@@ -2746,6 +2746,33 @@
 .map-card2-foot .muted {
   font-size: 13px;
 }
+/* Phones: «Google Maps» and «Full map» side by side, one row (owner, 23 Dec
+   2026: they were stacked). */
+@media (max-width: 639px) {
+  .map-card2-foot > .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .map-card2-foot > .row > :only-child {
+    grid-column: 1 / -1;
+  }
+  .map-card2-foot > .row > .btn {
+    min-width: 0;
+    padding-inline: 8px;
+    font-size: 12.5px;
+    white-space: nowrap;
+    justify-content: center;
+  }
+  .map-card2-foot .map-lbl-long {
+    display: none;
+  }
+}
+@media (min-width: 640px) {
+  .map-card2-foot .map-lbl-short {
+    display: none;
+  }
+}
 .pmore {
   background: none;
   border: 0;

@@ -66,11 +66,25 @@
   /* ---------- Short screens (iPhone SE, landscape): the two floating
      buttons sit side by side instead of stacked, so together they are one
      button tall and do not cover the hero search and its button. */
-  @media (max-height: 640px) {
-    .ai-fab:not(.is-solo) {
-      bottom: calc(var(--tabbar-h) + 16px + var(--fab-lift, 0px) + var(--safe-b));
-      inset-inline-end: calc(16px + 52px + 10px);
-    }
+  /* Every phone now (owner, 23 Dec 2026: stacked, the two were too big and
+     covered the title): 44px, side by side, one button tall. */
+  .wa-fab,
+  .ai-fab {
+    width: 44px;
+    height: 44px;
+  }
+  .wa-fab svg,
+  .ai-fab svg {
+    width: 19px;
+    height: 19px;
+  }
+  .ai-fab:not(.is-solo) {
+    bottom: calc(var(--tabbar-h) + 14px + var(--fab-lift, 0px) + var(--safe-b));
+    inset-inline-end: calc(14px + 44px + 8px);
+  }
+  .wa-fab {
+    bottom: calc(var(--tabbar-h) + 14px + var(--fab-lift, 0px) + var(--safe-b));
+    inset-inline-end: 14px;
   }
 
   /* ---------- Breadcrumbs: 44px touch height, same look ---------------- */

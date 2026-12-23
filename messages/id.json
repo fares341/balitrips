@@ -3420,5 +3420,7 @@
   "sv4_phg_go": "Pesan fotografer",
   "itd_days_sample": "Contoh: {n} hari pertama dari {total}. Itinerary lengkap setelah pembelian.",
   "act_promo_label": "Pengalaman berbeda",
-  "sec_soon_body": "Bagian ini segera hadir. Kami sedang menyiapkannya dan akan segera dibuka di sini."
+  "sec_soon_body": "Bagian ini segera hadir. Kami sedang menyiapkannya dan akan segera dibuka di sini.",
+  "act_map_google_short": "Google Maps",
+  "act_map_card_btn_short": "Peta lengkap"
 }
