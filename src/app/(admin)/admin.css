@@ -189,6 +189,13 @@
   flex: none;
 }
 
+.a-brand-logo {
+  flex: none;
+}
+.a-topbar .a-brand-logo {
+  height: 26px !important;
+}
+
 .a-brand-text small {
   display: block;
   font-weight: 500;

@@ -1,5 +1,7 @@
 import Link from 'next/link'
 
+import { Logo } from '@/components/ui/logo'
+
 import { translator } from '../_i18n'
 import { adminHref } from '../_lib/admin-path'
 import { canOpen } from '../_lib/route-access'
@@ -59,11 +61,10 @@ export async function Shell({
 
   const brand = (
     <>
-      <span className="a-brand-mark" aria-hidden="true">
-        B
-      </span>
+      {/* The real Bali Trips logo (owner, 23 Dec 2026), the light wordmark
+          made for forest backgrounds, instead of a plain «B». */}
+      <Logo variant="light" height={34} alt={t('shell.brand')} priority className="a-brand-logo" />
       <span className="a-brand-text">
-        {t('shell.brand')}
         <small>{t('shell.studio')}</small>
       </span>
     </>
