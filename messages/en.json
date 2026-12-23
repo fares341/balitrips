@@ -3418,5 +3418,6 @@
   "sv4_phg_t": "Private photographer",
   "sv4_phg_d": "A session or a photo tour in Bali, with your photos edited.",
   "sv4_phg_go": "Book the photographer",
-  "itd_days_sample": "A sample: the first {n} of {total} days. The full itinerary is yours after purchase."
+  "itd_days_sample": "A sample: the first {n} of {total} days. The full itinerary is yours after purchase.",
+  "act_promo_label": "Something different"
 }

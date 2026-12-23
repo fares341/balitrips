@@ -121,6 +121,10 @@ async function sectionValues(
         priceMinor: fmoney(form, 'priceMinor', BASE_CURRENCY, t('common.price')),
         currency: BASE_CURRENCY,
         primaryCategoryId: fuuidOrNull(form, 'primaryCategoryId', t('ae.primary_category')),
+        promoActivityId: (() => {
+          const id = fuuidOrNull(form, 'promoActivityId', t('ae.promo'))
+          return id === activityId ? null : id
+        })(),
         isFeatured: fbool(form, 'isFeatured'),
         isMostPopular: fbool(form, 'isMostPopular'),
         showOnHome: fbool(form, 'showOnHome'),

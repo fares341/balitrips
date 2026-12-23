@@ -259,6 +259,8 @@ export interface ActivityDetail extends ActivitySummary {
   childAges: { min: number; max: number; explicit?: boolean } | null
   /** Portrait hero for phones, when one is set. */
   mobileHero: MediaDto | null
+  /** The activity advertised above the packages; null = none (or not live). */
+  promo: ActivitySummary | null
   video: ParsedVideo | null
   tags: { id: string; key: string; label: LocalizedText }[]
   /** Per-activity, not the one shared list the prototype hard-coded. */

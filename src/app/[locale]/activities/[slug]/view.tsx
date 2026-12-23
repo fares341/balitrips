@@ -45,6 +45,7 @@ import { Reveal, RelatedRow, SaveButton, SectionNav, SeeMore, ShareButton } from
 import { dedupeImages } from '@/lib/content/image-dedupe'
 import { packagePictures } from '@/lib/content/package-pictures'
 import { Money } from '@/components/currency/currency-context'
+import { fromUnit } from '@/components/cards/from-unit'
 import { DEFAULT_FX, toSarMinor } from '@/lib/currency/fx'
 import { JsonLd } from '@/components/seo/json-ld'
 import { shareUrl } from '@/lib/seo/site-origin'
@@ -566,6 +567,9 @@ export async function ActivityView({
                   className={`a4-blk a4-rv${hasPackages ? '' : ' a4-pk-none'}`}
                   id="packages"
                 >
+                  {activity.promo ? (
+                    <PromoBanner promo={activity.promo} locale={lang} t={t} />
+                  ) : null}
                   {hasPackages ? (
                     <PackageCards />
                   ) : (
@@ -816,6 +820,49 @@ export async function ActivityView({
 const SCHEDULE_FACT_MAX = 28
 
 /** A time range out of a meeting note, the note when short, else nothing. */
+/**
+ * A banner to another activity above the packages (owner, 23 Dec 2026: the
+ * luxury yacht day left the Nusa Penida page for a page of its own; the
+ * ordinary page points to it here). Chosen per activity in the Studio.
+ */
+function PromoBanner({
+  promo,
+  locale,
+  t,
+}: {
+  promo: NonNullable<ActivityDetail['promo']>
+  locale: Locale
+  t: Awaited<ReturnType<typeof getTranslations>>
+}) {
+  const name = pick(promo.name, locale, promo.slug)
+  const line = pickOptional(promo.shortDescription ?? null, locale)
+  return (
+    <Link href={promo.href} className="a4-promo">
+      {promo.hero ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="a4-promo-ph" src={promo.hero.url} alt="" loading="lazy" />
+      ) : null}
+      <span className="a4-promo-b">
+        <small>{t('act_promo_label')}</small>
+        <b>{name}</b>
+        {line ? <span className="a4-promo-m">{line}</span> : null}
+      </span>
+      {promo.priceMinor > 0 ? (
+        <span className="a4-promo-p">
+          <small>{t('act_from')}</small>
+          <b dir="ltr">
+            <Money minor={promo.priceMinor} currency={promo.currency} />
+          </b>
+          <small>{fromUnit(t, promo.from).replace(/^\/\s*/, '')}</small>
+        </span>
+      ) : null}
+      <span className="a4-promo-go" aria-hidden="true">
+        <Icon name="chevronr" size={18} stroke={2.4} className="flip" />
+      </span>
+    </Link>
+  )
+}
+
 function shortSchedule(note: string | null): string | null {
   if (note === null) return null
   const range = /(\d{1,2})[:.](\d{2})\s*[-–—]\s*(\d{1,2})[:.](\d{2})/.exec(note)

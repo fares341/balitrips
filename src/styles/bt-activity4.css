@@ -2291,3 +2291,107 @@ html[data-cur]:not([data-cur='SAR']) .act4 .bk-sarnote {
   font-size: 12px;
   color: var(--muted);
 }
+
+/* ---------- A banner to another activity, above the packages ----------
+   (owner, 23 Dec 2026: the ordinary Nusa Penida page points to the luxury
+   yacht day). Night green with a gold edge, like the showcase package. */
+.act4 .a4-promo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 10px;
+  border-radius: 18px;
+  text-decoration: none;
+  color: #f6efe0;
+  background: linear-gradient(120deg, #0d1f17, #1f3a2b 60%, #2c4a36);
+  border: 1px solid rgba(214, 178, 106, 0.45);
+  box-shadow: 0 8px 24px rgba(13, 31, 23, 0.25);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s ease;
+}
+.act4 .a4-promo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(255, 236, 190, 0.12) 50%,
+    transparent 70%
+  );
+  transform: translateX(-100%);
+  animation: a4PromoShine 3.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes a4PromoShine {
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .act4 .a4-promo::after {
+    animation: none;
+  }
+}
+.act4 .a4-promo:hover {
+  transform: translateY(-2px);
+}
+.act4 .a4-promo-ph {
+  flex: 0 0 74px;
+  width: 74px;
+  height: 74px;
+  border-radius: 13px;
+  object-fit: cover;
+  border: 1.5px solid rgba(214, 178, 106, 0.7);
+}
+.act4 .a4-promo-b {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.act4 .a4-promo-b small {
+  color: #d6b26a;
+  font-size: 11px;
+  font-weight: 700;
+}
+.act4 .a4-promo-b b {
+  font-size: 15.5px;
+  line-height: 1.35;
+  color: #fff;
+}
+.act4 .a4-promo-m {
+  font-size: 11.5px;
+  opacity: 0.8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.act4 .a4-promo-p {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.2;
+}
+.act4 .a4-promo-p small {
+  font-size: 10.5px;
+  opacity: 0.75;
+}
+.act4 .a4-promo-p b {
+  font-size: 17px;
+  color: #e9c77b;
+  white-space: nowrap;
+}
+.act4 .a4-promo-go {
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #d6b26a;
+  color: #0d1f17;
+}

@@ -249,6 +249,12 @@ export const activities = pgTable(
     }),
     /** A YouTube or Vimeo link, played with a privacy-friendly embed after a click. */
     videoUrl: text('video_url'),
+    /**
+     * Another activity advertised in a banner above the packages (owner,
+     * 23 Dec 2026: «Nusa Penida» points to the luxury yacht day). Null = none.
+     * The FK (ON DELETE SET NULL) is in migration 0072.
+     */
+    promoActivityId: uuid('promo_activity_id'),
 
     // --- Phase 2 (migration 0018): capacity and child ages ---
 

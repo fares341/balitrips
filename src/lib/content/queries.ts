@@ -902,6 +902,11 @@ export async function getActivityBySlug(
 
   const a = row.activity
   const visibility = activityVisibility(a.status)
+  // Only a live activity other than this one gets a banner.
+  const promo =
+    a.promoActivityId !== null && a.promoActivityId !== a.id
+      ? ((await activitySummariesByIds([a.promoActivityId])).get(a.promoActivityId) ?? null)
+      : null
   return {
     ...summary,
     status: activityStatus(a.status),
@@ -938,6 +943,7 @@ export async function getActivityBySlug(
       explicit: a.childAgeMin !== null || a.childAgeMax !== null,
     },
     mobileHero: toMedia(mobileHero),
+    promo,
     video: parseVideoUrl(a.videoUrl),
     tags: tagRows,
     included: toLocalizedList(row.activity.included),
