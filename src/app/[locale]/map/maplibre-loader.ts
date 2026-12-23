@@ -9,6 +9,9 @@
 export const MAPLIBRE_VERSION = '5.6.0'
 export const MAPLIBRE_JS = `https://unpkg.com/maplibre-gl@${MAPLIBRE_VERSION}/dist/maplibre-gl.js`
 export const MAPLIBRE_CSS = `https://unpkg.com/maplibre-gl@${MAPLIBRE_VERSION}/dist/maplibre-gl.css`
+/** The same files on our own server, for when the CDN does not answer. */
+export const MAPLIBRE_JS_BACKUP = `/vendor/maplibre-gl-${MAPLIBRE_VERSION}.js`
+export const MAPLIBRE_CSS_BACKUP = `/vendor/maplibre-gl-${MAPLIBRE_VERSION}.css`
 
 type LngLatLike = [number, number]
 
@@ -148,31 +151,33 @@ declare global {
   }
 }
 
-/** A script that never answers: show the error and its retry instead. */
-const LOAD_TIMEOUT_MS = 25_000
+/** How long each source may take before the next one, or the error, shows. */
+const LOAD_TIMEOUT_MS = 15_000
 
 let pending: Promise<MapEngine> | null = null
+let backup = false
 
-/** Inject the pinned stylesheet + script once and resolve with `window.maplibregl`. */
-export const loadMapLibre: EngineLoader = () => {
-  if (window.maplibregl) return Promise.resolve(window.maplibregl)
-  if (pending) return pending
-  pending = new Promise<MapEngine>((resolve, reject) => {
-    if (!document.querySelector(`link[href="${MAPLIBRE_CSS}"]`)) {
-      const link = document.createElement('link')
-      link.rel = 'stylesheet'
-      link.href = MAPLIBRE_CSS
-      link.crossOrigin = 'anonymous'
-      document.head.appendChild(link)
-    }
+/** The CDN did not answer and the engine came from our own server. */
+export const engineFromBackup = () => backup
+
+function addStyles(href: string, onFail?: () => void) {
+  if (document.querySelector(`link[href="${href}"][rel="stylesheet"]`)) return
+  const link = document.createElement('link')
+  link.rel = 'stylesheet'
+  link.href = href
+  link.crossOrigin = 'anonymous'
+  if (onFail) link.onerror = onFail
+  document.head.appendChild(link)
+}
+
+function loadEngine(src: string): Promise<MapEngine> {
+  return new Promise((resolve, reject) => {
     const script = document.createElement('script')
-    script.src = MAPLIBRE_JS
+    script.src = src
     script.async = true
     script.crossOrigin = 'anonymous'
-    // Any failure clears the attempt, so «Try again» really asks again.
     const fail = (why: string) => {
       window.clearTimeout(timer)
-      pending = null
       script.remove()
       reject(new Error(why))
     }
@@ -188,5 +193,29 @@ export const loadMapLibre: EngineLoader = () => {
     script.onerror = () => fail('maplibre-gl failed to load')
     document.head.appendChild(script)
   })
+}
+
+/**
+ * Inject the pinned stylesheet + script once and resolve with
+ * `window.maplibregl`: from the CDN (close to every visitor; our server is in
+ * Singapore), else the same build from our own server.
+ */
+export const loadMapLibre: EngineLoader = () => {
+  if (window.maplibregl) return Promise.resolve(window.maplibregl)
+  if (pending) return pending
+  addStyles(MAPLIBRE_CSS, () => addStyles(MAPLIBRE_CSS_BACKUP))
+  pending = loadEngine(MAPLIBRE_JS)
+    .catch(() => {
+      addStyles(MAPLIBRE_CSS_BACKUP)
+      return loadEngine(MAPLIBRE_JS_BACKUP).then((engine) => {
+        backup = true
+        return engine
+      })
+    })
+    .catch((reason: unknown) => {
+      // Cleared, so «Try again» really asks again.
+      pending = null
+      throw reason
+    })
   return pending
 }

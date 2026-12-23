@@ -11,6 +11,7 @@ const config = [
       'node_modules/**',
       'drizzle/**',
       'coverage/**',
+      'public/vendor/**',
       'playwright-report/**',
       'test-results/**',
       'next-env.d.ts',
