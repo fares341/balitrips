@@ -15,12 +15,18 @@ import {
   REAL_MAX_PITCH,
   REAL_MAX_ZOOM,
   REAL_MIN_ZOOM,
+  RTL_TEXT_PLUGIN_BACKUP,
   RTL_TEXT_PLUGIN_URL,
   buildStyle,
   lightStyle,
   type MapSettings,
 } from './map-style'
-import { ensureRtlTextPlugin, type MapEngine, type MapLike } from './maplibre-loader'
+import {
+  engineFromBackup,
+  ensureRtlTextPlugin,
+  type MapEngine,
+  type MapLike,
+} from './maplibre-loader'
 
 export interface RealMapOptions {
   /** Page / Studio language, for OSM labels (Arabic loads the RTL text plugin). */
@@ -50,7 +56,15 @@ export function createRealMap(
   settings: MapSettings,
   options: RealMapOptions = {},
 ): MapLike {
-  if (options.locale === 'ar') ensureRtlTextPlugin(engine, RTL_TEXT_PLUGIN_URL)
+  if (options.locale === 'ar') {
+    // The plugin runs in the map's worker, where a path has no page to start from.
+    ensureRtlTextPlugin(
+      engine,
+      engineFromBackup()
+        ? new URL(RTL_TEXT_PLUGIN_BACKUP, window.location.href).href
+        : RTL_TEXT_PLUGIN_URL,
+    )
+  }
   const map = new engine.Map({
     container,
     style: options.light

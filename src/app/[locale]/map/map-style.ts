@@ -168,6 +168,8 @@ export const SHIELD_IMAGE = 'bt-shield'
 
 export const RTL_TEXT_PLUGIN_URL =
   'https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js'
+/** The same file on our own server (see `maplibre-loader.ts`). */
+export const RTL_TEXT_PLUGIN_BACKUP = '/vendor/mapbox-gl-rtl-text-0.3.0.js'
 
 /** The artwork's palette. */
 const C = {

@@ -25,3 +25,6 @@ messages/*.json linguist-generated=true
 
 # Design reference is not our code.
 design/** linguist-vendored=true
+
+# Third-party builds, kept byte for byte.
+public/vendor/** -text linguist-vendored=true -diff
