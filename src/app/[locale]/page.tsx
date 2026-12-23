@@ -532,70 +532,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </HeroVideo>
 
-      {/* 2 — your free Bali guide: five free map categories (owner, Oct 2026), first after the hero (owner, 14 Dec 2026) */}
-      {shown('guide') && guideCards.length > 0 && (
-        <section className="sec guide-sec" aria-labelledby="fs-h">
-          <div className="wrap">
-            <SectionHead
-              id="fs-h"
-              eyebrow={t('hv3_fs_eyebrow')}
-              title={t('hv3_fs_title')}
-              lede={t('hv4_fs_lede')}
-              action={
-                <LinkButton href="/map" variant="ghost">
-                  {t('hv3_fs_onmap')}
-                </LinkButton>
-              }
-            />
-            <ul className="guide-grid" role="list">
-              {guideCards.map((card) => (
-                <li key={card.key}>
-                  <Link
-                    className="gcard"
-                    href={{ pathname: '/map', query: { cat: card.key } }}
-                    aria-label={`${card.label} — ${
-                      card.count > 0 ? t('hv6_guide_count', { n: card.count }) : t('hv6_guide_soon')
-                    }`}
-                  >
-                    <span
-                      className={card.imageUrl !== null ? 'gc-ph' : 'gc-ph gc-noimg'}
-                      aria-hidden="true"
-                    >
-                      <SafeImg
-                        src={card.imageUrl}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        fallback={
-                          <span className="gc-art">
-                            <Icon name={card.icon} size={96} stroke={1} />
-                          </span>
-                        }
-                      />
-                    </span>
-                    <span className="gc-ic" aria-hidden="true">
-                      <Icon name={card.icon} size={20} stroke={1.8} />
-                    </span>
-                    <span className="gc-b">
-                      <b className="gc-t">{card.label}</b>
-                      {card.count > 0 ? (
-                        <span className="gc-n">{t('hv6_guide_count', { n: card.count })}</span>
-                      ) : (
-                        <span className="gc-n gc-soon">{t('hv6_guide_soon')}</span>
-                      )}
-                      <span className="gc-go">
-                        {t('hv6_guide_go')}{' '}
-                        <Icon name="arrow" size={14} stroke={2.2} className="flip" />
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
-
       {/* 3 — what are you planning today? (travel album: owner, Dec 2026) */}
       {shown('svc') && (
         <section className="sec-tight svc-sec" aria-labelledby="qd-h">
@@ -780,6 +716,69 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <BlogPost key={article.id} article={article} locale={locale} lead={index === 0} />
               ))}
             </div>
+          </div>
+        </section>
+      )}
+      {/* last — your free Bali guide: five free map categories (owner, Oct 2026); moved to the end of the page (owner, 23 Dec 2026) */}
+      {shown('guide') && guideCards.length > 0 && (
+        <section className="sec guide-sec" aria-labelledby="fs-h">
+          <div className="wrap">
+            <SectionHead
+              id="fs-h"
+              eyebrow={t('hv3_fs_eyebrow')}
+              title={t('hv3_fs_title')}
+              lede={t('hv4_fs_lede')}
+              action={
+                <LinkButton href="/map" variant="ghost">
+                  {t('hv3_fs_onmap')}
+                </LinkButton>
+              }
+            />
+            <ul className="guide-grid" role="list">
+              {guideCards.map((card) => (
+                <li key={card.key}>
+                  <Link
+                    className="gcard"
+                    href={{ pathname: '/map', query: { cat: card.key } }}
+                    aria-label={`${card.label} — ${
+                      card.count > 0 ? t('hv6_guide_count', { n: card.count }) : t('hv6_guide_soon')
+                    }`}
+                  >
+                    <span
+                      className={card.imageUrl !== null ? 'gc-ph' : 'gc-ph gc-noimg'}
+                      aria-hidden="true"
+                    >
+                      <SafeImg
+                        src={card.imageUrl}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        fallback={
+                          <span className="gc-art">
+                            <Icon name={card.icon} size={96} stroke={1} />
+                          </span>
+                        }
+                      />
+                    </span>
+                    <span className="gc-ic" aria-hidden="true">
+                      <Icon name={card.icon} size={20} stroke={1.8} />
+                    </span>
+                    <span className="gc-b">
+                      <b className="gc-t">{card.label}</b>
+                      {card.count > 0 ? (
+                        <span className="gc-n">{t('hv6_guide_count', { n: card.count })}</span>
+                      ) : (
+                        <span className="gc-n gc-soon">{t('hv6_guide_soon')}</span>
+                      )}
+                      <span className="gc-go">
+                        {t('hv6_guide_go')}{' '}
+                        <Icon name="arrow" size={14} stroke={2.2} className="flip" />
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       )}
