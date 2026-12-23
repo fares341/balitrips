@@ -2,16 +2,38 @@ import 'server-only'
 
 import { readSetting, SETTING_DEFAULTS, type SectionsSetting } from '@/app/(admin)/_lib/settings'
 
+import {
+  resolveSectionStates,
+  type SectionState,
+  type SectionStates,
+  type SiteSectionId,
+} from './site-sections'
+
 /**
- * Which «قريبًا» sections the owner has opened (owner, 18 Dec 2026: the
- * private driver and the packages). On a read error both stay closed — a
- * section shown as coming soon by mistake costs less than one sold by mistake.
+ * The owner's section switches (Studio → أقسام الموقع). `driverOpen` and
+ * `packagesOpen` are kept true only while that section is `open`, so the
+ * older callers (booking actions, assistant, packages pages) agree with the
+ * new three-state choice. On a read error the defaults apply — the driver
+ * and packages stay closed: a section shown as coming soon by mistake costs
+ * less than one sold by mistake.
  */
-export async function readOpenSections(): Promise<SectionsSetting> {
+export async function readOpenSections(): Promise<SectionsSetting & { all: SectionStates }> {
+  let stored: SectionsSetting
   try {
-    return await readSetting('sections')
+    stored = await readSetting('sections')
   } catch (error) {
     console.error('[content] could not read the open sections', error)
-    return SETTING_DEFAULTS.sections
+    stored = SETTING_DEFAULTS.sections
   }
+  const all = resolveSectionStates(stored)
+  return {
+    ...stored,
+    driverOpen: all.driver === 'open',
+    packagesOpen: all.packages === 'open',
+    all,
+  }
+}
+
+export async function readSectionState(id: SiteSectionId): Promise<SectionState> {
+  return (await readOpenSections()).all[id]
 }

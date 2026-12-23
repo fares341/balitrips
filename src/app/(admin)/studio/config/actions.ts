@@ -5,6 +5,7 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 
 import { HIDEABLE_SECTIONS, HOME_SECTIONS, IMAGE_SLOT_IDS } from '@/lib/content/home-content'
 import { HOME_CONTENT_TAG } from '@/lib/content/home-content-server'
+import { SECTION_STATES, SITE_SECTION_IDS, type SectionState } from '@/lib/content/site-sections'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 
@@ -424,14 +425,46 @@ export async function saveSectionOpen(form: FormData): Promise<void> {
   const back = section === 'driver' ? adminHref('/vehicles') : adminHref('/packages')
   const current = await readSetting('sections')
   revalidatePath('/', 'layout')
+  const open = fbool(form, 'open')
   await save(
     'sections',
     () => ({
-      driverOpen: section === 'driver' ? fbool(form, 'open') : current.driverOpen,
-      packagesOpen: section === 'packages' ? fbool(form, 'open') : current.packagesOpen,
+      driverOpen: section === 'driver' ? open : current.driverOpen,
+      packagesOpen: section === 'packages' ? open : current.packagesOpen,
+      // The same choice in «أقسام الموقع», so both screens always agree.
+      states:
+        section === 'driver' || section === 'packages'
+          ? { ...current.states, [section]: open ? 'open' : 'soon' }
+          : current.states,
     }),
     'sec.ok_saved',
     back,
+  )
+}
+
+/**
+ * Studio → «أقسام الموقع» (owner, 23 Dec 2026): open / «قريبًا» / hidden for
+ * every public section in one form. Refreshes the whole public site.
+ */
+export async function saveSiteSections(form: FormData): Promise<void> {
+  const current = await readSetting('sections')
+  const states = { ...current.states }
+  for (const id of SITE_SECTION_IDS) {
+    const value = fstr(form, `state__${id}`)
+    if (value && (SECTION_STATES as readonly string[]).includes(value)) {
+      states[id] = value as SectionState
+    }
+  }
+  revalidatePath('/', 'layout')
+  await save(
+    'sections',
+    () => ({
+      driverOpen: states.driver ? states.driver === 'open' : current.driverOpen,
+      packagesOpen: states.packages ? states.packages === 'open' : current.packagesOpen,
+      states,
+    }),
+    'ss.ok_saved',
+    adminHref('/sections'),
   )
 }
 

@@ -14,11 +14,12 @@ export async function loadPublicSections(): Promise<PublicSections> {
       listArticles({ limit: 1 }),
       readOpenSections(),
     ])
-    // A section the owner keeps «قريبًا» leaves the menu like an empty one.
+    // A section the owner keeps «قريبًا» or hidden leaves the menu like an empty one.
     return {
       packages: open.packagesOpen && packages.length > 0,
-      blog: articles.length > 0,
+      blog: open.all.blog === 'open' && articles.length > 0,
       driver: open.driverOpen,
+      states: open.all,
     }
   } catch (error) {
     console.error('[content] could not read public sections', error)

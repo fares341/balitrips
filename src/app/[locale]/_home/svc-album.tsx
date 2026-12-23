@@ -41,21 +41,37 @@ export function SvcAlbum({
 
   return (
     <nav className="sva" aria-labelledby={labelledBy}>
-      {card ? (
-        <Link href={card.href} className="sva-post">
-          <span className="sva-tape sva-tape-g" aria-hidden="true" />
-          <span className="sva-post-ph">
-            <BrandImg src={card.image} alt="" sizes="(min-width: 1024px) 560px, 92vw" />
-          </span>
-          <span className="sva-post-tx">
-            <span className="sva-post-t">{card.title}</span>
-            <span className="sva-post-d">{card.desc}</span>
-            <span className="btn btn-primary sva-post-go">
-              {card.go} <Icon name="arrow" size={15} stroke={2.2} className="flip" />
-            </span>
-          </span>
-        </Link>
-      ) : null}
+      {card
+        ? (() => {
+            const body = (
+              <>
+                <span className="sva-tape sva-tape-g" aria-hidden="true" />
+                {card.soon ? <span className="sva-stamp sva-stamp-soon">{card.soon}</span> : null}
+                <span className="sva-post-ph">
+                  <BrandImg src={card.image} alt="" sizes="(min-width: 1024px) 560px, 92vw" />
+                </span>
+                <span className="sva-post-tx">
+                  <span className="sva-post-t">{card.title}</span>
+                  <span className="sva-post-d">{card.desc}</span>
+                  <span className="btn btn-primary sva-post-go">
+                    {card.soon ?? card.go}
+                    {card.soon ? null : (
+                      <Icon name="arrow" size={15} stroke={2.2} className="flip" />
+                    )}
+                  </span>
+                </span>
+              </>
+            )
+            // «قريبًا» from Studio → أقسام الموقع: the map card is not a link either.
+            return card.soon ? (
+              <div className="sva-post is-soon">{body}</div>
+            ) : (
+              <Link href={card.href} className="sva-post">
+                {body}
+              </Link>
+            )
+          })()
+        : null}
       <div className="sva-grid">
         {polaroids.map((item, index) => {
           const body = (

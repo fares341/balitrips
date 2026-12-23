@@ -101,6 +101,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     titleKey: 'nav.group_site',
     items: [
       { path: '/home-content', labelKey: 'nav.home_content', icon: 'home' },
+      { path: '/sections', labelKey: 'nav.site_sections', icon: 'layers' },
       { path: '/site-content', labelKey: 'nav.site_content', icon: 'layers' },
       { path: '/translations', labelKey: 'nav.translations', icon: 'globe' },
     ],

@@ -31,6 +31,7 @@ import {
   regionParentKeys,
 } from '@/lib/content/queries'
 import { readOpenSections } from '@/lib/content/open-sections'
+import { closedHrefs } from '@/lib/content/site-sections'
 import { FEATURES } from '@/lib/features'
 import { listMapCategoriesCached, listMapPlacesCached } from '@/lib/map/cached'
 import { SHARE_ORIGIN } from '@/lib/seo/site-origin'
@@ -49,7 +50,7 @@ const STATIC_PATHS = [
   '/custom',
   '/photographer',
   '/explore',
-  ...(FEATURES.shopping ? ['/shopping'] : []),
+  '/shopping',
   '/plans',
   '/about',
   '/contact',
@@ -117,8 +118,9 @@ async function lastChanged(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [activities, itineraries, packages, articles, places, categories, regions, parents] =
+  const [open, activities, itineraries, packages, articles, places, categories, regions, parents] =
     await Promise.all([
+      readOpenSections(),
       safe(() => listActivities({ limit: 200 })),
       safe(() => listItineraries()),
       // «قريبًا» in Studio (owner, 18 Dec 2026): no package page is listed.
@@ -159,18 +161,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ])
   const hasReviews = activities.some((one) => (one.reviewCount ?? 0) > 0)
 
-  return [
-    ...STATIC_PATHS.flatMap((path) => entries(path)),
-    ...(packages.length > 0 ? entries('/packages') : []),
-    ...(articles.length > 0 ? entries('/blog') : []),
-    ...(hasReviews ? entries('/reviews') : []),
-    ...regionKeys.flatMap((key) => entries(`/explore/${encodeURIComponent(key)}`)),
-    ...activities.flatMap((one) => entries(`/activities/${one.slug}`, activityDates.get(one.slug))),
-    ...itineraries.flatMap((one) =>
-      entries(`/itineraries/${one.slug}`, itineraryDates.get(one.slug)),
-    ),
-    ...packages.flatMap((one) => entries(`/packages/${one.slug}`)),
-    ...articles.flatMap((one) => entries(`/blog/${one.slug}`)),
-    ...placeSlugs.flatMap((slug) => entries(`/places/${slug}`, placeDates.get(slug))),
+  // Studio → أقسام الموقع: a «قريبًا» or hidden section is not listed. Activity
+  // pages stay reachable (orders, map, cart) when only the list is closed.
+  const closed = closedHrefs(open.all)
+  const listed = (href: string): boolean =>
+    !closed.some((base) => href === base || (base !== '/activities' && href.startsWith(`${base}/`)))
+
+  const all: { href: string; lastModified?: Date | null }[] = [
+    ...STATIC_PATHS.map((href) => ({ href })),
+    ...(packages.length > 0 ? [{ href: '/packages' }] : []),
+    ...(articles.length > 0 ? [{ href: '/blog' }] : []),
+    ...(hasReviews ? [{ href: '/reviews' }] : []),
+    ...regionKeys.map((key) => ({ href: `/explore/${encodeURIComponent(key)}` })),
+    ...activities.map((one) => ({
+      href: `/activities/${one.slug}`,
+      lastModified: activityDates.get(one.slug),
+    })),
+    ...itineraries.map((one) => ({
+      href: `/itineraries/${one.slug}`,
+      lastModified: itineraryDates.get(one.slug),
+    })),
+    ...packages.map((one) => ({ href: `/packages/${one.slug}` })),
+    ...articles.map((one) => ({ href: `/blog/${one.slug}` })),
+    ...placeSlugs.map((slug) => ({ href: `/places/${slug}`, lastModified: placeDates.get(slug) })),
   ]
+  return all.filter((one) => listed(one.href)).flatMap((one) => entries(one.href, one.lastModified))
 }

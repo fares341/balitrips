@@ -34,7 +34,8 @@ const TABS: readonly Tab[] = [
 /** Routes that own the bottom of the screen (pay button, map sheet). */
 const HIDDEN_ON = ['/checkout']
 
-export function Tabbar() {
+/** `hidden`: paths of closed sections (Studio → أقسام الموقع) — their tab is left out. */
+export function Tabbar({ hidden = [] }: { hidden?: readonly string[] } = {}) {
   const t = useTranslations()
   const pathname = usePathname()
   const cartCount = useCartCount()
@@ -43,7 +44,7 @@ export function Tabbar() {
 
   return (
     <nav className="tabbar" aria-label={t('bt_quick_nav')}>
-      {TABS.map((tab) => {
+      {TABS.filter((tab) => !hidden.includes(tab.href)).map((tab) => {
         const active = isActivePath(pathname, tab.href)
         const label = t(tab.key)
         return (

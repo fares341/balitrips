@@ -23,6 +23,12 @@ import {
 import { db } from '@/db'
 import { siteSettings } from '@/db/schema'
 import { locales, type Locale } from '@/i18n/config'
+import {
+  SECTION_STATES,
+  SITE_SECTION_IDS,
+  type SectionState,
+  type SiteSectionId,
+} from '@/lib/content/site-sections'
 import { CURRENCIES_DEFAULT, currenciesSchema, type CurrenciesSetting } from '@/lib/currency/fx'
 import { VEHICLES_DEFAULT, vehiclesSchema, type VehiclesSetting } from '@/lib/packages/vehicles'
 import { normalizeIban } from '@/lib/payments/bank-transfer'
@@ -286,9 +292,19 @@ export type HomeSetting = z.infer<typeof homeSchema>
  * and is not a link, the menu leaves the page out, the page says it is coming
  * and nothing can be booked or requested. Studio → the section's own page.
  */
+const sectionStatesShape = Object.fromEntries(
+  SITE_SECTION_IDS.map((id) => [id, z.enum(SECTION_STATES).optional()]),
+) as { [K in SiteSectionId]: z.ZodOptional<z.ZodEnum<{ [S in SectionState]: S }>> }
+
 export const sectionsSchema = z.object({
   driverOpen: z.boolean().default(false),
   packagesOpen: z.boolean().default(false),
+  /**
+   * «أقسام الموقع» (owner, 23 Dec 2026): open / «قريبًا» / hidden per public
+   * section (`@/lib/content/site-sections`). A section missing here keeps
+   * its default; for the driver and packages that is the switch above.
+   */
+  states: z.object(sectionStatesShape).default({}),
 })
 export type SectionsSetting = z.infer<typeof sectionsSchema>
 export type SectionName = 'driver' | 'packages'
@@ -513,7 +529,7 @@ export const SETTING_DEFAULTS: SettingsShape = {
     visaLink: '',
     shopImageId: '',
   },
-  sections: { driverOpen: false, packagesOpen: false },
+  sections: { driverOpen: false, packagesOpen: false, states: {} },
   bankTransfer: { enabled: false, bankName: '', accountName: '', iban: '', holdHours: 24 },
   homeContent: { texts: {}, images: {}, hidden: [] },
   pageContent: {
