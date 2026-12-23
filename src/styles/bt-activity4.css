@@ -2237,15 +2237,36 @@ html[data-cur]:not([data-cur='SAR']) .act4 .bk-sarnote {
     min-height: 0;
     font-size: 13px;
   }
-  .act4 .pk-list:has(li:nth-child(4)) {
-    columns: 2;
-    column-gap: 12px;
-  }
+  /* One column (owner, 23 Dec 2026: two columns of two-line items were
+     crowded). The short facts (per person, new yacht…) are small pills on
+     one line above the list instead of a second list. */
   .act4 .pk-list li {
-    gap: 5px;
-    padding: 2px 0;
+    gap: 6px;
+    padding: 3px 0;
+    line-height: 1.45;
+  }
+  .act4 .pk-list li + li {
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .act4 .pk-key {
+    margin-bottom: 6px;
+  }
+  .act4 .pk-key .pk-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .act4 .pk-key .pk-list li {
+    padding: 3px 9px;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.1);
+    font-size: 12px;
+    font-weight: 700;
     line-height: 1.4;
-    break-inside: avoid;
+  }
+  .act4 .pk-key .pk-list svg {
+    display: none;
   }
   .act4 .pk-list svg {
     width: 13px;

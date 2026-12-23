@@ -3420,5 +3420,7 @@
   "sv4_phg_go": "Book the photographer",
   "itd_days_sample": "A sample: the first {n} of {total} days. The full itinerary is yours after purchase.",
   "act_promo_label": "Something different",
-  "sec_soon_body": "This section is coming soon. We are getting it ready and will open it here shortly."
+  "sec_soon_body": "This section is coming soon. We are getting it ready and will open it here shortly.",
+  "act_map_google_short": "Google Maps",
+  "act_map_card_btn_short": "Full map"
 }

@@ -1362,10 +1362,20 @@ export function PackageCards() {
     cmpRef.current?.focus({ preventScroll: true })
   }, [compare])
 
+  // One package (the luxury yacht day, owner 23 Dec 2026): nothing to choose,
+  // so no package card — the panel below says what it includes.
+  const single = data.packages.length === 1
+
   return (
     <>
       <div className="sec-head">
-        <h2 className="a4-h">{data.multiDay ? t('act_choose_t') : t('act_choose_date_pkg')}</h2>
+        <h2 className="a4-h">
+          {data.multiDay
+            ? t('act_choose_t')
+            : single
+              ? t('act_choose_date')
+              : t('act_choose_date_pkg')}
+        </h2>
         {/* A table where every package ticks the same rows compares nothing. */}
         {data.packages.length > 1 && rows.some((row) => row.differs) ? (
           <button
@@ -1380,7 +1390,7 @@ export function PackageCards() {
         ) : null}
       </div>
       {data.bookable && !data.multiDay ? <DateChips /> : null}
-      <PackageRow />
+      {single ? null : <PackageRow />}
       <ChosenPackage />
       {compare ? <CompareTable ref={cmpRef} rows={rows} /> : null}
     </>

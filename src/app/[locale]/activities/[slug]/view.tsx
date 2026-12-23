@@ -743,11 +743,14 @@ export async function ActivityView({
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <Icon name="pin" size={16} /> {t('act_map_google')}
+                    <Icon name="pin" size={16} />{' '}
+                    <span className="map-lbl-long">{t('act_map_google')}</span>
+                    <span className="map-lbl-short">{t('act_map_google_short')}</span>
                   </a>
                 ) : null}
                 <LinkButton href={mapHref} variant="secondary" size="sm" icon="map">
-                  {t('act_map_card_btn')}
+                  <span className="map-lbl-long">{t('act_map_card_btn')}</span>
+                  <span className="map-lbl-short">{t('act_map_card_btn_short')}</span>
                 </LinkButton>
               </div>
             </div>
