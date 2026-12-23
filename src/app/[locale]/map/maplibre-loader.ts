@@ -62,6 +62,7 @@ export interface MapLike {
     geometry: [number, number] | [[number, number], [number, number]],
     options?: { layers?: string[] },
   ): unknown[]
+  getPadding?(): { top?: number; bottom?: number; left?: number; right?: number }
   setPadding?(padding: { top: number; bottom: number; left: number; right: number }): unknown
   setLayoutProperty?(layer: string, name: string, value: unknown): unknown
   setFilter?(layer: string, filter: unknown): unknown
@@ -147,6 +148,9 @@ declare global {
   }
 }
 
+/** A script that never answers: show the error and its retry instead. */
+const LOAD_TIMEOUT_MS = 25_000
+
 let pending: Promise<MapEngine> | null = null
 
 /** Inject the pinned stylesheet + script once and resolve with `window.maplibregl`. */
@@ -165,15 +169,23 @@ export const loadMapLibre: EngineLoader = () => {
     script.src = MAPLIBRE_JS
     script.async = true
     script.crossOrigin = 'anonymous'
-    script.onload = () => {
-      if (window.maplibregl) resolve(window.maplibregl)
-      else reject(new Error('maplibre-gl did not register'))
-    }
-    script.onerror = () => {
+    // Any failure clears the attempt, so «Try again» really asks again.
+    const fail = (why: string) => {
+      window.clearTimeout(timer)
       pending = null
       script.remove()
-      reject(new Error('maplibre-gl failed to load'))
+      reject(new Error(why))
     }
+    const timer = window.setTimeout(() => fail('maplibre-gl timed out'), LOAD_TIMEOUT_MS)
+    script.onload = () => {
+      if (!window.maplibregl) {
+        fail('maplibre-gl did not register')
+        return
+      }
+      window.clearTimeout(timer)
+      resolve(window.maplibregl)
+    }
+    script.onerror = () => fail('maplibre-gl failed to load')
     document.head.appendChild(script)
   })
   return pending

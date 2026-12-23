@@ -40,6 +40,7 @@ import {
   type SheetStop,
 } from '@/lib/map/sheet-state'
 
+import { useEscLayer } from './esc-layers'
 import { FavoriteHeart } from './place-actions'
 import { PinGlyph } from './pin-glyph'
 
@@ -119,24 +120,29 @@ export function PlaceSheet({
   }, [shown?.id])
 
   // Escape closes.
-  const closeRef = useRef(onClose)
-  useLayoutEffect(() => {
-    closeRef.current = onClose
-  })
+  useEscLayer(open, onClose)
+
+  // Opened from a card or a row: the keyboard moves into the sheet, and back
+  // to where it was once the sheet closes (it used to fall to the page).
   useEffect(() => {
-    if (!open) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closeRef.current()
+    const el = sheet.current
+    if (!open || !el) return
+    const from = document.activeElement as HTMLElement | null
+    el.focus({ preventScroll: true })
+    return () => {
+      const at = document.activeElement
+      if (at === null || at === document.body || el.contains(at)) {
+        from?.focus?.({ preventScroll: true })
+      }
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
   // ---- details ----------------------------------------------------------------
   const slug = shown?.slug ?? null
   const [detail, setDetail] = useState<{ slug: string; data: Detail } | null>(null)
   useEffect(() => {
-    if (slug === null) return
+    // Asked again on every opening until it has answered once.
+    if (slug === null || !open) return
     const cached = detailCache.get(slug)
     if (cached) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- cache hit
@@ -156,7 +162,7 @@ export function PlaceSheet({
       })
       .catch(() => undefined)
     return () => controller.abort()
-  }, [slug, locale])
+  }, [slug, locale, open])
   const info = detail !== null && detail.slug === slug ? detail.data : null
 
   // ---- drag -------------------------------------------------------------------
@@ -182,7 +188,9 @@ export function PlaceSheet({
     const el = sheet.current
     if (!el) return
     if (px === null) {
-      el.style.removeProperty('transform')
+      // Back to the stop React last set (it only writes a changed one):
+      // removing the transform threw a tapped half sheet to full height.
+      el.style.transform = `translateY(${offsets[stop]}px)`
       el.classList.remove('is-dragging')
     } else {
       el.style.transform = `translateY(${Math.max(0, px)}px)`
@@ -243,7 +251,6 @@ export function PlaceSheet({
     const d = drag.current
     drag.current = null
     if (!d || d.id !== event.pointerId) return
-    setTransform(null)
     if (!d.moved) {
       // A tap on the card (not on one of its buttons) grows it to half.
       if (stop === 'peek' && !d.onControl) onSnap('half')
@@ -256,13 +263,19 @@ export function PlaceSheet({
       offsets,
       PHONE_STOPS,
     )
-    if (next === 'closed') onClose()
-    else onSnap(next)
+    if (next === 'closed') {
+      // It slides down from where the finger left it.
+      sheet.current?.classList.remove('is-dragging')
+      onClose()
+      return
+    }
+    setTransform(null)
+    onSnap(next)
   }
 
   const onPointerCancel = () => {
+    if (drag.current?.moved) setTransform(null)
     drag.current = null
-    setTransform(null)
   }
 
   // While the sheet follows a finger, the browser must not scroll anything
@@ -354,6 +367,7 @@ export function PlaceSheet({
       role="dialog"
       aria-modal="false"
       aria-label={p.name}
+      tabIndex={-1}
       aria-hidden={!open || undefined}
       inert={!open || undefined}
       onPointerDown={onPointerDown}

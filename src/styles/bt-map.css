@@ -1225,6 +1225,10 @@
   gap: 8px;
   padding: 6px 0;
 }
+/* Its title is for screen readers only: the ✕ keeps the side it has elsewhere. */
+.mx-sheet.is-paywall .mx-sheet-head {
+  justify-content: flex-end;
+}
 .mx-sheet.is-paywall .mx-sheet-head strong {
   position: absolute;
   width: 1px;
@@ -2182,7 +2186,7 @@
   display: flex;
   gap: var(--gap, 10px);
   overflow-x: auto;
-  overscroll-behavior-x: contain;
+  overscroll-behavior-x: auto; /* the page itself says none; contain here let a swipe past the end go Back */
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   padding-inline: calc((100% - var(--card-w, 320px)) / 2);
@@ -2296,6 +2300,8 @@
   color: #6b736e;
 }
 .mx3-price {
+  /* The distance gives way, never the price («$38» read «$3»). */
+  flex: none;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -2412,6 +2418,10 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* A Latin name stays beside its photo in the Arabic list. */
+[dir='rtl'] .mx3-row-text strong {
+  text-align: right;
 }
 .mx3-row-text small {
   color: #5d6560;
@@ -2551,6 +2561,9 @@
   font-weight: 700;
   color: #1a5fbf;
   white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .mx3-bottom[data-hidden] {
   visibility: hidden;
@@ -3063,7 +3076,7 @@ ul.mx4-near small {
 /* ---- filter chips: one smooth sideways row ------------------------------ */
 .mx3-chips {
   -webkit-overflow-scrolling: touch;
-  overscroll-behavior-x: contain;
+  overscroll-behavior-x: auto; /* the page itself says none; contain here let a swipe past the end go Back */
   touch-action: pan-x;
   padding-top: 6px;
 }
@@ -3096,7 +3109,7 @@ ul.mx4-near small {
 .mx3-carousel {
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x;
-  overscroll-behavior: contain;
+  overscroll-behavior: auto;
 }
 .mx3-card {
   border: 2px solid transparent;
@@ -3581,12 +3594,92 @@ ul.mx4-near small {
      card rail steps aside and the map keeps the rest of the screen. */
   .mx3:has(.mx4-sheet:not([data-stop='closed'])) .mx3-bottom {
     opacity: 0;
-    pointer-events: none;
+    /* Hidden, not only see-through: the cards still took the clicks, drags
+       and wheel over the lower half of the map. */
+    visibility: hidden;
     transform: translateY(16px);
+    transition:
+      opacity 0.2s,
+      transform 0.25s,
+      visibility 0s 0.2s;
   }
   .mx3-bottom {
     transition:
       opacity 0.2s,
       transform 0.25s;
   }
+}
+
+/* ==========================================================================
+   Map check, 23 Dec 2026
+   ========================================================================== */
+.mx4-sheet:focus {
+  outline: none;
+}
+.mx3-list-empty .mx3-btn {
+  margin: 12px auto 0;
+}
+@media (max-width: 1023px) {
+  /* The last row clears the floating tab bar. */
+  .mx3 .mx3-list {
+    padding-bottom: calc(var(--tabbar-h, 64px) + var(--safe-b, 0px) + 32px);
+  }
+}
+@media (hover: hover) and (min-width: 1024px) {
+  /* The open place's panel (400px at the start) covered this arrow. */
+  .mx3:has(.mx4-sheet:not([data-stop='closed'])) .mx3-nav.is-prev {
+    inset-inline-start: 424px;
+  }
+}
+/* A phone on its side: header, cards and tab bar left almost no map. One
+   header row (back · title · filters · list), and the tab bar steps aside. */
+@media (max-width: 1023px) and (orientation: landscape) and (max-height: 500px) {
+  .mx3 .mx3-head {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 10px;
+    padding: 4px max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left));
+  }
+  .mx3 .mx3-bar {
+    display: contents;
+  }
+  .mx3 .mx3-bar > .mx3-back {
+    grid-area: 1 / 1;
+  }
+  .mx3 .mx3-bar > .mx6-titles {
+    grid-area: 1 / 2;
+  }
+  .mx3 .mx3-head > .mx3-chips {
+    grid-area: 1 / 3;
+    padding: 2px;
+  }
+  .mx3 .mx3-head > .mx3-chips.mx5-secs {
+    grid-area: 2 / 1 / 3 / -1;
+    padding-top: 4px;
+  }
+  .mx3 .mx3-bar > .mx6-view {
+    grid-area: 1 / 4;
+  }
+  .mx3 .mx3-chip {
+    min-height: 36px;
+  }
+  body:has(.mx3) > .tabbar {
+    display: none;
+  }
+  .mx3 .mx3-bottom {
+    padding-bottom: calc(var(--safe-b, 0px) + 8px);
+  }
+  .mx3 .mx3-list {
+    padding-bottom: calc(var(--safe-b, 0px) + 24px);
+  }
+}
+.mx-status.is-map .mx3-btn {
+  margin: 10px auto 0;
+}
+.mx-status.is-map p {
+  margin: 0;
+}
+a.mx3-btn {
+  text-decoration: none;
 }

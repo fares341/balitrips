@@ -25,7 +25,9 @@ export function haversineMeters(a: LatLon, b: LatLon): number {
  * «850 m», «3.2 km», «24 km» in the page's language and digits. Under 1 km:
  * metres rounded to 10 (at least 10); under 10 km: one decimal; else whole km.
  */
-export function formatDistance(meters: number, locale: string): string {
+export function formatDistance(meters: number, pageLocale: string): string {
+  // Safari's «ar» uses Arabic-Indic digits; the prices beside it are Latin.
+  const locale = pageLocale === 'ar' ? 'ar-u-nu-latn' : pageLocale
   if (!Number.isFinite(meters) || meters < 0) return ''
   if (meters < 1000) {
     const m = Math.max(10, Math.round(meters / 10) * 10)
@@ -57,4 +59,9 @@ export function centroid(points: readonly LatLon[]): LatLon | null {
     lon += p.lon
   }
   return { lat: lat / points.length, lon: lon / points.length }
+}
+
+/** Bali and the Nusa islands, with some sea around them. */
+export function isOnBali(point: LatLon): boolean {
+  return point.lat > -8.95 && point.lat < -8.0 && point.lon > 114.35 && point.lon < 115.8
 }

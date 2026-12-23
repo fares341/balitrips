@@ -51,6 +51,7 @@ import { centroid } from '@/lib/map/distance'
 import {
   ALL_AREA,
   defaultCategories,
+  settleSelection,
   HIDDEN_AREA_KEYS,
   areaOptions,
   countRows,
@@ -254,11 +255,14 @@ export default async function MapPage({ params, searchParams }: PageProps) {
 
   // Owner, 30 Nov 2026: no type chosen (or only locked ones) opens on the
   // activities, not every type at once (a place link opens on its type).
-  if (selection.categories.length === 0) {
-    selection.categories = defaultCategories(
-      categories.map((one) => ({ key: one.key, locked: lockedKeys.has(one.key) })),
-    )
-  }
+  // The browser settles its selection by the same rule (`settleSelection`), so
+  // a reload shows what was on screen.
+  const settled = settleSelection(
+    selection,
+    rows,
+    categories.map((one) => one.key).filter((key) => !lockedKeys.has(key)),
+    defaultCategories(categories.map((one) => ({ key: one.key, locked: lockedKeys.has(one.key) }))),
+  )
 
   // The plans that open the locked categories, cheapest first (paywall sheet).
   const paywallPlans = plans
@@ -302,7 +306,7 @@ export default async function MapPage({ params, searchParams }: PageProps) {
         color: one.color,
         icon: one.icon,
       }))}
-      initial={selection}
+      initial={settled}
       sections={sections.map((one) => ({
         key: one.key,
         parentKey: one.parentKey,
@@ -344,6 +348,8 @@ async function ItineraryDayMode({
   userId: string | null
 }) {
   const t = await getTranslations({ locale: lang })
+  // A NUL or other odd byte in the link reached Postgres and answered 500.
+  if (!/^[a-z0-9-]+$/i.test(slug)) notFound()
   const itinerary = await getItineraryBySlug(slug)
   if (itinerary === null) notFound()
   const backHref = `/itineraries/${itinerary.slug}`

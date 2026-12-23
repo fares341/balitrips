@@ -40,6 +40,49 @@ export function defaultCategories(
   return hit && !hit.locked ? [hit.key] : []
 }
 
+/**
+ * What a search without a type shows: the opening types that have places in
+ * this area, else the area's first type that does (in the Studio's order).
+ * `usable`: the types this viewer can open. Empty only when there is none.
+ */
+export function fallbackCategories(
+  counts: readonly CountRow[],
+  area: string,
+  usable: readonly string[],
+  opening: readonly string[],
+): string[] {
+  const all = categoryCounts(counts, area)
+  const locked = lockedCounts(counts, area)
+  const open = (key: string) => (all.get(key) ?? 0) > (locked.get(key) ?? 0)
+  const here = opening.filter((key) => usable.includes(key) && open(key))
+  if (here.length > 0) return here
+  const first = usable.find(open)
+  return first === undefined ? [...opening] : [first]
+}
+
+/**
+ * The selection a map really shows, one rule for the server, a link, Back and
+ * every tap: only types this viewer can open and this area has; with none of
+ * those left, `fallbackCategories`.
+ */
+export function settleSelection(
+  wanted: Selection,
+  counts: readonly CountRow[],
+  usable: readonly string[],
+  opening: readonly string[],
+): Selection {
+  const area = wanted.area ?? ALL_AREA
+  const here = categoryCounts(counts, area)
+  const categories = wanted.categories.filter(
+    (key) => usable.includes(key) && (here.get(key) ?? 0) > 0,
+  )
+  return {
+    area,
+    categories:
+      categories.length > 0 ? categories : fallbackCategories(counts, area, usable, opening),
+  }
+}
+
 /** The "whole island" area. */
 export const ALL_AREA = 'all'
 
@@ -135,7 +178,9 @@ export function resolveKey(raw: string, known: ReadonlySet<string>): string | nu
   const key = raw.trim().toLowerCase()
   if (!SAFE_KEY.test(key)) return null
   if (known.has(key)) return key
-  for (const alt of CATEGORY_ALIASES[key] ?? []) if (known.has(alt)) return alt
+  // Own keys only: `?cat=constructor` found Object's and broke the page.
+  const aliases = Object.hasOwn(CATEGORY_ALIASES, key) ? CATEGORY_ALIASES[key]! : []
+  for (const alt of aliases) if (known.has(alt)) return alt
   return null
 }
 

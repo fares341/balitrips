@@ -57,6 +57,7 @@ export function PlaceActions({
   children?: ReactNode
 }) {
   const t = useTranslations()
+  const { toast } = useToast()
   const [pending, startTransition] = useTransition()
   const [result, setResult] = useState<PlaceActionResult | null>(null)
   const [saved, setSaved] = useState(false)
@@ -66,11 +67,13 @@ export function PlaceActions({
   // المكوّن يُعاد تركيبه لكل مكان (`key={place.id}`)، فلا حالة قديمة تُصفَّر هنا.
   useEffect(() => {
     let live = true
-    void placeUserState(placeId).then((state) => {
-      if (!live || state === null) return
-      setSaved(state.saved)
-      setInTrip(state.inTrip)
-    })
+    void placeUserState(placeId)
+      .then((state) => {
+        if (!live || state === null) return
+        setSaved(state.saved)
+        setInTrip(state.inTrip)
+      })
+      .catch(() => undefined)
     return () => {
       live = false
     }
@@ -78,7 +81,12 @@ export function PlaceActions({
 
   const run = (action: (id: string) => Promise<PlaceActionResult>) =>
     startTransition(async () => {
-      const next = await action(placeId)
+      // Offline, or the server refused: say so, never lose the page to it.
+      const next = await action(placeId).catch(() => null)
+      if (next === null) {
+        toast(t('c_error'), { error: true })
+        return
+      }
       setResult(next)
       if (next.ok && next.state === 'saved') setSaved(true)
       if (next.ok && next.state === 'removed') setSaved(false)
@@ -174,7 +182,14 @@ export function FavoriteHeart({ placeId }: { placeId: string; active?: boolean }
         // Answer the tap at once; the server's word follows.
         setFavorite(key, !saved)
         startTransition(async () => {
-          const next = await toggleFavoritePlace(placeId)
+          // An error thrown in a transition replaces the whole page with the
+          // 500 screen: with no connection, a tap on a heart lost the map.
+          const next = await toggleFavoritePlace(placeId).catch(() => null)
+          if (next === null) {
+            setFavorite(key, saved)
+            toast(t('c_error'), { error: true })
+            return
+          }
           if (next.ok) {
             const now = next.state === 'saved'
             setFavorite(key, now)

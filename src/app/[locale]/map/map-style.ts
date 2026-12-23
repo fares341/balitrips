@@ -138,14 +138,14 @@ export const REAL_BOUNDS: [LngLat, LngLat] = [
   [115.72, -8.05],
 ]
 /**
- * The public map's opening view on the whole island (owner: «exactly
- * Tiqets»): the Tiqets frame — Seririt / Mendoyo in the west to Amed, the
- * north coast to Nusa Penida — so roads, route numbers and towns read at
- * once. The far west stays one pan away.
+ * The public map opens on Bali complete (owner, 23 Dec 2026, with a
+ * screenshot): the north coast above Lovina to Uluwatu, Medewi in the west to
+ * Amed, and all of Nusa Penida. Results farther out widen it. The far west
+ * stays one pan away.
  */
 export const OPENING_VIEW: [LngLat, LngLat] = [
-  [114.97, -8.86],
-  [115.63, -8.1],
+  [114.86, -8.86],
+  [115.68, -8.1],
 ]
 /** Panning stops here. */
 export const REAL_MAX_BOUNDS: [LngLat, LngLat] = [

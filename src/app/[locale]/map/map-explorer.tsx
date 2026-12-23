@@ -35,8 +35,11 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   type Ref,
+  type RefObject,
+  type WheelEvent,
 } from 'react'
 import { useTranslations } from 'next-intl'
 
@@ -48,6 +51,7 @@ import {
   boundsOf,
   categoryCounts,
   defaultCategories,
+  settleSelection,
   lockedCounts,
   mapQuery,
   MAX_CATEGORIES,
@@ -66,7 +70,7 @@ import {
 
 import type { AreaLabelPoint } from '@/lib/map/area-labels'
 import { densestPlace, routeLine, sweepOrder } from '@/lib/map/carousel-order'
-import { formatDistance, haversineMeters, type LatLon } from '@/lib/map/distance'
+import { formatDistance, haversineMeters, isOnBali, type LatLon } from '@/lib/map/distance'
 import { PIN_KINDS, PIN_LOOK, pinImageId, pinKindFor } from '@/lib/map/pins'
 import {
   CLUSTER_MAX_ZOOM,
@@ -85,6 +89,7 @@ import {
   planGlide,
   planPinMove,
   planFilterView,
+  PIN_HEAD_PX,
   sheetCover,
   SIDE_PX,
   type Insets,
@@ -99,9 +104,17 @@ import {
   type SectionItem,
 } from '@/lib/map/sections'
 
+import { useEscLayer } from './esc-layers'
+import { whenRouterListens, writeUrl } from './map-url'
 import { CategoryGlyph } from './category-glyph'
 import { MapWatermark, protectionHandlers } from './map-protect'
-import { attributionsFor, MAP_FONT_BOLD, REAL_MAX_ZOOM, type MapSettings } from './map-style'
+import {
+  attributionsFor,
+  MAP_FONT_BOLD,
+  OPENING_VIEW,
+  REAL_MAX_ZOOM,
+  type MapSettings,
+} from './map-style'
 import { loadMapLibre, type MapLike } from './maplibre-loader'
 import { FavoriteHeart } from './place-actions'
 import { drawCirclePin, drawPin, PinGlyph } from './pin-glyph'
@@ -172,6 +185,9 @@ interface Results {
 
 const NO_PLACES: ResultPlace[] = []
 
+/** How long the results may take before the error and its retry show. */
+const RESULTS_TIMEOUT_MS = 20_000
+
 /** Brand forest-deep: the selected pin and clusters (navy clashed with the palette). */
 const PIN_ON = '#1b3f22'
 /** Clusters (if ever turned back on): Apple-Maps slate. */
@@ -180,7 +196,22 @@ const PIN_REST = '#5f7480'
 const PANEL_W = 400
 const GEO_KEY = 'mx-geo'
 
-type GeoState = 'off' | 'asking' | 'on' | 'denied'
+/** Where the map stands (kept in the history entry of an open place). */
+interface MapView {
+  center: [number, number]
+  zoom: number
+}
+
+function readView(entry: object | null): MapView | null {
+  const view = (entry as { mxView?: Partial<MapView> | null } | null)?.mxView
+  const [lng, lat] = view?.center ?? []
+  return typeof lng === 'number' && typeof lat === 'number' && typeof view?.zoom === 'number'
+    ? { center: [lng, lat], zoom: view.zoom }
+    : null
+}
+
+/** `away`: the visitor is not in Bali; `lost`: no position (timeout, no signal). */
+type GeoState = 'off' | 'asking' | 'on' | 'denied' | 'away' | 'lost'
 
 function readGeo(): string | null {
   try {
@@ -204,6 +235,14 @@ function reducedMotion(): boolean {
   } catch {
     return false
   }
+}
+
+/** A filter row wider than its box scrolls with a plain mouse wheel too. */
+function wheelSideways(event: WheelEvent<HTMLDivElement>) {
+  const el = event.currentTarget
+  if (el.scrollWidth <= el.clientWidth || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return
+  const rtl = getComputedStyle(el).direction === 'rtl'
+  el.scrollLeft += event.deltaY * (rtl ? -1 : 1)
 }
 
 function useDesktop(): boolean {
@@ -235,6 +274,14 @@ export function MapExplorer(props: Props) {
   const sectionRef = useRef(props.initialSection)
   const sectionKeys = useMemo(() => new Set(sections.map((one) => one.key)), [sections])
   const [facts, setFacts] = useState<FactFilter>(props.initialFacts)
+  /** The view under the sheet that is being reopened. */
+  const resumeView = useRef<MapView | null>(null)
+  /**
+   * The Categories sheet with nothing ticked: a step on the way to another
+   * type, not a search. The results stay until a type is ticked (closing the
+   * sheet keeps the last ones); «no type» never means «every type at once».
+   */
+  const [noneTicked, setNoneTicked] = useState(false)
   const [sheet, setSheet] = useState<SheetKind | null>(null)
   /** The paywall sheet: one locked category, or `all` (the «N VIP places» chip). */
   const [paywall, setPaywall] = useState<CategoryItem | 'all' | null>(null)
@@ -256,9 +303,25 @@ export function MapExplorer(props: Props) {
 
   // ---- URL ------------------------------------------------------------------
 
+  /** The types this viewer can open (a locked one never applies). */
+  const usable = useMemo(
+    () => categories.filter((one) => !one.locked).map((one) => one.key),
+    [categories],
+  )
+  /** What a selection really shows (the server applies the same rule). */
+  const settle = useCallback(
+    (next: Selection) => settleSelection(next, counts, usable, openingCats),
+    [counts, usable, openingCats],
+  )
+
+  /** The address of the first load is still to be completed (see below). */
+  const arrivalDue = useRef(false)
+
   /** Filters replace the URL (the back button leaves the map, like the reference). */
   const apply = useCallback(
-    (next: Selection, nextFacts: FactFilter, nextSection?: string | null) => {
+    (wantedSelection: Selection, nextFacts: FactFilter, nextSection?: string | null) => {
+      const next = settle(wantedSelection)
+      setNoneTicked(false)
       // A section survives only while its parent is the one chosen category.
       const parent = sectionParentFor(next.categories, sections)
       const wanted = nextSection === undefined ? sectionRef.current : nextSection
@@ -271,10 +334,70 @@ export function MapExplorer(props: Props) {
       setApplied(next)
       setFacts(nextFacts)
       const url = `${window.location.pathname}${withSection(mapQuery(next, nextFacts), sec)}`
-      window.history.replaceState(window.history.state, '', url)
+      arrivalDue.current = false
+      writeUrl(url)
     },
-    [sections],
+    [sections, settle],
   )
+
+  /**
+   * The address bar is the truth. On the first load it is completed with the
+   * filters the server chose (the opening activities were never written there,
+   * so closing a place — which goes Back — read «no type» and showed every
+   * place). Coming back from another page, the router restores the first
+   * load's props: the filters chosen since are in the address only.
+   */
+  const wantedSlug = useRef(props.initialPlace)
+  /** Back from a place's own page (or a reload): the sheet that was open. */
+  const resume = useRef<{ id: string } | null>(null)
+  useLayoutEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const place = params.get('place')
+    if (place === null) wantedSlug.current = null
+    const fromUrl = parseSelection(
+      { area: params.get('area'), region: params.get('region'), cat: params.get('cat') },
+      areaKeys,
+      catKeys,
+    )
+    const deep = wantedSlug.current !== null
+    const entry = window.history.state as { mxSheet?: boolean; mxPlace?: unknown } | null
+    if (!deep && entry?.mxSheet && typeof entry.mxPlace === 'string') {
+      resume.current = { id: entry.mxPlace }
+      resumeView.current = readView(entry)
+    }
+    const next = settle(deep ? props.initial : fromUrl)
+    // A link to types this visitor has not opened yet: the map stays on what
+    // they can see, and says how to open the one they came for. The address is
+    // completed below, so this shows once, not on every way back.
+    const wantedType = fromUrl.categories[0]
+    if (
+      !deep &&
+      wantedType !== undefined &&
+      fromUrl.categories.every((key) => catByKey.get(key)?.locked)
+    ) {
+      setPaywall(catByKey.get(wantedType) ?? null)
+    }
+    const nextFacts = deep
+      ? props.initialFacts
+      : parseFactFilter({ traveler: params.get('traveler'), dur: params.get('dur') })
+    const parent = sectionParentFor(next.categories, sections)
+    const asked = deep ? null : parseSection(params.get('sec'), sectionKeys)
+    const sec = sections.some((one) => one.key === asked && one.parentKey === parent) ? asked : null
+    sectionRef.current = sec
+    setSection(sec)
+    setApplied(next)
+    setFacts(nextFacts)
+    const query = new URLSearchParams(withSection(mapQuery(next, nextFacts), sec))
+    if (deep && place !== null) query.set('place', place)
+    const search = query.toString().replace(/%2C/g, ',')
+    const url = `${window.location.pathname}${search === '' ? '' : `?${search}`}`
+    arrivalDue.current = true
+    return whenRouterListens(() => {
+      if (arrivalDue.current) writeUrl(url)
+      arrivalDue.current = false
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, [])
 
   // ---- Results ----------------------------------------------------------------
 
@@ -286,7 +409,7 @@ export function MapExplorer(props: Props) {
   ].join('|')
   const [results, setResults] = useState<Results>({ key: '', places: NO_PLACES, lockedCount: 0 })
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(false)
+  const [error, setError] = useState<false | 'load' | 'session'>(false)
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
@@ -299,6 +422,12 @@ export function MapExplorer(props: Props) {
     if (cat) params.set('cat', cat)
     if (traveler) params.set('traveler', traveler)
     if (dur) params.set('dur', dur)
+    // An answer that never comes ends in the error and its retry.
+    let late = false
+    const timer = window.setTimeout(() => {
+      late = true
+      controller.abort()
+    }, RESULTS_TIMEOUT_MS)
     void (async () => {
       try {
         const response = await fetch(`/api/map/places?${params.toString()}`, {
@@ -310,14 +439,19 @@ export function MapExplorer(props: Props) {
         // The previous pins stay until this moment: one swap, no flash.
         setResults({ key: resultKey, places: body.places, lockedCount: body.lockedCount })
         setLoading(false)
-      } catch {
-        if (!controller.signal.aborted) {
+      } catch (reason) {
+        if (!controller.signal.aborted || late) {
           setLoading(false)
-          setError(true)
+          setError((reason as Error).message === '401' ? 'session' : 'load')
         }
+      } finally {
+        window.clearTimeout(timer)
       }
     })()
-    return () => controller.abort()
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
+    }
   }, [resultKey, props.locale, attempt])
 
   // Restaurant sections: a second pill row under Restaurants alone, built
@@ -364,6 +498,9 @@ export function MapExplorer(props: Props) {
   // cards already shown must not make one.
   const cardKey = useMemo(() => {
     if (inView === null) return ''
+    // Nothing in view (open sea, a street without places): every card stays,
+    // or the first swipe left the chosen one alone, «1 of 1».
+    if (!route.some((one) => inView.has(one.id))) return ''
     const ids = route.filter((one) => inView.has(one.id) || one.id === selectedId)
     return ids.map((one) => one.id).join(',')
   }, [route, inView, selectedId])
@@ -390,16 +527,43 @@ export function MapExplorer(props: Props) {
     placeIdsRef.current = placeById
   })
 
+  /** The filters on screen, for a Back that only closes the sheet. */
+  const shownRef = useRef({ applied, facts })
+  useLayoutEffect(() => {
+    shownRef.current = { applied, facts }
+  })
+  /** `closeSheet` went Back itself: nothing but the sheet closes. */
+  const ownBack = useRef(false)
+
   // Back / forward (filters replace the URL; the place sheet pushes one entry).
   useEffect(() => {
     const onPop = () => {
+      const entry = window.history.state as { mxSheet?: boolean } | null
+      const own = ownBack.current
+      ownBack.current = false
+      // Back from an open place only closes it. The entry under it may hold
+      // the filters from before the place was opened: the ones chosen since
+      // stay, and are written there.
+      if (sheetOpenRef.current && !entry?.mxSheet) {
+        sheetOpenRef.current = false
+        dispatchSheet({ type: 'close' })
+        if (!own) {
+          setSheet(null)
+          setPaywall(null)
+        }
+        const { applied: now, facts: nowFacts } = shownRef.current
+        const query = withSection(mapQuery(now, nowFacts), sectionRef.current)
+        writeUrl(`${window.location.pathname}${query}`, entry)
+        return
+      }
       const params = new URLSearchParams(window.location.search)
       const next = parseSelection(
         { area: params.get('area'), region: params.get('region'), cat: params.get('cat') },
         areaKeys,
         catKeys,
       )
-      setApplied({ area: next.area ?? ALL_AREA, categories: next.categories })
+      setApplied(settle(next))
+      setNoneTicked(false)
       const sec = parseSection(params.get('sec'), sectionKeys)
       sectionRef.current = sec
       setSection(sec)
@@ -414,19 +578,34 @@ export function MapExplorer(props: Props) {
         sheetOpenRef.current = true
         setSelectedId(back)
         dispatchSheet({ type: 'open', id: back, stop: desktopRef.current ? 'peek' : 'half' })
-      } else if (sheetOpenRef.current) {
-        sheetOpenRef.current = false
-        dispatchSheet({ type: 'close' })
+        // Its card may be far along the rail by now.
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => carouselApi.current?.scrollToId(back, 'instant')),
+        )
       }
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
-  }, [areaKeys, catKeys, sectionKeys])
+  }, [areaKeys, catKeys, sectionKeys, settle])
   const fresh = results.key === resultKey
 
   // Deep link `?place=` selects that place once it arrives.
-  const wantedSlug = useRef(props.initialPlace)
   useEffect(() => {
+    const back = resume.current
+    if (back !== null && results.key === resultKey) {
+      resume.current = null
+      const hit = places.find((one) => one.id === back.id)
+      if (hit) {
+        setSelectedId(hit.id)
+        setAnchor({ point: hit, firstId: hit.id })
+        // Its history entry is already there: Back closes it, as before.
+        sheetOpenRef.current = true
+        dispatchSheet({ type: 'open', id: hit.id, stop: desktopRef.current ? 'peek' : 'half' })
+      } else {
+        const { mxSheet: _s, mxPlace: _p, mxView: _v, ...rest } = window.history.state ?? {}
+        window.history.replaceState(rest, '', window.location.href)
+      }
+    }
     if (wantedSlug.current === null) return
     const hit = places.find((one) => one.slug === wantedSlug.current)
     if (hit) {
@@ -437,7 +616,7 @@ export function MapExplorer(props: Props) {
       sheetOpenRef.current = true
       dispatchSheet({ type: 'open', id: hit.id, stop: 'half' })
     }
-  }, [places])
+  }, [places, results.key, resultKey])
 
   const sheetPlace =
     sheetState.placeId === null ? null : (placeById.get(sheetState.placeId) ?? null)
@@ -481,13 +660,29 @@ export function MapExplorer(props: Props) {
   /** Opens (or swaps) the place sheet. One history entry per opening. */
   const openSheet = useCallback(
     (id: string, stop: 'peek' | 'half') => {
-      const entry = { ...window.history.state, mxSheet: true, mxPlace: id }
+      const entry = {
+        ...window.history.state,
+        mxSheet: true,
+        mxPlace: id,
+        // The view under the sheet, for the way back from the place's page.
+        ...(sheetOpenRef.current ? {} : { mxView: mapApi.current?.view() ?? null }),
+      }
       if (!sheetOpenRef.current) {
         window.history.pushState(entry, '', window.location.href)
         sheetOpenRef.current = true
       } else if ((window.history.state as { mxSheet?: boolean } | null)?.mxSheet) {
         // A swap keeps the one entry, now naming the place on screen.
         window.history.replaceState(entry, '', window.location.href)
+      } else {
+        // A `?place=` link's sheet: the link follows the place on screen.
+        const url = new URL(window.location.href)
+        const slug = placeIdsRef.current.get(id)?.slug
+        if (slug !== undefined && url.searchParams.has('place')) {
+          url.searchParams.set('place', slug)
+          const search = url.search.replace(/%2C/g, ',')
+          arrivalDue.current = false
+          writeUrl(url.pathname + search)
+        }
       }
       focus(id)
       // Phones never use the peek stop: the cards are the peek.
@@ -501,6 +696,9 @@ export function MapExplorer(props: Props) {
     if (!sheetOpenRef.current) return
     const state = window.history.state as { mxSheet?: boolean } | null
     if (state?.mxSheet) {
+      // Going Back takes a moment: a second ✕ must not go back twice.
+      if (ownBack.current) return
+      ownBack.current = true
       window.history.back()
       return
     }
@@ -510,7 +708,8 @@ export function MapExplorer(props: Props) {
     const url = new URL(window.location.href)
     if (url.searchParams.has('place')) {
       url.searchParams.delete('place')
-      window.history.replaceState(window.history.state, '', url.pathname + url.search)
+      arrivalDue.current = false
+      writeUrl(url.pathname + url.search.replace(/%2C/g, ','))
     }
   }, [])
 
@@ -589,6 +788,16 @@ export function MapExplorer(props: Props) {
     [openSheet],
   )
 
+  // The place closed: its card is the one in the middle. «Near me» or
+  // Forward can change the chosen place while the cards are hidden.
+  const wasOpen = useRef(false)
+  useEffect(() => {
+    const closed = wasOpen.current && !sheetOpen
+    wasOpen.current = sheetOpen
+    const id = currentRef.current?.id
+    if (closed && id !== undefined) carouselApi.current?.scrollToId(id, 'instant')
+  }, [sheetOpen])
+
   // The one camera move for a sheet: its place stays in the visible part of
   // the map as it opens, swaps or changes stop. The map decides whether it
   // needs to move at all (`planPinMove`).
@@ -623,15 +832,25 @@ export function MapExplorer(props: Props) {
     setGeo('asking')
     navigator.geolocation.getCurrentPosition(
       (pos) => {
+        const here = { lat: pos.coords.latitude, lon: pos.coords.longitude }
+        // Most visitors plan from home: the map went to open sea with no pins
+        // and «8,270 km away» on the cards. The map stays on Bali and says why.
+        if (!isOnBali(here)) {
+          setGeo('away')
+          return
+        }
         writeGeo('granted')
         setGeo('on')
-        const here = { lat: pos.coords.latitude, lon: pos.coords.longitude }
         setUserPos(here)
         // The cards start at the place nearest to the visitor.
         setAnchor({ point: here, firstId: null })
         setSelectedId(null)
       },
-      () => {
+      (reason) => {
+        if (reason.code !== reason.PERMISSION_DENIED) {
+          setGeo('lost')
+          return
+        }
         writeGeo('denied')
         setGeo('denied')
       },
@@ -675,11 +894,24 @@ export function MapExplorer(props: Props) {
       return
     }
     // Owner, 30 Nov 2026: three types at most; a fourth shows the hint.
-    const { next, full } = toggleCategory(applied.categories, category.key)
+    const { next, full } = toggleCategory(noneTicked ? [] : applied.categories, category.key)
     if (full) return
+    if (next.length === 0) {
+      setNoneTicked(true)
+      return
+    }
     apply({ area: applied.area, categories: next }, facts)
   }
-  const catsFull = applied.categories.length >= MAX_CATEGORIES
+  /** One surface at a time: an open place would cover the list's rows. */
+  const toggleView = () => {
+    if (view === 'map') closeSheet()
+    setView(view === 'map' ? 'list' : 'map')
+  }
+  const closeCats = () => {
+    setNoneTicked(false)
+    setSheet(null)
+  }
+  const catsFull = !noneTicked && applied.categories.length >= MAX_CATEGORIES
 
   // Distance: from the viewer (opted in), else from the chosen area's centre,
   // else none. Never a made-up origin.
@@ -766,7 +998,9 @@ export function MapExplorer(props: Props) {
                 ? area === ALL_AREA
                   ? t('mx6_places_n', { n: places.length })
                   : t('mx6_places_in', { n: places.length, area: title })
-                : t('mx3_loading')}
+                : error
+                  ? t('mx3_load_error')
+                  : t('mx3_loading')}
             </p>
           </div>
           <button
@@ -774,14 +1008,19 @@ export function MapExplorer(props: Props) {
             className="mx6-view"
             aria-label={view === 'map' ? t('mx3_list_view') : t('mx3_map_view')}
             aria-pressed={view === 'list'}
-            onClick={() => setView((v) => (v === 'map' ? 'list' : 'map'))}
+            onClick={toggleView}
             data-toggle="view"
           >
             <Icon name={view === 'map' ? 'list' : 'map'} size={18} />
             <span>{view === 'map' ? t('mx6_list') : t('mx6_map')}</span>
           </button>
         </div>
-        <div className="mx3-chips" role="toolbar" aria-label={t('mx3_filters')}>
+        <div
+          className="mx3-chips"
+          role="toolbar"
+          aria-label={t('mx3_filters')}
+          onWheel={wheelSideways}
+        >
           {chip(
             'cats',
             catLabel,
@@ -837,7 +1076,12 @@ export function MapExplorer(props: Props) {
           </button>
         </div>
         {sectionPills.length > 0 && (
-          <div className="mx3-chips mx5-secs" role="toolbar" aria-label={t('mx5_sections')}>
+          <div
+            className="mx3-chips mx5-secs"
+            role="toolbar"
+            aria-label={t('mx5_sections')}
+            onWheel={wheelSideways}
+          >
             <button
               type="button"
               className={activeSection === null ? 'mx3-chip mx5-sec is-on' : 'mx3-chip mx5-sec'}
@@ -873,6 +1117,7 @@ export function MapExplorer(props: Props) {
         places={places}
         resultKey={results.key}
         initialSlug={props.initialPlace}
+        initialView={resumeView}
         selectedId={current?.id ?? null}
         sheetStop={sheetVisible ? sheetState.stop : 'closed'}
         desktop={desktop}
@@ -895,13 +1140,7 @@ export function MapExplorer(props: Props) {
         data-hidden={(sheetVisible && !desktop) || undefined}
       >
         {error ? (
-          <div className="mx3-state" role="alert">
-            <p>{t('mx3_load_error')}</p>
-            <button type="button" className="mx3-btn" onClick={() => setAttempt((n) => n + 1)}>
-              <Icon name="refresh" size={16} />
-              {t('mx3_retry')}
-            </button>
-          </div>
+          <LoadError className="mx3-state" kind={error} onRetry={() => setAttempt((n) => n + 1)} />
         ) : empty ? (
           <div className="mx3-state" role="status">
             <p>{t('mx3_no_match')}</p>
@@ -930,9 +1169,26 @@ export function MapExplorer(props: Props) {
 
       {view === 'list' && (
         <section className="mx3-list" aria-label={t('mx3_places_in')}>
-          {places.length === 0 && !loading && <p className="mx3-list-empty">{t('mx3_no_match')}</p>}
+          {error ? (
+            <LoadError
+              className="mx3-list-empty"
+              kind={error}
+              onRetry={() => setAttempt((n) => n + 1)}
+            />
+          ) : (
+            empty && (
+              <div className="mx3-list-empty" role="status">
+                <p>{t('mx3_no_match')}</p>
+                {filtered && (
+                  <button type="button" className="mx3-btn" onClick={resetAll}>
+                    {t('mx3_reset')}
+                  </button>
+                )}
+              </div>
+            )
+          )}
           <ul>
-            {listed.map((place) => (
+            {(error ? NO_PLACES : listed).map((place) => (
               <li key={place.id}>
                 <button
                   type="button"
@@ -963,15 +1219,15 @@ export function MapExplorer(props: Props) {
       {sheet === 'cats' && (
         <Sheet
           title={t('mx3_categories')}
-          onClose={() => setSheet(null)}
+          onClose={closeCats}
           foot={
             <SheetFoot
               onClear={
-                applied.categories.join() !== openingCats.join()
+                noneTicked || applied.categories.join() !== openingCats.join()
                   ? () => apply({ area: applied.area, categories: openingCats }, facts)
                   : null
               }
-              onDone={() => setSheet(null)}
+              onDone={closeCats}
             />
           }
         >
@@ -982,7 +1238,7 @@ export function MapExplorer(props: Props) {
             {categories
               .filter((one) => (countsHere.get(one.key) ?? 0) > 0)
               .map((cat) => {
-                const on = applied.categories.includes(cat.key)
+                const on = !noneTicked && applied.categories.includes(cat.key)
                 const n = countsHere.get(cat.key) ?? 0
                 // Same rule as the «N VIP places» chip, so the badges add up to it.
                 const lockedN = props.unlocked ? 0 : Math.min(n, lockedHere.get(cat.key) ?? 0)
@@ -1017,12 +1273,17 @@ export function MapExplorer(props: Props) {
                       </span>
                       <PinGlyph categoryKey={cat.key} size={30} className="mx-caticon" />
                       <span className="mx-catname">{cat.label}</span>
-                      <span
-                        className={isLocked || lockedN > 0 ? 'mx-badge is-vip' : 'mx-badge'}
-                        data-locked={lockedN}
-                      >
-                        {badge}
-                      </span>
+                      {/* The counts are per area and type only: with a traveler
+                          type or duration chosen they would promise places the
+                          map then does not show. */}
+                      {(isLocked || facts.travelers.length + facts.durations.length === 0) && (
+                        <span
+                          className={isLocked || lockedN > 0 ? 'mx-badge is-vip' : 'mx-badge'}
+                          data-locked={lockedN}
+                        >
+                          {badge}
+                        </span>
+                      )}
                       {isLocked && <span className="sr-only">{t('mx_locked_aria')}</span>}
                     </button>
                   </li>
@@ -1146,6 +1407,40 @@ export function MapExplorer(props: Props) {
 // Pieces
 // ---------------------------------------------------------------------------
 
+/** The results did not come: ask again, or sign in when the session ended. */
+function LoadError({
+  className,
+  kind,
+  onRetry,
+}: {
+  className: string
+  kind: 'load' | 'session'
+  onRetry: () => void
+}) {
+  const t = useTranslations()
+  if (kind === 'session') {
+    // A retry cannot work without a session; signing in comes back here.
+    const next = `/map${window.location.search}`
+    return (
+      <div className={className} role="alert">
+        <p>{t('mx8_session')}</p>
+        <Link className="mx3-btn" href={`/account?next=${encodeURIComponent(next)}`}>
+          {t('map_signin')}
+        </Link>
+      </div>
+    )
+  }
+  return (
+    <div className={className} role="alert">
+      <p>{t('mx3_load_error')}</p>
+      <button type="button" className="mx3-btn" onClick={onRetry}>
+        <Icon name="refresh" size={16} />
+        {t('mx3_retry')}
+      </button>
+    </div>
+  )
+}
+
 function OptionRow({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
   return (
     <button
@@ -1230,22 +1525,28 @@ function Sheet({
 }) {
   const t = useTranslations()
   const ref = useRef<HTMLDivElement>(null)
-  const close = useRef(onClose)
-  useLayoutEffect(() => {
-    close.current = onClose
-  })
+  useEscLayer(true, onClose)
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null
     ref.current?.focus()
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close.current()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      prev?.focus?.()
-    }
+    return () => prev?.focus?.()
   }, [])
+  /** Modal: Tab goes round inside the sheet, never to the cards behind it. */
+  const trap = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Tab' || !ref.current) return
+    const stops = [...ref.current.querySelectorAll<HTMLElement>('button:not(:disabled), a[href]')]
+    const first = stops[0]
+    const last = stops[stops.length - 1]
+    if (!first || !last) return
+    const at = document.activeElement
+    if (event.shiftKey && (at === first || at === ref.current)) {
+      event.preventDefault()
+      last.focus()
+    } else if (!event.shiftKey && at === last) {
+      event.preventDefault()
+      first.focus()
+    }
+  }
   return (
     <div className="mx-scrim" onClick={onClose}>
       <div
@@ -1255,6 +1556,7 @@ function Sheet({
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
+        onKeyDown={trap}
         onClick={(event) => event.stopPropagation()}
       >
         <div className="mx-grab" aria-hidden="true" />
@@ -1393,11 +1695,22 @@ function Thumb({
  */
 function MapTools({ geo }: { geo: GeoState }) {
   const t = useTranslations()
-  if (geo !== 'denied') return null
+  // A note, not a fixture: it goes by itself (it covered pins for good).
+  const [gone, setGone] = useState<GeoState | null>(null)
+  const note = geo === 'denied' || geo === 'away' || geo === 'lost'
+  useEffect(() => {
+    if (!note) return
+    const timer = window.setTimeout(() => setGone(geo), 7000)
+    return () => {
+      window.clearTimeout(timer)
+      setGone(null)
+    }
+  }, [geo, note])
+  if (!note || gone === geo) return null
   return (
     <div className="mx3-tools">
       <p className="mx-toast" role="alert">
-        {t('mx4_geo_denied')}
+        {t(geo === 'away' ? 'mx8_outside' : geo === 'lost' ? 'mx_locate_err' : 'mx4_geo_denied')}
       </p>
     </div>
   )
@@ -1473,6 +1786,17 @@ function Carousel({
   useLayoutEffect(() => {
     latest.current = { places, onSettle, cardW, index }
   })
+  /**
+   * The card the arrows are on their way to. Clicks count from there: from the
+   * last settled card, eight quick clicks moved only three cards.
+   */
+  const aim = useRef<number | null>(null)
+  const stepBy = (by: 1 | -1) => {
+    const next = Math.min(places.length - 1, Math.max(0, (aim.current ?? index) + by))
+    aim.current = next
+    markUser()
+    scrollToIndex(next, 'smooth', false)
+  }
   /** Until when a settle is the browser re-snapping after new cards. */
   const quietUntil = useRef(0)
 
@@ -1568,6 +1892,7 @@ function Carousel({
   // pins in view, iOS re-snapped the rail onto another card, and that card
   // was taken as chosen — the card changed while the pin stayed).
   useLayoutEffect(() => {
+    aim.current = null
     touchedAt.current = 0
     quietUntil.current = Date.now() + LIST_QUIET_MS
     const [from, to] = windowRange(places.length, centerRef.current, WINDOW)
@@ -1585,6 +1910,7 @@ function Carousel({
     let timer = 0
     const settle = () => {
       window.clearTimeout(timer)
+      aim.current = null
       const i = Math.min(latest.current.places.length - 1, indexAt())
       // Shift the rendered window only near its edge: each shift changes the
       // snap points, and iOS re-snaps (a new settle) — one card every time.
@@ -1594,7 +1920,9 @@ function Carousel({
       if (!place) return
       // The browser re-snapping after new cards: back to the chosen card,
       // quietly, and nothing is selected.
-      if (Date.now() < quietUntil.current) {
+      // Unless the visitor has touched the cards since: that swipe is theirs
+      // (one made right after a pan was thrown back to the old card).
+      if (Date.now() < quietUntil.current && touchedAt.current === 0) {
         driving.current = null
         const want = latest.current.index
         if (want >= 0 && i !== want) scrollNow(want, 'instant', true)
@@ -1611,6 +1939,7 @@ function Carousel({
       latest.current.onSettle(place.id)
     }
     const onUser = () => {
+      aim.current = null
       touchedAt.current = Date.now()
     }
     const supportsEnd = 'onscrollend' in window
@@ -1641,10 +1970,7 @@ function Carousel({
         className="mx3-nav is-prev"
         aria-label={t('c_prev')}
         disabled={index <= 0}
-        onClick={() => {
-          markUser()
-          scrollToIndex(Math.max(0, index - 1), 'smooth', false)
-        }}
+        onClick={() => stepBy(-1)}
       >
         <Icon name="chevronr" size={18} className="mx3-back-ico" />
       </button>
@@ -1671,10 +1997,7 @@ function Carousel({
         className="mx3-nav is-next"
         aria-label={t('c_next')}
         disabled={index >= places.length - 1}
-        onClick={() => {
-          markUser()
-          scrollToIndex(Math.min(places.length - 1, index + 1), 'smooth', false)
-        }}
+        onClick={() => stepBy(1)}
       >
         <Icon name="chevronr" size={18} className="flip" />
       </button>
@@ -1701,7 +2024,7 @@ const Card = memo(function Card({
 }) {
   const t = useTranslations()
   return (
-    <article
+    <div
       role="listitem"
       className={on ? 'mx3-card is-on' : 'mx3-card'}
       aria-current={on || undefined}
@@ -1777,7 +2100,7 @@ const Card = memo(function Card({
           <FavoriteHeart placeId={place.id} active={on} />
         </span>
       )}
-    </article>
+    </div>
   )
 })
 
@@ -1799,6 +2122,8 @@ interface ResultsMapHandle {
    * is moving the map.
    */
   glide(id: string): void
+  /** Where the map stands now. */
+  view(): MapView | null
   /** The MapLibre instance (tests assert it survives filter changes). */
   instance(): MapLike | null
 }
@@ -2059,6 +2384,7 @@ function onMapClick(
   onPin: (id: string) => void,
   onEmpty: () => void,
   insets: () => Insets | null,
+  selectedId: string | null,
 ) {
   const point = (event as { point?: { x: number; y: number } } | undefined)?.point
   if (!point || !map.queryRenderedFeatures) return
@@ -2118,8 +2444,46 @@ function onMapClick(
     return
   }
   const id = best.properties?.id
-  if (typeof id === 'string') onPin(id)
+  if (typeof id !== 'string') return
+  // Places that share one point: each tap goes to the next of them. The
+  // chosen one's normal pin is in the results too, so the same place won
+  // every tie and the others could never be opened from the map.
+  const [lon, lat] = best.geometry!.coordinates!
+  const stack = [
+    ...new Set(
+      hits
+        .filter((hit) => {
+          const at = hit.layer?.id === L_CLUSTER ? undefined : hit.geometry?.coordinates
+          if (at === undefined) return false
+          const a = map.project(at)
+          const b = map.project([lon, lat])
+          return Math.hypot(a.x - b.x, a.y - b.y) < 2
+        })
+        .map((hit) => String(hit.properties?.id)),
+    ),
+  ].sort()
+  const now = selectedId === null ? -1 : stack.indexOf(selectedId)
+  onPin(now >= 0 && stack.length > 1 ? stack[(now + 1) % stack.length]! : id)
 }
+
+/** The whole-island frame: Bali complete, wider still when results need it. */
+function openingBounds(
+  places: readonly ResultPlace[],
+  area: string,
+  height: number,
+): [[number, number], [number, number]] | null {
+  const own = boundsOf(places)
+  // A phone on its side is too low for the whole island: the pins alone.
+  if (own === null || area !== ALL_AREA || height < 450) return own
+  const [[w, s], [e, n]] = OPENING_VIEW as [[number, number], [number, number]]
+  return [
+    [Math.min(w, own[0][0]), Math.min(s, own[0][1])],
+    [Math.max(e, own[1][0]), Math.max(n, own[1][1])],
+  ]
+}
+
+/** Framing pins: a pin stands above its point, so the top needs its height. */
+const fitPad = (pad: Insets): Insets => ({ ...pad, top: pad.top + PIN_HEAD_PX - 12 })
 
 /** Zoom above the whole-island frame within which a swipe never moves the map. */
 const ISLAND_SLACK = 0.6
@@ -2134,6 +2498,7 @@ function ResultsMap({
   places,
   resultKey,
   initialSlug,
+  initialView,
   selectedId,
   sheetStop,
   desktop,
@@ -2152,6 +2517,8 @@ function ResultsMap({
   resultKey: string
   /** `?place=` deep link: open close on that place instead of framing all. */
   initialSlug: string | null
+  /** The view to come back to (a place's page, then Back), read once. */
+  initialView: RefObject<MapView | null>
   selectedId: string | null
   /** Where the place sheet is (closed while it shows no place). */
   sheetStop: SheetStop
@@ -2173,8 +2540,18 @@ function ResultsMap({
   const t = useTranslations()
   const box = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLike | null>(null)
-  const [styled, setStyled] = useState(false)
+  /** The build whose layers are in place (0: none), so a rebuilt map is filled again. */
+  const [styledBuild, setStyled] = useState(0)
   const [failed, setFailed] = useState(false)
+  /**
+   * Which build of the map this is. It is rebuilt, on the same spot, when the
+   * device takes its graphics memory back (phones do, to a tab in the
+   * background: the map stayed grey), when its base never arrived and the
+   * connection returns, and on «Try again».
+   */
+  const [build, setBuild] = useState(0)
+  const styled = styledBuild === build + 1
+  const keep = useRef<MapView | null>(null)
   const latest = useRef({
     places,
     selectedId,
@@ -2223,7 +2600,11 @@ function ResultsMap({
       if (cover === null) return null
       bottom = cover + 12
     } else {
-      const cards = main?.querySelector('.mx3-bottom')?.getBoundingClientRect()
+      // A short laptop screen hides the cards while a place is open (bt-map.css).
+      const railHidden = wide && stop !== 'closed' && window.innerHeight <= 820
+      const cards = railHidden
+        ? undefined
+        : main?.querySelector('.mx3-bottom')?.getBoundingClientRect()
       // Before the cards are laid out (the first frame), keep their room so
       // no pin starts under them (each such pin cost a nudge on its swipe).
       bottom =
@@ -2243,11 +2624,16 @@ function ResultsMap({
     }
   }, [])
 
+  /** The opening frame still stands: nobody has moved the map yet. */
+  const opening = useRef(false)
+  const reframeRef = useRef<(() => void) | null>(null)
+
   /** One camera move at a time: a new one replaces the one in flight. */
   const moveTo = useCallback(
     (center: [number, number], zoom: number | undefined, duration: number, pad: Insets) => {
       const map = mapRef.current
       if (!map) return
+      opening.current = false
       if (duration === 0)
         map.jumpTo({ center, ...(zoom === undefined ? {} : { zoom }), padding: pad })
       else map.easeTo({ center, ...(zoom === undefined ? {} : { zoom }), padding: pad, duration })
@@ -2260,10 +2646,46 @@ function ResultsMap({
     [],
   )
 
+  /** What the map's sources hold (a rebuilt map holds nothing yet). */
+  const sentPlaces = useRef<readonly ResultPlace[] | null>(null)
+  const sentOn = useRef<string | null>(null)
+  /** The position the map has already been centred on. */
+  const sentPos = useRef<LatLon | null>(null)
+  /** How many pins the last report had. */
+  const reported = useRef(0)
+
   /** The zoom that shows all the results (a swipe never zooms out past it). */
   const islandZoom = useRef<number | null>(null)
   /** The visitor's finger is moving the map: our own moves wait. */
   const gesture = useRef(false)
+  /**
+   * The whole-island view as it was before the open place moved it, to go
+   * back to when the place closes (the map stayed pushed up, mostly sea, with
+   * half the pins gone). Dropped once the visitor moves the map themselves.
+   */
+  const before = useRef<{ center: [number, number]; zoom: number; pad: Insets } | null>(null)
+  const isIsland = (zoom: number) =>
+    islandZoom.current !== null && zoom <= islandZoom.current + ISLAND_SLACK
+
+  /**
+   * Tells the cards which pins are on the map box — including the ones under
+   * the cards or the header (a nudge shows them), so the whole island counts
+   * every result, as its title says.
+   */
+  const reportInView = useCallback(() => {
+    const map = mapRef.current
+    const el = box.current
+    if (!map || !el) return
+    const rect = el.getBoundingClientRect()
+    if (rect.width === 0 || rect.height === 0) return
+    const ids = new Set<string>()
+    for (const one of latest.current.places) {
+      const pt = map.project([one.lon, one.lat])
+      if (pt.x >= 0 && pt.x <= rect.width && pt.y >= 0 && pt.y <= rect.height) ids.add(one.id)
+    }
+    reported.current = ids.size
+    latest.current.onInView(ids)
+  }, [])
 
   useImperativeHandle(
     ref,
@@ -2282,7 +2704,22 @@ function ResultsMap({
           insets: pad,
           reducedMotion: reducedMotion(),
         })
-        if (move) moveTo([place.lon, place.lat], move.zoom, move.duration, pad)
+        if (!move) return
+        if (before.current === null && isIsland(map.getZoom())) {
+          const at = map.getCenter()
+          const padding = map.getPadding?.()
+          before.current = {
+            center: [at.lng, at.lat],
+            zoom: map.getZoom(),
+            pad: {
+              top: padding?.top ?? 0,
+              bottom: padding?.bottom ?? 0,
+              left: padding?.left ?? 0,
+              right: padding?.right ?? 0,
+            },
+          }
+        }
+        moveTo([place.lon, place.lat], move.zoom, move.duration, pad)
       },
       glide(id) {
         const map = mapRef.current
@@ -2295,9 +2732,13 @@ function ResultsMap({
         // The whole island on screen (owner video, 20 Dec 2026): a swipe only
         // lights the pin up. Nudging to a pin under the header or the cards
         // sent the map racing north and south on a phone.
-        if (islandZoom.current !== null && zoom <= islandZoom.current + ISLAND_SLACK) return
+        // A pin that is not on the map at all (the island was moved) still
+        // brings the map to it.
+        const point = map.project([place.lon, place.lat])
+        const onMap = point.x >= 0 && point.x <= width && point.y >= 0 && point.y <= height
+        if (onMap && isIsland(zoom)) return
         const move = planGlide({
-          point: map.project([place.lon, place.lat]),
+          point,
           zoom,
           minZoom: islandZoom.current ?? zoom,
           view: { width, height },
@@ -2307,36 +2748,29 @@ function ResultsMap({
             .map((one) => map.project([one.lon, one.lat])),
           reducedMotion: reducedMotion(),
         })
-        if (move) moveTo([place.lon, place.lat], move.zoom, move.duration, pad)
+        if (!move) return
+        // From a spot without pins, the cards become the ones it lands among.
+        if (reported.current === 0) map.once('moveend', reportInView)
+        moveTo([place.lon, place.lat], move.zoom, move.duration, pad)
+      },
+      view() {
+        const map = mapRef.current
+        if (!map) return null
+        const at = map.getCenter()
+        return { center: [at.lng, at.lat], zoom: map.getZoom() }
       },
       instance: () => mapRef.current,
     }),
-    [insets, moveTo, placeById],
+    [insets, moveTo, placeById, reportInView],
   )
-
-  /**
-   * Tells the cards which pins are on the map box — including the ones under
-   * the cards or the header (a nudge shows them), so the whole island counts
-   * every result, as its title says.
-   */
-  const reportInView = useCallback(() => {
-    const map = mapRef.current
-    const el = box.current
-    if (!map || !el) return
-    const rect = el.getBoundingClientRect()
-    if (rect.width === 0 || rect.height === 0) return
-    const ids = new Set<string>()
-    for (const one of latest.current.places) {
-      const pt = map.project([one.lon, one.lat])
-      if (pt.x >= 0 && pt.x <= rect.width && pt.y >= 0 && pt.y <= rect.height) ids.add(one.id)
-    }
-    latest.current.onInView(ids)
-  }, [])
 
   // Create the map once. Locale / settings are fixed for the page's life.
   useEffect(() => {
     let live = true
     let map: MapLike | null = null
+    let wheeled = false
+    let broken = false
+    const ended = new AbortController()
     void loadMapLibre()
       .then((engine) => {
         if (!live || !box.current) return
@@ -2345,6 +2779,7 @@ function ResultsMap({
           flat: true,
           light: true,
           fadeDuration: SYMBOL_FADE_MS,
+          ...(keep.current ?? {}),
         })
         mapRef.current = map
         ;(box.current as HTMLDivElement & { __map?: MapLike }).__map = map
@@ -2352,11 +2787,46 @@ function ResultsMap({
         // Pins go in as soon as the style is parsed (not after every tile:
         // 'load'), so they show while the base map is still streaming in.
         let added = false
+        let asked = false
+        const rebuild = () => {
+          if (!live || asked) return
+          asked = true
+          setBuild((n) => n + 1)
+        }
+        const canvas = m.getCanvas?.()
+        const whenSeen = () => {
+          if (document.visibilityState === 'visible') window.setTimeout(rebuild, 800)
+        }
+        canvas?.addEventListener('webglcontextlost', () => {
+          document.addEventListener('visibilitychange', whenSeen, { signal: ended.signal })
+          whenSeen()
+        })
+        // Wheel zooms do not say they are the visitor's: the cards kept
+        // listing pins that were no longer in view.
+        canvas?.addEventListener(
+          'wheel',
+          () => {
+            wheeled = true
+            opening.current = false
+            before.current = null
+            latest.current.onGesture()
+          },
+          { passive: true },
+        )
+        // The base map's own description failed (not one tile): it is never
+        // asked for again, and the sea stayed the colour of land.
+        m.on('error', (event) => {
+          const e = event as { sourceId?: string; tile?: unknown } | undefined
+          if (e?.sourceId === undefined || e.tile !== undefined || broken) return
+          broken = true
+          window.addEventListener('online', rebuild, { signal: ended.signal })
+          window.setTimeout(rebuild, 15_000)
+        })
         const init = () => {
           if (!live || added) return
           added = true
           addLayers(m, latest.current.places, latest.current.labels, landmarkPoints(locale))
-          setStyled(true)
+          setStyled(build + 1)
         }
         if (m.isStyleLoaded?.()) init()
         else {
@@ -2370,6 +2840,7 @@ function ResultsMap({
             (id) => latest.current.onPin(id),
             () => latest.current.onEmpty(),
             insets,
+            latest.current.selectedId,
           ),
         )
         // The visitor's own pan / pinch: our eases wait for it to end. The
@@ -2382,6 +2853,8 @@ function ResultsMap({
           m.on(type, (event) => {
             if (!fromUser(event)) return
             gesture.current = true
+            opening.current = false
+            before.current = null
             latest.current.onGesture()
           })
         }
@@ -2389,7 +2862,8 @@ function ResultsMap({
           // Only the visitor's own pan / zoom refreshes the cards' pins (and
           // a new frame of results, below); our glide to a card never does —
           // it would reshuffle the cards under the visitor's finger.
-          if (!gesture.current && !fromUser(event)) return
+          if (!gesture.current && !wheeled && !fromUser(event)) return
+          wheeled = false
           reportInView()
           gesture.current = false
         })
@@ -2409,15 +2883,25 @@ function ResultsMap({
       })
     return () => {
       live = false
-      map?.remove()
+      ended.abort()
+      if (map) {
+        const at = map.getCenter()
+        keep.current = { center: [at.lng, at.lat], zoom: map.getZoom() }
+        try {
+          map.remove()
+        } catch {
+          // a map without its graphics context may refuse to be tidied up
+        }
+      }
       mapRef.current = null
+      sentPlaces.current = null
+      sentOn.current = null
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [build])
 
   // Data: swap the source (no re-init), then frame the new results once.
   const framedKey = useRef<string | null>(null)
-  const sentPlaces = useRef<readonly ResultPlace[] | null>(null)
   useEffect(() => {
     const map = mapRef.current
     if (!styled || !map) return
@@ -2431,27 +2915,36 @@ function ResultsMap({
     const first = framedKey.current === null
     const areaChanged = !first && areaOfKey(framedKey.current ?? '') !== areaOfKey(resultKey)
     framedKey.current = resultKey
+    before.current = null
+    opening.current = false
     const pad = insets() ?? { top: 12, bottom: 12, left: SIDE_PX, right: SIDE_PX }
     const deep =
       first && initialSlug !== null ? places.find((one) => one.slug === initialSlug) : undefined
-    const bounds = boundsOf(places)
+    const bounds = openingBounds(places, areaOfKey(resultKey), box.current?.clientHeight ?? 0)
+    const own = boundsOf(places)
     if (first && bounds) {
       // The zoom that frames every result: the floor for a swipe's zoom-out.
-      islandZoom.current = map.cameraForBounds(bounds, { padding: pad })?.zoom ?? null
+      islandZoom.current = map.cameraForBounds(bounds, { padding: fitPad(pad) })?.zoom ?? null
     }
     if (deep) {
       map.jumpTo({ center: [deep.lon, deep.lat], zoom: 13, padding: pad })
       reportInView()
       return
     }
-    if (!bounds) return
+    if (!bounds || !own) return
     if (first) {
       // Whole island first, without animating: the Tiqets frame when the
       // results cover the island, the results' own box for one area.
       // Every result's pin on screen (owner, 19 Dec 2026): the cards are the
       // pins in view, so the first frame holds all of them.
-      map.fitBounds(bounds, { padding: pad, maxZoom: 14, duration: 0 })
+      map.fitBounds(bounds, { padding: fitPad(pad), maxZoom: 14, duration: 0 })
       islandZoom.current = Math.min(islandZoom.current ?? Infinity, map.getZoom())
+      const back = initialView.current
+      if (back !== null) map.jumpTo({ center: back.center, zoom: back.zoom, padding: pad })
+      // Until the visitor moves the map, whatever the phone still does to the
+      // page (Safari's bars, late layout) ends in the same complete frame.
+      opening.current = back === null
+      if (opening.current) window.setTimeout(() => reframeRef.current?.(), 1200)
       reportInView()
       return
     }
@@ -2470,18 +2963,84 @@ function ResultsMap({
     })
     if (plan.frame) {
       map.once('moveend', reportInView)
-      map.fitBounds(bounds, { padding: pad, maxZoom: 14, duration: reducedMotion() ? 0 : FIT_MS })
-      islandZoom.current = map.cameraForBounds(bounds, { padding: pad })?.zoom ?? null
+      map.fitBounds(own, {
+        padding: fitPad(pad),
+        maxZoom: 14,
+        duration: reducedMotion() ? 0 : FIT_MS,
+      })
+      islandZoom.current = map.cameraForBounds(own, { padding: fitPad(pad) })?.zoom ?? null
     }
     if (plan.selectId !== null && plan.selectId !== latest.current.selectedId) {
       latest.current.onSelect(plan.selectId)
     }
     // New results without a move: their pins on screen now.
     if (!plan.frame) reportInView()
-  }, [styled, places, resultKey, insets, initialSlug, reportInView])
+  }, [styled, places, resultKey, insets, initialSlug, initialView, reportInView])
+
+  // The place closed: back to the island view it had moved.
+  useEffect(() => {
+    if (sheetStop !== 'closed') return
+    const back = before.current
+    before.current = null
+    if (back === null || !mapRef.current) return
+    moveTo(back.center, back.zoom, reducedMotion() ? 0 : FIT_MS, back.pad)
+  }, [sheetStop, moveTo])
+
+  // A turned phone, a resized window: the same results in a new frame. The
+  // cards kept listing the pins of the old one, and a swipe left its pin off
+  // screen (`islandZoom` was the old frame's). Height alone is Safari's bar
+  // coming and going: the map stays still.
+  useEffect(() => {
+    const map = mapRef.current
+    const el = box.current
+    if (!styled || !map || !el) return
+    let width = el.clientWidth
+    let timer = 0
+    const reframe = () => {
+      if (el.clientWidth === 0) return
+      if (!opening.current && Math.abs(el.clientWidth - width) < 2) return
+      width = el.clientWidth
+      before.current = null
+      map.resize()
+      const key = framedKey.current ?? ''
+      const bounds = openingBounds(latest.current.places, areaOfKey(key), el.clientHeight)
+      const pad = insets()
+      if (!bounds || !pad) return
+      const wasIsland =
+        opening.current ||
+        (islandZoom.current !== null && map.getZoom() <= islandZoom.current + ISLAND_SLACK)
+      islandZoom.current =
+        map.cameraForBounds(bounds, { padding: fitPad(pad) })?.zoom ?? islandZoom.current
+      if (wasIsland) map.fitBounds(bounds, { padding: fitPad(pad), maxZoom: 14, duration: 0 })
+      const chosen = latest.current.selectedId
+      const place = chosen === null ? null : placeById(chosen)
+      if (place) {
+        const move = planPinMove({
+          point: map.project([place.lon, place.lat]),
+          zoom: map.getZoom(),
+          view: { width: el.clientWidth, height: el.clientHeight },
+          insets: pad,
+          reducedMotion: true,
+        })
+        if (move) moveTo([place.lon, place.lat], undefined, 0, pad)
+      }
+      reportInView()
+    }
+    reframeRef.current = () => {
+      if (opening.current) reframe()
+    }
+    const ro = new ResizeObserver(() => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(reframe, 200)
+    })
+    ro.observe(el)
+    return () => {
+      window.clearTimeout(timer)
+      ro.disconnect()
+    }
+  }, [styled, insets, moveTo, placeById, reportInView])
 
   // Selected pin: its own one-feature source, drawn above the clusters.
-  const sentOn = useRef<string | null>(null)
   useEffect(() => {
     const map = mapRef.current
     if (!styled || !map) return
@@ -2517,6 +3076,9 @@ function ResultsMap({
       properties: {},
       geometry: { type: 'Point', coordinates: [userPos.lon, userPos.lat] },
     })
+    // A rebuilt map gets its dot back, not a move.
+    if (sentPos.current === userPos) return
+    sentPos.current = userPos
     const pad = insets()
     if (!pad) return
     const from = map.getZoom()
@@ -2530,7 +3092,22 @@ function ResultsMap({
   return (
     <div className="mx-map mx3-map">
       <div ref={box} className="mx-canvas" data-map-ready={styled || undefined} />
-      {failed && <p className="mx-status is-map">{t('c_error')}</p>}
+      {failed && (
+        <div className="mx-status is-map" role="alert">
+          <p>{t('c_error')}</p>
+          <button
+            type="button"
+            className="mx3-btn"
+            onClick={() => {
+              setFailed(false)
+              setBuild((n) => n + 1)
+            }}
+          >
+            <Icon name="refresh" size={16} />
+            {t('mx3_retry')}
+          </button>
+        </div>
+      )}
     </div>
   )
 }

@@ -2954,6 +2954,8 @@
   "mx4_near_me": "Dekat saya",
   "mx4_locating": "Mencari lokasi Anda…",
   "mx4_geo_denied": "Lokasi nonaktif, jadi jarak dari Anda disembunyikan.",
+  "mx8_outside": "Anda sedang di luar Bali. Tempat terdekat dan jarak akan tampil setelah Anda tiba.",
+  "mx8_session": "Sesi Anda telah berakhir. Masuk untuk melanjutkan di peta.",
   "mx4_away": "{d} dari Anda",
   "mx4_from_area": "{d} dari pusat {area}",
   "mx4_directions": "Petunjuk arah",
