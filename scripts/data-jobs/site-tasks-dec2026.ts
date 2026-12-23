@@ -27,6 +27,7 @@ import postgres from 'postgres'
 
 import { writeAudit } from '@/app/(admin)/_lib/audit'
 import type { AdminSession } from '@/app/(admin)/_lib/session'
+import { BOAT } from '@/lib/content/boat-wording'
 import { dropFromList, replaceInL, replaceInList, same, type Rules } from '@/lib/content/l-text'
 
 const MARKER = 'datajob.site-tasks-2026-12-23'
@@ -81,39 +82,6 @@ const TIER_TEXT = [
   'excludes',
 ] as const
 const PLACE_TEXT = ['name', 'description', 'detailed_description', 'category', 'tags'] as const
-
-/** «يخت» → «قارب درجة أولى» (owner via Mr. Saeed). Longest phrases first. */
-const BOAT: Rules = {
-  ar: [
-    ['رحلة نوسا بينيدا الفاخرة باليخت', 'رحلة نوسا بينيدا الفاخرة بقارب الدرجة الأولى'],
-    ['يخت جديد من الدرجة الأولى', 'قارب درجة أولى جديد'],
-    ['يخت فاخر', 'قارب درجة أولى'],
-    ['يخت جديد', 'قارب درجة أولى جديد'],
-    ['أحدث يخت', 'أحدث قارب'],
-    ['باليخت', 'بالقارب'],
-    ['اليخت', 'القارب'],
-    ['يخوت', 'قوارب'],
-    ['يخت', 'قارب'],
-  ],
-  en: [
-    ['Nusa Penida Luxury Yacht Day', 'Nusa Penida Luxury First-Class Boat Day'],
-    ['first-class yacht', 'first-class boat'],
-    ['Small-Group Yacht', 'Small-Group Boat'],
-    ['New yacht', 'New first-class boat'],
-    ['Yachts', 'Boats'],
-    ['yachts', 'boats'],
-    ['Yacht', 'Boat'],
-    ['yacht', 'boat'],
-  ],
-  id: [
-    ['Nusa Penida dengan Yacht Mewah', 'Nusa Penida dengan Kapal First Class'],
-    ['yacht first class', 'kapal first class'],
-    ['Yacht Grup Kecil', 'Kapal Grup Kecil'],
-    ['Yacht baru', 'Kapal first class baru'],
-    ['Yacht', 'Kapal'],
-    ['yacht', 'kapal'],
-  ],
-}
 
 const MUD_FUN: Rules = { ar: [['Elephant Mud Fun', 'مرح الفيلة في الطين']] }
 const HEIGHT_RULE = {
