@@ -2954,6 +2954,8 @@
   "mx4_near_me": "Near me",
   "mx4_locating": "Finding you…",
   "mx4_geo_denied": "Location is off, so distances from you are hidden.",
+  "mx8_outside": "You're outside Bali right now. Places near you and distances will show once you arrive.",
+  "mx8_session": "Your session has ended. Sign in to carry on with the map.",
   "mx4_away": "{d} away",
   "mx4_from_area": "{d} from {area} centre",
   "mx4_directions": "Directions",

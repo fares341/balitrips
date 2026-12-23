@@ -7,26 +7,33 @@ import { readHomeContent } from '@/lib/content/home-content-server'
 import { applyMessageOverrides } from '@/lib/content/message-overrides'
 import { readMessageOverrides } from '@/lib/content/message-overrides-server'
 
+import { LATIN_DIGITS, withLatinMapDigits } from './latin-digits'
 import { routing } from './routing'
 
 export default getRequestConfig(async ({ requestLocale }) => {
   const requested = await requestLocale
   const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale
 
+  const localized = (messages: ReturnType<typeof applyMessageOverrides>) =>
+    locale === 'ar' ? withLatinMapDigits(messages) : messages
+
   return {
     locale,
+    formats: { number: { latn: LATIN_DIGITS } },
     // Studio overrides laid over the bundled strings: first the legacy home
     // page layer (homeContent setting), then every text edited in Studio
     // (message_overrides — «الترجمات» and «محتوى الموقع»). Blank overrides
     // keep the bundled text, so nothing changes until edited.
-    messages: applyMessageOverrides(
-      applyTextOverrides(
-        (await import(`../../messages/${locale}.json`)).default,
-        await readHomeContent(),
+    messages: localized(
+      applyMessageOverrides(
+        applyTextOverrides(
+          (await import(`../../messages/${locale}.json`)).default,
+          await readHomeContent(),
+          locale,
+        ),
+        await readMessageOverrides(),
         locale,
       ),
-      await readMessageOverrides(),
-      locale,
     ),
 
     /**
