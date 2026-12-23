@@ -187,19 +187,19 @@ export default async function IntegrationPage({
         </div>
         <div className="a-stat">
           <span>{t('int.last_sync')}</span>
-          <b style={{ fontSize: 16 }}>
+          <b style={{ fontSize: 'var(--a-fs-lg)' }}>
             <When value={row.lastSyncAt} />
           </b>
         </div>
         <div className="a-stat">
           <span>{t('int.counts')}</span>
-          <b style={{ fontSize: 16 }}>
+          <b style={{ fontSize: 'var(--a-fs-lg)' }}>
             {t('int.counts_value', { ok: row.successCount, failed: row.failureCount })}
           </b>
         </div>
         <div className="a-stat">
           <span>{t('int.last_error')}</span>
-          <b style={{ fontSize: 16 }}>
+          <b style={{ fontSize: 'var(--a-fs-lg)' }}>
             <When value={row.lastErrorAt} />
           </b>
         </div>

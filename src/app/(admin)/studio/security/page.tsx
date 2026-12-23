@@ -53,7 +53,7 @@ export default async function SecurityPage() {
 
   return (
     <div style={{ maxWidth: 640 }}>
-      <h1 style={{ fontSize: 24, marginBlockEnd: 8 }}>{t('security.page_title')}</h1>
+      <h1 style={{ fontSize: 'var(--a-fs-3xl)', marginBlockEnd: 8 }}>{t('security.page_title')}</h1>
       <p style={{ color: 'var(--muted)', marginBlockEnd: 24 }}>{t('security.page_intro')}</p>
 
       <EnrolmentForms

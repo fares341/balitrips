@@ -209,7 +209,7 @@ export default async function ProtectionPage({
             style={{ minWidth: 160 }}
           >
             <div className="a-muted">{t('protection.stat_24h', { label })}</div>
-            <div style={{ fontSize: 28, fontWeight: 700 }}>{count(action)}</div>
+            <div style={{ fontSize: 'var(--a-fs-4xl)', fontWeight: 700 }}>{count(action)}</div>
           </Link>
         ))}
       </div>

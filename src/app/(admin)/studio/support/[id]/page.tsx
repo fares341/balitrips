@@ -115,7 +115,7 @@ export default async function TicketPage({
           <span>{t('support.priority')}</span>
         </div>
         <div className="a-stat">
-          <b style={{ fontSize: 15 }}>
+          <b style={{ fontSize: 'var(--a-fs-base)' }}>
             <When value={ticket.firstResponseAt} />
           </b>
           <span>{t('support.first_response')}</span>
@@ -206,7 +206,7 @@ export default async function TicketPage({
                     : undefined
               }
             >
-              <div className="a-muted" style={{ fontSize: 12 }}>
+              <div className="a-muted" style={{ fontSize: 'var(--a-fs-xs)' }}>
                 {message.internal ? `${t('support.internal_note')} · ` : ''}
                 {message.authorType === 'staff'
                   ? t('support.from_team')

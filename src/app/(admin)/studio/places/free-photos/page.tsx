@@ -182,7 +182,7 @@ export default async function FreePhotosPage({
               <Link href={adminHref(`/places/${place.id}`)}>
                 {pick(place.name, 'en', place.slug)}
               </Link>{' '}
-              <span className="a-muted" style={{ fontWeight: 400, fontSize: 13 }}>
+              <span className="a-muted" style={{ fontWeight: 400, fontSize: 'var(--a-fs-sm)' }}>
                 {t('fp.current')}: {current}
                 {row && row.galleryIds.length > 0 ? ` · +${row.galleryIds.length}` : ''}
               </span>
@@ -210,7 +210,7 @@ export default async function FreePhotosPage({
                       background: '#eee',
                     }}
                   />
-                  <figcaption style={{ fontSize: 12, lineHeight: 1.45 }}>
+                  <figcaption style={{ fontSize: 'var(--a-fs-xs)', lineHeight: 1.45 }}>
                     <Pill tone={c.tier === 'high' ? 'good' : c.tier === 'good' ? 'good' : 'warn'}>
                       {t(`fp.tier_${c.tier}`)} {c.score.toFixed(2)}
                     </Pill>{' '}

@@ -275,7 +275,7 @@ export default async function MediaPage({
                     gridTemplateColumns: 'auto 1fr',
                     gap: '2px 10px',
                     margin: 0,
-                    fontSize: 12,
+                    fontSize: 'var(--a-fs-xs)',
                   }}
                 >
                   <dt className="a-muted">{t('media.key')}</dt>

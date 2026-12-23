@@ -504,7 +504,7 @@ export default async function ConfigPage({
         <p className="a-hint">{t('sr.home_hint')}</p>
         <SectionMeta t={t} name="home" meta={meta} missing={missing} />
         <form className="a-form" action={saveHomeSettings} style={{ marginBlockStart: 12 }}>
-          <h3 style={{ fontSize: 15 }}>{t('sr.visa_title')}</h3>
+          <h3 style={{ fontSize: 'var(--a-fs-base)' }}>{t('sr.visa_title')}</h3>
           <p className="a-hint">{t('sr.visa_hint')}</p>
           <div className="a-row">
             <Field label={t('sr.visa_amount')} htmlFor="visaAmount" hint={t('sr.visa_amount_hint')}>
@@ -536,7 +536,9 @@ export default async function ConfigPage({
             </Field>
           </div>
           <LocalizedField name="visaNote" label={t('sr.visa_note')} value={home.visaNote} />
-          <h3 style={{ fontSize: 15, marginBlockStart: 12 }}>{t('sr.shop_title')}</h3>
+          <h3 style={{ fontSize: 'var(--a-fs-base)', marginBlockStart: 12 }}>
+            {t('sr.shop_title')}
+          </h3>
           <MediaPicker
             name="shopImageId"
             label={t('sr.shop_image')}
@@ -624,7 +626,7 @@ export default async function ConfigPage({
 
         return (
           <details className="a-card" key={id} open={openPolicy === id}>
-            <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 15 }}>
+            <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 'var(--a-fs-base)' }}>
               {t(POLICY_TITLES[id])}{' '}
               {missing.includes(key) ? (
                 <Pill tone="warn">{t('config.placeholder')}</Pill>

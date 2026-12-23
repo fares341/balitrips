@@ -234,7 +234,7 @@ export default async function SystemPage({
                         <pre
                           className="a-mono"
                           dir="ltr"
-                          style={{ whiteSpace: 'pre-wrap', fontSize: 12 }}
+                          style={{ whiteSpace: 'pre-wrap', fontSize: 'var(--a-fs-xs)' }}
                         >
                           {row.stack.slice(0, 3000)}
                         </pre>

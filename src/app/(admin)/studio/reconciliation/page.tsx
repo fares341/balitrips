@@ -156,7 +156,7 @@ export default async function ReconciliationPage({
           <span>{t('recon.problems')}</span>
         </div>
         <div className="a-stat">
-          <b style={{ fontSize: 15 }}>
+          <b style={{ fontSize: 'var(--a-fs-base)' }}>
             {sweeps[0] ? <When value={sweeps[0].createdAt} /> : t('recon.never_repaired')}
           </b>
           <span>{t('recon.last_repair')}</span>

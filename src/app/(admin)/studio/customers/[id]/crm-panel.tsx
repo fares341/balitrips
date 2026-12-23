@@ -218,7 +218,7 @@ export async function CrmPanel({ userId, viewer }: { userId: string; viewer: Adm
         >
           {notes.map((note) => (
             <li key={note.id} className="a-day">
-              <div className="a-muted" style={{ fontSize: 12 }}>
+              <div className="a-muted" style={{ fontSize: 'var(--a-fs-xs)' }}>
                 {note.authorName ?? note.authorEmail ?? t('crm.removed_author')} ·{' '}
                 <When value={note.createdAt} />
               </div>

@@ -63,7 +63,7 @@ export async function DeliveryPanel({
         if (!state) return null
         return (
           <div key={line.id} style={{ marginBlockEnd: 16 }}>
-            <h3 style={{ fontSize: 15, margin: '8px 0' }}>
+            <h3 style={{ fontSize: 'var(--a-fs-base)', margin: '8px 0' }}>
               {line.name}{' '}
               {state.round > 0 ? (
                 <span className="a-muted">· {t('dlv.round', { n: state.round })}</span>
