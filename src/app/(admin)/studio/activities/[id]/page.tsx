@@ -667,26 +667,28 @@ async function BasicsTab({
   locked: boolean
 }) {
   const { t, locale } = await getAdminI18n()
-  const [regions, categories, tagRows, selectedCategories, selectedTags] = await Promise.all([
-    regionOptions(),
-    categoryOptions(),
-    db
-      .select({ id: tags.id, key: tags.key, label: tags.label })
-      .from(tags)
-      .orderBy(asc(tags.sortOrder), asc(tags.key)),
-    activity
-      ? db
-          .select({ categoryId: activityCategories.categoryId })
-          .from(activityCategories)
-          .where(eq(activityCategories.activityId, activity.id))
-      : Promise.resolve([]),
-    activity
-      ? db
-          .select({ tagId: activityTags.tagId })
-          .from(activityTags)
-          .where(eq(activityTags.activityId, activity.id))
-      : Promise.resolve([]),
-  ])
+  const [regions, categories, tagRows, selectedCategories, selectedTags, promoChoices] =
+    await Promise.all([
+      regionOptions(),
+      categoryOptions(),
+      db
+        .select({ id: tags.id, key: tags.key, label: tags.label })
+        .from(tags)
+        .orderBy(asc(tags.sortOrder), asc(tags.key)),
+      activity
+        ? db
+            .select({ categoryId: activityCategories.categoryId })
+            .from(activityCategories)
+            .where(eq(activityCategories.activityId, activity.id))
+        : Promise.resolve([]),
+      activity
+        ? db
+            .select({ tagId: activityTags.tagId })
+            .from(activityTags)
+            .where(eq(activityTags.activityId, activity.id))
+        : Promise.resolve([]),
+      activityOptions(),
+    ])
   const status = activityStatus(activity?.status)
 
   return (
@@ -753,6 +755,14 @@ async function BasicsTab({
             hint={t('ae.primary_category_hint')}
           />
         </div>
+        {/* A banner to another activity above the packages (owner, 23 Dec 2026). */}
+        <OptionField
+          name="promoActivityId"
+          label={t('ae.promo')}
+          options={promoChoices.filter((o) => o.value !== activity?.id)}
+          value={activity?.promoActivityId}
+          hint={t('ae.promo_hint')}
+        />
         <OptionChecklist
           name="categoryIds"
           label={t('ae.extra_categories')}

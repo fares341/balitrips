@@ -46,6 +46,9 @@ const section: Section = {
     'ae.status_pill_unavailable': 'unavailable',
     'ae.primary_category': 'Main category',
     'ae.primary_category_hint': 'Shown first on the activity card.',
+    'ae.promo': 'Banner to another activity',
+    'ae.promo_hint':
+      'Shown above the packages, with its photo and «from» price. Leave empty for none.',
     'ae.extra_categories': 'Other categories',
     'ae.tags': 'Tags',
     'ae.tags_hint': 'Short labels shown on the activity page. New tags are added in Categories.',
@@ -269,6 +272,8 @@ const section: Section = {
     'ae.status_pill_unavailable': 'غير متاح',
     'ae.primary_category': 'التصنيف الرئيسي',
     'ae.primary_category_hint': 'يظهر أولًا على بطاقة النشاط.',
+    'ae.promo': 'شريط لنشاط آخر',
+    'ae.promo_hint': 'يظهر فوق الباقات بصورته وسعره «يبدأ من». اتركه فارغًا لإخفائه.',
     'ae.extra_categories': 'تصنيفات إضافية',
     'ae.tags': 'الوسوم',
     'ae.tags_hint': 'كلمات قصيرة تظهر في صفحة النشاط. تُضاف وسوم جديدة من صفحة التصنيفات.',

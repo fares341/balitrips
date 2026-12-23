@@ -192,6 +192,9 @@ say "One-time data jobs"
 "${COMPOSE[@]}" run --rm --no-deps worker node_modules/.bin/tsx \
   --require ./scripts/data-jobs/server-only-shim.cjs scripts/data-jobs/nusa-penida-first-class-dec2026.ts ||
   echo "  ! nusa-penida-first-class-dec2026 data job failed — see the log above; it retries on the next deploy"
+"${COMPOSE[@]}" run --rm --no-deps worker node_modules/.bin/tsx \
+  --require ./scripts/data-jobs/server-only-shim.cjs scripts/data-jobs/nusa-penida-luxury-split-dec2026.ts ||
+  echo "  ! nusa-penida-luxury-split-dec2026 data job failed — see the log above; it retries on the next deploy"
 
 # --- App image --------------------------------------------------------------
 # `next build` reads the database (prerendered pages). The build container
