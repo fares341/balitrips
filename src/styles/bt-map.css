@@ -3683,3 +3683,62 @@ ul.mx4-near small {
 a.mx3-btn {
   text-decoration: none;
 }
+
+/* «My favourites» on the map (owner, 26 Dec 2026) */
+.mx3-chip.mx8-fav {
+  gap: 6px;
+  color: #d43d52;
+  border-color: #f2c4cb;
+}
+.mx3-chip.mx8-fav svg {
+  fill: currentColor;
+}
+.mx3-chip.mx8-fav.is-on {
+  background: #e0475b;
+  border-color: #e0475b;
+  color: #fff;
+}
+.mx8-fav-n {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #fde3e7;
+  color: #c43349;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+.mx3-chip.mx8-fav.is-on .mx8-fav-n {
+  background: rgb(255 255 255 / 0.25);
+  color: #fff;
+}
+.mx8-favbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 2px 16px 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fff1f3;
+  color: #9e2a3b;
+  font-size: 13px;
+  font-weight: 700;
+}
+.mx8-favbar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mx8-favbar svg {
+  fill: currentColor;
+}
+.mx8-favbar button {
+  border: 0;
+  background: none;
+  color: #c43349;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
