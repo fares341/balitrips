@@ -150,9 +150,7 @@ export default async function AccountProfilePage({
         </div>
       ) : null}
       {!contactVerified && !phoneOnly && <VerifyEmailNotice email={user.email} />}
-      {!contactVerified && rows[0]?.phone ? (
-        <VerifyPhoneNotice phone={rows[0].phone} />
-      ) : null}
+      {!contactVerified && rows[0]?.phone ? <VerifyPhoneNotice phone={rows[0].phone} /> : null}
       <div className="acct-hello">
         <span className="bt-avatar" aria-hidden="true">
           {initial}
