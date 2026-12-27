@@ -1,0 +1,266 @@
+{
+  "sha": "6bcc7eb6a08ed2bce6874cd1b0855b5776d47dd6",
+  "forms": 163,
+  "formInstances": 243,
+  "cases": {
+    "total": 750,
+    "ok": 744,
+    "failed": 6
+  },
+  "tests": {
+    "passed": 177,
+    "failed": 33,
+    "flaky": 0,
+    "skipped": 2
+  },
+  "failedCases": [
+    {
+      "form": "sign-up",
+      "case": "invalid phone message",
+      "ok": false,
+      "detail": "",
+      "project": "desktop",
+      "test": "sign-up validation: empty, bad email, short password, mismatch, bad phone"
+    },
+    {
+      "form": "sign-up",
+      "case": "invalid phone message",
+      "ok": false,
+      "detail": "",
+      "project": "desktop",
+      "test": "sign-up validation: empty, bad email, short password, mismatch, bad phone"
+    },
+    {
+      "form": "account profile",
+      "case": "name persisted verbatim",
+      "ok": false,
+      "detail": "Full Test",
+      "project": "mobile",
+      "test": "profile: name with XSS + Arabic/emoji saves and survives reload"
+    },
+    {
+      "form": "account profile",
+      "case": "name persisted verbatim",
+      "ok": false,
+      "detail": "Full Test",
+      "project": "mobile",
+      "test": "profile: name with XSS + Arabic/emoji saves and survives reload"
+    },
+    {
+      "form": "sign-up",
+      "case": "invalid phone message",
+      "ok": false,
+      "detail": "",
+      "project": "mobile",
+      "test": "sign-up validation: empty, bad email, short password, mismatch, bad phone"
+    },
+    {
+      "form": "sign-up",
+      "case": "invalid phone message",
+      "ok": false,
+      "detail": "",
+      "project": "mobile",
+      "test": "sign-up validation: empty, bad email, short password, mismatch, bad phone"
+    }
+  ],
+  "failedTests": [
+    {
+      "title": "profile: name with XSS + Arabic/emoji saves and survives reload",
+      "file": "public-account.spec.ts",
+      "project": "mobile",
+      "error": "Error: account profile — name persisted verbatim: Full Test\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+    },
+    {
+      "title": "sign-up validation: empty, bad email, short password, mismatch, bad phone",
+      "file": "public-forms.spec.ts",
+      "project": "desktop",
+      "error": "Error: sign-up — invalid phone message\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+    },
+    {
+      "title": "sign-up validation: empty, bad email, short password, mismatch, bad phone",
+      "file": "public-forms.spec.ts",
+      "project": "mobile",
+      "error": "Error: sign-up — invalid phone message\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+    },
+    {
+      "title": "empty submit shows errors; full request is stored",
+      "file": "public-forms.spec.ts",
+      "project": "desktop",
+      "error": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Send my quote request/ })\n"
+    },
+    {
+      "title": "empty submit shows errors; full request is stored",
+      "file": "public-forms.spec.ts",
+      "project": "mobile",
+      "error": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Send my quote request/ })\n"
+    },
+    {
+      "title": "package switch hides an add-on the package includes and drops it from the price",
+      "file": "public-forms.spec.ts",
+      "project": "mobile",
+      "error": "TimeoutError: locator.selectOption: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator('.bk-body').first().locator('select.select').first()\n    - locator resolved to <select id=\"_r_1_-pkg\" class=\"select\">…</select>\n  - attempting select option action\n    2 × waiting for element to be visible and enabled\n      - element is not visible\n    - retrying select option action\n    - waiting 20ms\n    2 × waiting for element to be visible and enabled\n      - element is not visible\n    - retrying select option action\n      - waiting 100ms\n    30 × waiting for element to be visible and enabled\n       - element is not visible\n     - retrying select option action\n       - waiting 500ms\n"
+    },
+    {
+      "title": "map cards and the list get the same ONE Google photo",
+      "file": "public-google-photos.spec.ts",
+      "project": "mobile",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "map-first landing: header, chips, cards, list toggle",
+      "file": "public-map.spec.ts",
+      "project": "desktop",
+      "error": "Error: expect(locator).toHaveText(expected) failed\n\nLocator: locator('[data-chip=cats]')\nExpected pattern: /Categories/\nReceived string:  \"Activities & sights\"\nTimeout: 15000ms\n\nCall log:\n  - Expect \"toHaveText\" with timeout 15000ms\n  - waiting for locator('[data-chip=cats]')\n    34 × locator resolved to <button type=\"button\" data-chip=\"cats\" aria-expanded=\"false\" class=\"mx3-chip is-on\" aria-haspopup=\"dialog\">…</button>\n       - unexpected value \"Activities & sights\"\n"
+    },
+    {
+      "title": "filters change data without re-creating the map",
+      "file": "public-map.spec.ts",
+      "project": "desktop",
+      "error": "Error: expect(locator).toHaveAttribute(expected) failed\n\nLocator:  getByRole('dialog', { name: 'Categories' }).locator('.mx-cat:not(.is-locked)[aria-checked=false]').first()\nExpected: \"true\"\nReceived: \"false\"\nTimeout:  15000ms\n\nCall log:\n  - Expect \"toHaveAttribute\" with timeout 15000ms\n  - waiting for getByRole('dialog', { name: 'Categories' }).locator('.mx-cat:not(.is-locked)[aria-checked=false]').first()\n    33 × locator resolved to <button type=\"button\" class=\"mx-cat\" role=\"checkbox\" data-cat=\"beaches\" aria-checked=\"false\">…</button>\n       - unexpected value \"false\"\n"
+    },
+    {
+      "title": "a locked VIP type opens the paywall for a visitor",
+      "file": "public-map.spec.ts",
+      "project": "desktop",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "deep links: old category links and ?place=",
+      "file": "public-map.spec.ts",
+      "project": "desktop",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "locked places never leave the server",
+      "file": "public-map.spec.ts",
+      "project": "desktop",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "a card opens the sheet on the map; Back closes it",
+      "file": "public-map.spec.ts",
+      "project": "desktop",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "a pin tap selects its card on phones (the panel on desktop), stays on /map",
+      "file": "public-map.spec.ts",
+      "project": "desktop",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "near me: distance only after the tap, from the mocked position",
+      "file": "public-map.spec.ts",
+      "project": "desktop",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "map-first landing: header, chips, cards, list toggle",
+      "file": "public-map.spec.ts",
+      "project": "mobile",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "filters change data without re-creating the map",
+      "file": "public-map.spec.ts",
+      "project": "mobile",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "a locked VIP type opens the paywall for a visitor",
+      "file": "public-map.spec.ts",
+      "project": "mobile",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "deep links: old category links and ?place=",
+      "file": "public-map.spec.ts",
+      "project": "mobile",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "locked places never leave the server",
+      "file": "public-map.spec.ts",
+      "project": "mobile",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "a card opens the sheet on the map; Back closes it",
+      "file": "public-map.spec.ts",
+      "project": "mobile",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "a pin tap selects its card on phones (the panel on desktop), stays on /map",
+      "file": "public-map.spec.ts",
+      "project": "mobile",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "near me: distance only after the tap, from the mocked position",
+      "file": "public-map.spec.ts",
+      "project": "mobile",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "cards are always visible above the tab bar (844px tall)",
+      "file": "public-map.spec.ts",
+      "project": "desktop",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "cards are always visible above the tab bar (664px tall)",
+      "file": "public-map.spec.ts",
+      "project": "desktop",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "swiping the cards selects the next place; its pin is in view",
+      "file": "public-map.spec.ts",
+      "project": "desktop",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "a filter change never leaves the cards hidden",
+      "file": "public-map.spec.ts",
+      "project": "desktop",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "cards are always visible above the tab bar (844px tall)",
+      "file": "public-map.spec.ts",
+      "project": "mobile",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "cards are always visible above the tab bar (664px tall)",
+      "file": "public-map.spec.ts",
+      "project": "mobile",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "swiping the cards selects the next place; its pin is in view",
+      "file": "public-map.spec.ts",
+      "project": "mobile",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "a filter change never leaves the cards hidden",
+      "file": "public-map.spec.ts",
+      "project": "mobile",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "opens on the Tiqets frame: every place in it is its own pin, no numbered bubbles",
+      "file": "public-map.spec.ts",
+      "project": "desktop",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    },
+    {
+      "title": "opens on the Tiqets frame: every place in it is its own pin, no numbered bubbles",
+      "file": "public-map.spec.ts",
+      "project": "mobile",
+      "error": "Error: sign-up did not leave the register page\n\nexpect(page).not.toHaveURL(expected) failed\n\nExpected pattern: not /\\/register/\nReceived string: \"http://localhost:3000/en/register\"\nTimeout: 30000ms\n\nCall log:\n  - sign-up did not leave the register page with timeout 30000ms\n    62 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-cur=\"GBP\" data-consent=\"ask\" data-scroll-behavior=\"smooth\" class=\"jakarta_37fda3a6-module__NDXgYa__variable arabicfont_e2c4bac1-module__qNvS_q__variable riyalfont_1ed2f41c-module__ZiKfKW__variable\">…</html>\n       - unexpected value \"http://localhost:3000/en/register\"\n"
+    }
+  ]
+}

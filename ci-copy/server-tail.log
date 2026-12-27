@@ -1,0 +1,400 @@
+[admin] denied entry for customer@test.balitrips.local (customer)
+[admin] denied admin.access for customer@test.balitrips.local (customer)
+[admin] denied entry for customer@test.balitrips.local (customer)
+[admin] denied config.write for customer@test.balitrips.local (customer)
+[admin] denied entry for customer@test.balitrips.local (customer)
+[admin] denied admin.access for customer@test.balitrips.local (customer)
+[admin] denied entry for customer@test.balitrips.local (customer)
+[admin] denied customers.read for customer@test.balitrips.local (customer)
+[admin] denied entry for customer@test.balitrips.local (customer)
+[admin] denied config.write for customer@test.balitrips.local (customer)
+[admin] denied customers.export for customer@test.balitrips.local (customer)
+[admin] denied customers.export for customer@test.balitrips.local (customer)
+[admin] denied customers.export for customer@test.balitrips.local (customer)
+[admin] denied customers.export for customer@test.balitrips.local (customer)
+[admin] denied finance.read for customer@test.balitrips.local (customer)
+[admin] denied customers.export for customer@test.balitrips.local (customer)
+[admin] denied content.write for customer@test.balitrips.local (customer)
+[admin] two-factor challenge required for content_editor@test.balitrips.local
+[admin] denied users.manage for content_editor@test.balitrips.local (content_editor)
+[admin] denied payments.read for content_editor@test.balitrips.local (content_editor)
+[admin] denied finance.read for content_editor@test.balitrips.local (content_editor)
+[admin] denied config.write for content_editor@test.balitrips.local (content_editor)
+[admin] denied config.write for content_editor@test.balitrips.local (content_editor)
+[email] no mail provider configured in production — message NOT sent. Set RESEND_API_KEY. {
+  to: 'full-profile-my678o2zyais@example.com',
+  subject: 'Welcome to Bali Trips'
+}
+
+──────────────────────────────────────────────────────────────
+  to:      full-profile-my678o2zyais@example.com
+  subject: Welcome to Bali Trips
+──────────────────────────────────────────────────────────────
+Your account is ready
+
+Hi Full Test,
+
+Confirm your email address so we can send you booking confirmations and your travel documents.
+
+Confirm my email: http://localhost:3000/api/auth/verify-email?token=eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImZ1bGwtcHJvZmlsZS1teTY3OG8yenlhaXNAZXhhbXBsZS5jb20iLCJpYXQiOjE3OTgzOTcxNzAsImV4cCI6MTc5ODQ4MzU3MH0.RA268FVE5j_kZtbxr3VctZWx7MDyIdW599A4tlefJFY&callbackURL=%2Fen%2Faccount%3Fverified%3D1
+
+If you did not create this account, you can ignore this email.
+
+---
+
+Questions about your trip? Reply to this email and our team in Bali will answer.
+
+You are receiving this email because you have a Bali Trips account.
+──────────────────────────────────────────────────────────────
+[email] no mail provider configured in production — message NOT sent. Set RESEND_API_KEY. {
+  to: 'full-profile-my6798op8zf4@example.com',
+  subject: 'Welcome to Bali Trips'
+}
+
+──────────────────────────────────────────────────────────────
+  to:      full-profile-my6798op8zf4@example.com
+  subject: Welcome to Bali Trips
+──────────────────────────────────────────────────────────────
+Your account is ready
+
+Hi Full Test,
+
+Confirm your email address so we can send you booking confirmations and your travel documents.
+
+Confirm my email: http://localhost:3000/api/auth/verify-email?token=eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImZ1bGwtcHJvZmlsZS1teTY3OThvcDh6ZjRAZXhhbXBsZS5jb20iLCJpYXQiOjE3OTgzOTcxOTYsImV4cCI6MTc5ODQ4MzU5Nn0.ik34Fo9x98oXmZlmUPryvDil9MGeblzUtq_tp60rCrI&callbackURL=%2Fen%2Faccount%3Fverified%3D1
+
+If you did not create this account, you can ignore this email.
+
+---
+
+Questions about your trip? Reply to this email and our team in Bali will answer.
+
+You are receiving this email because you have a Bali Trips account.
+──────────────────────────────────────────────────────────────
+[email] no mail provider configured in production — message NOT sent. Set RESEND_API_KEY. {
+  to: 'full-support-my679mazcw2m@example.com',
+  subject: 'Welcome to Bali Trips'
+}
+
+──────────────────────────────────────────────────────────────
+  to:      full-support-my679mazcw2m@example.com
+  subject: Welcome to Bali Trips
+──────────────────────────────────────────────────────────────
+Your account is ready
+
+Hi Full Test,
+
+Confirm your email address so we can send you booking confirmations and your travel documents.
+
+Confirm my email: http://localhost:3000/api/auth/verify-email?token=eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImZ1bGwtc3VwcG9ydC1teTY3OW1hemN3Mm1AZXhhbXBsZS5jb20iLCJpYXQiOjE3OTgzOTcyMTQsImV4cCI6MTc5ODQ4MzYxNH0.wwkUW-eXTsLUUcmoNhYIvodSpsdfaCVL9cygtfuvJpg&callbackURL=%2Fen%2Faccount%3Fverified%3D1
+
+If you did not create this account, you can ignore this email.
+
+---
+
+Questions about your trip? Reply to this email and our team in Bali will answer.
+
+You are receiving this email because you have a Bali Trips account.
+──────────────────────────────────────────────────────────────
+[email] no mail provider configured in production — message NOT sent. Set RESEND_API_KEY. {
+  to: 'full-fuzz-my679q6krplr@example.com',
+  subject: 'Welcome to Bali Trips'
+}
+
+──────────────────────────────────────────────────────────────
+  to:      full-fuzz-my679q6krplr@example.com
+  subject: Welcome to Bali Trips
+──────────────────────────────────────────────────────────────
+Your account is ready
+
+Hi Full Test,
+
+Confirm your email address so we can send you booking confirmations and your travel documents.
+
+Confirm my email: http://localhost:3000/api/auth/verify-email?token=eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImZ1bGwtZnV6ei1teTY3OXE2a3JwbHJAZXhhbXBsZS5jb20iLCJpYXQiOjE3OTgzOTcyMTksImV4cCI6MTc5ODQ4MzYxOX0.t6KlJH3Oq0o2oreBcdNL-RO6IaFDGm2zZp_gSWk9VRI&callbackURL=%2Fen%2Faccount%3Fverified%3D1
+
+If you did not create this account, you can ignore this email.
+
+---
+
+Questions about your trip? Reply to this email and our team in Bali will answer.
+
+You are receiving this email because you have a Bali Trips account.
+──────────────────────────────────────────────────────────────
+[email] no mail provider configured in production — message NOT sent. Set RESEND_API_KEY. {
+  to: 'full-fuzz-my67afmbzlm9@example.com',
+  subject: 'Welcome to Bali Trips'
+}
+
+──────────────────────────────────────────────────────────────
+  to:      full-fuzz-my67afmbzlm9@example.com
+  subject: Welcome to Bali Trips
+──────────────────────────────────────────────────────────────
+Your account is ready
+
+Hi Full Test,
+
+Confirm your email address so we can send you booking confirmations and your travel documents.
+
+Confirm my email: http://localhost:3000/api/auth/verify-email?token=eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImZ1bGwtZnV6ei1teTY3YWZtYnpsbTlAZXhhbXBsZS5jb20iLCJpYXQiOjE3OTgzOTcyNTIsImV4cCI6MTc5ODQ4MzY1Mn0._v10jNv79x9sASTRNqD67tWRUz1WM5_63eDAkkEj1qA&callbackURL=%2Fen%2Faccount%3Fverified%3D1
+
+If you did not create this account, you can ignore this email.
+
+---
+
+Questions about your trip? Reply to this email and our team in Bali will answer.
+
+You are receiving this email because you have a Bali Trips account.
+──────────────────────────────────────────────────────────────
+[email] no mail provider configured in production — message NOT sent. Set RESEND_API_KEY. {
+  to: 'full-fuzz-my67aq9b6n8o@example.com',
+  subject: 'Welcome to Bali Trips'
+}
+
+──────────────────────────────────────────────────────────────
+  to:      full-fuzz-my67aq9b6n8o@example.com
+  subject: Welcome to Bali Trips
+──────────────────────────────────────────────────────────────
+Your account is ready
+
+Hi Full Test,
+
+Confirm your email address so we can send you booking confirmations and your travel documents.
+
+Confirm my email: http://localhost:3000/api/auth/verify-email?token=eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImZ1bGwtZnV6ei1teTY3YXE5YjZuOG9AZXhhbXBsZS5jb20iLCJpYXQiOjE3OTgzOTcyNjYsImV4cCI6MTc5ODQ4MzY2Nn0.ueyj6tMdzU8UqHlZbjE3TvwBRlV-p4JZ-p71KDSGnDc&callbackURL=%2Fen%2Faccount%3Fverified%3D1
+
+If you did not create this account, you can ignore this email.
+
+---
+
+Questions about your trip? Reply to this email and our team in Bali will answer.
+
+You are receiving this email because you have a Bali Trips account.
+──────────────────────────────────────────────────────────────
+[email] no mail provider configured in production — message NOT sent. Set RESEND_API_KEY. {
+  to: 'full-fuzz-my67be3r59pz@example.com',
+  subject: 'Welcome to Bali Trips'
+}
+
+──────────────────────────────────────────────────────────────
+  to:      full-fuzz-my67be3r59pz@example.com
+  subject: Welcome to Bali Trips
+──────────────────────────────────────────────────────────────
+Your account is ready
+
+Hi Full Test,
+
+Confirm your email address so we can send you booking confirmations and your travel documents.
+
+Confirm my email: http://localhost:3000/api/auth/verify-email?token=eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImZ1bGwtZnV6ei1teTY3YmUzcjU5cHpAZXhhbXBsZS5jb20iLCJpYXQiOjE3OTgzOTcyOTcsImV4cCI6MTc5ODQ4MzY5N30.gTv7WUAiJQWFXeQ9rcs_b3e_2dsbGluJlyaUdxhhaDI&callbackURL=%2Fen%2Faccount%3Fverified%3D1
+
+If you did not create this account, you can ignore this email.
+
+---
+
+Questions about your trip? Reply to this email and our team in Bali will answer.
+
+You are receiving this email because you have a Bali Trips account.
+──────────────────────────────────────────────────────────────
+[email] no mail provider configured in production — message NOT sent. Set RESEND_API_KEY. {
+  to: 'full-fuzz-my67bguoebzu@example.com',
+  subject: 'Welcome to Bali Trips'
+}
+
+──────────────────────────────────────────────────────────────
+  to:      full-fuzz-my67bguoebzu@example.com
+  subject: Welcome to Bali Trips
+──────────────────────────────────────────────────────────────
+Your account is ready
+
+Hi Full Test,
+
+Confirm your email address so we can send you booking confirmations and your travel documents.
+
+Confirm my email: http://localhost:3000/api/auth/verify-email?token=eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImZ1bGwtZnV6ei1teTY3Ymd1b2VienVAZXhhbXBsZS5jb20iLCJpYXQiOjE3OTgzOTczMDAsImV4cCI6MTc5ODQ4MzcwMH0.VRd4WqIaLXojS5kR6qv_6xMwVci1Tv6eWpC59DrpI5I&callbackURL=%2Fen%2Faccount%3Fverified%3D1
+
+If you did not create this account, you can ignore this email.
+
+---
+
+Questions about your trip? Reply to this email and our team in Bali will answer.
+
+You are receiving this email because you have a Bali Trips account.
+──────────────────────────────────────────────────────────────
+[email] no mail provider configured in production — message NOT sent. Set RESEND_API_KEY. {
+  to: 'full-fuzz-my67bj6wxgsg@example.com',
+  subject: 'Welcome to Bali Trips'
+}
+
+──────────────────────────────────────────────────────────────
+  to:      full-fuzz-my67bj6wxgsg@example.com
+  subject: Welcome to Bali Trips
+──────────────────────────────────────────────────────────────
+Your account is ready
+
+Hi Full Test,
+
+Confirm your email address so we can send you booking confirmations and your travel documents.
+
+Confirm my email: http://localhost:3000/api/auth/verify-email?token=eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImZ1bGwtZnV6ei1teTY3Ymo2d3hnc2dAZXhhbXBsZS5jb20iLCJpYXQiOjE3OTgzOTczMDMsImV4cCI6MTc5ODQ4MzcwM30.Y-CgoGKcOTG1j_LUjubkYj263M5SZWdZMyuZfpIJAr0&callbackURL=%2Fen%2Faccount%3Fverified%3D1
+
+If you did not create this account, you can ignore this email.
+
+---
+
+Questions about your trip? Reply to this email and our team in Bali will answer.
+
+You are receiving this email because you have a Bali Trips account.
+──────────────────────────────────────────────────────────────
+[email] no mail provider configured in production — message NOT sent. Set RESEND_API_KEY. {
+  to: 'full-fuzz-my67btdsf4fe@example.com',
+  subject: 'Welcome to Bali Trips'
+}
+
+──────────────────────────────────────────────────────────────
+  to:      full-fuzz-my67btdsf4fe@example.com
+  subject: Welcome to Bali Trips
+──────────────────────────────────────────────────────────────
+Your account is ready
+
+Hi Full Test,
+
+Confirm your email address so we can send you booking confirmations and your travel documents.
+
+Confirm my email: http://localhost:3000/api/auth/verify-email?token=eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImZ1bGwtZnV6ei1teTY3YnRkc2Y0ZmVAZXhhbXBsZS5jb20iLCJpYXQiOjE3OTgzOTczMTYsImV4cCI6MTc5ODQ4MzcxNn0._oNjnVi6-nhWkgt9MhCNen1kk-VJ8LiDjE1iWW_F1Dk&callbackURL=%2Fen%2Faccount%3Fverified%3D1
+
+If you did not create this account, you can ignore this email.
+
+---
+
+Questions about your trip? Reply to this email and our team in Bali will answer.
+
+You are receiving this email because you have a Bali Trips account.
+──────────────────────────────────────────────────────────────
+[email] no mail provider configured in production — message NOT sent. Set RESEND_API_KEY. {
+  to: 'full-fuzz-my67bw4tjjce@example.com',
+  subject: 'Welcome to Bali Trips'
+}
+
+──────────────────────────────────────────────────────────────
+  to:      full-fuzz-my67bw4tjjce@example.com
+  subject: Welcome to Bali Trips
+──────────────────────────────────────────────────────────────
+Your account is ready
+
+Hi Full Test,
+
+Confirm your email address so we can send you booking confirmations and your travel documents.
+
+Confirm my email: http://localhost:3000/api/auth/verify-email?token=eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImZ1bGwtZnV6ei1teTY3Ync0dGpqY2VAZXhhbXBsZS5jb20iLCJpYXQiOjE3OTgzOTczMjAsImV4cCI6MTc5ODQ4MzcyMH0.wl3vbaMp8mt1Or3MxCr_Hz_lZCTQvGCM6uD-ioeRZ8Q&callbackURL=%2Fen%2Faccount%3Fverified%3D1
+
+If you did not create this account, you can ignore this email.
+
+---
+
+Questions about your trip? Reply to this email and our team in Bali will answer.
+
+You are receiving this email because you have a Bali Trips account.
+──────────────────────────────────────────────────────────────
+[email] no mail provider configured in production — message NOT sent. Set RESEND_API_KEY. {
+  to: 'full-fuzz-my67bytrph60@example.com',
+  subject: 'Welcome to Bali Trips'
+}
+
+──────────────────────────────────────────────────────────────
+  to:      full-fuzz-my67bytrph60@example.com
+  subject: Welcome to Bali Trips
+──────────────────────────────────────────────────────────────
+Your account is ready
+
+Hi Full Test,
+
+Confirm your email address so we can send you booking confirmations and your travel documents.
+
+Confirm my email: http://localhost:3000/api/auth/verify-email?token=eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImZ1bGwtZnV6ei1teTY3Ynl0cnBoNjBAZXhhbXBsZS5jb20iLCJpYXQiOjE3OTgzOTczMjMsImV4cCI6MTc5ODQ4MzcyM30.51JdKktGSEX9wyqqx4dFEI7N5a5uP3dFFHKp41iqtnU&callbackURL=%2Fen%2Faccount%3Fverified%3D1
+
+If you did not create this account, you can ignore this email.
+
+---
+
+Questions about your trip? Reply to this email and our team in Bali will answer.
+
+You are receiving this email because you have a Bali Trips account.
+──────────────────────────────────────────────────────────────
+[email] no mail provider configured in production — message NOT sent. Set RESEND_API_KEY. {
+  to: 'full-fuzz-my67c1486nsh@example.com',
+  subject: 'Welcome to Bali Trips'
+}
+
+──────────────────────────────────────────────────────────────
+  to:      full-fuzz-my67c1486nsh@example.com
+  subject: Welcome to Bali Trips
+──────────────────────────────────────────────────────────────
+Your account is ready
+
+Hi Full Test,
+
+Confirm your email address so we can send you booking confirmations and your travel documents.
+
+Confirm my email: http://localhost:3000/api/auth/verify-email?token=eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImZ1bGwtZnV6ei1teTY3YzE0ODZuc2hAZXhhbXBsZS5jb20iLCJpYXQiOjE3OTgzOTczMjYsImV4cCI6MTc5ODQ4MzcyNn0.Nn7GNhrZlpRRMbvdjAvVW6jFQQVTH5YrklaJMwi7TT0&callbackURL=%2Fen%2Faccount%3Fverified%3D1
+
+If you did not create this account, you can ignore this email.
+
+---
+
+Questions about your trip? Reply to this email and our team in Bali will answer.
+
+You are receiving this email because you have a Bali Trips account.
+──────────────────────────────────────────────────────────────
+[email] no mail provider configured in production — message NOT sent. Set RESEND_API_KEY. {
+  to: 'full-arname-my67dhqcif65@example.com',
+  subject: 'Welcome to Bali Trips'
+}
+
+──────────────────────────────────────────────────────────────
+  to:      full-arname-my67dhqcif65@example.com
+  subject: Welcome to Bali Trips
+──────────────────────────────────────────────────────────────
+Your account is ready
+
+Hi رحلة بالي 🌴🏝️ اختبار,
+
+Confirm your email address so we can send you booking confirmations and your travel documents.
+
+Confirm my email: http://localhost:3000/api/auth/verify-email?token=eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImZ1bGwtYXJuYW1lLW15NjdkaHFjaWY2NUBleGFtcGxlLmNvbSIsImlhdCI6MTc5ODM5NzM5NSwiZXhwIjoxNzk4NDgzNzk1fQ.v1WJy7gSTYssfrCCZQKAYByyHI84IhFqkA8GuY2smBA&callbackURL=%2Fen%2Faccount%3Fverified%3D1
+
+If you did not create this account, you can ignore this email.
+
+---
+
+Questions about your trip? Reply to this email and our team in Bali will answer.
+
+You are receiving this email because you have a Bali Trips account.
+──────────────────────────────────────────────────────────────
+[2m2026-12-27T18:49:59.508Z[0m [33mWARN[0m [1m[Better Auth]:[0m User not found
+[2m2026-12-27T18:50:03.692Z[0m [33mWARN[0m [1m[Better Auth]:[0m Reset Password: User not found
+[email] no mail provider configured in production — message NOT sent. Set RESEND_API_KEY. {
+  to: 'full-coupon-my67hxnrgg8o@example.com',
+  subject: 'Welcome to Bali Trips'
+}
+
+──────────────────────────────────────────────────────────────
+  to:      full-coupon-my67hxnrgg8o@example.com
+  subject: Welcome to Bali Trips
+──────────────────────────────────────────────────────────────
+Your account is ready
+
+Hi Full Test,
+
+Confirm your email address so we can send you booking confirmations and your travel documents.
+
+Confirm my email: http://localhost:3000/api/auth/verify-email?token=eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImZ1bGwtY291cG9uLW15NjdoeG5yZ2c4b0BleGFtcGxlLmNvbSIsImlhdCI6MTc5ODM5NzYwMiwiZXhwIjoxNzk4NDg0MDAyfQ.5eF0wTIBTm6WpKleUI-yQqQRHah_QafnDafcpl0l5lw&callbackURL=%2Fen%2Faccount%3Fverified%3D1
+
+If you did not create this account, you can ignore this email.
+
+---
+
+Questions about your trip? Reply to this email and our team in Bali will answer.
+
+You are receiving this email because you have a Bali Trips account.
+──────────────────────────────────────────────────────────────
