@@ -48,12 +48,13 @@ async function payTrip(page: Page): Promise<string> {
   await toReview.click()
   await page.locator('input[name="terms"]').check()
   // Owner, Dec 2026: review and pay are one step.
-  // The gateway only takes SAR: the review-and-pay step says so, with the amount.
+  // The gateway only takes SAR: the review-and-pay step says so, with the amount
+  // (written with the riyal sign ⃁ since Dec 2026, «SAR» before).
   const chargeNote = page.locator('[data-testid="charge-note"]')
   await expect(chargeNote.first(), 'no SAR charge note on the payment step').toContainText(
-    /charged in Saudi riyals: SAR\s?[\d,.]+/,
+    /charged in Saudi riyals: \S*(?:SAR|\u20C1)\s?[\d,.]+/,
   )
-  await expect(page.getByRole('button', { name: /^Pay/ })).toContainText('SAR')
+  await expect(page.getByRole('button', { name: /^Pay/ })).toContainText(/SAR|\u20C1/)
   await page.getByRole('button', { name: /^Pay/ }).click()
 
   await expect(page, 'no payment was started').toHaveURL(/\/api\/payments\/sandbox\/challenge/, {
