@@ -829,9 +829,16 @@
   background: #fff;
   color: var(--forest);
 }
+.act4 .pk-panes {
+  display: grid;
+}
 .act4 .pk-tabpanel {
+  grid-area: 1 / 1;
   min-height: 132px;
   font-size: 14.5px;
+}
+.act4 .pk-tabpanel:not(.is-on) {
+  visibility: hidden;
 }
 .act4 .pk-list {
   list-style: none;
@@ -2243,6 +2250,14 @@ html[data-cur]:not([data-cur='SAR']) .act4 .bk-sarnote {
   .act4 .pk-tabpanel {
     min-height: 0;
     font-size: 13px;
+  }
+  /* Phones: the tabs share one box at most 240px tall, so a long tab does
+     not leave the short ones half empty; a longer list scrolls inside it. */
+  .act4 .pk-panes > .pk-tabpanel {
+    max-height: 240px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
   }
   /* One column (owner, 23 Dec 2026: two columns of two-line items were
      crowded). The short facts (per person, new yacht…) are small pills on
