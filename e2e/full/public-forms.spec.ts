@@ -167,7 +167,7 @@ test.describe('auth forms', () => {
     )
     await page.locator('input[autocomplete="name"]').fill(XSS)
     await page.locator('input[autocomplete="email"]').fill('bad@')
-    await page.locator('input[autocomplete="tel"]').fill('12')
+    await page.locator('input[autocomplete="tel-national"]').fill('12')
     const pw = page.locator('input[autocomplete="new-password"]')
     await pw.nth(0).fill('short')
     await pw.nth(1).fill('different')
@@ -179,7 +179,7 @@ test.describe('auth forms', () => {
       'short password message',
       text.includes('Password must be at least 8 characters.'),
     )
-    check(info, 'sign-up', 'phone needs country code message', /country code/i.test(text))
+    check(info, 'sign-up', 'invalid phone message', /valid mobile number/i.test(text))
     await pw.nth(0).fill('Long-Enough-123')
     await pw.nth(1).fill('Long-Enough-124')
     await submit.click()

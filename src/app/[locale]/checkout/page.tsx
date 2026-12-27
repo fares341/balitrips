@@ -240,6 +240,15 @@ export default async function CheckoutPage({
       line.endDate !== null && line.endDate !== line.travelDate ? ` – ${day(line.endDate)}` : ''
     return `${day(line.travelDate)}${end}`
   }
+  // The aside says what was chosen, not only the day: the time and the
+  // package were only shown on the review step (QA, 27 Dec).
+  const chosen = (line: CartLineView): string => {
+    if (line.travelDate === null) return when(line)
+    const time = line.travelTime !== null ? ` · ${line.travelTime.slice(0, 5)}` : ''
+    const pkg = line.breakdown?.find((part) => part.kind === 'package' && part.name !== null)
+    const pkgName = pkg?.name ? pick(pkg.name, locale, '') : ''
+    return `${when(line)}${time}${pkgName !== '' ? ` · ${pkgName}` : ''}`
+  }
 
   // ---- Driver suggestion (activities but no driver) ----
   // None while the driver service is off (lib/features.ts).
@@ -412,7 +421,7 @@ export default async function CheckoutPage({
             <LineThumb line={line} locale={locale} size={52} />
             <span className="minw0" style={{ flex: 1 }}>
               <b>{titleOf(line)}</b>
-              <small className="muted">{when(line)}</small>
+              <small className="muted">{chosen(line)}</small>
             </span>
             <b className="price" dir="ltr">
               {money(line.lineTotalMinor ?? 0, line.currency ?? cart.currency)}

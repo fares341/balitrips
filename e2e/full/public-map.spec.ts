@@ -1,5 +1,7 @@
 import { devices, expect, test, type Page } from '@playwright/test'
 
+import { signUp } from './_support'
+
 /**
  * Map v3 (owner, Nov 2026 — reference UX): the map is the landing page.
  * Header (back · title · list), filter chips, clustered pins drawn by
@@ -15,7 +17,18 @@ async function dismissConsent(page: Page) {
     .catch(() => {})
 }
 
+async function signedIn(page: Page) {
+  if (!(await page.context().cookies()).some((c) => c.name.includes('session_token'))) {
+    await signUp(page, 'map')
+  }
+}
+
+/**
+ * The map (and /api/map/places) opens for signed-in visitors only (free account, Dec 2026); a
+ * visitor gets the sign-in panel. Sign up once per test, then open the map.
+ */
 async function openMap(page: Page, path = '/en/map') {
+  await signedIn(page)
   await page.goto(path)
   await dismissConsent(page)
   await expect(page.locator('.mx3-head')).toBeVisible()
@@ -109,8 +122,9 @@ test.describe('map v3', () => {
     expect(new URL(page.url()).searchParams.get('cat')).toBeNull()
   })
 
-  test('deep links: old category links and ?place=', async ({ page, request }) => {
-    const api = await request.get('/api/map/places?locale=en')
+  test('deep links: old category links and ?place=', async ({ page }) => {
+    await signedIn(page)
+    const api = await page.request.get('/api/map/places?locale=en')
     expect(api.ok()).toBe(true)
     const body = (await api.json()) as {
       places: { slug: string; name: string; categoryKey: string }[]
@@ -134,20 +148,20 @@ test.describe('map v3', () => {
     expect(response?.ok()).toBe(true)
   })
 
-  test('locked places never leave the server', async ({ page, request }) => {
+  test('locked places never leave the server', async ({ page }) => {
     await openMap(page)
     await page.locator('[data-chip=cats]').click()
     const locked = page.locator('.mx-sheet .mx-cat.is-locked')
     test.skip((await locked.count()) === 0, 'no VIP type has places in the seed')
     const key = await locked.first().getAttribute('data-cat')
-    const api = await request.get(`/api/map/places?area=all&cat=${key}&locale=en`)
+    const api = await page.request.get(`/api/map/places?area=all&cat=${key}&locale=en`)
     expect(api.ok()).toBe(true)
     const body = (await api.json()) as { places: unknown[]; lockedCount: number }
     expect(body.places).toEqual([])
     expect(body.lockedCount).toBeGreaterThan(0)
 
     // «Everything» still redacts: no VIP-only category in the open results.
-    const all = (await (await request.get('/api/map/places?locale=en')).json()) as {
+    const all = (await (await page.request.get('/api/map/places?locale=en')).json()) as {
       places: { categoryKey: string }[]
       lockedCount: number
     }
@@ -155,7 +169,7 @@ test.describe('map v3', () => {
     expect(all.lockedCount).toBeGreaterThanOrEqual(body.lockedCount)
 
     // The page itself carries counts only: no coordinates at all.
-    const html = await (await request.get(`/en/map?cat=${key}`)).text()
+    const html = await (await page.request.get(`/en/map?cat=${key}`)).text()
     expect(html).not.toMatch(/-8\.\d{3,},\s*11[45]\.\d{3,}|"lat":-8\.\d/)
   })
 

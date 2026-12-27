@@ -107,6 +107,15 @@ export function uniquePhone(): string {
   return `+62812${`${Date.now()}${Math.floor(Math.random() * 100)}`.slice(-8)}`
 }
 
+/**
+ * The sign-up phone is a dial-code picker plus the national number (Dec 2026);
+ * the old single `autocomplete="tel"` box is gone. Indonesia +62, 812xxxxxxxx.
+ */
+export async function fillSignupPhone(page: Page, e164 = uniquePhone()): Promise<void> {
+  await page.locator('div:has(> input[autocomplete="tel-national"]) select').selectOption('ID')
+  await page.locator('input[autocomplete="tel-national"]').fill(e164.replace(/^\+62/, ''))
+}
+
 /* ---- Customers ----------------------------------------------------------- */
 
 export const CUSTOMER_PASSWORD = 'Bali-Trips-2026!'
@@ -117,7 +126,7 @@ export async function signUp(page: Page, tag: string, name = 'Full Test'): Promi
   await page.goto('/en/register')
   await page.locator('input[autocomplete="name"]').fill(name)
   await page.locator('input[autocomplete="email"]').fill(email)
-  await page.locator('input[autocomplete="tel"]').fill(uniquePhone())
+  await fillSignupPhone(page)
   const pw = page.locator('input[autocomplete="new-password"]')
   await pw.nth(0).fill(CUSTOMER_PASSWORD)
   await pw.nth(1).fill(CUSTOMER_PASSWORD)

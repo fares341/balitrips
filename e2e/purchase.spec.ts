@@ -25,7 +25,9 @@ async function signUp(page: Page, tag: string): Promise<void> {
   await page.goto('/en/register')
   await page.locator('input[autocomplete="name"]').fill('Purchase Check')
   await page.locator('input[autocomplete="email"]').fill(`buy-${tag}-${stamp}@example.com`)
-  await page.locator('input[autocomplete="tel"]').fill(`+62812${stamp.slice(-8)}`)
+  // Dial-code picker + national number (the single tel box is gone, Dec 2026).
+  await page.locator('div:has(> input[autocomplete="tel-national"]) select').selectOption('ID')
+  await page.locator('input[autocomplete="tel-national"]').fill(`812${stamp.slice(-8)}`)
   const pw = page.locator('input[autocomplete="new-password"]')
   await pw.nth(0).fill('Bali-Trips-2026!')
   await pw.nth(1).fill('Bali-Trips-2026!')

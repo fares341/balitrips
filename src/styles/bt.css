@@ -3804,6 +3804,27 @@ html {
   color: var(--forest);
   font-size: 18px;
 }
+/* Phones: the three figures side by side in one row, not three full-width
+   cards stacked (QA, 27 Dec — the user's rule for mobile rows). */
+@media (max-width: 640px) {
+  .rg-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .rg-facts > li {
+    padding: 12px 10px;
+    border-radius: 14px;
+    text-align: center;
+    align-items: center;
+  }
+  .rg-facts small {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .rg-facts b {
+    font-size: 20px;
+  }
+}
 .rg-map {
   position: relative;
   display: block;
