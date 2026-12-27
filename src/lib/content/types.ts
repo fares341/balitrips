@@ -331,6 +331,8 @@ export interface ItinerarySummary {
   tripType: LocalizedText | null
   audience: LocalizedText[]
   regions: RegionRef[]
+  /** Region keys of «المناطق التي يغطيها الجدول» (`itineraries.areas`), in order. */
+  areaKeys?: string[]
   priceMinor: number
   currency: string
   /** Pinned by an order, so a customer redownloads the version they bought. */

@@ -23,6 +23,7 @@
  */
 
 import { normaliseTierPrices } from '@/lib/itineraries/tiers'
+import { normaliseAreas } from '@/lib/itineraries/areas'
 import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, or, sql, type SQL } from 'drizzle-orm'
 
 import { alias } from 'drizzle-orm/pg-core'
@@ -1246,6 +1247,7 @@ async function toItinerarySummaries(
     tripType: itinerary.tripType,
     audience: toLocalizedList(itinerary.audience),
     regions: regionMap.get(itinerary.id) ?? [],
+    areaKeys: normaliseAreas(itinerary.areas).items.map((item) => item.key),
     priceMinor: itinerary.priceMinor,
     currency: itinerary.currency,
     version: itinerary.version,

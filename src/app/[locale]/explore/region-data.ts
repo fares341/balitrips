@@ -91,8 +91,13 @@ async function loadRegionViews(locale: Locale): Promise<RegionView[]> {
       activities: inRegion,
       places,
       placeCount,
-      itineraries: itineraries.filter((itinerary) =>
-        itinerary.regions.some((ref) => within(ref.key, region.key)),
+      // An itinerary covers a region through its linked regions or, for the
+      // current plans, the areas Studio lists on it («المناطق»): before, only
+      // the old link table was read and every region said «0 itineraries».
+      itineraries: itineraries.filter(
+        (itinerary) =>
+          itinerary.regions.some((ref) => within(ref.key, region.key)) ||
+          (itinerary.areaKeys ?? []).some((key) => within(key, region.key)),
       ),
       landmarks: regionLandmarks,
       image,

@@ -40,6 +40,7 @@ import {
   PartySizeText,
   type BookingData,
 } from './booking'
+import { todayInBali } from '@/lib/booking-rules'
 import { partyRange } from './party'
 import { Reveal, RelatedRow, SaveButton, SectionNav, SeeMore, ShareButton } from './detail-client'
 import { dedupeImages } from '@/lib/content/image-dedupe'
@@ -121,6 +122,7 @@ export async function ActivityView({
 
   const booking: BookingData = {
     activityId: activity.id,
+    renderedToday: todayInBali(),
     name,
     bookable: activity.bookable,
     from: activity.from ?? null,
