@@ -1,9 +1,10 @@
 import { devices, expect, test, type BrowserContext, type Page } from '@playwright/test'
 
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { CUSTOMER_PASSWORD, OUT_DIR, signUp } from './_support'
+import { OUT_DIR, signUp } from './_support'
 
 /**
  * Map v3 (owner, Nov 2026 — reference UX): the map is the landing page.
@@ -21,38 +22,29 @@ async function dismissConsent(page: Page) {
 }
 
 /**
- * One account for the whole run: sign-up is rate-limited per address, and a
- * failed test restarts the worker (module state is lost), so the account is
- * kept on disk. Each project signs in once and reuses its cookies — a session
- * is tied to its browser, and every new sign-in counts as a device.
+ * One signed-in session per browser for the whole run. Sign-up is limited to
+ * five an hour per address, a sign-in from a new device asks for a code, and
+ * a session moved to another user agent is ended — so each browser (desktop,
+ * phone, the phone block inside the desktop project) signs up once and the
+ * cookies are reused. They are kept on disk because a failed test restarts
+ * the worker and module state is lost.
  */
-const ACCOUNT_FILE = resolve(OUT_DIR, 'map-account.txt')
-const sessions = new Map<string, Awaited<ReturnType<BrowserContext['cookies']>>>()
+type Cookies = Awaited<ReturnType<BrowserContext['cookies']>>
 
 async function signedIn(page: Page) {
   if ((await page.context().cookies()).some((c) => c.name.includes('session_token'))) return
-  // Keyed by browser too: the phone block below runs a phone UA inside the
-  // desktop project, and a session moved to another UA is ended.
-  const project = `${test.info().project.name}:${await page.evaluate(() => navigator.userAgent)}`
-  const saved = sessions.get(project)
-  if (saved !== undefined) {
-    await page.context().addCookies(saved)
+  const ua = await page.evaluate(() => navigator.userAgent)
+  const key = createHash('sha1')
+    .update(`${test.info().project.name}:${ua}`)
+    .digest('hex')
+    .slice(0, 12)
+  const file = resolve(OUT_DIR, `map-session-${key}.json`)
+  if (existsSync(file)) {
+    await page.context().addCookies(JSON.parse(readFileSync(file, 'utf8')) as Cookies)
     return
   }
-  if (existsSync(ACCOUNT_FILE)) {
-    const email = readFileSync(ACCOUNT_FILE, 'utf8').trim()
-    const origin = new URL(
-      page.url() === 'about:blank' ? (test.info().project.use.baseURL ?? '') : page.url(),
-    ).origin
-    const response = await page.request.post('/api/auth/sign-in/email', {
-      data: { email, password: CUSTOMER_PASSWORD },
-      headers: { origin },
-    })
-    expect(response.ok(), `map account sign-in failed (${response.status()})`).toBe(true)
-  } else {
-    writeFileSync(ACCOUNT_FILE, await signUp(page, 'map'))
-  }
-  sessions.set(project, await page.context().cookies())
+  await signUp(page, `map-${key.slice(0, 6)}`)
+  writeFileSync(file, JSON.stringify(await page.context().cookies()))
 }
 
 /**
