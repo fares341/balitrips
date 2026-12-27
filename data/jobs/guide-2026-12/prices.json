@@ -1,0 +1,866 @@
+{
+ "tiers": [
+  {
+   "slug": "ayung-river-rafting-ubud",
+   "id": "6229fd61-e371-4eff-bbc8-266e5d3b2ca9",
+   "name": "القارب المشترك",
+   "from": 12500,
+   "to": 11200,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "ayung-river-rafting-ubud",
+   "id": "1f4a46e0-5697-436b-95c9-dfb858aa26cf",
+   "name": "قارب خاص – شخصان",
+   "from": 21500,
+   "to": 24500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "ayung-river-rafting-ubud",
+   "id": "b3887020-64d2-48c6-9441-00fb0ca5ace7",
+   "name": "قارب خاص – 3 إلى 4 أشخاص",
+   "from": 25000,
+   "to": 29000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "ayung-river-rafting-ubud",
+   "id": "f77a323f-da4f-40a4-b83a-f206b233306a",
+   "name": "قارب خاص – 5 إلى 6 أشخاص",
+   "from": 37500,
+   "to": 43000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "bali-bird-park",
+   "id": "32b3f0ee-ba44-401f-bfbb-158703dc47f4",
+   "name": "تذكرة الدخول",
+   "from": 9500,
+   "to": 8700,
+   "childFrom": 6500,
+   "childTo": 4400
+  },
+  {
+   "slug": "bali-fire-shooting-club",
+   "id": "7061a259-85ee-4831-bf27-9e84d14329e3",
+   "name": "مسدس – 10 طلقات",
+   "from": 17500,
+   "to": 20000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "bali-fire-shooting-club",
+   "id": "01948efb-cba5-40f1-8287-4f2c362074c6",
+   "name": "مسدس – 30 طلقة",
+   "from": 47500,
+   "to": 54500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "bali-fire-shooting-club",
+   "id": "9c260d41-5549-4795-9c5c-87c2ce2b3432",
+   "name": "مسدس – 50 طلقة",
+   "from": 72500,
+   "to": 83500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "bali-fire-shooting-club",
+   "id": "108f707e-0e2b-4e25-88eb-8e10e163723a",
+   "name": "بندقية خرطوش – 5 طلقات",
+   "from": 15500,
+   "to": 15500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "bali-fire-shooting-club",
+   "id": "8b499e4c-a709-4d89-ae52-a5db1abdb5ef",
+   "name": "بندقية خرطوش – 15 طلقة",
+   "from": 35000,
+   "to": 40500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "bali-fire-shooting-club",
+   "id": "80f485db-e995-4c03-b257-5317ac116d70",
+   "name": "بندقية خرطوش – 25 طلقة",
+   "from": 57500,
+   "to": 66000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "bali-fire-shooting-club",
+   "id": "798ad94c-304e-4102-905d-bb059ab4c6e9",
+   "name": "Walther G22 – 10 طلقات",
+   "from": 21500,
+   "to": 24500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "bali-fire-shooting-club",
+   "id": "a0150242-1f3e-4560-8081-e25987c10b2f",
+   "name": "Walther G22 – 30 طلقة",
+   "from": 60000,
+   "to": 69000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "bali-fire-shooting-club",
+   "id": "9b504a30-d809-4711-af05-9db0c460296b",
+   "name": "Walther G22 – 50 طلقة",
+   "from": 92500,
+   "to": 106500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "bali-fire-shooting-club",
+   "id": "d1b2cd59-6fd1-46bf-8eaf-4a08ff543306",
+   "name": "مسدس دوار – 12 طلقة",
+   "from": 31500,
+   "to": 36000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "bali-fire-shooting-club",
+   "id": "1b394350-aa0e-47e7-8d9b-ca1de118f088",
+   "name": "مسدس دوار – 30 طلقة",
+   "from": 67500,
+   "to": 77500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "bali-fire-shooting-club",
+   "id": "4e889d1d-a106-4ddb-92e3-7649dd8d30f1",
+   "name": "مسدس دوار – 50 طلقة",
+   "from": 102500,
+   "to": 118000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "bali-fire-shooting-club",
+   "id": "82771a96-3d56-4b82-9bdf-63bc12c18a26",
+   "name": "باقة ببجي A",
+   "from": 21500,
+   "to": 24500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "bali-fire-shooting-club",
+   "id": "c0f2b0bd-38d4-4003-b17c-f25b2f14d6e3",
+   "name": "باقة ببجي B",
+   "from": 41500,
+   "to": 47500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "bali-fire-shooting-club",
+   "id": "b8c2a7bb-331c-4792-af43-b870aa195e70",
+   "name": "باقة ببجي C",
+   "from": 77500,
+   "to": 89000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "bali-fire-shooting-club",
+   "id": "b56e86b1-7b3b-40a8-b13b-d099b44cc207",
+   "name": "باقة ببجي D1",
+   "from": 94000,
+   "to": 108000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "bali-fire-shooting-club",
+   "id": "c17e6e32-5bd8-4b91-87c8-24b4e71aaf77",
+   "name": "باقة ببجي D2",
+   "from": 100000,
+   "to": 115000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "bali-fire-shooting-club",
+   "id": "683c7a90-87c5-4250-9ab3-d33fb6964e8a",
+   "name": "باقة ببجي E",
+   "from": 115000,
+   "to": 132500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "bali-fire-shooting-club",
+   "id": "653b38ef-b80d-4cc8-b965-1ce2176a0125",
+   "name": "الرماية بالقوس ورمي الفأس",
+   "from": 7500,
+   "to": 7500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "bali-marine-safari",
+   "id": "860f3c53-4225-4973-b97a-7a5e0714921b",
+   "name": "سي دراجون",
+   "from": 16000,
+   "to": 15600,
+   "childFrom": 13000,
+   "childTo": 11800
+  },
+  {
+   "slug": "bali-marine-safari",
+   "id": "2817d41f-4aa5-4021-87fc-856888660314",
+   "name": "كلاون فيش",
+   "from": 22500,
+   "to": 21800,
+   "childFrom": 18000,
+   "childTo": 16300
+  },
+  {
+   "slug": "bali-marine-safari",
+   "id": "aea56e5e-9255-49a2-a7d6-e262fb10193d",
+   "name": "سي لايون",
+   "from": 34000,
+   "to": 31100,
+   "childFrom": 27000,
+   "childTo": 24500
+  },
+  {
+   "slug": "bali-marine-safari",
+   "id": "0f4ced1f-aa74-4aa9-9918-116c46b5221c",
+   "name": "بحرية VIP",
+   "from": 47500,
+   "to": 46600,
+   "childFrom": 38000,
+   "childTo": 34500
+  },
+  {
+   "slug": "bali-tandem-paragliding",
+   "id": "fe30bfd6-e628-4719-a0eb-1288353a5717",
+   "name": "الطيران الشراعي الترادفي",
+   "from": 22500,
+   "to": 26000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "bali-top-atv-ubud",
+   "id": "e2fbe759-1d63-452d-a84b-0608f5153e4b",
+   "name": "دباب فردي",
+   "from": 12500,
+   "to": 14500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "bali-top-atv-ubud",
+   "id": "856f7c37-4949-41df-a384-f74fc72e2d44",
+   "name": "دباب ثنائي",
+   "from": 17500,
+   "to": 20000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "bali-zoo",
+   "id": "d441132a-c888-4571-b077-e02135de4851",
+   "name": "الدخول العام",
+   "from": 10000,
+   "to": 7000,
+   "childFrom": 7000,
+   "childTo": 5000
+  },
+  {
+   "slug": "bali-zoo",
+   "id": "5dab8a9f-aca7-4d36-a8b0-0f8bf29dc8a2",
+   "name": "الإفطار مع إنسان الغاب",
+   "from": 20500,
+   "to": 17400,
+   "childFrom": 14500,
+   "childTo": 12300
+  },
+  {
+   "slug": "bali-zoo",
+   "id": "aca0e597-7d6a-45e0-bfae-a7482458315f",
+   "name": "مستكشف الفيلة",
+   "from": 37500,
+   "to": 29800,
+   "childFrom": 27000,
+   "childTo": 21400
+  },
+  {
+   "slug": "bali-zoo",
+   "id": "d08e7779-93fb-4f39-a34c-b2864671d294",
+   "name": "مرح الفيلة في الطين",
+   "from": 37500,
+   "to": 29800,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "buggy-adventure-ubud-bali",
+   "id": "19c21f36-0938-4ab7-a5ea-fa0b0c38d215",
+   "name": "باجي فردي",
+   "from": 19000,
+   "to": 21500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "buggy-adventure-ubud-bali",
+   "id": "d4f56a6d-94a1-47e2-bf48-8c1438ef1b01",
+   "name": "باجي ثنائي",
+   "from": 25000,
+   "to": 29000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "devdan-show-bali",
+   "id": "33d97de8-8ae4-4b8e-af3f-92837a9c1b2e",
+   "name": "فئة كبار الزوار VIP",
+   "from": 30000,
+   "to": 34500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "devdan-show-bali",
+   "id": "c367fe4f-41d3-4903-9167-133cad8a72bc",
+   "name": "الفئة A",
+   "from": 19000,
+   "to": 21600,
+   "childFrom": 9000,
+   "childTo": 10100
+  },
+  {
+   "slug": "devdan-show-bali",
+   "id": "13f40d4e-7e29-4da4-9100-6a87541c7190",
+   "name": "الفئة B",
+   "from": 14000,
+   "to": 15900,
+   "childFrom": 7500,
+   "childTo": 8600
+  },
+  {
+   "slug": "fly-bali-helicopter-tour",
+   "id": "54520496-d56d-4aa1-aaaa-d033bfda0ae1",
+   "name": "الجولة الخاصة",
+   "from": 195000,
+   "to": 183800,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "fly-bali-helicopter-tour",
+   "id": "5243eb81-e63e-49f7-ba57-6572df777871",
+   "name": "عجائب الساحل",
+   "from": 456000,
+   "to": 459500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "jet-ski-tanjung-benoa",
+   "id": "d3487b17-0fc5-42eb-a334-2ab8ce3fca83",
+   "name": "جت سكي مع مرشد",
+   "from": 4000,
+   "to": 3500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "jet-ski-tanjung-benoa",
+   "id": "5631af5f-2b17-4fb7-9887-8cdad1c21670",
+   "name": "جت سكي بدون مرشد – فردي",
+   "from": 15000,
+   "to": 17500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "jet-ski-tanjung-benoa",
+   "id": "3f07c3e5-db0a-4fd4-ac26-7e14307d6d08",
+   "name": "جت سكي بدون مرشد – ثنائي",
+   "from": 17500,
+   "to": 20000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "jimbaran-paintball-bali",
+   "id": "bed0f8fa-96e7-4e6c-9b9c-c4bc686cb192",
+   "name": "باقة 100 طلقة",
+   "from": 9000,
+   "to": 10000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "jimbaran-paintball-bali",
+   "id": "c9a76842-5a67-47d2-a5d4-5eaa04ffae60",
+   "name": "باقة 150 طلقة",
+   "from": 10000,
+   "to": 11500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "jimbaran-paintball-bali",
+   "id": "a806cb6b-5303-43e6-82bf-ad6d130b605b",
+   "name": "باقة 200 طلقة",
+   "from": 14000,
+   "to": 16000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "jimbaran-paintball-bali",
+   "id": "6f6d5036-58ae-414e-a37e-f7b8d51fb76f",
+   "name": "جل بلاستر 500 طلقة",
+   "from": 4500,
+   "to": 5000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "kuber-atv-ubud",
+   "id": "9e0ce502-201b-4a8e-8d61-85286b2aab45",
+   "name": "دباب فردي",
+   "from": 19000,
+   "to": 21500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "kuber-atv-ubud",
+   "id": "c8297b32-8a43-4a30-a951-db80f1154afa",
+   "name": "دباب ثنائي",
+   "from": 25000,
+   "to": 29000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "mount-batur-lava-adventure",
+   "id": "14555238-9f86-40d6-91db-466744e78bf4",
+   "name": "شروق + الحمم السوداء – جيب قصير",
+   "from": 21000,
+   "to": 22500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "mount-batur-lava-adventure",
+   "id": "e4ffa561-ea48-4568-ac93-6b410e5cd39b",
+   "name": "شروق + الحمم السوداء – جيب طويل",
+   "from": 26000,
+   "to": 25000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "mount-batur-lava-adventure",
+   "id": "94519c1f-e3b6-4bd7-a70a-4a340a876a36",
+   "name": "غروب + الحمم السوداء – جيب قصير",
+   "from": 20000,
+   "to": 22500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "mount-batur-lava-adventure",
+   "id": "53c23746-0c84-4b44-8e51-98bfbbae85e1",
+   "name": "غروب + الحمم السوداء – جيب طويل",
+   "from": 25000,
+   "to": 25000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "mount-batur-lava-adventure",
+   "id": "b4776c4b-a9b6-46e1-b90b-9ab934a4fc79",
+   "name": "الرمل الأسود + الحمم – جيب قصير",
+   "from": 17500,
+   "to": 22500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "mount-batur-lava-adventure",
+   "id": "30503ec8-ba47-4a09-8caa-c112f776c305",
+   "name": "الرمل الأسود + الحمم – جيب طويل",
+   "from": 22500,
+   "to": 25000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "nusa-penida-island-tour",
+   "id": "402f0b16-4e86-495b-8de5-c0cf58eaad8b",
+   "name": "جولة غرب نوسا بينيدا",
+   "from": 32500,
+   "to": 19100,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "nusa-penida-island-tour",
+   "id": "c6fdb76c-d803-486b-b89b-d7fb32a97370",
+   "name": "الغرب + السنوركلينج",
+   "from": 40000,
+   "to": 27300,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "nusa-penida-island-tour",
+   "id": "e459dac4-7128-47b4-9cdd-65577e00c186",
+   "name": "جولة شرق نوسا بينيدا",
+   "from": 44000,
+   "to": 19100,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "nusa-penida-island-tour",
+   "id": "b3968c78-a839-4b95-ae44-65835ac71565",
+   "name": "الشرق والغرب في يوم واحد",
+   "from": 46500,
+   "to": 21600,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "samabe-romantic-dinner-bali",
+   "id": "7fbd4d5d-e83f-47d4-b9f3-6f4da081ec2d",
+   "name": "عشاء كهف سامابي المشترك",
+   "from": 141000,
+   "to": 151000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "samabe-romantic-dinner-bali",
+   "id": "079fe9e1-ed71-4155-9296-f7f3e5c6b1ff",
+   "name": "عشاء خاص في الجناح الشاطئي",
+   "from": 231000,
+   "to": 246000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "taman-safari-bali",
+   "id": "faa18f67-a7af-4cf8-9ae8-f93558df67c6",
+   "name": "جانجل هوبر",
+   "from": 19000,
+   "to": 16100,
+   "childFrom": 15500,
+   "childTo": 14000
+  },
+  {
+   "slug": "taman-safari-bali",
+   "id": "aeae12f3-5cca-4a4c-b930-f7108ee82143",
+   "name": "باقة دراجون",
+   "from": 22500,
+   "to": 21200,
+   "childFrom": 18000,
+   "childTo": 16300
+  },
+  {
+   "slug": "taman-safari-bali",
+   "id": "b00c666f-6051-4570-89ce-c2917487c0c8",
+   "name": "سافاري الأسد",
+   "from": 27500,
+   "to": 28800,
+   "childFrom": 21000,
+   "childTo": 23000
+  },
+  {
+   "slug": "taman-safari-bali",
+   "id": "feaf1b02-32d5-4fcf-9e5a-50e8220dd2ce",
+   "name": "الإفطار مع الأسود",
+   "from": 20000,
+   "to": 18700,
+   "childFrom": 14000,
+   "childTo": 12900
+  },
+  {
+   "slug": "taman-safari-bali",
+   "id": "9701c258-dc2a-43dc-a27f-e5436571756f",
+   "name": "باقة وحيد القرن VIP",
+   "from": 44000,
+   "to": 42700,
+   "childFrom": 37500,
+   "childTo": 34000
+  },
+  {
+   "slug": "taman-safari-bali",
+   "id": "654c9921-2476-4198-9ebf-62d6ddf3aabd",
+   "name": "السفاري الليلية",
+   "from": 30000,
+   "to": 28000,
+   "childFrom": 24500,
+   "childTo": 22200
+  },
+  {
+   "slug": "tanjung-benoa-water-sports",
+   "id": "7e3372bd-f815-4492-b766-78719cbfa3a5",
+   "name": "باقة الرياضات المائية A",
+   "from": 10000,
+   "to": 11500,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "tanjung-benoa-water-sports",
+   "id": "dd8f225d-b089-4768-b1ce-7bd608730a47",
+   "name": "باقة الرياضات المائية B",
+   "from": 14000,
+   "to": 16000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "tanjung-benoa-water-sports",
+   "id": "d61590aa-d9e1-4587-8969-fad5e8cd7a46",
+   "name": "باقة الرياضات المائية C",
+   "from": 20000,
+   "to": 23000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "tanjung-benoa-water-sports",
+   "id": "df276b96-82d8-4b95-a9c7-55edd6efde29",
+   "name": "الباقة المميزة",
+   "from": 29000,
+   "to": 33000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "telaga-waja-river-rafting-bali",
+   "id": "477b6c34-aad7-4cfc-84f8-62ca93c20f22",
+   "name": "تجديف خاص + حبل طائر – شخصان",
+   "from": 25000,
+   "to": 29000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "telaga-waja-river-rafting-bali",
+   "id": "7b3bc866-9785-4d00-bbce-ce23c8a45a11",
+   "name": "تجديف خاص + حبل طائر – 3 إلى 4 أشخاص",
+   "from": 36500,
+   "to": 42000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "telaga-waja-river-rafting-bali",
+   "id": "d507f9bb-13ae-471a-818d-f34af5367bbb",
+   "name": "تجديف + ATV فردي + حبل طائر",
+   "from": 25000,
+   "to": 29000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "telaga-waja-river-rafting-bali",
+   "id": "b928d8f0-e6c1-41d3-9bf0-39b42eae1ac7",
+   "name": "تجديف + ATV ثنائي + حبل طائر",
+   "from": 36500,
+   "to": 42000,
+   "childFrom": null,
+   "childTo": null
+  },
+  {
+   "slug": "trans-studio-bali",
+   "id": "ded406d7-d730-4f79-ac74-4d0a538fc792",
+   "name": "تذكرة مدينة الألعاب",
+   "from": 14000,
+   "to": 15900,
+   "childFrom": 9000,
+   "childTo": 10100
+  },
+  {
+   "slug": "trans-studio-bali",
+   "id": "63a57f8c-255a-4fff-8b1b-bb202720d3f2",
+   "name": "باقة المسار السريع",
+   "from": 17500,
+   "to": 16800,
+   "childFrom": 12500,
+   "childTo": 14500
+  },
+  {
+   "slug": "trans-studio-bali",
+   "id": "ad2fc17f-2545-4965-8f86-5d170ca452a2",
+   "name": "باقة كبار الزوار VIP",
+   "from": 35000,
+   "to": 40000,
+   "childFrom": 25000,
+   "childTo": 29000
+  }
+ ],
+ "addons": [
+  {
+   "slug": "karangasem-beach-horse-riding",
+   "id": "e1a3cf47-852c-4176-881e-0df5679551b6",
+   "name": "جلسة تصوير احترافية (30 صورة معدّلة، حتى شخصين)",
+   "from": 19000,
+   "to": 18800
+  },
+  {
+   "slug": "karangasem-beach-horse-riding",
+   "id": "a094ed07-8151-4f70-81ac-23d37ec4ed5d",
+   "name": "تصوير درون (فيديو معدّل واللقطات الخام، حتى شخصين)",
+   "from": 31600,
+   "to": 30300
+  },
+  {
+   "slug": "karangasem-beach-horse-riding",
+   "id": "d5fde62b-c528-44cb-8328-42ca5fa1144b",
+   "name": "توصيل ذهاب وعودة من أوبود (سيارة حتى 5 أشخاص)",
+   "from": 29300,
+   "to": 28100
+  },
+  {
+   "slug": "karangasem-beach-horse-riding",
+   "id": "af077f9a-cbe5-4b3c-b2fb-72883e89be1b",
+   "name": "توصيل ذهاب وعودة من سمينياك أو تشانغو (سيارة حتى 5 أشخاص)",
+   "from": 31600,
+   "to": 30300
+  },
+  {
+   "slug": "karangasem-beach-horse-riding",
+   "id": "105a96c8-6edd-4949-bb66-22c84b38d793",
+   "name": "توصيل ذهاب وعودة من نوسا دوا (سيارة حتى 5 أشخاص)",
+   "from": 33700,
+   "to": 32400
+  },
+  {
+   "slug": "samabe-romantic-dinner-bali",
+   "id": "2cadc9a6-1e76-45c0-93a9-b94d324c8a56",
+   "name": "ضيف إضافي – عشاء الكهف المشترك",
+   "from": 70500,
+   "to": 75500
+  },
+  {
+   "slug": "samabe-romantic-dinner-bali",
+   "id": "500cbfcf-109b-4226-802e-95b56a0572cf",
+   "name": "ضيف إضافي – الجناح الشاطئي الخاص",
+   "from": 115500,
+   "to": 123000
+  },
+  {
+   "slug": "tanjung-benoa-water-sports",
+   "id": "020617fd-c4a9-4b79-9ce1-727ca776a0d4",
+   "name": "دراجة مائية مع مرشد (15 دقيقة)",
+   "from": 3750,
+   "to": 3500
+  },
+  {
+   "slug": "tanjung-benoa-water-sports",
+   "id": "6df540f0-d9ae-40f5-9eaa-399e87ae1f68",
+   "name": "الغوص في نوسا دوا",
+   "from": 7500,
+   "to": 6000
+  },
+  {
+   "slug": "tanjung-benoa-water-sports",
+   "id": "51add279-545d-4fa9-9000-1b5382d1d40d",
+   "name": "اللوح الطائر",
+   "from": 9500,
+   "to": 11000
+  },
+  {
+   "slug": "tanjung-benoa-water-sports",
+   "id": "047d450b-d736-45cf-884d-b2445c464e4f",
+   "name": "دراجة مائية بدون مرشد – فردي (دراجة لشخص واحد، حوالي 15 دقيقة، بدون تأمين على الضرر)",
+   "from": 15000,
+   "to": 17500
+  },
+  {
+   "slug": "tanjung-benoa-water-sports",
+   "id": "ea1d1f02-9d43-48b4-86e0-cb23d8b20f72",
+   "name": "دراجة مائية بدون مرشد – ثنائي (دراجة لشخصين، حوالي 15 دقيقة، بدون تأمين على الضرر)",
+   "from": 17625,
+   "to": 20000
+  },
+  {
+   "slug": "tanjung-benoa-water-sports",
+   "id": "c0549522-5ba6-4726-8390-79790dba57ed",
+   "name": "القارب الزجاجي وجزيرة السلاحف (للقارب: شخصان بالغان + طفلان أو 3 بالغين؛ رسوم الجزيرة غير مشمولة)",
+   "from": 11250,
+   "to": 15000
+  },
+  {
+   "slug": "tanjung-benoa-water-sports",
+   "id": "72d0a792-54e5-4932-87d6-6d51c146a5c2",
+   "name": "الغطس السطحي",
+   "from": 4000,
+   "to": 3800
+  },
+  {
+   "slug": "tanjung-benoa-water-sports",
+   "id": "e6da9d91-8d92-44e4-9428-01687f7a83fa",
+   "name": "الطيران بالمظلة البحرية",
+   "from": 5000,
+   "to": 6600
+  },
+  {
+   "slug": "tanjung-benoa-water-sports",
+   "id": "9ddc3366-1f57-49ff-ad16-3e1b5c096edc",
+   "name": "التزلج بلوح على الماء",
+   "from": 9000,
+   "to": 10000
+  },
+  {
+   "slug": "tanjung-benoa-water-sports",
+   "id": "4fc29406-389c-4920-a983-6c5145e2da7d",
+   "name": "السمكة الطائرة",
+   "from": 3500,
+   "to": 2900
+  },
+  {
+   "slug": "tanjung-benoa-water-sports",
+   "id": "fb677f30-75fd-4140-b681-96ceb73bb386",
+   "name": "المشي تحت الماء",
+   "from": 7500,
+   "to": 6200
+  },
+  {
+   "slug": "tanjung-benoa-water-sports",
+   "id": "0d4341dc-612f-4f09-89ca-be5a3064d02f",
+   "name": "قارب الدونات",
+   "from": 2000,
+   "to": 2500
+  },
+  {
+   "slug": "tanjung-benoa-water-sports",
+   "id": "fc29b6e7-d07a-486e-a923-68dc2456a3e2",
+   "name": "قارب الموز",
+   "from": 2000,
+   "to": 1500
+  }
+ ]
+}
