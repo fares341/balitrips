@@ -117,7 +117,9 @@ import {
 } from './map-style'
 import { loadMapLibre, type MapLike } from './maplibre-loader'
 import { FavoriteHeart } from './place-actions'
-import { drawCirclePin, drawPin, PinGlyph } from './pin-glyph'
+import { drawCirclePin, drawHeartBadge, drawPin, PinGlyph } from './pin-glyph'
+import { useFavorites } from '@/components/bt/favorites-store'
+import { useToast } from '@/components/bt'
 import { LANDMARKS, landmarkImageId, landmarkPoints, type LandmarkPoint } from '@/lib/map/landmarks'
 import { PlaceSheet, type NearbyItem } from './place-sheet'
 import { createRealMap } from './real-map'
@@ -317,10 +319,25 @@ export function MapExplorer(props: Props) {
   /** The address of the first load is still to be completed (see below). */
   const arrivalDue = useRef(false)
 
+  /**
+   * «My favourites» (owner, 26 Dec 2026): only the places the visitor saved
+   * with the heart, from every type and area. `?fav=1` in the address. Any
+   * other filter leaves it.
+   */
+  const [favOnly, setFavOnly] = useState(false)
+  const favorites = useFavorites()
+  const { toast } = useToast()
+  const favIds = useMemo(() => {
+    const ids = new Set<string>()
+    for (const key of favorites.keys) if (key.startsWith('place:')) ids.add(key.slice(6))
+    return ids
+  }, [favorites.keys])
+
   /** Filters replace the URL (the back button leaves the map, like the reference). */
   const apply = useCallback(
     (wantedSelection: Selection, nextFacts: FactFilter, nextSection?: string | null) => {
       const next = settle(wantedSelection)
+      setFavOnly(false)
       setNoneTicked(false)
       // A section survives only while its parent is the one chosen category.
       const parent = sectionParentFor(next.categories, sections)
@@ -389,6 +406,10 @@ export function MapExplorer(props: Props) {
     setFacts(nextFacts)
     const query = new URLSearchParams(withSection(mapQuery(next, nextFacts), sec))
     if (deep && place !== null) query.set('place', place)
+    if (!deep && params.get('fav') === '1') {
+      setFavOnly(true)
+      query.set('fav', '1')
+    }
     const search = query.toString().replace(/%2C/g, ',')
     const url = `${window.location.pathname}${search === '' ? '' : `?${search}`}`
     arrivalDue.current = true
@@ -401,12 +422,15 @@ export function MapExplorer(props: Props) {
 
   // ---- Results ----------------------------------------------------------------
 
-  const resultKey = [
-    applied.area ?? ALL_AREA,
-    applied.categories.join(','),
-    facts.travelers.join(','),
-    facts.durations.join(','),
-  ].join('|')
+  // «My favourites» asks for every type in every area, then keeps the saved ones.
+  const resultKey = favOnly
+    ? [ALL_AREA, '', '', ''].join('|')
+    : [
+        applied.area ?? ALL_AREA,
+        applied.categories.join(','),
+        facts.travelers.join(','),
+        facts.durations.join(','),
+      ].join('|')
   const [results, setResults] = useState<Results>({ key: '', places: NO_PLACES, lockedCount: 0 })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<false | 'load' | 'session'>(false)
@@ -465,9 +489,15 @@ export function MapExplorer(props: Props) {
   const activeSection =
     section !== null && sectionPills.some((one) => one.key === section) ? section : null
   /** What the map draws (its identity changes only with the results). */
+  // Saved ids matter only in «my favourites»: elsewhere a heart must not
+  // hand the map and the cards a new list (the cards would re-centre).
+  const favFilter = favOnly ? favIds : null
   const places = useMemo(
-    () => filterBySection(results.places, activeSection),
-    [results.places, activeSection],
+    () =>
+      favFilter !== null
+        ? results.places.filter((one) => favFilter.has(one.id))
+        : filterBySection(results.places, activeSection),
+    [results.places, activeSection, favFilter],
   )
   const placeById = useMemo(() => new Map(places.map((one) => [one.id, one])), [places])
 
@@ -957,6 +987,19 @@ export function MapExplorer(props: Props) {
     facts.durations.length > 0 ||
     area !== ALL_AREA
 
+  const toggleFav = () => {
+    if (favorites.loaded && !favorites.signedIn) {
+      toast(t('bt_fav_signin'), { link: { href: '/account', label: t('bt_login') } })
+      return
+    }
+    const next = !favOnly
+    setFavOnly(next)
+    const url = new URL(window.location.href)
+    if (next) url.searchParams.set('fav', '1')
+    else url.searchParams.delete('fav')
+    writeUrl(url.pathname + url.search.replace(/%2C/g, ','))
+  }
+
   const chip = (kind: SheetKind, label: string, on: boolean, lead?: ReactNode) => (
     <button
       type="button"
@@ -995,9 +1038,11 @@ export function MapExplorer(props: Props) {
             <h1 className="mx3-title">{t('mx7_title')}</h1>
             <p className="mx6-sub" aria-live="polite">
               {fresh && !loading
-                ? area === ALL_AREA
-                  ? t('mx6_places_n', { n: places.length })
-                  : t('mx6_places_in', { n: places.length, area: title })
+                ? favOnly
+                  ? t('mx8_fav_only', { n: places.length })
+                  : area === ALL_AREA
+                    ? t('mx6_places_n', { n: places.length })
+                    : t('mx6_places_in', { n: places.length, area: title })
                 : error
                   ? t('mx3_load_error')
                   : t('mx3_loading')}
@@ -1021,11 +1066,22 @@ export function MapExplorer(props: Props) {
           aria-label={t('mx3_filters')}
           onWheel={wheelSideways}
         >
+          <button
+            type="button"
+            className={favOnly ? 'mx3-chip mx8-fav is-on' : 'mx3-chip mx8-fav'}
+            aria-pressed={favOnly}
+            onClick={toggleFav}
+            data-chip="fav"
+          >
+            <Icon name="heart" size={15} />
+            <span>{t('mx8_fav')}</span>
+            {favIds.size > 0 && <span className="mx8-fav-n">{favIds.size}</span>}
+          </button>
           {chip(
             'cats',
-            catLabel,
-            applied.categories.length > 0,
-            applied.categories.length > 0 ? (
+            favOnly ? t('mx3_categories') : catLabel,
+            !favOnly && applied.categories.length > 0,
+            !favOnly && applied.categories.length > 0 ? (
               <span className="mx4-chip-dots">
                 {applied.categories.slice(0, 3).map((key) => (
                   <PinGlyph key={key} categoryKey={key} size={18} />
@@ -1107,6 +1163,16 @@ export function MapExplorer(props: Props) {
             ))}
           </div>
         )}
+        {favOnly && (
+          <div className="mx8-favbar" role="status">
+            <span>
+              <Icon name="heart" size={14} /> {t('mx8_fav_only', { n: places.length })}
+            </span>
+            <button type="button" onClick={toggleFav}>
+              {t('mx8_fav_all')}
+            </button>
+          </div>
+        )}
         <div className="mx3-progress" aria-hidden="true" />
       </header>
 
@@ -1115,6 +1181,7 @@ export function MapExplorer(props: Props) {
         locale={props.locale}
         settings={props.settings}
         places={places}
+        favIds={favIds}
         resultKey={results.key}
         initialSlug={props.initialPlace}
         initialView={resumeView}
@@ -1143,11 +1210,17 @@ export function MapExplorer(props: Props) {
           <LoadError className="mx3-state" kind={error} onRetry={() => setAttempt((n) => n + 1)} />
         ) : empty ? (
           <div className="mx3-state" role="status">
-            <p>{t('mx3_no_match')}</p>
-            {filtered && (
-              <button type="button" className="mx3-btn" onClick={resetAll}>
-                {t('mx3_reset')}
+            <p>{favOnly ? t('mx8_fav_empty') : t('mx3_no_match')}</p>
+            {favOnly ? (
+              <button type="button" className="mx3-btn" onClick={toggleFav}>
+                {t('mx8_fav_all')}
               </button>
+            ) : (
+              filtered && (
+                <button type="button" className="mx3-btn" onClick={resetAll}>
+                  {t('mx3_reset')}
+                </button>
+              )
             )}
           </div>
         ) : places.length === 0 ? (
@@ -2132,6 +2205,12 @@ const SRC = 'mx-places'
 
 const SRC_ON = 'mx-selected'
 const SRC_ME = 'mx-me'
+const SRC_FAV = 'mx-fav'
+const L_FAV = 'mx-fav-hearts'
+const FAV_IMAGE = 'mx-fav-heart'
+/** The heart disc (CSS px) and where it sits: the pin's top inner corner. */
+const FAV_D = 16
+const FAV_OFFSET: [number, number] = [11, -PIN_W + 4]
 const L_CLUSTER = 'mx-clusters'
 const L_COUNT = 'mx-cluster-count'
 const L_PIN = 'mx-pins'
@@ -2247,6 +2326,11 @@ function addLayers(
   })
   map.addSource(SRC_ON, { type: 'geojson', data: empty })
   map.addSource(SRC_ME, { type: 'geojson', data: empty })
+  map.addSource(SRC_FAV, { type: 'geojson', data: empty })
+  if (!map.hasImage?.(FAV_IMAGE)) {
+    const heart = drawHeartBadge(FAV_D, ratio)
+    if (heart) map.addImage?.(FAV_IMAGE, heart, { pixelRatio: ratio })
+  }
   map.addLayer({
     id: L_CLUSTER,
     type: 'circle',
@@ -2327,6 +2411,20 @@ function addLayers(
       'icon-ignore-placement': true,
       // Southern pins drawn over northern ones (they are "closer").
       'symbol-sort-key': ['get', 's'],
+    },
+  })
+  // Saved places: a small heart over the pin's top corner (under the selected pin).
+  map.addLayer({
+    id: L_FAV,
+    type: 'symbol',
+    source: SRC_FAV,
+    layout: {
+      'icon-image': FAV_IMAGE,
+      'icon-size': PIN_SIZE_BY_ZOOM,
+      'icon-anchor': 'bottom',
+      'icon-offset': FAV_OFFSET,
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
     },
   })
   map.addLayer({
@@ -2496,6 +2594,7 @@ function ResultsMap({
   locale,
   settings,
   places,
+  favIds,
   resultKey,
   initialSlug,
   initialView,
@@ -2514,6 +2613,8 @@ function ResultsMap({
   locale: string
   settings: MapSettings
   places: ResultPlace[]
+  /** Saved places: a small heart on their pin. */
+  favIds: ReadonlySet<string>
   resultKey: string
   /** `?place=` deep link: open close on that place instead of framing all. */
   initialSlug: string | null
@@ -2649,6 +2750,7 @@ function ResultsMap({
   /** What the map's sources hold (a rebuilt map holds nothing yet). */
   const sentPlaces = useRef<readonly ResultPlace[] | null>(null)
   const sentOn = useRef<string | null>(null)
+  const sentFav = useRef('')
   /** The position the map has already been centred on. */
   const sentPos = useRef<LatLon | null>(null)
   /** How many pins the last report had. */
@@ -2896,6 +2998,7 @@ function ResultsMap({
       mapRef.current = null
       sentPlaces.current = null
       sentOn.current = null
+      sentFav.current = ''
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [build])
@@ -3039,6 +3142,25 @@ function ResultsMap({
       ro.disconnect()
     }
   }, [styled, insets, moveTo, placeById, reportInView])
+
+  // Hearts on saved pins: rebuilt when the results or the saved set change.
+  useEffect(() => {
+    const map = mapRef.current
+    if (!styled || !map) return
+    const saved = places.filter((one) => favIds.has(one.id))
+    const key = saved.map((one) => one.id).join(',')
+    if (sentFav.current === key) return
+    sentFav.current = key
+    const source = map.getSource(SRC_FAV) as GeoSource | undefined
+    source?.setData({
+      type: 'FeatureCollection',
+      features: saved.map((one) => ({
+        type: 'Feature',
+        properties: { id: one.id },
+        geometry: { type: 'Point', coordinates: [one.lon, one.lat] },
+      })),
+    })
+  }, [styled, places, favIds])
 
   // Selected pin: its own one-feature source, drawn above the clusters.
   useEffect(() => {

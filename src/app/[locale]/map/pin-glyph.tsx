@@ -155,3 +155,45 @@ export function drawCirclePin(
   }
   return { width: W, height: H, data: g.getImageData(0, 0, W, H).data }
 }
+
+/**
+ * Small red heart badge for a saved place (owner, 26 Dec 2026: «favourites
+ * on the map»): a white disc with a red heart, drawn over the pin's top
+ * corner. `cssD` is the disc diameter.
+ */
+export function drawHeartBadge(
+  cssD: number,
+  ratio: number,
+): { width: number; height: number; data: Uint8ClampedArray } | null {
+  const pad = 2
+  const css = cssD + pad * 2
+  const W = Math.round(css * ratio)
+  const c = document.createElement('canvas')
+  c.width = W
+  c.height = W
+  const g = c.getContext('2d')
+  if (!g) return null
+  g.scale(ratio, ratio)
+  const cx = css / 2
+  const r = cssD / 2
+  g.shadowColor = 'rgba(0,0,0,0.3)'
+  g.shadowBlur = 3
+  g.shadowOffsetY = 1
+  g.fillStyle = '#ffffff'
+  g.beginPath()
+  g.arc(cx, cx, r, 0, Math.PI * 2)
+  g.fill()
+  g.shadowColor = 'transparent'
+  // Heart: two lobes and a point, about 60% of the disc.
+  const s = cssD * 0.3
+  const top = cx - s * 0.55
+  g.fillStyle = '#e0475b'
+  g.beginPath()
+  g.moveTo(cx, cx + s * 0.95)
+  g.bezierCurveTo(cx - s * 1.5, cx, cx - s * 0.95, top - s * 0.7, cx, top + s * 0.15)
+  g.bezierCurveTo(cx + s * 0.95, top - s * 0.7, cx + s * 1.5, cx, cx, cx + s * 0.95)
+  g.closePath()
+  g.fill()
+  const data = g.getImageData(0, 0, W, W).data
+  return { width: W, height: W, data }
+}
