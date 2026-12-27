@@ -32,6 +32,9 @@ import { FreePhotoCredit } from './free-photo-credit'
 import { GooglePhotoCredit } from './google-photo-credit'
 import { useImageFallback } from './use-image-fallback'
 
+/** `<source>` never draws anything; hiding it keeps it out of the caller's grid. */
+const SOURCE_STYLE: CSSProperties = { display: 'none' }
+
 export type PhotoProps = {
   /** CDN URL. Nullable, because `heroImageId` is a nullable FK. */
   src?: string | null
@@ -237,15 +240,28 @@ export function Photo({
    *
    * The wrapper is `display: contents` so it introduces no box of its own --
    * every caller's layout targets the img, and an extra element in the flow
-   * would break the absolutely-positioned banner cases.
+   * would break the absolutely-positioned banner cases. Its `<source>`s are
+   * hidden for the same reason: inside a `display: contents` wrapper the
+   * browser made them grid items of the caller, so a three-column row
+   * (/nusa-penida on desktop) put the photo, text and price on a diagonal.
    */
   const picture = (
     <picture style={{ display: 'contents' }}>
       {srcSetAvif ? (
-        <source type="image/avif" srcSet={srcSetAvif} {...(sizes ? { sizes } : {})} />
+        <source
+          type="image/avif"
+          srcSet={srcSetAvif}
+          style={SOURCE_STYLE}
+          {...(sizes ? { sizes } : {})}
+        />
       ) : null}
       {srcSetWebp ? (
-        <source type="image/webp" srcSet={srcSetWebp} {...(sizes ? { sizes } : {})} />
+        <source
+          type="image/webp"
+          srcSet={srcSetWebp}
+          style={SOURCE_STYLE}
+          {...(sizes ? { sizes } : {})}
+        />
       ) : null}
       {img}
     </picture>

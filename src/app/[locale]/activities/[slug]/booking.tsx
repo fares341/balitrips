@@ -224,6 +224,13 @@ export type BookingData = {
    * so «children 3–11» never contradicts «children 2–12 pay the child price».
    */
   childAges: { min: number; max: number; explicit?: boolean } | null
+  /**
+   * Bali's date when the page was rendered. The page is cached, so after
+   * midnight in Bali a stale copy can reach the browser: the first render
+   * uses this (the same value the HTML was made with, so hydration matches)
+   * and an effect then moves to the browser's own Bali date.
+   */
+  renderedToday?: string
 }
 
 export type BookingInfo = {
@@ -670,7 +677,13 @@ export function BookingProvider({ data, children }: { data: BookingData; childre
   const [bump, setBump] = useState(0)
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<string | null>(null)
-  const [today] = useState(() => todayInBali())
+  const [today, setToday] = useState(() => data.renderedToday ?? todayInBali())
+  useEffect(() => {
+    const now = todayInBali()
+    // A stale cached page after Bali midnight: move to the real day once.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (now !== today) setToday(now)
+  }, [today])
   const [facts, setFacts] = useState<BookingFacts | null>(null)
 
   // Places and confirmation terms are read live, never from the cached page.
