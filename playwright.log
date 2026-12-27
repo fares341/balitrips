@@ -1,0 +1,274 @@
+
+Running 8 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/purchase.spec.ts:98:5 › itinerary pages: no day content, places or PDF links in the public HTML (1.4s)
+  ✓  2 [chromium] › e2e/purchase.spec.ts:135:5 › itinerary: choose a package, continue, pay, download the PDF (9.0s)
+  ✓  3 [chromium] › e2e/purchase.spec.ts:171:5 › activity package: choose, date, time, pay, confirmation (8.5s)
+  ✘  4 [chromium] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle (17.9s)
+  ✘  5 [chromium] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle (retry #1) (18.8s)
+
+::error file=e2e/purchase.spec.ts,title=[chromium] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle,line=88,col=41::  1) [chromium] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle ──%0A    Error: no calendar%0A%0A    expect(locator).toBeVisible() failed%0A%0A    Locator: locator('aside.bt-booking').locator('.cal').first()%0A    Expected: visible%0A    Timeout: 15000ms%0A    Error: element(s) not found%0A%0A    Call log:%0A      - no calendar with timeout 15000ms%0A      - waiting for locator('aside.bt-booking').locator('.cal').first()%0A%0A%0A      86 | async function pickDate(scope: ReturnType<Page['locator']>): Promise<void> {%0A      87 |   const calendar = scope.locator('.cal').first()%0A    > 88 |   await expect(calendar, 'no calendar').toBeVisible()%0A         |                                         ^%0A      89 |   await calendar.locator('.cal-nav button').last().click()%0A      90 |   const month = calendar.locator('.cal-m').last()%0A      91 |   await month.locator('button.cd:not([disabled]):not(.un)').nth(3).click()%0A        at pickDate (/home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:88:41)%0A        at /home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:206:9
+::error file=e2e/purchase.spec.ts,title=[chromium] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle,line=88,col=41::  1) [chromium] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle ──%0A%0A    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────%0A    Error: no calendar%0A%0A    expect(locator).toBeVisible() failed%0A%0A    Locator: locator('aside.bt-booking').locator('.cal').first()%0A    Expected: visible%0A    Timeout: 15000ms%0A    Error: element(s) not found%0A%0A    Call log:%0A      - no calendar with timeout 15000ms%0A      - waiting for locator('aside.bt-booking').locator('.cal').first()%0A%0A%0A      86 | async function pickDate(scope: ReturnType<Page['locator']>): Promise<void> {%0A      87 |   const calendar = scope.locator('.cal').first()%0A    > 88 |   await expect(calendar, 'no calendar').toBeVisible()%0A         |                                         ^%0A      89 |   await calendar.locator('.cal-nav button').last().click()%0A      90 |   const month = calendar.locator('.cal-m').last()%0A      91 |   await month.locator('button.cd:not([disabled]):not(.un)').nth(3).click()%0A        at pickDate (/home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:88:41)%0A        at /home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:206:9
+::error file=e2e/purchase.spec.ts,title=[chromium] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle,line=88,col=41::  1) [chromium] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle ──%0A%0A    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────%0A    Error: no calendar%0A%0A    expect(locator).toBeVisible() failed%0A%0A    Locator: locator('aside.bt-booking').locator('.cal').first()%0A    Expected: visible%0A    Timeout: 15000ms%0A    Error: element(s) not found%0A%0A    Call log:%0A      - no calendar with timeout 15000ms%0A      - waiting for locator('aside.bt-booking').locator('.cal').first()%0A%0A%0A      86 | async function pickDate(scope: ReturnType<Page['locator']>): Promise<void> {%0A      87 |   const calendar = scope.locator('.cal').first()%0A    > 88 |   await expect(calendar, 'no calendar').toBeVisible()%0A         |                                         ^%0A      89 |   await calendar.locator('.cal-nav button').last().click()%0A      90 |   const month = calendar.locator('.cal-m').last()%0A      91 |   await month.locator('button.cd:not([disabled]):not(.un)').nth(3).click()%0A        at pickDate (/home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:88:41)%0A        at /home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:206:9
+  ✘  6 [chromium] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle (retry #2) (18.1s)
+  ✓  7 [mobile-chrome] › e2e/purchase.spec.ts:98:5 › itinerary pages: no day content, places or PDF links in the public HTML (833ms)
+  ✓  8 [mobile-chrome] › e2e/purchase.spec.ts:135:5 › itinerary: choose a package, continue, pay, download the PDF (7.6s)
+  ✓  9 [mobile-chrome] › e2e/purchase.spec.ts:171:5 › activity package: choose, date, time, pay, confirmation (11.3s)
+  ✘  10 [mobile-chrome] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle (18.4s)
+  ✘  11 [mobile-chrome] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle (retry #1) (19.0s)
+
+::error file=e2e/purchase.spec.ts,title=[mobile-chrome] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle,line=88,col=41::  2) [mobile-chrome] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle %0A    Error: no calendar%0A%0A    expect(locator).toBeVisible() failed%0A%0A    Locator: locator('aside.bt-booking').locator('.cal').first()%0A    Expected: visible%0A    Timeout: 15000ms%0A    Error: element(s) not found%0A%0A    Call log:%0A      - no calendar with timeout 15000ms%0A      - waiting for locator('aside.bt-booking').locator('.cal').first()%0A%0A%0A      86 | async function pickDate(scope: ReturnType<Page['locator']>): Promise<void> {%0A      87 |   const calendar = scope.locator('.cal').first()%0A    > 88 |   await expect(calendar, 'no calendar').toBeVisible()%0A         |                                         ^%0A      89 |   await calendar.locator('.cal-nav button').last().click()%0A      90 |   const month = calendar.locator('.cal-m').last()%0A      91 |   await month.locator('button.cd:not([disabled]):not(.un)').nth(3).click()%0A        at pickDate (/home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:88:41)%0A        at /home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:206:9
+::error file=e2e/purchase.spec.ts,title=[mobile-chrome] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle,line=88,col=41::  2) [mobile-chrome] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle %0A%0A    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────%0A    Error: no calendar%0A%0A    expect(locator).toBeVisible() failed%0A%0A    Locator: locator('aside.bt-booking').locator('.cal').first()%0A    Expected: visible%0A    Timeout: 15000ms%0A    Error: element(s) not found%0A%0A    Call log:%0A      - no calendar with timeout 15000ms%0A      - waiting for locator('aside.bt-booking').locator('.cal').first()%0A%0A%0A      86 | async function pickDate(scope: ReturnType<Page['locator']>): Promise<void> {%0A      87 |   const calendar = scope.locator('.cal').first()%0A    > 88 |   await expect(calendar, 'no calendar').toBeVisible()%0A         |                                         ^%0A      89 |   await calendar.locator('.cal-nav button').last().click()%0A      90 |   const month = calendar.locator('.cal-m').last()%0A      91 |   await month.locator('button.cd:not([disabled]):not(.un)').nth(3).click()%0A        at pickDate (/home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:88:41)%0A        at /home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:206:9
+::error file=e2e/purchase.spec.ts,title=[mobile-chrome] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle,line=88,col=41::  2) [mobile-chrome] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle %0A%0A    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────%0A    Error: no calendar%0A%0A    expect(locator).toBeVisible() failed%0A%0A    Locator: locator('aside.bt-booking').locator('.cal').first()%0A    Expected: visible%0A    Timeout: 15000ms%0A    Error: element(s) not found%0A%0A    Call log:%0A      - no calendar with timeout 15000ms%0A      - waiting for locator('aside.bt-booking').locator('.cal').first()%0A%0A%0A      86 | async function pickDate(scope: ReturnType<Page['locator']>): Promise<void> {%0A      87 |   const calendar = scope.locator('.cal').first()%0A    > 88 |   await expect(calendar, 'no calendar').toBeVisible()%0A         |                                         ^%0A      89 |   await calendar.locator('.cal-nav button').last().click()%0A      90 |   const month = calendar.locator('.cal-m').last()%0A      91 |   await month.locator('button.cd:not([disabled]):not(.un)').nth(3).click()%0A        at pickDate (/home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:88:41)%0A        at /home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:206:9
+  ✘  12 [mobile-chrome] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle (retry #2) (18.6s)
+::notice title=🎭 Playwright Run Summary::  2 failed%0A    [chromium] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle ───%0A    [mobile-chrome] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle %0A  6 passed (2.6m)
+
+
+  1) [chromium] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle ──
+
+    Error: no calendar
+
+    expect(locator).toBeVisible() failed
+
+    Locator: locator('aside.bt-booking').locator('.cal').first()
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - no calendar with timeout 15000ms
+      - waiting for locator('aside.bt-booking').locator('.cal').first()
+
+
+      86 | async function pickDate(scope: ReturnType<Page['locator']>): Promise<void> {
+      87 |   const calendar = scope.locator('.cal').first()
+    > 88 |   await expect(calendar, 'no calendar').toBeVisible()
+         |                                         ^
+      89 |   await calendar.locator('.cal-nav button').last().click()
+      90 |   const month = calendar.locator('.cal-m').last()
+      91 |   await month.locator('button.cd:not([disabled]):not(.un)').nth(3).click()
+        at pickDate (/home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:88:41)
+        at /home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:206:9
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/purchase-package-request-with-date-travellers-and-vehicle-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/purchase-package-request-with-date-travellers-and-vehicle-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/purchase-package-request-with-date-travellers-and-vehicle-chromium/error-context.md
+
+    Error Context: test-results/purchase-package-request-with-date-travellers-and-vehicle-chromium/error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: no calendar
+
+    expect(locator).toBeVisible() failed
+
+    Locator: locator('aside.bt-booking').locator('.cal').first()
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - no calendar with timeout 15000ms
+      - waiting for locator('aside.bt-booking').locator('.cal').first()
+
+
+      86 | async function pickDate(scope: ReturnType<Page['locator']>): Promise<void> {
+      87 |   const calendar = scope.locator('.cal').first()
+    > 88 |   await expect(calendar, 'no calendar').toBeVisible()
+         |                                         ^
+      89 |   await calendar.locator('.cal-nav button').last().click()
+      90 |   const month = calendar.locator('.cal-m').last()
+      91 |   await month.locator('button.cd:not([disabled]):not(.un)').nth(3).click()
+        at pickDate (/home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:88:41)
+        at /home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:206:9
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/purchase-package-request-with-date-travellers-and-vehicle-chromium-retry1/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/purchase-package-request-with-date-travellers-and-vehicle-chromium-retry1/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/purchase-package-request-with-date-travellers-and-vehicle-chromium-retry1/error-context.md
+
+    Error Context: test-results/purchase-package-request-with-date-travellers-and-vehicle-chromium-retry1/error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/purchase-package-request-with-date-travellers-and-vehicle-chromium-retry1/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/purchase-package-request-with-date-travellers-and-vehicle-chromium-retry1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: no calendar
+
+    expect(locator).toBeVisible() failed
+
+    Locator: locator('aside.bt-booking').locator('.cal').first()
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - no calendar with timeout 15000ms
+      - waiting for locator('aside.bt-booking').locator('.cal').first()
+
+
+      86 | async function pickDate(scope: ReturnType<Page['locator']>): Promise<void> {
+      87 |   const calendar = scope.locator('.cal').first()
+    > 88 |   await expect(calendar, 'no calendar').toBeVisible()
+         |                                         ^
+      89 |   await calendar.locator('.cal-nav button').last().click()
+      90 |   const month = calendar.locator('.cal-m').last()
+      91 |   await month.locator('button.cd:not([disabled]):not(.un)').nth(3).click()
+        at pickDate (/home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:88:41)
+        at /home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:206:9
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/purchase-package-request-with-date-travellers-and-vehicle-chromium-retry2/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/purchase-package-request-with-date-travellers-and-vehicle-chromium-retry2/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/purchase-package-request-with-date-travellers-and-vehicle-chromium-retry2/error-context.md
+
+    Error Context: test-results/purchase-package-request-with-date-travellers-and-vehicle-chromium-retry2/error-context.md
+
+  2) [mobile-chrome] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle 
+
+    Error: no calendar
+
+    expect(locator).toBeVisible() failed
+
+    Locator: locator('aside.bt-booking').locator('.cal').first()
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - no calendar with timeout 15000ms
+      - waiting for locator('aside.bt-booking').locator('.cal').first()
+
+
+      86 | async function pickDate(scope: ReturnType<Page['locator']>): Promise<void> {
+      87 |   const calendar = scope.locator('.cal').first()
+    > 88 |   await expect(calendar, 'no calendar').toBeVisible()
+         |                                         ^
+      89 |   await calendar.locator('.cal-nav button').last().click()
+      90 |   const month = calendar.locator('.cal-m').last()
+      91 |   await month.locator('button.cd:not([disabled]):not(.un)').nth(3).click()
+        at pickDate (/home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:88:41)
+        at /home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:206:9
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/purchase-package-request-with-date-travellers-and-vehicle-mobile-chrome/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/purchase-package-request-with-date-travellers-and-vehicle-mobile-chrome/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/purchase-package-request-with-date-travellers-and-vehicle-mobile-chrome/error-context.md
+
+    Error Context: test-results/purchase-package-request-with-date-travellers-and-vehicle-mobile-chrome/error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: no calendar
+
+    expect(locator).toBeVisible() failed
+
+    Locator: locator('aside.bt-booking').locator('.cal').first()
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - no calendar with timeout 15000ms
+      - waiting for locator('aside.bt-booking').locator('.cal').first()
+
+
+      86 | async function pickDate(scope: ReturnType<Page['locator']>): Promise<void> {
+      87 |   const calendar = scope.locator('.cal').first()
+    > 88 |   await expect(calendar, 'no calendar').toBeVisible()
+         |                                         ^
+      89 |   await calendar.locator('.cal-nav button').last().click()
+      90 |   const month = calendar.locator('.cal-m').last()
+      91 |   await month.locator('button.cd:not([disabled]):not(.un)').nth(3).click()
+        at pickDate (/home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:88:41)
+        at /home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:206:9
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/purchase-package-request-with-date-travellers-and-vehicle-mobile-chrome-retry1/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/purchase-package-request-with-date-travellers-and-vehicle-mobile-chrome-retry1/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/purchase-package-request-with-date-travellers-and-vehicle-mobile-chrome-retry1/error-context.md
+
+    Error Context: test-results/purchase-package-request-with-date-travellers-and-vehicle-mobile-chrome-retry1/error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/purchase-package-request-with-date-travellers-and-vehicle-mobile-chrome-retry1/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/purchase-package-request-with-date-travellers-and-vehicle-mobile-chrome-retry1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: no calendar
+
+    expect(locator).toBeVisible() failed
+
+    Locator: locator('aside.bt-booking').locator('.cal').first()
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - no calendar with timeout 15000ms
+      - waiting for locator('aside.bt-booking').locator('.cal').first()
+
+
+      86 | async function pickDate(scope: ReturnType<Page['locator']>): Promise<void> {
+      87 |   const calendar = scope.locator('.cal').first()
+    > 88 |   await expect(calendar, 'no calendar').toBeVisible()
+         |                                         ^
+      89 |   await calendar.locator('.cal-nav button').last().click()
+      90 |   const month = calendar.locator('.cal-m').last()
+      91 |   await month.locator('button.cd:not([disabled]):not(.un)').nth(3).click()
+        at pickDate (/home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:88:41)
+        at /home/runner/work/balitrips/balitrips/e2e/purchase.spec.ts:206:9
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/purchase-package-request-with-date-travellers-and-vehicle-mobile-chrome-retry2/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/purchase-package-request-with-date-travellers-and-vehicle-mobile-chrome-retry2/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/purchase-package-request-with-date-travellers-and-vehicle-mobile-chrome-retry2/error-context.md
+
+    Error Context: test-results/purchase-package-request-with-date-travellers-and-vehicle-mobile-chrome-retry2/error-context.md
+
+  2 failed
+    [chromium] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle ───
+    [mobile-chrome] › e2e/purchase.spec.ts:195:5 › package: request with date, travellers and vehicle 
+  6 passed (2.6m)
