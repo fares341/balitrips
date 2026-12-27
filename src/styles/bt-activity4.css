@@ -618,8 +618,15 @@
   margin-inline: calc(var(--pk-bleed) * -1);
   padding: 12px var(--pk-bleed) 16px;
   overflow-x: auto;
+  /*
+   * Sideways only (owner, 27 Dec 2026: «the packages go down and up»). With
+   * overflow-x alone the rail also scrolls 4px vertically, so on an iPhone a
+   * downward drag bounced the cards down under the panel. Vertical drags now
+   * go to the page.
+   */
+  overflow-y: hidden;
   /* No bounce past the first or last card (an empty gap on iPhones). */
-  overscroll-behavior-x: none;
+  overscroll-behavior: none;
   scroll-snap-type: x proximity;
   scroll-padding-inline: var(--pk-bleed);
   scrollbar-width: none;
