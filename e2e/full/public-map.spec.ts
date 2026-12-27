@@ -1,4 +1,4 @@
-import { devices, expect, test, type Page } from '@playwright/test'
+import { devices, expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 import { signUp } from './_support'
 
@@ -17,15 +17,29 @@ async function dismissConsent(page: Page) {
     .catch(() => {})
 }
 
+/**
+ * One session for the whole file: sign-up is rate-limited per address and
+ * every new sign-in counts as a device, so later tests reuse the cookies.
+ */
+// Per project: a session is tied to its browser (user agent), so the phone
+// project must not reuse the desktop one.
+const sessions = new Map<string, Awaited<ReturnType<BrowserContext['cookies']>>>()
+
 async function signedIn(page: Page) {
-  if (!(await page.context().cookies()).some((c) => c.name.includes('session_token'))) {
-    await signUp(page, 'map')
+  if ((await page.context().cookies()).some((c) => c.name.includes('session_token'))) return
+  const project = test.info().project.name
+  const saved = sessions.get(project)
+  if (saved === undefined) {
+    await signUp(page, `map-${project}`)
+    sessions.set(project, await page.context().cookies())
+    return
   }
+  await page.context().addCookies(saved)
 }
 
 /**
- * The map (and /api/map/places) opens for signed-in visitors only (free account, Dec 2026); a
- * visitor gets the sign-in panel. Sign up once per test, then open the map.
+ * The map (and /api/map/places) opens for signed-in visitors only (free
+ * account, Dec 2026); a visitor gets the sign-in panel.
  */
 async function openMap(page: Page, path = '/en/map') {
   await signedIn(page)
@@ -53,9 +67,7 @@ async function mapTag(page: Page) {
 test.describe('map v3', () => {
   test('map-first landing: header, chips, cards, list toggle', async ({ page }) => {
     await openMap(page)
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Bali Interactive Map' }),
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Bali', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Back' })).toBeVisible()
     await expect(page.locator('[data-chip=cats]')).toHaveText(/Categories/)
     const card = page.locator('.mx3-card').first()
