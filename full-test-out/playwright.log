@@ -1,0 +1,32 @@
+
+Running 26 tests using 1 worker
+
+  ✓   1 [desktop] › e2e/full/public-map.spec.ts:78:7 › map v3 › map-first landing: header, chips, cards, list toggle (6.8s)
+  ✓   2 [desktop] › e2e/full/public-map.spec.ts:100:7 › map v3 › filters change data without re-creating the map (4.9s)
+  -   3 [desktop] › e2e/full/public-map.spec.ts:136:7 › map v3 › a locked VIP type opens the paywall for a visitor
+  ✓   4 [desktop] › e2e/full/public-map.spec.ts:152:7 › map v3 › deep links: old category links and ?place= (7.4s)
+  -   5 [desktop] › e2e/full/public-map.spec.ts:178:7 › map v3 › locked places never leave the server
+  ✓   6 [desktop] › e2e/full/public-map.spec.ts:203:7 › map v3 › a card opens the sheet on the map; Back closes it (4.5s)
+  ✓   7 [desktop] › e2e/full/public-map.spec.ts:230:7 › map v3 › a pin tap selects its card on phones (the panel on desktop), stays on /map (3.3s)
+  ✓   8 [desktop] › e2e/full/public-map.spec.ts:278:7 › map v3 › near me: distance only after the tap, from the mocked position (4.2s)
+  ✓   9 [desktop] › e2e/full/public-map.spec.ts:334:7 › map v3 — Tiqets feel › opens on the Tiqets frame: every place in it is its own pin, no numbered bubbles (2.4s)
+  ✓  10 [desktop] › e2e/full/public-map.spec.ts:367:11 › map v3 — Tiqets feel › phone › cards are always visible above the tab bar (844px tall) (5.6s)
+  ✓  11 [desktop] › e2e/full/public-map.spec.ts:367:11 › map v3 — Tiqets feel › phone › cards are always visible above the tab bar (664px tall) (2.9s)
+  ✓  12 [desktop] › e2e/full/public-map.spec.ts:394:9 › map v3 — Tiqets feel › phone › swiping the cards selects the next place; its pin is in view (2.9s)
+  ✓  13 [desktop] › e2e/full/public-map.spec.ts:434:9 › map v3 — Tiqets feel › phone › a filter change never leaves the cards hidden (4.2s)
+  ✓  14 [mobile] › e2e/full/public-map.spec.ts:78:7 › map v3 › map-first landing: header, chips, cards, list toggle (6.3s)
+  ✓  15 [mobile] › e2e/full/public-map.spec.ts:100:7 › map v3 › filters change data without re-creating the map (4.4s)
+  -  16 [mobile] › e2e/full/public-map.spec.ts:136:7 › map v3 › a locked VIP type opens the paywall for a visitor
+  ✓  17 [mobile] › e2e/full/public-map.spec.ts:152:7 › map v3 › deep links: old category links and ?place= (7.0s)
+  -  18 [mobile] › e2e/full/public-map.spec.ts:178:7 › map v3 › locked places never leave the server
+  ✓  19 [mobile] › e2e/full/public-map.spec.ts:203:7 › map v3 › a card opens the sheet on the map; Back closes it (6.1s)
+  ✓  20 [mobile] › e2e/full/public-map.spec.ts:230:7 › map v3 › a pin tap selects its card on phones (the panel on desktop), stays on /map (4.5s)
+  ✓  21 [mobile] › e2e/full/public-map.spec.ts:278:7 › map v3 › near me: distance only after the tap, from the mocked position (4.1s)
+  ✓  22 [mobile] › e2e/full/public-map.spec.ts:334:7 › map v3 — Tiqets feel › opens on the Tiqets frame: every place in it is its own pin, no numbered bubbles (2.5s)
+  ✓  23 [mobile] › e2e/full/public-map.spec.ts:367:11 › map v3 — Tiqets feel › phone › cards are always visible above the tab bar (844px tall) (4.9s)
+  ✓  24 [mobile] › e2e/full/public-map.spec.ts:367:11 › map v3 — Tiqets feel › phone › cards are always visible above the tab bar (664px tall) (2.5s)
+  ✓  25 [mobile] › e2e/full/public-map.spec.ts:394:9 › map v3 — Tiqets feel › phone › swiping the cards selects the next place; its pin is in view (3.1s)
+  ✓  26 [mobile] › e2e/full/public-map.spec.ts:434:9 › map v3 — Tiqets feel › phone › a filter change never leaves the cards hidden (4.2s)
+
+  4 skipped
+  22 passed (1.9m)

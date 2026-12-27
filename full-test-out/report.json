@@ -1,0 +1,1168 @@
+{
+  "config": {
+    "argv": [
+      "/opt/hostedtoolcache/node/22.24.0/x64/bin/node",
+      "/home/runner/work/balitrips/balitrips/node_modules/@playwright/test/cli.js",
+      "test",
+      "-c",
+      "e2e/full/playwright.full.config.ts",
+      "public-map"
+    ],
+    "configFile": "/home/runner/work/balitrips/balitrips/e2e/full/playwright.full.config.ts",
+    "rootDir": "/home/runner/work/balitrips/balitrips/e2e/full",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/fares341/balitrips/commit/edd532f1855f2f817d8c2b029ca45e1607e414be",
+        "commitHash": "edd532f1855f2f817d8c2b029ca45e1607e414be",
+        "buildHref": "https://github.com/fares341/balitrips/actions/runs/52154234899"
+      },
+      "gitCommit": {
+        "shortHash": "edd532f",
+        "hash": "edd532f1855f2f817d8c2b029ca45e1607e414be",
+        "subject": "e2e map: pin the ticked type by key; untick the open place's own type (categories add up now)",
+        "body": "e2e map: pin the ticked type by key; untick the open place's own type (categories add up now)\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01Rhcg1nc6tRTvhEFMLi883G\n",
+        "author": {
+          "name": "Claude",
+          "email": "noreply@anthropic.com",
+          "time": 1798396953000
+        },
+        "committer": {
+          "name": "Claude",
+          "email": "noreply@anthropic.com",
+          "time": 1798396953000
+        },
+        "branch": "fix/qa-dec27-polish"
+      },
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/runner/work/balitrips/balitrips/full-test-out/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/fares341/balitrips/commit/edd532f1855f2f817d8c2b029ca45e1607e414be",
+            "commitHash": "edd532f1855f2f817d8c2b029ca45e1607e414be",
+            "buildHref": "https://github.com/fares341/balitrips/actions/runs/52154234899"
+          },
+          "gitCommit": {
+            "shortHash": "edd532f",
+            "hash": "edd532f1855f2f817d8c2b029ca45e1607e414be",
+            "subject": "e2e map: pin the ticked type by key; untick the open place's own type (categories add up now)",
+            "body": "e2e map: pin the ticked type by key; untick the open place's own type (categories add up now)\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01Rhcg1nc6tRTvhEFMLi883G\n",
+            "author": {
+              "name": "Claude",
+              "email": "noreply@anthropic.com",
+              "time": 1798396953000
+            },
+            "committer": {
+              "name": "Claude",
+              "email": "noreply@anthropic.com",
+              "time": 1798396953000
+            },
+            "branch": "fix/qa-dec27-polish"
+          },
+          "actualWorkers": 1
+        },
+        "id": "desktop",
+        "name": "desktop",
+        "testDir": "/home/runner/work/balitrips/balitrips/e2e/full",
+        "testIgnore": [],
+        "testMatch": [
+          "/(public|studio)-.*\\.spec\\.ts/"
+        ],
+        "timeout": 180000
+      },
+      {
+        "outputDir": "/home/runner/work/balitrips/balitrips/full-test-out/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/fares341/balitrips/commit/edd532f1855f2f817d8c2b029ca45e1607e414be",
+            "commitHash": "edd532f1855f2f817d8c2b029ca45e1607e414be",
+            "buildHref": "https://github.com/fares341/balitrips/actions/runs/52154234899"
+          },
+          "gitCommit": {
+            "shortHash": "edd532f",
+            "hash": "edd532f1855f2f817d8c2b029ca45e1607e414be",
+            "subject": "e2e map: pin the ticked type by key; untick the open place's own type (categories add up now)",
+            "body": "e2e map: pin the ticked type by key; untick the open place's own type (categories add up now)\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01Rhcg1nc6tRTvhEFMLi883G\n",
+            "author": {
+              "name": "Claude",
+              "email": "noreply@anthropic.com",
+              "time": 1798396953000
+            },
+            "committer": {
+              "name": "Claude",
+              "email": "noreply@anthropic.com",
+              "time": 1798396953000
+            },
+            "branch": "fix/qa-dec27-polish"
+          },
+          "actualWorkers": 1
+        },
+        "id": "mobile",
+        "name": "mobile",
+        "testDir": "/home/runner/work/balitrips/balitrips/e2e/full",
+        "testIgnore": [],
+        "testMatch": [
+          "/public-.*\\.spec\\.ts/"
+        ],
+        "timeout": 180000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "../../full-test-out/report.json"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "../../full-test-out/html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.62.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "public-map.spec.ts",
+      "file": "public-map.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "map v3",
+          "file": "public-map.spec.ts",
+          "line": 77,
+          "column": 6,
+          "specs": [
+            {
+              "title": "map-first landing: header, chips, cards, list toggle",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6752,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T18:45:41.065Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e742bd6ab28354bf106e-94c917b251ecb63a18e8",
+              "file": "public-map.spec.ts",
+              "line": 78,
+              "column": 7
+            },
+            {
+              "title": "filters change data without re-creating the map",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4924,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T18:45:48.102Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e742bd6ab28354bf106e-4242c215cf05fd30ab8a",
+              "file": "public-map.spec.ts",
+              "line": 100,
+              "column": 7
+            },
+            {
+              "title": "a locked VIP type opens the paywall for a visitor",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "no VIP type has places in the seed",
+                      "location": {
+                        "file": "/home/runner/work/balitrips/balitrips/e2e/full/public-map.spec.ts",
+                        "line": 140,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 2991,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T18:45:53.040Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "no VIP type has places in the seed",
+                          "location": {
+                            "file": "/home/runner/work/balitrips/balitrips/e2e/full/public-map.spec.ts",
+                            "line": 140,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "e742bd6ab28354bf106e-f24e25895ab750a44976",
+              "file": "public-map.spec.ts",
+              "line": 136,
+              "column": 7
+            },
+            {
+              "title": "deep links: old category links and ?place=",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7403,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T18:45:56.042Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e742bd6ab28354bf106e-3807cd28a421e8e2a723",
+              "file": "public-map.spec.ts",
+              "line": 152,
+              "column": 7
+            },
+            {
+              "title": "locked places never leave the server",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "no VIP type has places in the seed",
+                      "location": {
+                        "file": "/home/runner/work/balitrips/balitrips/e2e/full/public-map.spec.ts",
+                        "line": 182,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 2648,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T18:46:03.463Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "no VIP type has places in the seed",
+                          "location": {
+                            "file": "/home/runner/work/balitrips/balitrips/e2e/full/public-map.spec.ts",
+                            "line": 182,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "e742bd6ab28354bf106e-97b889d4dcebc0c9484c",
+              "file": "public-map.spec.ts",
+              "line": 178,
+              "column": 7
+            },
+            {
+              "title": "a card opens the sheet on the map; Back closes it",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4450,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T18:46:06.124Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e742bd6ab28354bf106e-ddcb8ae6dd7600a4b65e",
+              "file": "public-map.spec.ts",
+              "line": 203,
+              "column": 7
+            },
+            {
+              "title": "a pin tap selects its card on phones (the panel on desktop), stays on /map",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3337,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T18:46:10.587Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e742bd6ab28354bf106e-721990983c5a27237f8b",
+              "file": "public-map.spec.ts",
+              "line": 230,
+              "column": 7
+            },
+            {
+              "title": "near me: distance only after the tap, from the mocked position",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4168,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T18:46:13.937Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e742bd6ab28354bf106e-636f6d0dc57f0d8c2332",
+              "file": "public-map.spec.ts",
+              "line": 278,
+              "column": 7
+            },
+            {
+              "title": "map-first landing: header, chips, cards, list toggle",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "mobile",
+                  "projectName": "mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6272,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T18:46:36.719Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e742bd6ab28354bf106e-2fd3d20fb47c02cd555b",
+              "file": "public-map.spec.ts",
+              "line": 78,
+              "column": 7
+            },
+            {
+              "title": "filters change data without re-creating the map",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "mobile",
+                  "projectName": "mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4372,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T18:46:43.122Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e742bd6ab28354bf106e-713bdbc5aa46621b3243",
+              "file": "public-map.spec.ts",
+              "line": 100,
+              "column": 7
+            },
+            {
+              "title": "a locked VIP type opens the paywall for a visitor",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "no VIP type has places in the seed",
+                      "location": {
+                        "file": "/home/runner/work/balitrips/balitrips/e2e/full/public-map.spec.ts",
+                        "line": 140,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "mobile",
+                  "projectName": "mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 2724,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T18:46:47.505Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "no VIP type has places in the seed",
+                          "location": {
+                            "file": "/home/runner/work/balitrips/balitrips/e2e/full/public-map.spec.ts",
+                            "line": 140,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "e742bd6ab28354bf106e-eeefac61ffc8cf114dfe",
+              "file": "public-map.spec.ts",
+              "line": 136,
+              "column": 7
+            },
+            {
+              "title": "deep links: old category links and ?place=",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "mobile",
+                  "projectName": "mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7045,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T18:46:50.239Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e742bd6ab28354bf106e-b2a2a1a0abee9f52fac6",
+              "file": "public-map.spec.ts",
+              "line": 152,
+              "column": 7
+            },
+            {
+              "title": "locked places never leave the server",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "no VIP type has places in the seed",
+                      "location": {
+                        "file": "/home/runner/work/balitrips/balitrips/e2e/full/public-map.spec.ts",
+                        "line": 182,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "mobile",
+                  "projectName": "mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 2452,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T18:46:57.298Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "no VIP type has places in the seed",
+                          "location": {
+                            "file": "/home/runner/work/balitrips/balitrips/e2e/full/public-map.spec.ts",
+                            "line": 182,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "e742bd6ab28354bf106e-ae685bad34c4fd1e0be6",
+              "file": "public-map.spec.ts",
+              "line": 178,
+              "column": 7
+            },
+            {
+              "title": "a card opens the sheet on the map; Back closes it",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "mobile",
+                  "projectName": "mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6133,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T18:46:59.761Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e742bd6ab28354bf106e-346bb88f2a8e0a2eff75",
+              "file": "public-map.spec.ts",
+              "line": 203,
+              "column": 7
+            },
+            {
+              "title": "a pin tap selects its card on phones (the panel on desktop), stays on /map",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "mobile",
+                  "projectName": "mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4548,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T18:47:05.906Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e742bd6ab28354bf106e-cd8ba22094c548686f83",
+              "file": "public-map.spec.ts",
+              "line": 230,
+              "column": 7
+            },
+            {
+              "title": "near me: distance only after the tap, from the mocked position",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "mobile",
+                  "projectName": "mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4060,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T18:47:10.465Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e742bd6ab28354bf106e-fa96758f89ce7ab6e67e",
+              "file": "public-map.spec.ts",
+              "line": 278,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "map v3 — Tiqets feel",
+          "file": "public-map.spec.ts",
+          "line": 333,
+          "column": 6,
+          "specs": [
+            {
+              "title": "opens on the Tiqets frame: every place in it is its own pin, no numbered bubbles",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2442,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T18:46:18.121Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e742bd6ab28354bf106e-cb5c745f5243af2c407e",
+              "file": "public-map.spec.ts",
+              "line": 334,
+              "column": 7
+            },
+            {
+              "title": "opens on the Tiqets frame: every place in it is its own pin, no numbered bubbles",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "mobile",
+                  "projectName": "mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2539,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-27T18:47:14.537Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e742bd6ab28354bf106e-0499858c3341667a231b",
+              "file": "public-map.spec.ts",
+              "line": 334,
+              "column": 7
+            }
+          ],
+          "suites": [
+            {
+              "title": "phone",
+              "file": "public-map.spec.ts",
+              "line": 360,
+              "column": 8,
+              "specs": [
+                {
+                  "title": "cards are always visible above the tab bar (844px tall)",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 180000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "desktop",
+                      "projectName": "desktop",
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 5552,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-12-27T18:46:20.576Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "e742bd6ab28354bf106e-f020224807b080ee55b0",
+                  "file": "public-map.spec.ts",
+                  "line": 367,
+                  "column": 11
+                },
+                {
+                  "title": "cards are always visible above the tab bar (664px tall)",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 180000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "desktop",
+                      "projectName": "desktop",
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 2852,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-12-27T18:46:26.140Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "e742bd6ab28354bf106e-2715ce08e8b887cd7432",
+                  "file": "public-map.spec.ts",
+                  "line": 367,
+                  "column": 11
+                },
+                {
+                  "title": "swiping the cards selects the next place; its pin is in view",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 180000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "desktop",
+                      "projectName": "desktop",
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 2924,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-12-27T18:46:29.004Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "e742bd6ab28354bf106e-d153969115f6e7ee4652",
+                  "file": "public-map.spec.ts",
+                  "line": 394,
+                  "column": 9
+                },
+                {
+                  "title": "a filter change never leaves the cards hidden",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 180000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "desktop",
+                      "projectName": "desktop",
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 4224,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-12-27T18:46:31.937Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "e742bd6ab28354bf106e-0d485cdf91b9748ce336",
+                  "file": "public-map.spec.ts",
+                  "line": 434,
+                  "column": 9
+                },
+                {
+                  "title": "cards are always visible above the tab bar (844px tall)",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 180000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "mobile",
+                      "projectName": "mobile",
+                      "results": [
+                        {
+                          "workerIndex": 1,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 4926,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-12-27T18:47:17.087Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "e742bd6ab28354bf106e-3c00a2c271e2b4bd6c33",
+                  "file": "public-map.spec.ts",
+                  "line": 367,
+                  "column": 11
+                },
+                {
+                  "title": "cards are always visible above the tab bar (664px tall)",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 180000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "mobile",
+                      "projectName": "mobile",
+                      "results": [
+                        {
+                          "workerIndex": 1,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 2494,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-12-27T18:47:22.026Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "e742bd6ab28354bf106e-a3a0301a2f2c46cf9d2c",
+                  "file": "public-map.spec.ts",
+                  "line": 367,
+                  "column": 11
+                },
+                {
+                  "title": "swiping the cards selects the next place; its pin is in view",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 180000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "mobile",
+                      "projectName": "mobile",
+                      "results": [
+                        {
+                          "workerIndex": 1,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 3140,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-12-27T18:47:24.533Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "e742bd6ab28354bf106e-3919112e00f5c57ff5a3",
+                  "file": "public-map.spec.ts",
+                  "line": 394,
+                  "column": 9
+                },
+                {
+                  "title": "a filter change never leaves the cards hidden",
+                  "ok": true,
+                  "tags": [],
+                  "tests": [
+                    {
+                      "timeout": 180000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "mobile",
+                      "projectName": "mobile",
+                      "results": [
+                        {
+                          "workerIndex": 1,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 4200,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-12-27T18:47:27.685Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "id": "e742bd6ab28354bf106e-fbf23123fa00f22b49c3",
+                  "file": "public-map.spec.ts",
+                  "line": 434,
+                  "column": 9
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-27T18:45:40.349Z",
+    "duration": 111655.636,
+    "expected": 22,
+    "skipped": 4,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
