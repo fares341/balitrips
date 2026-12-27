@@ -1,6 +1,9 @@
 import { devices, expect, test, type BrowserContext, type Page } from '@playwright/test'
 
-import { signUp } from './_support'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+import { CUSTOMER_PASSWORD, OUT_DIR, signUp } from './_support'
 
 /**
  * Map v3 (owner, Nov 2026 — reference UX): the map is the landing page.
@@ -18,23 +21,38 @@ async function dismissConsent(page: Page) {
 }
 
 /**
- * One session for the whole file: sign-up is rate-limited per address and
- * every new sign-in counts as a device, so later tests reuse the cookies.
+ * One account for the whole run: sign-up is rate-limited per address, and a
+ * failed test restarts the worker (module state is lost), so the account is
+ * kept on disk. Each project signs in once and reuses its cookies — a session
+ * is tied to its browser, and every new sign-in counts as a device.
  */
-// Per project: a session is tied to its browser (user agent), so the phone
-// project must not reuse the desktop one.
+const ACCOUNT_FILE = resolve(OUT_DIR, 'map-account.txt')
 const sessions = new Map<string, Awaited<ReturnType<BrowserContext['cookies']>>>()
 
 async function signedIn(page: Page) {
   if ((await page.context().cookies()).some((c) => c.name.includes('session_token'))) return
-  const project = test.info().project.name
+  // Keyed by browser too: the phone block below runs a phone UA inside the
+  // desktop project, and a session moved to another UA is ended.
+  const project = `${test.info().project.name}:${await page.evaluate(() => navigator.userAgent)}`
   const saved = sessions.get(project)
-  if (saved === undefined) {
-    await signUp(page, `map-${project}`)
-    sessions.set(project, await page.context().cookies())
+  if (saved !== undefined) {
+    await page.context().addCookies(saved)
     return
   }
-  await page.context().addCookies(saved)
+  if (existsSync(ACCOUNT_FILE)) {
+    const email = readFileSync(ACCOUNT_FILE, 'utf8').trim()
+    const origin = new URL(
+      page.url() === 'about:blank' ? (test.info().project.use.baseURL ?? '') : page.url(),
+    ).origin
+    const response = await page.request.post('/api/auth/sign-in/email', {
+      data: { email, password: CUSTOMER_PASSWORD },
+      headers: { origin },
+    })
+    expect(response.ok(), `map account sign-in failed (${response.status()})`).toBe(true)
+  } else {
+    writeFileSync(ACCOUNT_FILE, await signUp(page, 'map'))
+  }
+  sessions.set(project, await page.context().cookies())
 }
 
 /**
@@ -69,7 +87,8 @@ test.describe('map v3', () => {
     await openMap(page)
     await expect(page.getByRole('heading', { level: 1, name: 'Bali', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Back' })).toBeVisible()
-    await expect(page.locator('[data-chip=cats]')).toHaveText(/Categories/)
+    // The categories chip names the current selection (Dec 2026: «Activities & sights»).
+    await expect(page.locator('[data-chip=cats]')).toBeVisible()
     const card = page.locator('.mx3-card').first()
     await expect(card).toBeVisible({ timeout: 30_000 })
     await expect(page.locator('.mx3-card.is-on')).toHaveCount(1)
