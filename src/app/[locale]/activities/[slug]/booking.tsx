@@ -1778,18 +1778,27 @@ function ChosenPackage() {
             </button>
           ))}
         </div>
-        {tabs.map((item) => (
-          <div
-            key={item.key}
-            role="tabpanel"
-            id={`${uid}-p-${item.key}`}
-            aria-labelledby={`${uid}-t-${item.key}`}
-            className="pk-tabpanel"
-            hidden={item !== active}
-          >
-            {item.body}
-          </div>
-        ))}
+        {/*
+         * All tabs share one cell, so the panel is as tall as its tallest tab
+         * and switching «includes / excludes / prices» never moves the page
+         * (owner, 27 Dec 2026: «they go up and down»). The others are
+         * invisible and inert, not removed.
+         */}
+        <div className="pk-panes">
+          {tabs.map((item) => (
+            <div
+              key={item.key}
+              role="tabpanel"
+              id={`${uid}-p-${item.key}`}
+              aria-labelledby={`${uid}-t-${item.key}`}
+              className={item === active ? 'pk-tabpanel is-on' : 'pk-tabpanel'}
+              aria-hidden={item === active ? undefined : true}
+              inert={item !== active}
+            >
+              {item.body}
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   )
