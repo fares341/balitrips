@@ -1,0 +1,209 @@
+/studio-ci7/audit
+
+تخطَّ إلى المحتوى
+القائمة
+سجل تغييرات الفريق
+
+كل تغيير أجراه فريقك في لوحة التحكم: من قام به، ومتى، وما الذي تغيّر.
+
+بحث
+القسم
+الكل
+مستوى نشاط
+طلب رحلة خاصة
+طلب
+Report
+عملية دخول
+الإعدادات
+حساب
+من
+إلى
+تصفية
+إعادة تعيين
+الوقت	مَن	ماذا	القسم	قبل	بعد
+28‏/12‏/2026، 12:47 ص	staff@test.balitrips.local	الدخول بخطوتين — أُدخل الرمز	عملية دخول	—	
+الطريقة: رمز تطبيق المصادقة
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — export records csv	Report	—	
+Rows: 0
+Metric: orders_paid
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — export pdf	Report	—	
+Report: operations
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — نُزّلت القائمة	Report	—	
+Report: operations
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — export pdf	Report	—	
+Report: list:payables
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — export pdf	Report	—	
+Report: suppliers
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — نُزّلت القائمة	Report	—	
+Report: suppliers
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — export pdf	Report	—	
+Report: marketing
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — نُزّلت القائمة	Report	—	
+Report: marketing
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — export pdf	Report	—	
+Report: customers
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — نُزّلت القائمة	Report	—	
+Report: customers
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — export pdf	Report	—	
+Report: activities
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — نُزّلت القائمة	Report	—	
+Report: activities
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — export pdf	Report	—	
+Report: VIP
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — نُزّلت القائمة	Report	—	
+Report: VIP
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — export pdf	Report	—	
+Report: list:itinerary_sales
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — export pdf	Report	—	
+Report: itineraries
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — نُزّلت القائمة	Report	—	
+Report: itineraries
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — export pdf	Report	—	
+Report: list:orders
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — export pdf	Report	—	
+Report: bookings
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — نُزّلت القائمة	Report	—	
+Report: bookings
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — export pdf	Report	—	
+Report: list:sales
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — export pdf	Report	—	
+Report: financial
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — نُزّلت القائمة	Report	—	
+Report: financial
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	نشاط — نُزّلت القائمة	حساب	—	
+Rows: 3
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Profit — نُزّلت القائمة	طلب	—	
+Rows: 0
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	حساب — نُزّلت البيانات	حساب	—	
+Orders: 0
+Sessions: 0
+Generated at: 27‏/12‏/2026، 4:47 م
+Subject email: suspended@test.balitrips.local
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — export pdf	Report	—	
+Report: list:customers
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	العملاء — نُزّلت القائمة	حساب	—	
+Rows: 18
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — export pdf	Report	—	
+Report: list:payables
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Leads — نُزّلت القائمة	طلب رحلة خاصة	—	
+Rows: 0
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — export pdf	Report	—	
+Report: list:refunds
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — export pdf	Report	—	
+Report: list:payments
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	المدفوعات — نُزّلت القائمة	حساب	—	
+Rows: 0
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Report — export pdf	Report	—	
+Report: list:orders
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	Orders — نُزّلت القائمة	طلب	—	
+Rows: 0
+Filters: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	الإعدادات — عُدّل	الإعدادات	
+Fees: (عنصر مرتبط)
+	
+Fees: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	الإعدادات — عُدّل	الإعدادات	
+Fees: (عنصر مرتبط)
+	
+Fees: (عنصر مرتبط)
+
+28‏/12‏/2026، 12:47 ص	admin@test.balitrips.local	مستوى نشاط — عُدّل	مستوى نشاط	
+Updated at: 27‏/12‏/2026، 4:46 م
+السعر (بالسنت): 12345
+	
+Updated at: 27‏/12‏/2026، 4:47 م
+السعر (بالسنت): 20625
+
+28‏/12‏/2026، 12:46 ص	admin@test.balitrips.local	مستوى نشاط — عُدّل	مستوى نشاط	
+الملاحظات: —
+Details: —
+Excludes: —
+Features: —
+Updated at: 27‏/12‏/2026، 4:35 م
+Highlights: —
+السعر (بالسنت): 20625
+Includes addons: —
+	
+الملاحظات: —
+Details: —
+Excludes: —
+Features: —
+Updated at: 27‏/12‏/2026، 4:46 م
+Highlights: —
+السعر (بالسنت): 12345
+Includes addons: —
+
+28‏/12‏/2026، 12:39 ص	admin@test.balitrips.local	الدخول بخطوتين — أُدخل الرمز	عملية دخول	—	
+الطريقة: رمز تطبيق المصادقة
+1–41 من 41
+؟
+دليل هذه الشاشة
