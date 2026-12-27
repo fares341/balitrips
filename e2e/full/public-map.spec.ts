@@ -106,13 +106,17 @@ test.describe('map v3', () => {
     const dialog = page.getByRole('dialog', { name: 'Categories' })
     await expect(dialog).toBeVisible()
     // The map opens on the activities (owner, 30 Nov 2026): add another type.
-    const free = dialog.locator('.mx-cat:not(.is-locked)[aria-checked=false]')
-    await expect(free.first()).toBeVisible()
+    // Pin the type by its key: an «unchecked» locator would move on to the
+    // next unchecked type the moment this one is ticked.
+    const firstFree = dialog.locator('.mx-cat:not(.is-locked)[aria-checked=false]').first()
+    await expect(firstFree).toBeVisible()
+    const key = await firstFree.getAttribute('data-cat')
+    const free = dialog.locator(`.mx-cat[data-cat="${key}"]`)
     await Promise.all([
       page.waitForResponse((r) => r.url().includes('/api/map/places') && r.ok()),
-      free.first().click(),
+      free.click(),
     ])
-    await expect(free.first()).toHaveAttribute('aria-checked', 'true')
+    await expect(free).toHaveAttribute('aria-checked', 'true')
     await expect(page).toHaveURL(/cat=[a-z-]+/)
     await dialog.getByRole('button', { name: 'Done' }).click()
     await expect(page.locator('.mx3-card').first()).toBeVisible()
@@ -445,6 +449,10 @@ test.describe('map v3 — Tiqets feel', () => {
       const other = dialog.locator(`.mx-cat:not(.is-locked):not([data-cat="${own}"])`)
       test.skip((await other.count()) === 0, 'one free category only')
       await other.first().click()
+      // Categories add up now (Dec 2026): also untick the place's own type,
+      // so the open place really drops out of the results.
+      const mine = dialog.locator(`.mx-cat[data-cat="${own}"][aria-checked=true]`)
+      if ((await mine.count()) > 0) await mine.click()
       const done = dialog.getByRole('button', { name: 'Done' })
       // Closing the sheet goes through history, which may close the dialog too.
       await done.click({ timeout: 2000 }).catch(() => undefined)
