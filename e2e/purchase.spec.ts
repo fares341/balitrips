@@ -202,8 +202,9 @@ test('package: request with date, travellers and vehicle', async ({ page }) => {
   await page.goto(`/en/packages/${row?.slug}`)
   const aside = page.locator('aside.bt-booking')
   // Client, Oct 2026: a request with an estimate, not an instant purchase.
-  await expect(aside.getByText('Estimated total')).toBeVisible()
+  // The estimate shows once a date is picked (it counts the driver's days).
   await pickDate(aside)
+  await expect(aside.getByText('Estimated total')).toBeVisible()
   await aside.getByLabel('Name').fill('Package Check')
   await aside.getByLabel('Email').fill('package-check@example.com')
   await aside.getByLabel('Phone / WhatsApp').fill('+6281234567890')
