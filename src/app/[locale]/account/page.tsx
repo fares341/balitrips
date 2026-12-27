@@ -101,12 +101,20 @@ export default async function AccountProfilePage({
       createdAt: users.createdAt,
       phone: users.phoneNormalized,
       phoneVerifiedAt: users.phoneVerifiedAt,
+      // From the row, not the session: the session keeps a cached copy of the
+      // user for a while, so a link opened in another browser left «please
+      // confirm» showing after the address was confirmed (owner, 27 Dec 2026).
+      emailVerifiedAt: users.emailVerifiedAt,
     })
     .from(users)
     .where(eq(users.id, user.id))
     .limit(1)
 
   const memberSince = rows[0]?.createdAt ?? null
+  const emailVerified = rows[0] ? rows[0].emailVerifiedAt !== null : user.emailVerified
+  // One proven contact is enough (owner, 27 Dec 2026: «after confirming the
+  // number or the email this message stays»): either one hides both notices.
+  const contactVerified = emailVerified || (rows[0]?.phoneVerifiedAt ?? null) !== null
 
   // Overview (v3 account.html): real counts, each tile opens its own page.
   const [favorites, schedules, tripDays] = await Promise.all([
@@ -131,7 +139,7 @@ export default async function AccountProfilePage({
   return (
     <section aria-labelledby="bt-acct-profile-h">
       {blockedNotice}
-      {verifiedParam === '1' && user.emailVerified && (
+      {verifiedParam === '1' && emailVerified && (
         <div role="status" className="card" style={{ padding: 14, marginBottom: 18 }}>
           {t('acct_verify_done')}
         </div>
@@ -141,10 +149,8 @@ export default async function AccountProfilePage({
           {t('acct_verify_bad_link')}
         </div>
       ) : null}
-      {!user.emailVerified && !phoneOnly && <VerifyEmailNotice email={user.email} />}
-      {rows[0]?.phone && rows[0].phoneVerifiedAt === null ? (
-        <VerifyPhoneNotice phone={rows[0].phone} />
-      ) : null}
+      {!contactVerified && !phoneOnly && <VerifyEmailNotice email={user.email} />}
+      {!contactVerified && rows[0]?.phone ? <VerifyPhoneNotice phone={rows[0].phone} /> : null}
       <div className="acct-hello">
         <span className="bt-avatar" aria-hidden="true">
           {initial}
