@@ -1,0 +1,364 @@
+/ar 1440: FAILED http://localhost:3000/ar/map?_rsc=uHqCsj4SQR6vibxi net::ERR_ABORTED
+/ar 1440: FAILED http://localhost:3000/ar/activities?_rsc=uHqCsj4SQR6vibxi net::ERR_ABORTED
+/ar 1440: FAILED http://localhost:3000/ar/blog?_rsc=uHqCsj4SQR6vibxi net::ERR_ABORTED
+/ar 1440: FAILED http://localhost:3000/ar/itineraries?_rsc=uHqCsj4SQR6vibxi net::ERR_ABORTED
+/ar 1440: FAILED http://localhost:3000/ar/my-trip?_rsc=SDmtiWM5AYQMkhhI net::ERR_ABORTED
+/ar 1440: FAILED http://localhost:3000/ar/account/favorites?_rsc=SDmtiWM5AYQMkhhI net::ERR_ABORTED
+/ar 1440: FAILED http://localhost:3000/ar/map?_rsc=SDmtiWM5AYQMkhhI net::ERR_ABORTED
+/ar 1440: FAILED http://localhost:3000/ar/activities?_rsc=moakQ6lzqHU7y8O7 net::ERR_ABORTED
+/ar 1440: FAILED http://localhost:3000/ar/blog?_rsc=SDmtiWM5AYQMkhhI net::ERR_ABORTED
+/ar 1440: FAILED http://localhost:3000/ar/itineraries?_rsc=SDmtiWM5AYQMkhhI net::ERR_ABORTED
+/ar 1440: FAILED http://localhost:3000/brand/hero/hero-falls-wide.mp4 net::ERR_ABORTED
+/ar 1440: diag {"webgl":true,"maplibre":"undefined","canvases":0}
+/ar 1440: fonts loaded: jakarta 200 800, arabicFont 400, arabicFont 700, arabicFont 800, riyalFont 700 900
+/ar 1440: warning The resource http://localhost:3000/_next/static/chunks/435pprvre3pfv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/ar 1440: warning The resource http://localhost:3000/_next/static/chunks/0-pj86e7q-0hn.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/ar 1440: warning The resource http://localhost:3000/brand/temple-gate.webp was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/ar 1440: FAILED http://localhost:3000/brand/hero/hero-boat-wide.mp4 net::ERR_ABORTED
+/ar 390: FAILED http://localhost:3000/ar/account/favorites?_rsc=uHqCsj4SQR6vibxi net::ERR_ABORTED
+/ar 390: FAILED http://localhost:3000/ar/my-trip?_rsc=uHqCsj4SQR6vibxi net::ERR_ABORTED
+/ar 390: FAILED http://localhost:3000/ar net::ERR_ABORTED
+/ar 390: FAILED http://localhost:3000/ar/account?_rsc=uHqCsj4SQR6vibxi net::ERR_ABORTED
+/ar 390: FAILED http://localhost:3000/ar/map?_rsc=uHqCsj4SQR6vibxi net::ERR_ABORTED
+/ar 390: FAILED http://localhost:3000/ar/activities?_rsc=uHqCsj4SQR6vibxi net::ERR_ABORTED
+/ar 390: FAILED http://localhost:3000/ar/account?_rsc=SDmtiWM5AYQMkhhI net::ERR_ABORTED
+/ar 390: FAILED http://localhost:3000/ar/map?_rsc=SDmtiWM5AYQMkhhI net::ERR_ABORTED
+/ar 390: FAILED http://localhost:3000/ar/activities?_rsc=moakQ6lzqHU7y8O7 net::ERR_ABORTED
+/ar 390: diag {"webgl":true,"maplibre":"undefined","canvases":0}
+/ar 390: fonts loaded: jakarta 200 800, arabicFont 400, arabicFont 700, arabicFont 800, riyalFont 700 900
+/en 1440: FAILED http://localhost:3000/en/activities?_rsc=ry-B8umWgNEV4JR9 net::ERR_ABORTED
+/en 1440: FAILED http://localhost:3000/en/blog?_rsc=ry-B8umWgNEV4JR9 net::ERR_ABORTED
+/en 1440: FAILED http://localhost:3000/en/account/favorites?_rsc=1vwYfVB7_E9t4fEj net::ERR_ABORTED
+/en 1440: FAILED http://localhost:3000/en/my-trip?_rsc=1vwYfVB7_E9t4fEj net::ERR_ABORTED
+/en 1440: FAILED http://localhost:3000/en/itineraries?_rsc=1vwYfVB7_E9t4fEj net::ERR_ABORTED
+/en 1440: FAILED http://localhost:3000/brand/hero/hero-falls-wide.mp4 net::ERR_ABORTED
+/en 1440: diag {"webgl":true,"maplibre":"undefined","canvases":0}
+/en 1440: fonts loaded: jakarta 200 800, riyalFont 700 900
+/en 1440: warning The resource http://localhost:3000/_next/static/chunks/435pprvre3pfv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/en 1440: warning The resource http://localhost:3000/_next/static/chunks/0-pj86e7q-0hn.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/en 1440: warning The resource http://localhost:3000/brand/temple-gate.webp was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/en 390: FAILED http://localhost:3000/en/account/favorites?_rsc=ry-B8umWgNEV4JR9 net::ERR_ABORTED
+/en 390: FAILED http://localhost:3000/en/my-trip?_rsc=ry-B8umWgNEV4JR9 net::ERR_ABORTED
+/en 390: FAILED http://localhost:3000/en net::ERR_ABORTED
+/en 390: FAILED http://localhost:3000/en/account?_rsc=ry-B8umWgNEV4JR9 net::ERR_ABORTED
+/en 390: FAILED http://localhost:3000/en/map?_rsc=ry-B8umWgNEV4JR9 net::ERR_ABORTED
+/en 390: FAILED http://localhost:3000/en/activities?_rsc=ry-B8umWgNEV4JR9 net::ERR_ABORTED
+/en 390: FAILED http://localhost:3000/en/account/favorites?_rsc=1vwYfVB7_E9t4fEj net::ERR_ABORTED
+/en 390: FAILED http://localhost:3000/en/my-trip?_rsc=1vwYfVB7_E9t4fEj net::ERR_ABORTED
+/en 390: FAILED http://localhost:3000/en/account?_rsc=1vwYfVB7_E9t4fEj net::ERR_ABORTED
+/en 390: FAILED http://localhost:3000/en/activities?_rsc=r_5Sz6SPAEsLkG6I net::ERR_ABORTED
+/en 390: FAILED http://localhost:3000/en/map?_rsc=1vwYfVB7_E9t4fEj net::ERR_ABORTED
+/en 390: diag {"webgl":true,"maplibre":"undefined","canvases":0}
+/en 390: fonts loaded: jakarta 200 800, riyalFont 700 900
+/ar/map 1440: FAILED http://localhost:3000/ar/account/favorites?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map 1440: FAILED http://localhost:3000/ar/my-trip?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map 1440: FAILED http://localhost:3000/ar/map?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map 1440: FAILED http://localhost:3000/ar/activities?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map 1440: FAILED http://localhost:3000/ar/blog?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map 1440: FAILED http://localhost:3000/ar/forgot-password?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map 1440: FAILED http://localhost:3000/ar/register?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map 1440: FAILED http://localhost:3000/ar/account/favorites?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map 1440: FAILED http://localhost:3000/ar/my-trip?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map 1440: FAILED http://localhost:3000/ar/map?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map 1440: FAILED http://localhost:3000/ar/activities?_rsc=fB896kWEM9yvcDG3 net::ERR_ABORTED
+/ar/map 1440: FAILED http://localhost:3000/ar/forgot-password?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map 1440: FAILED http://localhost:3000/ar/blog?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map 1440: FAILED http://localhost:3000/ar/register?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map 1440: warning The resource http://localhost:3000/_next/static/chunks/435pprvre3pfv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/ar/map 1440: warning The resource http://localhost:3000/_next/static/chunks/0-pj86e7q-0hn.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/ar/map 1440: warning The resource http://localhost:3000/brand/temple-gate.webp was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/ar/map 1440: diag {"webgl":true,"maplibre":"undefined","canvases":0}
+/ar/map 1440: fonts loaded: arabicFont 400, arabicFont 700, arabicFont 800
+/ar/map 390: FAILED http://localhost:3000/ar/account/favorites?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map 390: FAILED http://localhost:3000/ar/my-trip?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map 390: FAILED http://localhost:3000/ar/forgot-password?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map 390: FAILED http://localhost:3000/ar/register?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map 390: FAILED http://localhost:3000/ar/map?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map 390: FAILED http://localhost:3000/ar/activities?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map 390: FAILED http://localhost:3000/ar/my-trip?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map 390: FAILED http://localhost:3000/ar/map?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map 390: FAILED http://localhost:3000/ar/account?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map 390: FAILED http://localhost:3000/ar/forgot-password?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map 390: FAILED http://localhost:3000/ar/register?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map 390: FAILED http://localhost:3000/ar/activities?_rsc=fB896kWEM9yvcDG3 net::ERR_ABORTED
+/ar/map 390: warning The resource http://localhost:3000/_next/static/chunks/0-pj86e7q-0hn.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/ar/map 390: warning The resource http://localhost:3000/_next/static/chunks/435pprvre3pfv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/ar/map 390: diag {"webgl":true,"maplibre":"undefined","canvases":0}
+/ar/map 390: fonts loaded: arabicFont 400, arabicFont 700
+/en/map 1440: FAILED http://localhost:3000/en/map?_rsc=6zelOB3tdQLme9dx net::ERR_ABORTED
+/en/map 1440: FAILED http://localhost:3000/en/activities?_rsc=6zelOB3tdQLme9dx net::ERR_ABORTED
+/en/map 1440: FAILED http://localhost:3000/en/blog?_rsc=6zelOB3tdQLme9dx net::ERR_ABORTED
+/en/map 1440: FAILED http://localhost:3000/en/forgot-password?_rsc=6zelOB3tdQLme9dx net::ERR_ABORTED
+/en/map 1440: FAILED http://localhost:3000/en/register?_rsc=6zelOB3tdQLme9dx net::ERR_ABORTED
+/en/map 1440: FAILED http://localhost:3000/en/my-trip?_rsc=XLmwGXvfVhkBMJRg net::ERR_ABORTED
+/en/map 1440: FAILED http://localhost:3000/en/map?_rsc=XLmwGXvfVhkBMJRg net::ERR_ABORTED
+/en/map 1440: FAILED http://localhost:3000/en/account/favorites?_rsc=XLmwGXvfVhkBMJRg net::ERR_ABORTED
+/en/map 1440: FAILED http://localhost:3000/en/activities?_rsc=XJVcBjaJMSBG1cX5 net::ERR_ABORTED
+/en/map 1440: FAILED http://localhost:3000/en/blog?_rsc=XLmwGXvfVhkBMJRg net::ERR_ABORTED
+/en/map 1440: FAILED http://localhost:3000/en/forgot-password?_rsc=XLmwGXvfVhkBMJRg net::ERR_ABORTED
+/en/map 1440: FAILED http://localhost:3000/en/register?_rsc=XLmwGXvfVhkBMJRg net::ERR_ABORTED
+/en/map 1440: warning The resource http://localhost:3000/_next/static/chunks/435pprvre3pfv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/en/map 1440: warning The resource http://localhost:3000/_next/static/chunks/0-pj86e7q-0hn.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/en/map 1440: warning The resource http://localhost:3000/brand/temple-gate.webp was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/en/map 1440: diag {"webgl":true,"maplibre":"undefined","canvases":0}
+/en/map 1440: fonts loaded: jakarta 200 800
+/en/map 390: FAILED http://localhost:3000/en/my-trip?_rsc=6zelOB3tdQLme9dx net::ERR_ABORTED
+/en/map 390: FAILED http://localhost:3000/en/account/favorites?_rsc=6zelOB3tdQLme9dx net::ERR_ABORTED
+/en/map 390: FAILED http://localhost:3000/en/forgot-password?_rsc=6zelOB3tdQLme9dx net::ERR_ABORTED
+/en/map 390: FAILED http://localhost:3000/en/register?_rsc=6zelOB3tdQLme9dx net::ERR_ABORTED
+/en/map 390: FAILED http://localhost:3000/en/map?_rsc=6zelOB3tdQLme9dx net::ERR_ABORTED
+/en/map 390: FAILED http://localhost:3000/en/account/favorites?_rsc=XLmwGXvfVhkBMJRg net::ERR_ABORTED
+/en/map 390: FAILED http://localhost:3000/en/account?_rsc=XLmwGXvfVhkBMJRg net::ERR_ABORTED
+/en/map 390: FAILED http://localhost:3000/en/forgot-password?_rsc=XLmwGXvfVhkBMJRg net::ERR_ABORTED
+/en/map 390: FAILED http://localhost:3000/en/activities?_rsc=XJVcBjaJMSBG1cX5 net::ERR_ABORTED
+/en/map 390: warning The resource http://localhost:3000/_next/static/chunks/0-pj86e7q-0hn.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/en/map 390: warning The resource http://localhost:3000/_next/static/chunks/435pprvre3pfv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/en/map 390: diag {"webgl":true,"maplibre":"undefined","canvases":0}
+/en/map 390: fonts loaded: jakarta 200 800
+/ar/map?cat=hospitals 1440: FAILED http://localhost:3000/ar/account/favorites?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map?cat=hospitals 1440: FAILED http://localhost:3000/ar/my-trip?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map?cat=hospitals 1440: FAILED http://localhost:3000/ar/map?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map?cat=hospitals 1440: FAILED http://localhost:3000/ar/activities?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map?cat=hospitals 1440: FAILED http://localhost:3000/ar/blog?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map?cat=hospitals 1440: FAILED http://localhost:3000/ar/forgot-password?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map?cat=hospitals 1440: FAILED http://localhost:3000/ar/register?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map?cat=hospitals 1440: FAILED http://localhost:3000/ar/my-trip?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map?cat=hospitals 1440: FAILED http://localhost:3000/ar/account/favorites?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map?cat=hospitals 1440: FAILED http://localhost:3000/ar/map?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map?cat=hospitals 1440: FAILED http://localhost:3000/ar/activities?_rsc=fB896kWEM9yvcDG3 net::ERR_ABORTED
+/ar/map?cat=hospitals 1440: FAILED http://localhost:3000/ar/blog?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map?cat=hospitals 1440: FAILED http://localhost:3000/ar/forgot-password?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map?cat=hospitals 1440: FAILED http://localhost:3000/ar/register?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map?cat=hospitals 1440: warning The resource http://localhost:3000/_next/static/chunks/435pprvre3pfv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/ar/map?cat=hospitals 1440: warning The resource http://localhost:3000/_next/static/chunks/0-pj86e7q-0hn.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/ar/map?cat=hospitals 1440: warning The resource http://localhost:3000/brand/temple-gate.webp was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/ar/map?cat=hospitals 1440: diag {"webgl":true,"maplibre":"undefined","canvases":0}
+/ar/map?cat=hospitals 1440: fonts loaded: arabicFont 400, arabicFont 700, arabicFont 800
+/ar/map?cat=hospitals 390: FAILED http://localhost:3000/ar/account/favorites?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map?cat=hospitals 390: FAILED http://localhost:3000/ar/forgot-password?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map?cat=hospitals 390: FAILED http://localhost:3000/ar/my-trip?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map?cat=hospitals 390: FAILED http://localhost:3000/ar/account/favorites?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map?cat=hospitals 390: FAILED http://localhost:3000/ar/account?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map?cat=hospitals 390: FAILED http://localhost:3000/ar/register?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map?cat=hospitals 390: FAILED http://localhost:3000/ar/forgot-password?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map?cat=hospitals 390: FAILED http://localhost:3000/ar/map?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map?cat=hospitals 390: FAILED http://localhost:3000/ar/activities?_rsc=fB896kWEM9yvcDG3 net::ERR_ABORTED
+/ar/map?cat=hospitals 390: warning The resource http://localhost:3000/_next/static/chunks/0-pj86e7q-0hn.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/ar/map?cat=hospitals 390: warning The resource http://localhost:3000/_next/static/chunks/435pprvre3pfv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/ar/map?cat=hospitals 390: diag {"webgl":true,"maplibre":"undefined","canvases":0}
+/ar/map?cat=hospitals 390: fonts loaded: arabicFont 400, arabicFont 700
+/ar/map?cat=sights 1440: FAILED http://localhost:3000/ar/account/favorites?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map?cat=sights 1440: FAILED http://localhost:3000/ar/my-trip?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map?cat=sights 1440: FAILED http://localhost:3000/ar/map?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map?cat=sights 1440: FAILED http://localhost:3000/ar/blog?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map?cat=sights 1440: FAILED http://localhost:3000/ar/activities?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map?cat=sights 1440: FAILED http://localhost:3000/ar/forgot-password?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map?cat=sights 1440: FAILED http://localhost:3000/ar/register?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map?cat=sights 1440: FAILED http://localhost:3000/ar/map?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map?cat=sights 1440: FAILED http://localhost:3000/ar/my-trip?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map?cat=sights 1440: FAILED http://localhost:3000/ar/activities?_rsc=fB896kWEM9yvcDG3 net::ERR_ABORTED
+/ar/map?cat=sights 1440: FAILED http://localhost:3000/ar/blog?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map?cat=sights 1440: FAILED http://localhost:3000/ar/forgot-password?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map?cat=sights 1440: FAILED http://localhost:3000/ar/register?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map?cat=sights 1440: warning The resource http://localhost:3000/_next/static/chunks/435pprvre3pfv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/ar/map?cat=sights 1440: warning The resource http://localhost:3000/_next/static/chunks/0-pj86e7q-0hn.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/ar/map?cat=sights 1440: warning The resource http://localhost:3000/brand/temple-gate.webp was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/ar/map?cat=sights 1440: diag {"webgl":true,"maplibre":"undefined","canvases":0}
+/ar/map?cat=sights 1440: fonts loaded: arabicFont 400, arabicFont 700, arabicFont 800
+/ar/map?cat=sights 390: FAILED http://localhost:3000/ar/my-trip?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map?cat=sights 390: FAILED http://localhost:3000/ar/forgot-password?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map?cat=sights 390: FAILED http://localhost:3000/ar/register?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map?cat=sights 390: FAILED http://localhost:3000/ar/map?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map?cat=sights 390: FAILED http://localhost:3000/ar/activities?_rsc=k6Mb4i9zQIBAPyau net::ERR_ABORTED
+/ar/map?cat=sights 390: FAILED http://localhost:3000/ar/account/favorites?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map?cat=sights 390: FAILED http://localhost:3000/ar/my-trip?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map?cat=sights 390: FAILED http://localhost:3000/ar/forgot-password?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map?cat=sights 390: FAILED http://localhost:3000/ar/map?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map?cat=sights 390: FAILED http://localhost:3000/ar/register?_rsc=GGVUNZV3bdzbfbwT net::ERR_ABORTED
+/ar/map?cat=sights 390: FAILED http://localhost:3000/ar/activities?_rsc=fB896kWEM9yvcDG3 net::ERR_ABORTED
+/ar/map?cat=sights 390: warning The resource http://localhost:3000/_next/static/chunks/0-pj86e7q-0hn.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/ar/map?cat=sights 390: warning The resource http://localhost:3000/_next/static/chunks/435pprvre3pfv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/ar/map?cat=sights 390: diag {"webgl":true,"maplibre":"undefined","canvases":0}
+/ar/map?cat=sights 390: fonts loaded: arabicFont 400, arabicFont 700
+/en/map?cat=sights 1440: FAILED http://localhost:3000/en/my-trip?_rsc=6zelOB3tdQLme9dx net::ERR_ABORTED
+/en/map?cat=sights 1440: FAILED http://localhost:3000/en/map?_rsc=6zelOB3tdQLme9dx net::ERR_ABORTED
+/en/map?cat=sights 1440: FAILED http://localhost:3000/en/blog?_rsc=6zelOB3tdQLme9dx net::ERR_ABORTED
+/en/map?cat=sights 1440: FAILED http://localhost:3000/en/activities?_rsc=6zelOB3tdQLme9dx net::ERR_ABORTED
+/en/map?cat=sights 1440: FAILED http://localhost:3000/en/forgot-password?_rsc=6zelOB3tdQLme9dx net::ERR_ABORTED
+/en/map?cat=sights 1440: FAILED http://localhost:3000/en/register?_rsc=6zelOB3tdQLme9dx net::ERR_ABORTED
+/en/map?cat=sights 1440: FAILED http://localhost:3000/en/account/favorites?_rsc=XLmwGXvfVhkBMJRg net::ERR_ABORTED
+/en/map?cat=sights 1440: FAILED http://localhost:3000/en/blog?_rsc=XLmwGXvfVhkBMJRg net::ERR_ABORTED
+/en/map?cat=sights 1440: FAILED http://localhost:3000/en/map?_rsc=XLmwGXvfVhkBMJRg net::ERR_ABORTED
+/en/map?cat=sights 1440: FAILED http://localhost:3000/en/activities?_rsc=XJVcBjaJMSBG1cX5 net::ERR_ABORTED
+/en/map?cat=sights 1440: FAILED http://localhost:3000/en/forgot-password?_rsc=XLmwGXvfVhkBMJRg net::ERR_ABORTED
+/en/map?cat=sights 1440: FAILED http://localhost:3000/en/register?_rsc=XLmwGXvfVhkBMJRg net::ERR_ABORTED
+/en/map?cat=sights 1440: warning The resource http://localhost:3000/_next/static/chunks/435pprvre3pfv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/en/map?cat=sights 1440: warning The resource http://localhost:3000/_next/static/chunks/0-pj86e7q-0hn.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/en/map?cat=sights 1440: warning The resource http://localhost:3000/brand/temple-gate.webp was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/en/map?cat=sights 1440: diag {"webgl":true,"maplibre":"undefined","canvases":0}
+/en/map?cat=sights 1440: fonts loaded: jakarta 200 800
+/en/map?cat=sights 390: FAILED http://localhost:3000/en/account/favorites?_rsc=6zelOB3tdQLme9dx net::ERR_ABORTED
+/en/map?cat=sights 390: FAILED http://localhost:3000/en/my-trip?_rsc=6zelOB3tdQLme9dx net::ERR_ABORTED
+/en/map?cat=sights 390: FAILED http://localhost:3000/en/map?_rsc=6zelOB3tdQLme9dx net::ERR_ABORTED
+/en/map?cat=sights 390: FAILED http://localhost:3000/en/activities?_rsc=6zelOB3tdQLme9dx net::ERR_ABORTED
+/en/map?cat=sights 390: FAILED http://localhost:3000/en/forgot-password?_rsc=6zelOB3tdQLme9dx net::ERR_ABORTED
+/en/map?cat=sights 390: FAILED http://localhost:3000/en/register?_rsc=6zelOB3tdQLme9dx net::ERR_ABORTED
+/en/map?cat=sights 390: FAILED http://localhost:3000/en/account/favorites?_rsc=XLmwGXvfVhkBMJRg net::ERR_ABORTED
+/en/map?cat=sights 390: FAILED http://localhost:3000/en/account?_rsc=XLmwGXvfVhkBMJRg net::ERR_ABORTED
+/en/map?cat=sights 390: FAILED http://localhost:3000/en/forgot-password?_rsc=XLmwGXvfVhkBMJRg net::ERR_ABORTED
+/en/map?cat=sights 390: FAILED http://localhost:3000/en/map?_rsc=XLmwGXvfVhkBMJRg net::ERR_ABORTED
+/en/map?cat=sights 390: FAILED http://localhost:3000/en/activities?_rsc=XJVcBjaJMSBG1cX5 net::ERR_ABORTED
+/en/map?cat=sights 390: warning The resource http://localhost:3000/_next/static/chunks/0-pj86e7q-0hn.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/en/map?cat=sights 390: warning The resource http://localhost:3000/_next/static/chunks/435pprvre3pfv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/en/map?cat=sights 390: diag {"webgl":true,"maplibre":"undefined","canvases":0}
+/en/map?cat=sights 390: fonts loaded: jakarta 200 800
+/ar/policies 1440: FAILED http://localhost:3000/ar/account/favorites?_rsc=S27SwZPRq42bWDVP net::ERR_ABORTED
+/ar/policies 1440: FAILED http://localhost:3000/ar/my-trip?_rsc=S27SwZPRq42bWDVP net::ERR_ABORTED
+/ar/policies 1440: FAILED http://localhost:3000/ar/map?_rsc=S27SwZPRq42bWDVP net::ERR_ABORTED
+/ar/policies 1440: FAILED http://localhost:3000/ar/blog?_rsc=S27SwZPRq42bWDVP net::ERR_ABORTED
+/ar/policies 1440: FAILED http://localhost:3000/ar/my-trip?_rsc=oZoFhlrd6M5UL-zT net::ERR_ABORTED
+/ar/policies 1440: FAILED http://localhost:3000/ar/account/favorites?_rsc=oZoFhlrd6M5UL-zT net::ERR_ABORTED
+/ar/policies 1440: FAILED http://localhost:3000/ar/map?_rsc=oZoFhlrd6M5UL-zT net::ERR_ABORTED
+/ar/policies 1440: diag {"webgl":true,"maplibre":"undefined","canvases":0}
+/ar/policies 1440: fonts loaded: arabicFont 400, arabicFont 700, arabicFont 800
+/ar/policies 1440: warning The resource http://localhost:3000/_next/static/chunks/435pprvre3pfv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/ar/policies 1440: warning The resource http://localhost:3000/_next/static/chunks/0-pj86e7q-0hn.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/ar/policies 1440: warning The resource http://localhost:3000/brand/temple-gate.webp was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/ar/policies 390: FAILED http://localhost:3000/ar/account/favorites?_rsc=S27SwZPRq42bWDVP net::ERR_ABORTED
+/ar/policies 390: FAILED http://localhost:3000/ar/my-trip?_rsc=S27SwZPRq42bWDVP net::ERR_ABORTED
+/ar/policies 390: FAILED http://localhost:3000/ar/account?_rsc=S27SwZPRq42bWDVP net::ERR_ABORTED
+/ar/policies 390: FAILED http://localhost:3000/ar/my-trip?_rsc=oZoFhlrd6M5UL-zT net::ERR_ABORTED
+/ar/policies 390: FAILED http://localhost:3000/ar/account/favorites?_rsc=oZoFhlrd6M5UL-zT net::ERR_ABORTED
+/ar/policies 390: FAILED http://localhost:3000/ar/activities?_rsc=OGCTTuN3kKqz8d3m net::ERR_ABORTED
+/ar/policies 390: FAILED http://localhost:3000/ar/account?_rsc=oZoFhlrd6M5UL-zT net::ERR_ABORTED
+/ar/policies 390: FAILED http://localhost:3000/ar/map?_rsc=oZoFhlrd6M5UL-zT net::ERR_ABORTED
+/ar/policies 390: diag {"webgl":true,"maplibre":"undefined","canvases":0}
+/ar/policies 390: fonts loaded: arabicFont 400, arabicFont 700, arabicFont 800
+/ar/policies 390: warning The resource http://localhost:3000/_next/static/chunks/0-pj86e7q-0hn.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+/ar/policies 390: warning The resource http://localhost:3000/_next/static/chunks/435pprvre3pfv.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+sweep /ar 390: images still loading
+sweep home ar: /ar -> HTTP 200 http://localhost:3000/ar
+sweep /ar 1440: images still loading
+sweep /ar 768: images still loading
+sweep /en 390: images still loading
+sweep home en: /en -> HTTP 200 http://localhost:3000/en
+sweep /en 1440: images still loading
+sweep /en 768: images still loading
+sweep services ar: /ar/services -> HTTP 200 http://localhost:3000/ar/services
+sweep services en: /en/services -> HTTP 200 http://localhost:3000/en/services
+sweep /ar/explore 390: images still loading
+sweep explore ar: /ar/explore -> HTTP 200 http://localhost:3000/ar/explore
+sweep /ar/explore/south 390: images still loading
+sweep region ar: /ar/explore/south -> HTTP 200 http://localhost:3000/ar/explore/south
+sweep help ar: /ar/help -> HTTP 200 http://localhost:3000/ar/help
+sweep activities ar: /ar/activities -> HTTP 200 http://localhost:3000/ar/activities
+sweep activities en: /en/activities -> HTTP 200 http://localhost:3000/en/activities
+sweep activity ar: /ar/activities/mount-batur-sunrise-hike -> HTTP 200 http://localhost:3000/ar/activities/mount-batur-sunrise-hike
+sweep activity en: /en/activities/mount-batur-sunrise-hike -> HTTP 200 http://localhost:3000/en/activities/mount-batur-sunrise-hike
+sweep activity-batur ar: /ar/activities/mount-batur-sunrise-hike -> HTTP 200 http://localhost:3000/ar/activities/mount-batur-sunrise-hike
+sweep activity-batur en: /en/activities/mount-batur-sunrise-hike -> HTTP 200 http://localhost:3000/en/activities/mount-batur-sunrise-hike
+sweep activity-spa ar: /ar/activities/ubud-jungle-spa-ritual -> HTTP 200 http://localhost:3000/ar/activities/ubud-jungle-spa-ritual
+sweep activity-spa en: /en/activities/ubud-jungle-spa-ritual -> HTTP 200 http://localhost:3000/en/activities/ubud-jungle-spa-ritual
+sweep activity-v2 ar: /ar/activities/ci-demo-swing -> HTTP 200 http://localhost:3000/ar/activities/ci-demo-swing
+sweep activity-v2 en: /en/activities/ci-demo-swing -> HTTP 200 http://localhost:3000/en/activities/ci-demo-swing
+sweep activity-unavailable ar: /ar/activities/ci-unavailable-activity -> HTTP 200 http://localhost:3000/ar/activities/ci-unavailable-activity
+sweep activity-unavailable en: /en/activities/ci-unavailable-activity -> HTTP 200 http://localhost:3000/en/activities/ci-unavailable-activity
+sweep activity-merged ar: /ar/activities/water-sports-bali -> HTTP 200 http://localhost:3000/ar/activities/water-sports-bali
+sweep activity-merged-old-link ar: /ar/activities/water-sports-package-b -> HTTP 200 http://localhost:3000/ar/activities/water-sports-bali
+sweep itineraries ar: /ar/itineraries -> HTTP 200 http://localhost:3000/ar/itineraries
+sweep /en/itineraries 390: images still loading
+sweep itineraries en: /en/itineraries -> HTTP 200 http://localhost:3000/en/itineraries
+sweep /ar/itineraries/5-day-itinerary 390: images still loading
+sweep itinerary ar: /ar/itineraries/5-day-itinerary -> HTTP 200 http://localhost:3000/ar/itineraries/5-day-itinerary
+sweep /en/itineraries/5-day-itinerary 390: images still loading
+sweep itinerary en: /en/itineraries/5-day-itinerary -> HTTP 200 http://localhost:3000/en/itineraries/5-day-itinerary
+sweep map-day ar: /ar/map?itinerary=5-day-itinerary&day=1 -> HTTP 200 http://localhost:3000/ar/account?next=%2Fmap%3Fitinerary%3D5-day-itinerary%26day%3D1
+sweep map-day en: /en/map?itinerary=5-day-itinerary&day=1 -> HTTP 200 http://localhost:3000/en/account?next=%2Fmap%3Fitinerary%3D5-day-itinerary%26day%3D1
+sweep map-day2 ar: /ar/map?itinerary=5-day-itinerary&day=2 -> HTTP 200 http://localhost:3000/ar/account?next=%2Fmap%3Fitinerary%3D5-day-itinerary%26day%3D2
+sweep custom-from ar: /ar/custom?from=5-day-itinerary&days=5&name=5-Day%20Itinerary -> HTTP 200 http://localhost:3000/ar/custom?from=5-day-itinerary&days=5&name=5-Day%20Itinerary
+sweep packages ar: /ar/packages -> HTTP 200 http://localhost:3000/ar/packages
+sweep packages en: /en/packages -> HTTP 200 http://localhost:3000/en/packages
+sweep package ar: no path
+sweep place ar: no path
+sweep custom ar: /ar/custom -> HTTP 200 http://localhost:3000/ar/custom
+sweep my-trip ar: /ar/my-trip -> HTTP 200 http://localhost:3000/ar/my-trip
+sweep my-trip en: /en/my-trip -> HTTP 200 http://localhost:3000/en/my-trip
+sweep checkout ar: /ar/checkout -> HTTP 200 http://localhost:3000/ar/checkout
+sweep checkout en: /en/checkout -> HTTP 200 http://localhost:3000/en/checkout
+sweep account ar: /ar/account -> HTTP 200 http://localhost:3000/ar/account
+sweep signin ar: /ar/account?signin=1 -> HTTP 200 http://localhost:3000/ar/account?signin=1
+sweep register ar: /ar/register -> HTTP 200 http://localhost:3000/ar/register
+sweep forgot ar: /ar/forgot-password -> HTTP 200 http://localhost:3000/ar/forgot-password
+sweep search ar: /ar/search?q=ubud -> HTTP 200 http://localhost:3000/ar/search?q=ubud
+sweep search-empty ar: /ar/search?q=zzqxv -> HTTP 200 http://localhost:3000/ar/search?q=zzqxv
+sweep blog ar: /ar/blog -> HTTP 200 http://localhost:3000/ar/blog
+sweep article ar: /ar/blog/a-respectful-guide-to-balis-temples -> HTTP 200 http://localhost:3000/ar/blog/a-respectful-guide-to-balis-temples
+sweep about ar: /ar/about -> HTTP 200 http://localhost:3000/ar/about
+sweep about en: /en/about -> HTTP 200 http://localhost:3000/en/about
+sweep contact ar: /ar/contact -> HTTP 200 http://localhost:3000/ar/contact
+sweep faq ar: /ar/faq -> HTTP 200 http://localhost:3000/ar/faq
+sweep /ar/privacy 390: images still loading
+sweep privacy ar: /ar/privacy -> HTTP 200 http://localhost:3000/ar/policies#privacy
+sweep /ar/privacy 1440: images still loading
+sweep /ar/refund 390: images still loading
+sweep refund ar: /ar/refund -> HTTP 200 http://localhost:3000/ar/policies#cancellation
+sweep /ar/refund 1440: images still loading
+sweep /ar/terms 390: images still loading
+sweep terms ar: /ar/terms -> HTTP 200 http://localhost:3000/ar/policies#terms
+sweep /ar/terms 1440: images still loading
+sweep /ar/payment-policy 390: images still loading
+sweep payment-policy ar: /ar/payment-policy -> HTTP 200 http://localhost:3000/ar/policies#payment
+sweep /ar/payment-policy 1440: images still loading
+sweep /ar/cookies 390: images still loading
+sweep cookies ar: /ar/cookies -> HTTP 200 http://localhost:3000/ar/policies#cookies
+sweep /ar/cookies 1440: images still loading
+sweep cookies en: /en/cookies -> HTTP 200 http://localhost:3000/en/cookies
+sweep events ar: /ar/events -> HTTP 200 http://localhost:3000/ar/events
+sweep plans ar: /ar/plans -> HTTP 200 http://localhost:3000/ar/plans
+sweep reviews ar: /ar/reviews -> HTTP 200 http://localhost:3000/ar/reviews
+sweep driver ar: /ar/driver -> HTTP 200 http://localhost:3000/ar/driver
+sweep 404 ar: /ar/no-such-page-xyz -> HTTP 404 http://localhost:3000/ar/no-such-page-xyz
+account: SCRIPT ERROR locator.fill: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('input[autocomplete="tel"]')
+
+hero 390: hero-m-montage.mp4 paused=false t=9.2 rs=4
+hero 768: hero-m-montage.mp4 paused=false t=11.4 rs=4
+hero 1440: hero-kelingking-wide.mp4 paused=true t=6.8 rs=4 | hero-falls-wide.mp4 paused=true t=7.0 rs=4 | hero-boat-wide.mp4 paused=false t=0.8 rs=4 | hero-classic-wide.mp4 paused=true t=0.0 rs=0 | hero-highlands-wide.mp4 paused=true t=0.0 rs=0
+suggest ar 390 "شا": تشانغو منطقة · جنوب بالي | شاطئ دايموند نشاط · الجزر | شاطئ بادانغ بادانغ نشاط · جنوب بالي | شاطئ دايموند مكان · الجزر | رقصة النار كيتشاك نشاط · جنوب بالي | كرايت كافيه تشانغو نشاط · جنوب بالي | عشاء الغروب على المنحدر نشاط · جنوب بالي | ابحث عن «شا»
+suggest ar 390 "شا" → http://localhost:3000/ar/map?region=canggu
+suggest ar 390 "او": أوبود منطقة · وسط بالي | أولواتو منطقة · جنوب بالي | لوكافور أوبود نشاط · وسط بالي | سوق أوبود للفنون نشاط · وسط بالي | طقوس سبا أدغال أوبود نشاط · وسط بالي | أرجوحة أوبود (تجريبي) نشاط · أوبود | منحدرات أولواتو مكان · أولواتو | ابحث عن «او»
+suggest ar 390 "او" → http://localhost:3000/ar/map?region=ubud
+suggest ar 390 "تشانقو": تشانغو منطقة · جنوب بالي | كرايت كافيه تشانغو نشاط · جنوب بالي | ابحث عن «تشانقو»
+suggest ar 390 "تشانقو" → http://localhost:3000/ar/map?region=canggu
+suggest en 390 "ubd": Ubud Area · Central Bali | Locavore Ubud Activity · Central Bali | Ubud Art Market Activity · Central Bali | Ubud Jungle Spa Ritual Activity · Central Bali | Ubud Jungle Swing (demo) Activity · Ubud | Search for “ubd”
+suggest en 390 "ubd" → http://localhost:3000/en/map?region=ubud
+suggest ar 1440 "شا": تشانغو منطقة · جنوب بالي | شاطئ دايموند نشاط · الجزر | شاطئ بادانغ بادانغ نشاط · جنوب بالي | شاطئ دايموند مكان · الجزر | رقصة النار كيتشاك نشاط · جنوب بالي | كرايت كافيه تشانغو نشاط · جنوب بالي | عشاء الغروب على المنحدر نشاط · جنوب بالي | ابحث عن «شا»
+suggest ar 1440 "شا" → http://localhost:3000/ar/map?region=canggu
+suggest ar 1440 "او": أوبود منطقة · وسط بالي | أولواتو منطقة · جنوب بالي | لوكافور أوبود نشاط · وسط بالي | سوق أوبود للفنون نشاط · وسط بالي | طقوس سبا أدغال أوبود نشاط · وسط بالي | أرجوحة أوبود (تجريبي) نشاط · أوبود | منحدرات أولواتو مكان · أولواتو | ابحث عن «او»
+suggest ar 1440 "او" → http://localhost:3000/ar/map?region=ubud
+suggest ar 1440 "تشانقو": تشانغو منطقة · جنوب بالي | كرايت كافيه تشانغو نشاط · جنوب بالي | ابحث عن «تشانقو»
+suggest ar 1440 "تشانقو" → http://localhost:3000/ar/map?region=canggu
+suggest en 1440 "ubd": Ubud Area · Central Bali | Locavore Ubud Activity · Central Bali | Ubud Art Market Activity · Central Bali | Ubud Jungle Spa Ritual Activity · Central Bali | Ubud Jungle Swing (demo) Activity · Ubud | Search for “ubd”
+suggest en 1440 "ubd" → http://localhost:3000/en/map?region=ubud
+mx-ar-390: directions 0
+mx-ar-390: SCRIPT ERROR locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.mx-foot .mx-cta')
+
+mx-ar-1440: SCRIPT ERROR locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.mx-achip').first()
+
+mx-en-390: directions 0
+mx-en-390: SCRIPT ERROR locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.mx-foot .mx-cta')
+
+mx-en-1440: SCRIPT ERROR locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.mx-achip').first()
+
+gltest: warning A parser-blocking, cross site (i.e. different eTLD+1) script, https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js, is invoked via document.write. The network request for this script MAY be blocked by the browser in this or a future page load due to poor network connectivity. If blocked in this p
+gltest: warning A parser-blocking, cross site (i.e. different eTLD+1) script, https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js, is invoked via document.write. The network request for this script MAY be blocked by the browser in this or a future page load due to poor network connectivity. If blocked in this p
+gltest: log idle
