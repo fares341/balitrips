@@ -167,7 +167,7 @@ test.describe('auth forms', () => {
     )
     await page.locator('input[autocomplete="name"]').fill(XSS)
     await page.locator('input[autocomplete="email"]').fill('bad@')
-    await page.locator('input[autocomplete="tel"]').fill('12')
+    await page.locator('input[autocomplete="tel-national"]').fill('12')
     const pw = page.locator('input[autocomplete="new-password"]')
     await pw.nth(0).fill('short')
     await pw.nth(1).fill('different')
@@ -179,7 +179,7 @@ test.describe('auth forms', () => {
       'short password message',
       text.includes('Password must be at least 8 characters.'),
     )
-    check(info, 'sign-up', 'phone needs country code message', /country code/i.test(text))
+    check(info, 'sign-up', 'invalid phone message', /valid mobile number/i.test(text))
     await pw.nth(0).fill('Long-Enough-123')
     await pw.nth(1).fill('Long-Enough-124')
     await submit.click()
@@ -256,14 +256,14 @@ test.describe('auth forms', () => {
       'forgot-password',
       'invalid identifier refused',
       !(await page
-        .getByText(/reset link is on its way/)
+        .getByText(/reset link (is on its way|will reach you)/)
         .isVisible()
         .catch(() => false)),
     )
     await field.fill(uniqueEmail('forgot'))
     await page.getByRole('button', { name: 'Send reset link' }).click()
     const notice = await page
-      .getByText(/reset link is on its way/)
+      .getByText(/reset link (is on its way|will reach you)/)
       .first()
       .waitFor({ state: 'visible', timeout: 15_000 })
       .then(() => true)

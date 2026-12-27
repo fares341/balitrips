@@ -1,4 +1,10 @@
-import { devices, expect, test, type Page } from '@playwright/test'
+import { devices, expect, test, type BrowserContext, type Page } from '@playwright/test'
+
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+import { OUT_DIR, signUp } from './_support'
 
 /**
  * Map v3 (owner, Nov 2026 — reference UX): the map is the landing page.
@@ -15,7 +21,38 @@ async function dismissConsent(page: Page) {
     .catch(() => {})
 }
 
+/**
+ * One signed-in session per browser for the whole run. Sign-up is limited to
+ * five an hour per address, a sign-in from a new device asks for a code, and
+ * a session moved to another user agent is ended — so each browser (desktop,
+ * phone, the phone block inside the desktop project) signs up once and the
+ * cookies are reused. They are kept on disk because a failed test restarts
+ * the worker and module state is lost.
+ */
+type Cookies = Awaited<ReturnType<BrowserContext['cookies']>>
+
+async function signedIn(page: Page) {
+  if ((await page.context().cookies()).some((c) => c.name.includes('session_token'))) return
+  const ua = await page.evaluate(() => navigator.userAgent)
+  const key = createHash('sha1')
+    .update(`${test.info().project.name}:${ua}`)
+    .digest('hex')
+    .slice(0, 12)
+  const file = resolve(OUT_DIR, `map-session-${key}.json`)
+  if (existsSync(file)) {
+    await page.context().addCookies(JSON.parse(readFileSync(file, 'utf8')) as Cookies)
+    return
+  }
+  await signUp(page, `map-${key.slice(0, 6)}`)
+  writeFileSync(file, JSON.stringify(await page.context().cookies()))
+}
+
+/**
+ * The map (and /api/map/places) opens for signed-in visitors only (free
+ * account, Dec 2026); a visitor gets the sign-in panel.
+ */
 async function openMap(page: Page, path = '/en/map') {
+  await signedIn(page)
   await page.goto(path)
   await dismissConsent(page)
   await expect(page.locator('.mx3-head')).toBeVisible()
@@ -40,11 +77,10 @@ async function mapTag(page: Page) {
 test.describe('map v3', () => {
   test('map-first landing: header, chips, cards, list toggle', async ({ page }) => {
     await openMap(page)
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Bali Interactive Map' }),
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Bali', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Back' })).toBeVisible()
-    await expect(page.locator('[data-chip=cats]')).toHaveText(/Categories/)
+    // The categories chip names the current selection (Dec 2026: «Activities & sights»).
+    await expect(page.locator('[data-chip=cats]')).toBeVisible()
     const card = page.locator('.mx3-card').first()
     await expect(card).toBeVisible({ timeout: 30_000 })
     await expect(page.locator('.mx3-card.is-on')).toHaveCount(1)
@@ -70,13 +106,17 @@ test.describe('map v3', () => {
     const dialog = page.getByRole('dialog', { name: 'Categories' })
     await expect(dialog).toBeVisible()
     // The map opens on the activities (owner, 30 Nov 2026): add another type.
-    const free = dialog.locator('.mx-cat:not(.is-locked)[aria-checked=false]')
-    await expect(free.first()).toBeVisible()
+    // Pin the type by its key: an «unchecked» locator would move on to the
+    // next unchecked type the moment this one is ticked.
+    const firstFree = dialog.locator('.mx-cat:not(.is-locked)[aria-checked=false]').first()
+    await expect(firstFree).toBeVisible()
+    const key = await firstFree.getAttribute('data-cat')
+    const free = dialog.locator(`.mx-cat[data-cat="${key}"]`)
     await Promise.all([
       page.waitForResponse((r) => r.url().includes('/api/map/places') && r.ok()),
-      free.first().click(),
+      free.click(),
     ])
-    await expect(free.first()).toHaveAttribute('aria-checked', 'true')
+    await expect(free).toHaveAttribute('aria-checked', 'true')
     await expect(page).toHaveURL(/cat=[a-z-]+/)
     await dialog.getByRole('button', { name: 'Done' }).click()
     await expect(page.locator('.mx3-card').first()).toBeVisible()
@@ -109,8 +149,9 @@ test.describe('map v3', () => {
     expect(new URL(page.url()).searchParams.get('cat')).toBeNull()
   })
 
-  test('deep links: old category links and ?place=', async ({ page, request }) => {
-    const api = await request.get('/api/map/places?locale=en')
+  test('deep links: old category links and ?place=', async ({ page }) => {
+    await signedIn(page)
+    const api = await page.request.get('/api/map/places?locale=en')
     expect(api.ok()).toBe(true)
     const body = (await api.json()) as {
       places: { slug: string; name: string; categoryKey: string }[]
@@ -134,20 +175,20 @@ test.describe('map v3', () => {
     expect(response?.ok()).toBe(true)
   })
 
-  test('locked places never leave the server', async ({ page, request }) => {
+  test('locked places never leave the server', async ({ page }) => {
     await openMap(page)
     await page.locator('[data-chip=cats]').click()
     const locked = page.locator('.mx-sheet .mx-cat.is-locked')
     test.skip((await locked.count()) === 0, 'no VIP type has places in the seed')
     const key = await locked.first().getAttribute('data-cat')
-    const api = await request.get(`/api/map/places?area=all&cat=${key}&locale=en`)
+    const api = await page.request.get(`/api/map/places?area=all&cat=${key}&locale=en`)
     expect(api.ok()).toBe(true)
     const body = (await api.json()) as { places: unknown[]; lockedCount: number }
     expect(body.places).toEqual([])
     expect(body.lockedCount).toBeGreaterThan(0)
 
     // «Everything» still redacts: no VIP-only category in the open results.
-    const all = (await (await request.get('/api/map/places?locale=en')).json()) as {
+    const all = (await (await page.request.get('/api/map/places?locale=en')).json()) as {
       places: { categoryKey: string }[]
       lockedCount: number
     }
@@ -155,7 +196,7 @@ test.describe('map v3', () => {
     expect(all.lockedCount).toBeGreaterThanOrEqual(body.lockedCount)
 
     // The page itself carries counts only: no coordinates at all.
-    const html = await (await request.get(`/en/map?cat=${key}`)).text()
+    const html = await (await page.request.get(`/en/map?cat=${key}`)).text()
     expect(html).not.toMatch(/-8\.\d{3,},\s*11[45]\.\d{3,}|"lat":-8\.\d/)
   })
 
@@ -408,6 +449,10 @@ test.describe('map v3 — Tiqets feel', () => {
       const other = dialog.locator(`.mx-cat:not(.is-locked):not([data-cat="${own}"])`)
       test.skip((await other.count()) === 0, 'one free category only')
       await other.first().click()
+      // Categories add up now (Dec 2026): also untick the place's own type,
+      // so the open place really drops out of the results.
+      const mine = dialog.locator(`.mx-cat[data-cat="${own}"][aria-checked=true]`)
+      if ((await mine.count()) > 0) await mine.click()
       const done = dialog.getByRole('button', { name: 'Done' })
       // Closing the sheet goes through history, which may close the dialog too.
       await done.click({ timeout: 2000 }).catch(() => undefined)

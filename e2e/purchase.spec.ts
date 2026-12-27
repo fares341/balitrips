@@ -18,14 +18,17 @@ import { closeDb, db, orderStatus } from './support/db'
  * server it starts (`E2E_BASE_URL`).
  */
 
-const ORDER_NUMBER = /\bBT-\d{4}-\d{4,}\b/
+// BT-1234 since Dec 2026 (older orders keep BT-YYYY-NNNN).
+const ORDER_NUMBER = /\bBT-(?:\d{4}-)?\d{4,}\b/
 
 async function signUp(page: Page, tag: string): Promise<void> {
   const stamp = `${Date.now()}`.slice(-7) + `${Math.floor(Math.random() * 90 + 10)}`
   await page.goto('/en/register')
   await page.locator('input[autocomplete="name"]').fill('Purchase Check')
   await page.locator('input[autocomplete="email"]').fill(`buy-${tag}-${stamp}@example.com`)
-  await page.locator('input[autocomplete="tel"]').fill(`+62812${stamp.slice(-8)}`)
+  // Dial-code picker + national number (the single tel box is gone, Dec 2026).
+  await page.locator('div:has(> input[autocomplete="tel-national"]) select').selectOption('ID')
+  await page.locator('input[autocomplete="tel-national"]').fill(`812${stamp.slice(-8)}`)
   const pw = page.locator('input[autocomplete="new-password"]')
   await pw.nth(0).fill('Bali-Trips-2026!')
   await pw.nth(1).fill('Bali-Trips-2026!')
@@ -46,12 +49,13 @@ async function payTrip(page: Page): Promise<string> {
   await toReview.click()
   await page.locator('input[name="terms"]').check()
   // Owner, Dec 2026: review and pay are one step.
-  // The gateway only takes SAR: the review-and-pay step says so, with the amount.
+  // The gateway only takes SAR: the review-and-pay step says so, with the amount
+  // (written with the riyal sign ⃁ since Dec 2026, «SAR» before).
   const chargeNote = page.locator('[data-testid="charge-note"]')
   await expect(chargeNote.first(), 'no SAR charge note on the payment step').toContainText(
-    /charged in Saudi riyals: SAR\s?[\d,.]+/,
+    /charged in Saudi riyals: \S*(?:SAR|\u20C1)\s?[\d,.]+/,
   )
-  await expect(page.getByRole('button', { name: /^Pay/ })).toContainText('SAR')
+  await expect(page.getByRole('button', { name: /^Pay/ })).toContainText(/SAR|\u20C1/)
   await page.getByRole('button', { name: /^Pay/ }).click()
 
   await expect(page, 'no payment was started').toHaveURL(/\/api\/payments\/sandbox\/challenge/, {
@@ -198,8 +202,9 @@ test('package: request with date, travellers and vehicle', async ({ page }) => {
   await page.goto(`/en/packages/${row?.slug}`)
   const aside = page.locator('aside.bt-booking')
   // Client, Oct 2026: a request with an estimate, not an instant purchase.
-  await expect(aside.getByText('Estimated total')).toBeVisible()
+  // The estimate shows once a date is picked (it counts the driver's days).
   await pickDate(aside)
+  await expect(aside.getByText('Estimated total')).toBeVisible()
   await aside.getByLabel('Name').fill('Package Check')
   await aside.getByLabel('Email').fill('package-check@example.com')
   await aside.getByLabel('Phone / WhatsApp').fill('+6281234567890')

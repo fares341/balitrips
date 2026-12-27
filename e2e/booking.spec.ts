@@ -33,7 +33,8 @@ import { closeDb, orderStatus } from './support/db'
  * broke rather than reporting "no order number" at the end.
  */
 
-const ORDER_NUMBER = /\bBT-\d{4}-\d{4,}\b/
+// BT-1234 since Dec 2026 (older orders keep BT-YYYY-NNNN).
+const ORDER_NUMBER = /\bBT-(?:\d{4}-)?\d{4,}\b/
 
 /** Approve the sandbox bank page and follow it back to the site. */
 async function clearThreeDSecure(page: Page): Promise<void> {

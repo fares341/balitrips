@@ -28,7 +28,7 @@ import { getFormatter, getTranslations } from 'next-intl/server'
 
 import { Breadcrumbs, LinkButton } from '@/components/shared'
 import { getContact } from '@/components/layout/contact-server'
-import { POLICY_ROUTES } from '@/components/layout/routes'
+import { POLICY_ROUTES, policyLink } from '@/components/layout/routes'
 import { Icon } from '@/components/ui'
 import type { Locale } from '@/i18n/config'
 import { Link } from '@/i18n/routing'
@@ -233,7 +233,7 @@ export async function PolicyPage({ id, locale }: { id: PolicyId; locale: Locale 
             {POLICY_ROUTES.map((route) => (
               <Link
                 key={route.href}
-                href={route.href}
+                href={policyLink(route.href, locale)}
                 aria-current={route.key === copy.titleKey ? 'page' : undefined}
               >
                 {t(route.key)}
