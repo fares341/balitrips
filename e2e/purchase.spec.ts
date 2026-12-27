@@ -18,7 +18,8 @@ import { closeDb, db, orderStatus } from './support/db'
  * server it starts (`E2E_BASE_URL`).
  */
 
-const ORDER_NUMBER = /\bBT-\d{4}-\d{4,}\b/
+// BT-1234 since Dec 2026 (older orders keep BT-YYYY-NNNN).
+const ORDER_NUMBER = /\bBT-(?:\d{4}-)?\d{4,}\b/
 
 async function signUp(page: Page, tag: string): Promise<void> {
   const stamp = `${Date.now()}`.slice(-7) + `${Math.floor(Math.random() * 90 + 10)}`
