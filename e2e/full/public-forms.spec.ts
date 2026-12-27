@@ -256,14 +256,14 @@ test.describe('auth forms', () => {
       'forgot-password',
       'invalid identifier refused',
       !(await page
-        .getByText(/reset link is on its way/)
+        .getByText(/reset link (is on its way|will reach you)/)
         .isVisible()
         .catch(() => false)),
     )
     await field.fill(uniqueEmail('forgot'))
     await page.getByRole('button', { name: 'Send reset link' }).click()
     const notice = await page
-      .getByText(/reset link is on its way/)
+      .getByText(/reset link (is on its way|will reach you)/)
       .first()
       .waitFor({ state: 'visible', timeout: 15_000 })
       .then(() => true)

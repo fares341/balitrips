@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { signUp } from './_support'
+
 /**
  * Google place photos (migration 0040) against a MOCKED Places API
  * (scripts/mock-google-places.mjs, wired in full-test.yml): one free place is
@@ -46,8 +48,10 @@ test.describe('google place photos (mocked)', () => {
     ).toBe(404)
   })
 
-  test('map cards and the list get the same ONE Google photo', async ({ request }) => {
-    const res = await request.get('/api/map/places?locale=en')
+  test('map cards and the list get the same ONE Google photo', async ({ page }) => {
+    // /api/map/places answers signed-in visitors only (free account, Dec 2026).
+    await signUp(page, 'gphoto')
+    const res = await page.request.get('/api/map/places?locale=en')
     expect(res.status()).toBe(200)
     const body = (await res.json()) as {
       places: { slug: string; thumb: string | null; images: string[] }[]
