@@ -154,6 +154,12 @@ describe('routeLine', () => {
     expect(Math.abs(at('wanagiri') - at('bedugul-gate'))).toBeLessThanOrEqual(1)
   })
 
+  it('starts at its southern end', () => {
+    const order = routeLine(places)
+    expect(order[0]!.lat).toBeLessThan(order.at(-1)!.lat)
+    expect(order[0]!.id).toBe('uluwatu-kecak')
+  })
+
   it('does not depend on the input order', () => {
     const a = routeLine(places).map((one) => one.id)
     const b = routeLine([...places].reverse()).map((one) => one.id)

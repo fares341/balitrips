@@ -69,7 +69,7 @@ import {
 } from '@/lib/map/explore'
 
 import type { AreaLabelPoint } from '@/lib/map/area-labels'
-import { densestPlace, routeLine, sweepOrder } from '@/lib/map/carousel-order'
+import { routeLine, sweepOrder } from '@/lib/map/carousel-order'
 import { formatDistance, haversineMeters, isOnBali, type LatLon } from '@/lib/map/distance'
 import { PIN_KINDS, PIN_LOOK, pinImageId, pinKindFor } from '@/lib/map/pins'
 import {
@@ -504,7 +504,7 @@ export function MapExplorer(props: Props) {
   /**
    * Where the cards open: the pin the visitor tapped / panned to / chose by
    * filter, or their own position («Near me»); before any of that, the
-   * densest spot. It picks the first card on screen, not the order.
+   * first card of the line. It picks the first card on screen, not the order.
    */
   const [anchor, setAnchor] = useState<{ point: LatLon; firstId: string | null } | null>(null)
   /**
@@ -539,10 +539,14 @@ export function MapExplorer(props: Props) {
     const keep = new Set(cardKey.split(','))
     return route.filter((one) => keep.has(one.id))
   }, [route, cardKey])
-  /** The card the carousel opens on while nothing is selected. */
+  /**
+   * The card the carousel opens on while nothing is selected: the first one,
+   * so the rail starts at its edge with nothing before it (owner, 28 Dec
+   * 2026: «تبدا معاي من أول فعالية», not the middle of the line).
+   */
   const startCard = useMemo(() => {
     if (cards.length === 0) return null
-    if (anchor === null) return densestPlace(cards) ?? cards[0]!
+    if (anchor === null) return cards[0]!
     const hit = anchor.firstId === null ? undefined : cards.find((one) => one.id === anchor.firstId)
     return hit ?? sweepOrder(cards, anchor.point, null)[0] ?? cards[0]!
   }, [cards, anchor])
@@ -2047,7 +2051,7 @@ function Carousel({
       >
         <Icon name="chevronr" size={18} className="mx3-back-ico" />
       </button>
-      <div ref={box} className="mx3-carousel" style={style} role="list">
+      <div ref={box} className="mx3-carousel" style={style} role="list" data-near-root="">
         {start > 0 && <span className="mx3-spacer" style={{ width: start * step - GAP }} />}
         {places.slice(start, end).map((place, k) => (
           <Card

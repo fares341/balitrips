@@ -129,13 +129,13 @@ const NEIGHBOURS = 10
  * places carry no area, so grouping by label could not keep the swipe smooth
  * — Sukawati → Kintamani → Bedugul → Ubud → Tabanan → Denpasar).
  *
- * One short path through every place, both ends free: nearest neighbour from
- * an outermost place, then 2-opt and or-opt moves until none helps. A short
+ * One short path through every place, from the southernmost place to a free
+ * far end: nearest neighbour from the south, then 2-opt and or-opt moves
+ * until none helps. A short
  * path has no crossings and no back-and-forth, so the next card is the next
- * place along the way, area after area. The order does not depend on where
- * the visitor starts: the carousel opens on their card in the middle of the
- * line and a swipe either way walks on from there; tapping a pin jumps along
- * the same line instead of re-ordering the cards under the visitor's thumb.
+ * place along the way, area after area. The carousel opens on the first
+ * card; a pin the visitor taps jumps along the same line instead of
+ * re-ordering the cards under their thumb.
  *
  * Deterministic. O(n²) per pass, a handful of passes: a few ms for the few
  * hundred places of one result set.
@@ -143,13 +143,14 @@ const NEIGHBOURS = 10
 export function routeLine<T extends Located>(places: readonly T[]): T[] {
   const n = places.length
   if (n < 3) return [...places]
-  const mid = {
-    lat: places.reduce((sum, p) => sum + p.lat, 0) / n,
-    lon: places.reduce((sum, p) => sum + p.lon, 0) / n,
+  // The line starts at the southernmost place (owner, 28 Dec 2026: the cards
+  // open on the first one, and the walk starts down south — Uluwatu, Nusa
+  // Dua — where visitors stay); the far end stays free.
+  let south = places[0]!
+  for (const one of places) {
+    if (one.lat < south.lat || (one.lat === south.lat && one.lon < south.lon)) south = one
   }
-  let far = places[0]!
-  for (const one of places) if (d2(one, mid) > d2(far, mid)) far = one
-  const path = sweepOrder(places, far, far.id)
+  const path = sweepOrder(places, south, south.id)
   const dist = (a: T | undefined, b: T | undefined) =>
     a === undefined || b === undefined ? 0 : Math.sqrt(d2(a, b))
   // Moves are only tried towards a place's nearest neighbours: a good move
@@ -198,13 +199,8 @@ export function routeLine<T extends Located>(places: readonly T[]): T[] {
         }
       }
     }
-    // Free ends: turn a head or a tail round when that shortens the line.
-    for (let j = 1; j < n - 1; j += 1) {
-      if (dist(path[0], path[j + 1]) + EPS < dist(path[j], path[j + 1])) {
-        reverse(0, j)
-        improved = true
-      }
-    }
+    // Free tail: turn it round when that shortens the line (the head is
+    // fixed in the south).
     for (let i = 1; i < n - 1; i += 1) {
       if (dist(path[i], path[n - 1]) + EPS < dist(path[i], path[i + 1])) {
         reverse(i + 1, n - 1)
@@ -213,7 +209,7 @@ export function routeLine<T extends Located>(places: readonly T[]): T[] {
     }
     // Or-opt: move a run of 1–3 places next to a near place (either way round).
     for (let len = 1; len <= 3; len += 1) {
-      for (let i = 0; i + len <= n; i += 1) {
+      for (let i = 1; i + len <= n; i += 1) {
         const head = path[i]!
         const tail = path[i + len - 1]!
         const prev = path[i - 1]
@@ -231,7 +227,7 @@ export function routeLine<T extends Located>(places: readonly T[]): T[] {
         }
         // Insert between path[k] and path[k+1]; k = -1 is the very front.
         for (const k of spots) {
-          if (k < -1 || k >= n || (k >= i - 1 && k < i + len)) continue
+          if (k < 0 || k >= n || (k >= i - 1 && k < i + len)) continue
           const p = path[k]
           const q = path[k + 1]
           const base = dist(p, q)
@@ -259,7 +255,5 @@ export function routeLine<T extends Located>(places: readonly T[]): T[] {
     }
     if (!improved) break
   }
-  // West end first, so the same places always read the same way.
-  if (path[0]!.lon > path[n - 1]!.lon) path.reverse()
   return path
 }
