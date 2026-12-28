@@ -14,6 +14,14 @@
 import { useCallback, useState } from 'react'
 
 export const NEAR_MARGIN = '200px'
+/**
+ * Inside a horizontal strip marked `data-near-root` (the map cards), the
+ * strip itself is the root and the next cards count as near: with the page
+ * as root, the strip's own clipping kept a card's photo from loading until
+ * the card was on screen, so a swipe showed grey cards that filled in late
+ * (owner video, 28 Dec 2026). About two cards each side.
+ */
+export const NEAR_STRIP_MARGIN = '0px 150%'
 
 export function useNearViewport(enabled: boolean): {
   visible: boolean
@@ -27,6 +35,7 @@ export function useNearViewport(enabled: boolean): {
         setSeen(true)
         return
       }
+      const strip = el.closest('[data-near-root]')
       const io = new IntersectionObserver(
         (entries) => {
           if (entries.some((entry) => entry.isIntersecting)) {
@@ -34,7 +43,7 @@ export function useNearViewport(enabled: boolean): {
             io.disconnect()
           }
         },
-        { rootMargin: NEAR_MARGIN },
+        strip ? { root: strip, rootMargin: NEAR_STRIP_MARGIN } : { rootMargin: NEAR_MARGIN },
       )
       io.observe(el)
     },
