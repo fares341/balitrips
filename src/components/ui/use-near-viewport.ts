@@ -19,9 +19,10 @@ export const NEAR_MARGIN = '200px'
  * strip itself is the root and the next cards count as near: with the page
  * as root, the strip's own clipping kept a card's photo from loading until
  * the card was on screen, so a swipe showed grey cards that filled in late
- * (owner video, 28 Dec 2026). About two cards each side.
+ * (owner video, 28 Dec 2026). About three cards each side: a first Google
+ * photo takes ~1 s to resolve.
  */
-export const NEAR_STRIP_MARGIN = '0px 150%'
+export const NEAR_STRIP_MARGIN = '0px 250%'
 
 export function useNearViewport(enabled: boolean): {
   visible: boolean

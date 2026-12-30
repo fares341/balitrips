@@ -194,7 +194,15 @@
 	# API routes, auth callbacks, payment webhooks — and the admin, whose
 	# path is configuration (ADMIN_BASE_PATH) and must match what the app and
 	# src/proxy.ts were given. If it is rotated, rotate it here too.
-	@neverCache path /api/* {$ADMIN_BASE_PATH:/studio-8f2a} {$ADMIN_BASE_PATH:/studio-8f2a}/*
+	# A place's Google photo (/api/places/<slug>/gphoto/<i>) keeps the app's own
+	# `private, max-age=300`: the visitor's browser may keep the redirect a few
+	# minutes (never a shared cache — Places policy). Under no-store every card
+	# photo waited ~1 s on two Google calls each time, so swiped cards showed
+	# grey (owner videos, 28–29 Dec 2026).
+	@neverCache {
+		path /api/* {$ADMIN_BASE_PATH:/studio-8f2a} {$ADMIN_BASE_PATH:/studio-8f2a}/*
+		not path_regexp ^/api/places/[^/]+/gphoto/[0-9]+$
+	}
 
 	# Pages whose HTML differs per visitor. /map is on this list because the
 	# paywall renders gated places' names and coordinates only for entitled
