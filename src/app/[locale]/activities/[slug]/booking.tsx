@@ -3383,12 +3383,16 @@ function CarIcon() {
   )
 }
 
-type CarShape = 'standard' | 'alphard' | 'hybrid' | 'hiace' | 'classic'
+type CarShape = 'standard' | 'alphard' | 'hybrid' | 'hiace' | 'classic' | 'sedan'
 
 /** Which side view a car gets: by its Studio code, else by its seats. */
 function carShape(car: Pick<BookingCar, 'key' | 'pricing' | 'capacity'>): CarShape {
   const key = car.key.toLowerCase()
-  if (car.pricing === 'hours' || key.includes('classic')) return 'classic'
+  if (key.includes('classic')) return 'classic'
+  // A saloon (Mercedes S400, Jan 2027): hourly like the classic, not its shape.
+  if (/s400|mercedes|benz|sedan/.test(key)) return 'sedan'
+  // An hourly car with no known code keeps the classic's side view.
+  if (car.pricing === 'hours' && !key.includes('avanza')) return 'classic'
   if (key.includes('hiace') || car.capacity > 8) return 'hiace'
   if (key.includes('hybrid')) return 'hybrid'
   if (key.includes('alphard') || car.capacity > 5) return 'alphard'
@@ -3435,6 +3439,18 @@ function CarKindIcon({ shape }: { shape: CarShape }) {
               d="M21.5 16.4c0-2.6 2-4.2 5.3-4.2 0 3-1.9 4.5-4.8 4.5m0 0 2.6-2.4"
             />
           ) : null}
+          <Wheels at={[12, 36]} />
+        </>
+      ) : shape === 'sedan' ? (
+        <>
+          <path
+            className="b"
+            d="M3 18v-3.2c0-1 .7-1.9 1.7-2.1l6.8-1.5 5.2-3.9c.8-.6 1.8-.9 2.8-.9h9.4c1.1 0 2.1.4 2.9 1.1l4.6 3.8 5.6 1c1.5.3 2.5 1.5 2.5 3V18Z"
+          />
+          <path
+            className="g"
+            d="M13.6 11.1 17.6 8.2H23.6v2.9Zm12 0V8.2h3.6c.6 0 1.1.2 1.5.5l3 2.4Z"
+          />
           <Wheels at={[12, 36]} />
         </>
       ) : shape === 'hiace' ? (
