@@ -65,7 +65,7 @@ import {
   type PackageRule,
   type PriceLine,
 } from '@/lib/booking/price'
-import { carsFor, HOURLY_OPTIONS, tripPrice, zoneNear } from '@/lib/transport/price'
+import { carHours, carsFor, HOURLY_OPTIONS, tripPrice, zoneNear } from '@/lib/transport/price'
 import type { SeasonalPrice } from '@/lib/booking/seasonal'
 import {
   checkAvailability,
@@ -3673,7 +3673,7 @@ function TransportStep() {
             <div>
               <small className="trn-h">{t('act_trn_duration')}</small>
               <div className="trn-opts trn-opts3">
-                {HOURLY_OPTIONS.map((h) => {
+                {carHours(car.car).map((h) => {
                   const minor = carPrice(car.car, data, state.car.stay, h)
                   return (
                     <button

@@ -133,12 +133,23 @@ export function zoneNear(lat: number, lon: number): string | null {
 }
 
 /**
- * The hire lengths of an hourly car (the classic): 6 or 8 hours on the
- * activity page (owner, 4 Dec 2026: «أقل حاجة 6 ساعات»). `0` is a day car's
+ * The hire lengths an hourly car can be sold for: the classic 6 or 8 hours
+ * (owner, 4 Dec 2026: «أقل حاجة 6 ساعات»), the Bali Midori cars half a day
+ * (5 hours) or a full day (10 hours, owner 1 Jan 2027). Each car offers only
+ * the lengths Studio gives it a price for (`carHours`). `0` is a day car's
  * whole day (10 hours).
  */
-export const HOURLY_OPTIONS = [6, 8] as const
+export const HOURLY_OPTIONS = [5, 6, 8, 10] as const
 export const DAY = 0
+
+/** The hire lengths this hourly car is priced for somewhere, shortest first. */
+export function carHours(car: {
+  byZone: Record<string, Partial<Record<number, number>>>
+}): number[] {
+  return HOURLY_OPTIONS.filter((h) =>
+    Object.values(car.byZone).some((prices) => typeof prices[h] === 'number'),
+  )
+}
 
 /** IDR per riyal when Studio has none (market ≈ 4,816 on 4 Dec 2026). */
 export const DEFAULT_IDR_PER_SAR = 4800

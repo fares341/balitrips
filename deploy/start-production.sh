@@ -178,6 +178,9 @@ say "One-time data jobs"
   --require ./scripts/data-jobs/server-only-shim.cjs scripts/data-jobs/standard-car-199-dec2026.ts ||
   echo "  ! standard-car-199-dec2026 data job failed — see the log above; it retries on the next deploy"
 "${COMPOSE[@]}" run --rm --no-deps worker node_modules/.bin/tsx \
+  --require ./scripts/data-jobs/server-only-shim.cjs scripts/data-jobs/midori-cars-jan2027.ts ||
+  echo "  ! midori-cars-jan2027 data job failed — see the log above; it retries on the next deploy"
+"${COMPOSE[@]}" run --rm --no-deps worker node_modules/.bin/tsx \
   --require ./scripts/data-jobs/server-only-shim.cjs scripts/data-jobs/photographer-dec2026.ts ||
   echo "  ! photographer data job failed — see the log above; it retries on the next deploy"
 "${COMPOSE[@]}" run --rm --no-deps worker node_modules/.bin/tsx \
