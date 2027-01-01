@@ -55,9 +55,11 @@
   object-fit: cover;
 }
 
-/* steps */
+/* steps — the site's generic `section` padding (96px above and below)
+   opened 230px gaps between the steps (QA, 1 Jan 2027). */
 .drv-step {
   margin-top: 40px;
+  padding-block: 0;
 }
 .drv-kick {
   display: inline-flex;
@@ -517,18 +519,47 @@
     padding-inline: 2px;
   }
   .drv-step > .drv-card {
-    max-width: 560px;
+    max-width: 640px;
   }
   .drv-zones {
     grid-template-columns: repeat(4, 1fr);
   }
   .drv-pickup {
-    max-width: 560px;
+    max-width: 640px;
+  }
+  /* Desktop: the steps on the left, the price and the button in a column
+     that stays beside them — as a bar along the bottom it covered the car
+     cards on the first screen (QA, 1 Jan 2027). */
+  .drv-book {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    column-gap: 36px;
+    align-items: start;
+  }
+  .drv-book > .drv-step,
+  .drv-book > .drv-err {
+    grid-column: 1;
+  }
+  .drv-book > .drv-step:first-child {
+    margin-top: 40px;
   }
   .drv-bar {
-    bottom: 20px;
-    max-width: 760px;
-    margin-inline: auto;
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    position: sticky;
+    top: 150px;
+    bottom: auto;
+    margin-top: 40px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding: 22px;
+  }
+  .drv-bar b {
+    font-size: 30px;
+  }
+  .drv-bar .btn {
+    justify-content: center;
   }
   .drv-lux {
     display: grid;
@@ -545,8 +576,23 @@
   }
 }
 
+/* Phones: the bar is fixed above the tab bar. As a sticky bar it could not
+   leave its box, so on the first screen it sat on «الخطوة 1» and half under
+   the tab bar (QA, 1 Jan 2027). */
+@media (max-width: 899px) {
+  .drv-bar {
+    position: fixed;
+    inset-inline: 12px;
+    bottom: calc(var(--tabbar-h, 64px) + var(--safe-b, 0px) + 10px);
+    margin: 0;
+  }
+  .drv-err {
+    margin-bottom: 110px;
+  }
+}
+
 /* Phones: the floating chat buttons ride above the price bar. */
-@media (max-width: 1023px) {
+@media (max-width: 899px) {
   body:has(.drv-bar) {
     --fab-lift: 92px;
   }
