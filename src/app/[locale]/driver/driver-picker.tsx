@@ -219,235 +219,308 @@ export function DriverPicker({ cars }: { cars: TransportOffer[] }) {
     )
   }
 
+  const fmtDay = (d: string) => dayFmt.format(new Date(`${d}T00:00:00Z`))
+  const carDone = car.status === 'active'
+  const whenDone = dates.length > 0
+  const whereDone = zone !== null && pickup.trim().length >= 3
+  const daysText =
+    dates.length === 0
+      ? null
+      : dates.length === 1
+        ? fmtDay(dates[0]!)
+        : `${t('drv_days', { n: dates.length })} · ${[...dates].sort().slice(0, 2).map(fmtDay).join('، ')}${dates.length > 2 ? '…' : ''}`
+
+  const head = (n: number, title: string, done: boolean, sub?: string) => (
+    <header className="drv-sh">
+      <span className={`drv-num${done ? ' done' : ''}`} aria-hidden="true">
+        {done ? <Icon name="check" size={16} /> : n}
+      </span>
+      <div>
+        <span className="drv-kick">{t('drv_step', { n })}</span>
+        <h2>{title}</h2>
+        {sub ? <p className="drv-lede">{sub}</p> : null}
+      </div>
+    </header>
+  )
+
+  const price = (
+    <b className="drv-total" dir="ltr">
+      {total !== null ? (
+        <Money minor={total} currency="SAR" />
+      ) : fromUnit !== null ? (
+        <>
+          <span className="drv-bar-from">{t('drv_from')}</span>{' '}
+          <Money minor={fromUnit} currency="SAR" />
+        </>
+      ) : (
+        t('act_trn_soon')
+      )}
+    </b>
+  )
+
+  const row = (label: string, value: string | null) => (
+    <div className={value ? undefined : 'drv-sum-empty'}>
+      <dt>{label}</dt>
+      <dd>{value ?? t('drv_sum_none')}</dd>
+    </div>
+  )
+
   return (
     <div className="drv-book" ref={top}>
-      {/* 1 — the car */}
-      <section className="drv-step" id="drv-car">
-        <span className="drv-kick">{t('drv_step', { n: 1 })}</span>
-        <h2>{t('drv_s1_t')}</h2>
-        <p className="drv-lede">{t('drv_s1_b')}</p>
-        {everyday.length > 0 ? (
-          <div className="drv-cars" role="radiogroup" aria-label={t('drv_s1_t')}>
-            {everyday.map(carCard)}
-          </div>
-        ) : null}
-        {luxury.length > 0 ? (
-          <div className="drv-lux">
-            <div className="drv-lux-head">
-              <span className="drv-lux-badge">
-                <Icon name="gem" size={14} />
-                {t('drv_lux_badge')}
-              </span>
-              <h3>{t('drv_lux_t')}</h3>
-              <p>{t('drv_lux_b')}</p>
+      <div className="drv-steps">
+        {/* 1 — the car */}
+        <section className="drv-step" id="drv-car">
+          {head(1, t('drv_s1_t'), carDone, t('drv_s1_b'))}
+          {everyday.length > 0 ? (
+            <div className="drv-cars" role="radiogroup" aria-label={t('drv_s1_t')}>
+              {everyday.map(carCard)}
             </div>
-            <div className="drv-cars drv-lux-cars" role="radiogroup" aria-label={t('drv_lux_t')}>
-              {luxury.map(carCard)}
+          ) : null}
+          {luxury.length > 0 ? (
+            <div className="drv-lux">
+              <div className="drv-lux-head">
+                <span className="drv-lux-badge">
+                  <Icon name="gem" size={14} />
+                  {t('drv_lux_badge')}
+                </span>
+                <h3>{t('drv_lux_t')}</h3>
+                <p>{t('drv_lux_b')}</p>
+              </div>
+              <div className="drv-cars drv-lux-cars" role="radiogroup" aria-label={t('drv_lux_t')}>
+                {luxury.map(carCard)}
+              </div>
+            </div>
+          ) : null}
+          {car.pricing === 'hours' ? (
+            <div className="drv-hrs">
+              <small>{t('act_trn_duration')}</small>
+              <div
+                className="drv-mode drv-hours"
+                role="radiogroup"
+                aria-label={t('act_trn_duration')}
+              >
+                {lengths.map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    role="radio"
+                    aria-checked={hire === n}
+                    className={hire === n ? 'on' : ''}
+                    onClick={() => setHours(n)}
+                  >
+                    {t('act_trn_hours', { n })}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </section>
+
+        {/* 2 — the days */}
+        <section className="drv-step">
+          {head(2, t('drv_s2_t'), whenDone)}
+          <div className="drv-when">
+            <div className="drv-cal">
+              <div className="drv-mode">
+                <button
+                  type="button"
+                  className={mode === 'single' ? 'on' : ''}
+                  onClick={() => setMode('single')}
+                >
+                  {t('drv_one_day')}
+                </button>
+                <button
+                  type="button"
+                  className={mode === 'multi' ? 'on' : ''}
+                  onClick={() => setMode('multi')}
+                >
+                  {t('drv_many_days')}
+                </button>
+              </div>
+              {mode === 'single' ? (
+                <Calendar
+                  mode="single"
+                  today={today}
+                  value={single}
+                  onChange={setSingle}
+                  label={t('drv_s2_t')}
+                />
+              ) : (
+                <Calendar
+                  mode="multi"
+                  today={today}
+                  value={multi}
+                  onChange={setMulti}
+                  max={DRIVER_MAX_DAYS}
+                  label={t('drv_s2_t')}
+                />
+              )}
+            </div>
+            <div className="drv-side">
+              {mode === 'multi' ? (
+                multi.length > 0 ? (
+                  <ul className="drv-chips" role="list">
+                    {[...multi].sort().map((d) => (
+                      <li key={d}>
+                        <button
+                          type="button"
+                          aria-label={t('drv_remove_day', { day: fmtDay(d) })}
+                          onClick={() => setMulti(multi.filter((x) => x !== d))}
+                        >
+                          {fmtDay(d)}
+                          <Icon name="cross" size={12} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="drv-hint drv-tip">{t('drv_multi_hint')}</p>
+                )
+              ) : null}
+              <label className="drv-field">
+                <small>{t('drv_time')}</small>
+                <select value={time} onChange={(e) => setTime(e.target.value)}>
+                  {TIMES.map((one) => (
+                    <option key={one} value={one}>
+                      {one}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="drv-field">
+                <small>{t('drv_people')}</small>
+                <div className="drv-stp">
+                  <button
+                    type="button"
+                    aria-label={t('drv_less')}
+                    onClick={() => setPeople((n) => Math.max(1, n - 1))}
+                  >
+                    −
+                  </button>
+                  <b>{people}</b>
+                  <button
+                    type="button"
+                    aria-label={t('drv_more')}
+                    onClick={() =>
+                      setPeople((n) => Math.min(car.pricing === 'hours' ? car.capacity : 30, n + 1))
+                    }
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+              {count !== null && count > 1 ? (
+                <p className="drv-hint drv-tip">{t('drv_more_cars', { n: count })}</p>
+              ) : null}
+              <p className="drv-hint">
+                <Icon name="clock" size={14} /> {t('drv_notice')}
+              </p>
             </div>
           </div>
-        ) : null}
-        {car.pricing === 'hours' ? (
-          <div className="drv-mode drv-hours" role="radiogroup" aria-label={t('act_trn_duration')}>
-            {lengths.map((n) => (
+        </section>
+
+        {/* 3 — where they stay */}
+        <section className="drv-step">
+          {head(3, t('drv_s3_t'), whereDone, t('drv_s3_b'))}
+          <div className="drv-zones" role="radiogroup" aria-label={t('drv_s3_t')}>
+            {TRANSPORT_ZONES.map((z) => (
               <button
-                key={n}
+                key={z.key}
                 type="button"
                 role="radio"
-                aria-checked={hire === n}
-                className={hire === n ? 'on' : ''}
-                onClick={() => setHours(n)}
+                aria-checked={zone === z.key}
+                className={zone === z.key ? 'on' : ''}
+                onClick={() => setZone(z.key)}
               >
-                {t('act_trn_hours', { n })}
+                {tr(z.label, locale)}
               </button>
             ))}
           </div>
-        ) : null}
-      </section>
-
-      {/* 2 — the days */}
-      <section className="drv-step">
-        <span className="drv-kick">{t('drv_step', { n: 2 })}</span>
-        <h2>{t('drv_s2_t')}</h2>
-        <div className="drv-card">
-          <div className="drv-mode">
-            <button
-              type="button"
-              className={mode === 'single' ? 'on' : ''}
-              onClick={() => setMode('single')}
-            >
-              {t('drv_one_day')}
-            </button>
-            <button
-              type="button"
-              className={mode === 'multi' ? 'on' : ''}
-              onClick={() => setMode('multi')}
-            >
-              {t('drv_many_days')}
-            </button>
-          </div>
-          {mode === 'single' ? (
-            <Calendar
-              mode="single"
-              today={today}
-              value={single}
-              onChange={setSingle}
-              label={t('drv_s2_t')}
-            />
-          ) : (
-            <Calendar
-              mode="multi"
-              today={today}
-              value={multi}
-              onChange={setMulti}
-              max={DRIVER_MAX_DAYS}
-              label={t('drv_s2_t')}
-            />
-          )}
-          {mode === 'multi' ? (
-            multi.length > 0 ? (
-              <ul className="drv-chips" role="list">
-                {multi.map((d) => (
-                  <li key={d}>
-                    <button
-                      type="button"
-                      aria-label={t('drv_remove_day', {
-                        day: dayFmt.format(new Date(`${d}T00:00:00Z`)),
-                      })}
-                      onClick={() => setMulti(multi.filter((x) => x !== d))}
-                    >
-                      {dayFmt.format(new Date(`${d}T00:00:00Z`))}
-                      <Icon name="cross" size={12} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="drv-hint">{t('drv_multi_hint')}</p>
-            )
-          ) : null}
-          <div className="drv-row2">
-            <label className="drv-field">
-              <small>{t('drv_time')}</small>
-              <select value={time} onChange={(e) => setTime(e.target.value)}>
-                {TIMES.map((one) => (
-                  <option key={one} value={one}>
-                    {one}
-                  </option>
-                ))}
-              </select>
+          <div className="drv-where">
+            <label className="drv-field drv-pickup">
+              <small>{t('drv_pickup')}</small>
+              <input
+                value={pickup}
+                maxLength={160}
+                placeholder={t('act_trn_pickup_ph')}
+                onChange={(e) => setPickup(e.target.value)}
+              />
             </label>
-            <div className="drv-field">
-              <small>{t('drv_people')}</small>
-              <div className="drv-stp">
-                <button
-                  type="button"
-                  aria-label={t('drv_less')}
-                  onClick={() => setPeople((n) => Math.max(1, n - 1))}
-                >
-                  −
-                </button>
-                <b>{people}</b>
-                <button
-                  type="button"
-                  aria-label={t('drv_more')}
-                  onClick={() =>
-                    setPeople((n) => Math.min(car.pricing === 'hours' ? car.capacity : 30, n + 1))
-                  }
-                >
-                  +
-                </button>
-              </div>
-            </div>
-          </div>
-          {count !== null && count > 1 ? (
-            <p className="drv-hint">{t('drv_more_cars', { n: count })}</p>
-          ) : null}
-          <p className="drv-hint">{t('drv_notice')}</p>
-        </div>
-      </section>
-
-      {/* 3 — where they stay */}
-      <section className="drv-step">
-        <span className="drv-kick">{t('drv_step', { n: 3 })}</span>
-        <h2>{t('drv_s3_t')}</h2>
-        <p className="drv-lede">{t('drv_s3_b')}</p>
-        <div className="drv-zones" role="radiogroup" aria-label={t('drv_s3_t')}>
-          {TRANSPORT_ZONES.map((z) => (
             <button
-              key={z.key}
               type="button"
-              role="radio"
-              aria-checked={zone === z.key}
-              className={zone === z.key ? 'on' : ''}
-              onClick={() => setZone(z.key)}
+              className="drv-locate"
+              onClick={locate}
+              disabled={geo === 'asking'}
             >
-              {tr(z.label, locale)}
+              <Icon name="locate" size={18} />
+              {geo === 'asking' ? t('act_trn_locating') : t('drv_locate')}
             </button>
-          ))}
-        </div>
-        <button type="button" className="drv-locate" onClick={locate} disabled={geo === 'asking'}>
-          <Icon name="locate" size={18} />
-          {geo === 'asking' ? t('act_trn_locating') : t('drv_locate')}
-        </button>
-        {geo === 'ok' || geo === 'far' || geo === 'denied' ? (
-          <p className="drv-hint" role="status">
-            {t(
-              geo === 'ok'
-                ? 'act_trn_loc_ok'
-                : geo === 'far'
-                  ? 'act_trn_loc_far'
-                  : 'act_trn_loc_denied',
-            )}
+          </div>
+          {geo === 'ok' || geo === 'far' || geo === 'denied' ? (
+            <p className="drv-hint" role="status">
+              {t(
+                geo === 'ok'
+                  ? 'act_trn_loc_ok'
+                  : geo === 'far'
+                    ? 'act_trn_loc_far'
+                    : 'act_trn_loc_denied',
+              )}
+            </p>
+          ) : null}
+        </section>
+        {error ? (
+          <p className="drv-err" role="alert">
+            {error}
           </p>
         ) : null}
-        <label className="drv-field drv-pickup">
-          <small>{t('drv_pickup')}</small>
-          <input
-            value={pickup}
-            maxLength={160}
-            placeholder={t('act_trn_pickup_ph')}
-            onChange={(e) => setPickup(e.target.value)}
-          />
-        </label>
-      </section>
-
-      {/* the sticky summary */}
-      <div className="drv-bar" aria-live="polite">
-        <div>
-          <small>
-            {dates.length > 0 ? `${t('drv_days', { n: dates.length })} · ` : ''}
-            {tr(car.name, locale)}
-            {car.pricing === 'hours' ? ` · ${t('act_trn_hours', { n: hire })}` : ''}
-          </small>
-          {zoneLabel ? <small>{zoneLabel}</small> : null}
-          <b dir="ltr">
-            {total !== null ? (
-              <Money minor={total} currency="SAR" />
-            ) : fromUnit !== null ? (
-              <>
-                <span className="drv-bar-from">{t('drv_from')}</span>{' '}
-                <Money minor={fromUnit} currency="SAR" />
-              </>
-            ) : (
-              t('act_trn_soon')
-            )}
-          </b>
-        </div>
-        <button
-          type="button"
-          className="btn btn-primary"
-          disabled={pending || car.status !== 'active'}
-          onClick={submit}
-        >
-          {pending ? t('drv_adding') : t('drv_book')}
-          <Icon name="arrow" size={18} className="flip" />
-        </button>
       </div>
-      {error ? (
-        <p className="drv-err" role="alert">
-          {error}
-        </p>
-      ) : null}
+
+      {/* the summary: a column beside the steps on a desktop, a bar on a phone */}
+      <aside className="drv-bar" aria-live="polite">
+        <div className="drv-sum-car">
+          <span className="drv-sum-ph">
+            {car.imageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={car.imageUrl} alt="" width={720} height={416} />
+            ) : (
+              <Icon name="car" size={28} />
+            )}
+          </span>
+          <div>
+            <small>{t('drv_sum_t')}</small>
+            <b>{tr(car.name, locale)}</b>
+          </div>
+        </div>
+        <dl className="drv-sum">
+          {row(t('drv_sum_days'), daysText)}
+          {row(t('drv_time'), time)}
+          {row(t('drv_people'), String(people))}
+          {car.pricing === 'hours'
+            ? row(t('act_trn_duration'), t('act_trn_hours', { n: hire }))
+            : null}
+          {row(t('drv_sum_zone'), zoneLabel || null)}
+        </dl>
+        <div className="drv-foot">
+          <div>
+            <small className="drv-mini">
+              {daysText ? `${daysText} · ` : ''}
+              {tr(car.name, locale)}
+            </small>
+            <small className="drv-lbl">{t('drv_total')}</small>
+            {price}
+          </div>
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={pending || car.status !== 'active'}
+            onClick={submit}
+          >
+            {pending ? t('drv_adding') : t('drv_book')}
+            <Icon name="arrow" size={18} className="flip" />
+          </button>
+        </div>
+        <p className="drv-sum-note">{t('drv_incl_note')}</p>
+      </aside>
     </div>
   )
 }
