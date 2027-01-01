@@ -74,6 +74,15 @@ export default async function DriverPage({ params }: { params: Promise<{ locale:
             {t('drv_title_a')} <em>{t('drv_title_b')}</em>
           </h1>
           <p>{t('drv_lede')}</p>
+          {/* What every booking has, up front (it sat at the foot of the page). */}
+          <ul className="drv-incl" role="list" aria-label={t('drv_incl_t')}>
+            {INCLUDES.map((item) => (
+              <li key={item.key}>
+                <Icon name={item.icon} size={18} />
+                {t(`drv_${item.key}`)}
+              </li>
+            ))}
+          </ul>
         </div>
         <div className="drv-hero-ph">
           <BrandImg
@@ -100,22 +109,6 @@ export default async function DriverPage({ params }: { params: Promise<{ locale:
         ) : (
           <p className="drv-closed">{t('drv_closed')}</p>
         )}
-
-        <section className="drv-step drv-incl">
-          <span className="drv-kick">{t('drv_incl_kick')}</span>
-          <h2>{t('drv_incl_t')}</h2>
-          <ul role="list">
-            {INCLUDES.map((item) => (
-              <li key={item.key}>
-                <span>
-                  <Icon name={item.icon} size={22} />
-                </span>
-                {t(`drv_${item.key}`)}
-              </li>
-            ))}
-          </ul>
-          <p className="drv-hint">{t('drv_incl_note')}</p>
-        </section>
       </div>
     </main>
   )

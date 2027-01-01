@@ -1,17 +1,18 @@
-/* Private driver — design «الشكل 3» (owner, Dec 2026): light page, numbered
-   steps, car cards, a calendar for one or several days, area chips and a
-   deep-green price bar that stays in view. */
+/* Private driver — rebuilt 1 Jan 2027 (Ziad: «هيكلها كلها من الاول»).
+   A short hero that already says what every booking has, then three step
+   cards (car → when → where). The summary sits in a column beside the steps
+   on a desktop and becomes a bar above the tab bar on a phone. */
 
 .drv {
   background: var(--ivory, #fffbf8);
-  padding-bottom: 40px;
+  padding-bottom: 48px;
 }
 
-/* hero */
+/* ---------- hero ---------- */
 .drv-hero {
   display: grid;
-  gap: 22px;
-  padding-block: 26px 8px;
+  gap: 18px;
+  padding-block: 22px 4px;
 }
 .drv-pill {
   display: inline-flex;
@@ -22,11 +23,11 @@
   font-weight: 800;
   font-size: 14px;
   border-radius: 999px;
-  padding: 7px 14px;
+  padding: 6px 13px;
 }
 .drv-hero h1 {
-  margin: 14px 0 8px;
-  font-size: clamp(32px, 8.6vw, 54px);
+  margin: 12px 0 6px;
+  font-size: clamp(28px, 7.4vw, 48px);
   line-height: 1.2;
   color: var(--forest-deep, #1b3f22);
 }
@@ -37,15 +38,38 @@
 .drv-hero p {
   margin: 0;
   color: var(--muted, #5f6e62);
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.8;
   max-width: 34em;
 }
+.drv-incl {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.drv-incl li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid var(--line-soft, #efe9df);
+  border-radius: 999px;
+  padding: 6px 12px 6px 14px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--forest-deep, #1b3f22);
+}
+.drv-incl li svg {
+  color: var(--forest, #2e7d32);
+}
 .drv-hero-ph {
-  border-radius: 26px;
+  border-radius: 20px;
   overflow: hidden;
-  aspect-ratio: 1600 / 900;
-  box-shadow: 0 18px 40px rgba(19, 48, 26, 0.16);
+  aspect-ratio: 16 / 7;
+  box-shadow: 0 14px 34px rgba(19, 48, 26, 0.14);
 }
 .drv-hero-ph picture,
 .drv-hero-ph img {
@@ -55,45 +79,8 @@
   object-fit: cover;
 }
 
-/* steps — the site's generic `section` padding (96px above and below)
-   opened 230px gaps between the steps (QA, 1 Jan 2027). */
-.drv-step {
-  margin-top: 40px;
-  padding-block: 0;
-}
-.drv-kick {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--orange-ink, #a35a00);
-  font-weight: 800;
-  font-size: 14px;
-}
-.drv-kick::before {
-  content: '';
-  width: 22px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--orange, #f7941d);
-}
-.drv-step h2 {
-  margin: 6px 0 6px;
-  font-size: clamp(24px, 6.4vw, 34px);
-  color: var(--forest-deep, #1b3f22);
-}
-.drv-lede {
-  margin: 0 0 14px;
-  color: var(--muted, #5f6e62);
-  line-height: 1.7;
-}
-.drv-hint {
-  margin: 10px 2px 0;
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--muted, #5f6e62);
-}
 .drv-closed {
-  margin: 30px 0;
+  margin: 24px 0;
   padding: 18px;
   border-radius: 18px;
   background: #fff;
@@ -101,17 +88,88 @@
   text-align: center;
 }
 
-/* car cards: a sideways row on a phone, a grid on a desktop */
+/* ---------- step cards ---------- */
+.drv-book {
+  margin-top: 18px;
+}
+/* A `section` has the site's generic 96px padding; a step card sets its own. */
+.drv-step {
+  background: #fff;
+  border-radius: 24px;
+  padding: 18px;
+  box-shadow: 0 8px 28px rgba(19, 48, 26, 0.07);
+}
+.drv-step + .drv-step {
+  margin-top: 14px;
+}
+.drv-sh {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.drv-num {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--orange, #f7941d);
+  color: var(--orange-ink, #a35a00);
+  font: 800 15px var(--f-en, inherit);
+  margin-top: 2px;
+}
+.drv-num.done {
+  background: var(--forest, #2e7d32);
+  border-color: var(--forest, #2e7d32);
+  color: #fff;
+}
+.drv-kick {
+  display: block;
+  color: var(--orange-ink, #a35a00);
+  font-weight: 800;
+  font-size: 12px;
+}
+.drv-sh h2 {
+  margin: 2px 0 0;
+  font-size: 21px;
+  line-height: 1.35;
+  color: var(--forest-deep, #1b3f22);
+}
+.drv-lede {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--muted, #5f6e62);
+  line-height: 1.7;
+}
+.drv-hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted, #5f6e62);
+}
+.drv-hint svg {
+  vertical-align: -2px;
+}
+.drv-tip {
+  background: var(--palm-soft, #eef9ea);
+  color: var(--forest-deep, #1b3f22);
+  border-radius: 12px;
+  padding: 9px 12px;
+}
+
+/* ---------- cars: a sideways row on a phone, a grid on a desktop ---------- */
 .drv-cars {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: min(74vw, 260px);
-  gap: 12px;
+  grid-auto-columns: min(62vw, 230px);
+  gap: 10px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding: 4px 2px 10px;
-  margin-inline: calc(var(--gutter, 16px) * -1);
-  padding-inline: var(--gutter, 16px);
+  margin-inline: -18px;
+  padding: 2px 18px 8px;
+  scroll-padding-inline: 18px;
   scrollbar-width: none;
 }
 .drv-cars::-webkit-scrollbar {
@@ -123,12 +181,12 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
+  gap: 2px;
   text-align: start;
   background: #fff;
   border: 2px solid var(--line, #e6e0d6);
-  border-radius: 22px;
-  padding: 10px 12px 14px;
+  border-radius: 18px;
+  padding: 8px 10px 12px;
   font: inherit;
   color: inherit;
   cursor: pointer;
@@ -142,14 +200,14 @@
 }
 .drv-car.soon {
   cursor: default;
-  opacity: 0.7;
+  opacity: 0.6;
 }
 .drv-car-ph {
   display: grid;
   place-items: center;
   width: 100%;
-  aspect-ratio: 720 / 416;
-  border-radius: 14px;
+  aspect-ratio: 720 / 400;
+  border-radius: 12px;
   background: #f6f4ef;
   overflow: hidden;
   margin-bottom: 6px;
@@ -162,10 +220,10 @@
 }
 .drv-car-ck {
   position: absolute;
-  top: 16px;
-  inset-inline-start: 16px;
-  width: 28px;
-  height: 28px;
+  top: 14px;
+  inset-inline-start: 14px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -179,40 +237,119 @@
   color: #fff;
 }
 .drv-car > b {
-  font-size: 17px;
+  font-size: 15px;
+  line-height: 1.4;
   color: var(--forest-deep, #1b3f22);
 }
 .drv-car > small {
   color: var(--muted, #5f6e62);
-  font-size: 13px;
+  font-size: 12px;
 }
 .drv-car-pr {
-  margin-top: 6px;
-  font-size: 13px;
+  margin-top: 4px;
+  font-size: 12px;
   color: var(--muted, #5f6e62);
 }
 .drv-car-pr b {
   color: var(--orange-ink, #a35a00);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
 }
 
-/* one day / several days, hours */
+/* luxury: a dark, gold-edged group inside the car card (owner, 11 Dec 2026) */
+.drv-lux {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: 20px;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(214, 170, 92, 0.22), transparent 60%),
+    linear-gradient(160deg, #10291a 0%, #1b3f22 100%);
+  color: #fff;
+}
+.drv-lux-head {
+  margin-bottom: 12px;
+}
+.drv-lux-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 170, 92, 0.55);
+  color: #e7c98f;
+  font-size: 12px;
+  font-weight: 700;
+}
+.drv-lux-head h3 {
+  margin: 8px 0 4px;
+  font-size: 18px;
+  color: #fff;
+}
+.drv-lux-head p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.8);
+}
+.drv-lux-cars {
+  margin-inline: -16px;
+  padding-inline: 16px;
+  scroll-padding-inline: 16px;
+}
+.drv-lux .drv-car {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(214, 170, 92, 0.35);
+}
+.drv-lux .drv-car-ph {
+  background: #fff;
+}
+.drv-lux .drv-car > b {
+  color: #fff;
+}
+.drv-lux .drv-car > small,
+.drv-lux .drv-car-pr {
+  color: rgba(255, 255, 255, 0.75);
+}
+.drv-lux .drv-car-pr b {
+  color: #e7c98f;
+}
+.drv-lux .drv-car.on {
+  border-color: #d6aa5c;
+  box-shadow: 0 10px 26px rgba(214, 170, 92, 0.25);
+}
+.drv-lux .drv-car.on .drv-car-ck {
+  background: #d6aa5c;
+  border-color: #d6aa5c;
+}
+
+/* hours (hourly cars) */
+.drv-hrs {
+  margin-top: 14px;
+  display: grid;
+  gap: 6px;
+}
+.drv-hrs > small {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted, #5f6e62);
+}
+
+/* segmented control: one day / several days, hours */
 .drv-mode {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 4px;
   background: var(--palm-soft, #eef9ea);
   border-radius: 14px;
   padding: 4px;
-  margin-bottom: 12px;
 }
 .drv-mode button {
   border: 0;
   background: transparent;
   border-radius: 11px;
   padding: 10px 4px;
-  font: 800 15px var(--f, inherit);
+  font: 800 14px var(--f, inherit);
   color: var(--forest-soft, #3c6e45);
   cursor: pointer;
 }
@@ -221,20 +358,29 @@
   color: var(--forest-deep, #1b3f22);
   box-shadow: 0 2px 8px rgba(19, 48, 26, 0.1);
 }
-.drv-hours {
-  margin-top: 12px;
-  max-width: 360px;
-}
 
-.drv-card {
-  background: #fff;
-  border-radius: 26px;
-  padding: 14px;
-  box-shadow: 0 10px 30px rgba(19, 48, 26, 0.07);
+/* ---------- when ---------- */
+.drv-when {
+  display: grid;
+  gap: 16px;
+}
+.drv-cal {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.drv-side {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 10px;
+  align-content: start;
+}
+.drv-side > :not(.drv-field) {
+  grid-column: 1 / -1;
 }
 .drv-chips {
   list-style: none;
-  margin: 12px 0 0;
+  margin: 0;
   padding: 0;
   display: flex;
   flex-wrap: wrap;
@@ -248,21 +394,15 @@
   border-radius: 999px;
   background: var(--palm-soft, #eef9ea);
   color: var(--forest-deep, #1b3f22);
-  font: 800 14px var(--f, inherit);
-  padding: 7px 13px;
+  font: 800 13px var(--f, inherit);
+  padding: 7px 12px;
   cursor: pointer;
-}
-
-.drv-row2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 14px;
 }
 .drv-field {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  min-width: 0;
 }
 .drv-field small {
   font-size: 13px;
@@ -306,85 +446,50 @@
   font: 800 17px var(--f-en, inherit);
 }
 
-/* areas */
+/* ---------- where ---------- */
 .drv-zones {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 8px;
 }
 .drv-zones button {
-  min-height: 62px;
+  min-height: 54px;
   border: 1.5px solid var(--line, #e6e0d6);
   background: #fff;
-  border-radius: 16px;
-  padding: 10px 12px;
+  border-radius: 14px;
+  padding: 8px 12px;
   text-align: start;
-  font: 700 14px/1.6 var(--f, inherit);
+  font: 700 13px/1.55 var(--f, inherit);
   color: var(--ink, #1c2a1f);
   cursor: pointer;
 }
 .drv-zones button.on {
-  border: 2px solid var(--forest-deep, #1b3f22);
+  border-color: var(--forest-deep, #1b3f22);
+  box-shadow: inset 0 0 0 1px var(--forest-deep, #1b3f22);
   background: var(--palm-soft, #eef9ea);
 }
+.drv-where {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
 .drv-locate {
+  justify-self: start;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  margin-top: 14px;
   border: 0;
   background: none;
-  padding: 4px 0;
+  padding: 6px 0;
   color: var(--orange-ink, #a35a00);
-  font: 800 15px var(--f, inherit);
+  font: 800 14px var(--f, inherit);
   cursor: pointer;
 }
-.drv-pickup {
-  margin-top: 16px;
-}
-
-/* the price bar */
-.drv-bar {
-  position: sticky;
-  bottom: calc(var(--tabbar-h, 64px) + var(--safe-b, 0px) + 10px);
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 26px;
-  background: var(--forest-deep, #1b3f22);
-  color: #fff;
-  border-radius: 24px;
-  padding: 14px 16px;
-  box-shadow: 0 14px 34px rgba(19, 48, 26, 0.3);
-}
-.drv-bar small {
-  display: block;
-  font-size: 13px;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.82);
-}
-.drv-bar b {
-  display: block;
-  margin-top: 2px;
-  font-size: 23px;
-  font-weight: 800;
-  color: var(--orange, #f7941d);
-}
-.drv-bar-from {
-  font-size: 13px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.82);
-}
-.drv-bar .btn {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+.drv-where + .drv-hint {
+  margin-top: 6px;
 }
 .drv-err {
-  margin: 10px 0 0;
+  margin: 14px 0 0;
   background: #fdeceb;
   color: #8c1d12;
   border-radius: 14px;
@@ -392,208 +497,258 @@
   font-size: 14px;
 }
 
-/* what every booking has */
-.drv-incl ul {
-  list-style: none;
-  margin: 14px 0 0;
-  padding: 16px 8px;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  background: #fff;
-  border-radius: 24px;
-  box-shadow: 0 10px 30px rgba(19, 48, 26, 0.07);
-}
-.drv-incl li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 0 6px;
-  text-align: center;
-  font-weight: 800;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--forest-deep, #1b3f22);
-}
-.drv-incl li + li {
-  border-inline-start: 1px solid var(--line-soft, #efe9df);
-}
-.drv-incl li span {
-  width: 50px;
-  height: 50px;
-  border-radius: 15px;
-  display: grid;
-  place-items: center;
-  background: var(--palm-soft, #eef9ea);
-  color: var(--forest, #2e7d32);
-}
-
-/* the classic car */
-/* luxury band: under the everyday cars, dark and gold so it stands out (owner, 11 Dec 2026) */
-.drv-lux {
-  position: relative;
-  margin-top: 22px;
-  margin-inline: calc(var(--gutter, 16px) * -1);
-  padding: 22px 0 14px;
-  background:
-    radial-gradient(120% 80% at 100% 0%, rgba(214, 170, 92, 0.22), transparent 60%),
-    linear-gradient(160deg, #10291a 0%, #1b3f22 100%);
+/* ---------- summary ---------- */
+.drv-bar {
+  z-index: 20;
+  background: var(--forest-deep, #1b3f22);
   color: #fff;
+}
+.drv-total {
+  display: block;
+  font-size: 23px;
+  font-weight: 800;
+  color: var(--orange, #f7941d);
+  line-height: 1.3;
+}
+.drv-bar-from {
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.8);
+}
+.drv-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.drv-foot > div {
+  min-width: 0;
+}
+.drv-mini {
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
-.drv-lux-head {
-  padding-inline: var(--gutter, 16px);
-  margin-bottom: 14px;
+.drv-lbl {
+  display: none;
 }
-.drv-lux-badge {
+.drv-foot .btn {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(214, 170, 92, 0.55);
-  color: #e7c98f;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  justify-content: center;
+  gap: 8px;
 }
-.drv-lux-head h3 {
-  margin: 10px 0 6px;
-  font-size: 24px;
-  color: #fff;
+.drv-sum-car,
+.drv-sum,
+.drv-sum-note {
+  display: none;
 }
-.drv-lux-head p {
-  margin: 0;
-  max-width: 34em;
-  line-height: 1.7;
-  color: rgba(255, 255, 255, 0.82);
-}
-.drv-lux-cars {
-  margin-inline: 0;
-}
-.drv-lux .drv-car {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(214, 170, 92, 0.35);
-}
-.drv-lux .drv-car-ph {
-  background: #fff;
-}
-.drv-lux .drv-car > b {
-  color: #fff;
-}
-.drv-lux .drv-car > small,
-.drv-lux .drv-car-pr {
-  color: rgba(255, 255, 255, 0.75);
-}
-.drv-lux .drv-car-pr b {
-  color: #e7c98f;
-}
-.drv-lux .drv-car.on {
-  border-color: #d6aa5c;
-  box-shadow: 0 10px 26px rgba(214, 170, 92, 0.25);
-}
-.drv-lux .drv-car.on .drv-car-ck {
-  background: #d6aa5c;
-  border-color: #d6aa5c;
-}
-@media (min-width: 900px) {
-  .drv-lux {
-    margin-inline: 0;
-    border-radius: 24px;
-    padding: 28px 8px 18px;
+
+/* Phones and tablets: a bar fixed above the tab bar. */
+@media (max-width: 1023px) {
+  .drv-bar {
+    position: fixed;
+    inset-inline: 10px;
+    bottom: calc(var(--tabbar-h, 64px) + var(--safe-b, 0px) + 8px);
+    border-radius: 20px;
+    padding: 12px 14px;
+    box-shadow: 0 14px 34px rgba(19, 48, 26, 0.3);
+  }
+  body:has(.drv-bar) {
+    --fab-lift: 84px;
   }
 }
 
+/* Phones: a shorter hero so the cars show on the first screen — the
+   includes become one sideways row. */
+@media (max-width: 899px) {
+  .drv-hero {
+    gap: 14px;
+    padding-top: 16px;
+  }
+  .drv-hero p {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .drv-incl {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .drv-incl::-webkit-scrollbar {
+    display: none;
+  }
+  .drv-incl li {
+    flex-shrink: 0;
+    font-size: 12px;
+    padding: 5px 11px;
+  }
+  .drv-book {
+    margin-top: 14px;
+  }
+}
+/* Narrow phones: the car photos in step 1 carry the page, the hero photo
+   only pushed them under the price bar. */
+@media (max-width: 599px) {
+  .drv-hero-ph {
+    display: none;
+  }
+}
+
+/* ---------- desktop ---------- */
 @media (min-width: 900px) {
   .drv-hero {
-    grid-template-columns: 1fr 1.1fr;
+    grid-template-columns: 1.05fr 1fr;
     align-items: center;
-    gap: 44px;
-    padding-top: 44px;
+    gap: 48px;
+    padding-top: 36px;
+  }
+  .drv-hero-ph {
+    aspect-ratio: 16 / 9;
+  }
+  .drv-step {
+    padding: 26px 28px;
+  }
+  .drv-sh h2 {
+    font-size: 24px;
   }
   .drv-cars {
     grid-auto-flow: row;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     overflow: visible;
     margin-inline: 0;
-    padding-inline: 2px;
+    padding: 2px 0 0;
   }
-  .drv-step > .drv-card {
-    max-width: 640px;
+  .drv-lux {
+    padding: 20px;
+  }
+  .drv-lux-cars {
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .drv-hrs {
+    max-width: 420px;
+  }
+  .drv-when {
+    grid-template-columns: minmax(0, 1.3fr) minmax(220px, 1fr);
+    gap: 24px;
+  }
+  .drv-side {
+    grid-template-columns: 1fr;
   }
   .drv-zones {
     grid-template-columns: repeat(4, 1fr);
   }
-  .drv-pickup {
-    max-width: 640px;
+  .drv-where {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
   }
-  /* Desktop: the steps on the left, the price and the button in a column
-     that stays beside them — as a bar along the bottom it covered the car
-     cards on the first screen (QA, 1 Jan 2027). */
+  .drv-locate {
+    height: 48px;
+  }
+}
+
+@media (min-width: 1024px) {
   .drv-book {
+    margin-top: 28px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
-    column-gap: 36px;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 24px;
     align-items: start;
   }
-  .drv-book > .drv-step,
-  .drv-book > .drv-err {
-    grid-column: 1;
-  }
-  .drv-book > .drv-step:first-child {
-    margin-top: 40px;
-  }
   .drv-bar {
-    grid-column: 2;
-    grid-row: 1 / span 4;
     position: sticky;
-    top: 150px;
-    bottom: auto;
-    margin-top: 40px;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 16px;
-    padding: 22px;
+    top: 146px;
+    border-radius: 24px;
+    padding: 18px;
+    box-shadow: 0 14px 34px rgba(19, 48, 26, 0.18);
   }
-  .drv-bar b {
-    font-size: 30px;
-  }
-  .drv-bar .btn {
-    justify-content: center;
-  }
-  .drv-lux {
-    display: grid;
-    grid-template-columns: minmax(240px, 1fr) 2fr;
+  .drv-sum-car {
+    display: flex;
     align-items: center;
     gap: 12px;
   }
-  .drv-lux-head {
-    margin-bottom: 0;
+  .drv-sum-ph {
+    flex-shrink: 0;
+    width: 92px;
+    aspect-ratio: 720 / 416;
+    border-radius: 12px;
+    background: #fff;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    color: var(--forest, #2e7d32);
   }
-  .drv-lux .drv-lux-cars {
-    padding-inline: var(--gutter, 16px);
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  .drv-sum-ph img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
   }
-}
-
-/* Phones: the bar is fixed above the tab bar. As a sticky bar it could not
-   leave its box, so on the first screen it sat on «الخطوة 1» and half under
-   the tab bar (QA, 1 Jan 2027). */
-@media (max-width: 899px) {
-  .drv-bar {
-    position: fixed;
-    inset-inline: 12px;
-    bottom: calc(var(--tabbar-h, 64px) + var(--safe-b, 0px) + 10px);
+  .drv-sum-car small {
+    display: block;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .drv-sum-car b {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .drv-sum {
+    display: grid;
+    margin: 16px 0;
+    padding-block: 6px;
+    border-block: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .drv-sum > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    font-size: 14px;
+  }
+  .drv-sum dt {
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .drv-sum dd {
     margin: 0;
+    font-weight: 800;
+    text-align: end;
   }
-  .drv-err {
-    margin-bottom: 110px;
+  .drv-sum > .drv-sum-empty dd {
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.45);
   }
-}
-
-/* Phones: the floating chat buttons ride above the price bar. */
-@media (max-width: 899px) {
-  body:has(.drv-bar) {
-    --fab-lift: 92px;
+  .drv-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .drv-mini {
+    display: none;
+  }
+  .drv-lbl {
+    display: block;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .drv-total {
+    font-size: 30px;
+  }
+  .drv-foot .btn {
+    width: 100%;
+    min-height: 50px;
+  }
+  .drv-sum-note {
+    display: block;
+    margin: 12px 0 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.65);
   }
 }
