@@ -18,7 +18,7 @@ import { useRouter } from '@/i18n/routing'
 import { DRIVER_MAX_DAYS } from '@/lib/driver/constants'
 import {
   DAY,
-  HOURLY_OPTIONS,
+  carHours,
   TRANSPORT_ZONES,
   carsFor,
   zoneNear,
@@ -63,7 +63,7 @@ export function DriverPicker({ cars }: { cars: TransportOffer[] }) {
   const [pickup, setPickup] = useState('')
   const [people, setPeople] = useState(2)
   const [time, setTime] = useState('08:00')
-  const [hours, setHours] = useState<number>(HOURLY_OPTIONS[0])
+  const [hours, setHours] = useState<number>(6)
   const [error, setError] = useState<string | null>(null)
   const [pending, start] = useTransition()
   const [today] = useState(firstDay)
@@ -76,7 +76,12 @@ export function DriverPicker({ cars }: { cars: TransportOffer[] }) {
   )
   if (!car) return null
 
-  const h = car.pricing === 'hours' ? hours : DAY
+  // An hourly car offers only the lengths it is priced for (classic 6/8,
+  // Bali Midori 5/10): a length left over from another car falls back to its
+  // shortest.
+  const lengths = car.pricing === 'hours' ? carHours(car) : []
+  const hire = lengths.includes(hours) ? hours : (lengths[0] ?? hours)
+  const h = car.pricing === 'hours' ? hire : DAY
   // Before a zone is picked, the price shown is the car's lowest («from»).
   const zonePrices = Object.values(car.byZone)
     .map((p) => p[h])
@@ -91,8 +96,12 @@ export function DriverPicker({ cars }: { cars: TransportOffer[] }) {
     if (next.status !== 'active') return
     setCarId(next.id)
     setError(null)
-    // The classic car seats one party only.
-    if (next.pricing === 'hours') setPeople((n) => Math.min(n, next.capacity))
+    // An hourly car seats one party only, and starts on its shortest hire.
+    if (next.pricing === 'hours') {
+      setPeople((n) => Math.min(n, next.capacity))
+      const first = carHours(next)[0]
+      if (first !== undefined && !carHours(next).includes(hours)) setHours(first)
+    }
   }
 
   const locate = () => {
@@ -150,7 +159,7 @@ export function DriverPicker({ cars }: { cars: TransportOffer[] }) {
         dates,
         time,
         people,
-        hours: car.pricing === 'hours' ? hours : null,
+        hours: car.pricing === 'hours' ? hire : null,
         pickup,
       })
       if (result.ok) router.push('/my-trip')
@@ -165,7 +174,7 @@ export function DriverPicker({ cars }: { cars: TransportOffer[] }) {
     const on = c.id === car.id
     const soon = c.status !== 'active'
     const prices = Object.values(c.byZone)
-      .map((p) => p[c.pricing === 'hours' ? HOURLY_OPTIONS[0] : DAY])
+      .flatMap((p) => (c.pricing === 'hours' ? carHours(c).map((n) => p[n]) : [p[DAY]]))
       .filter((p): p is number => typeof p === 'number')
     const from = prices.length > 0 ? Math.min(...prices) : null
     return (
@@ -239,13 +248,13 @@ export function DriverPicker({ cars }: { cars: TransportOffer[] }) {
         ) : null}
         {car.pricing === 'hours' ? (
           <div className="drv-mode drv-hours" role="radiogroup" aria-label={t('act_trn_duration')}>
-            {HOURLY_OPTIONS.map((n) => (
+            {lengths.map((n) => (
               <button
                 key={n}
                 type="button"
                 role="radio"
-                aria-checked={hours === n}
-                className={hours === n ? 'on' : ''}
+                aria-checked={hire === n}
+                className={hire === n ? 'on' : ''}
                 onClick={() => setHours(n)}
               >
                 {t('act_trn_hours', { n })}
@@ -408,7 +417,7 @@ export function DriverPicker({ cars }: { cars: TransportOffer[] }) {
           <small>
             {dates.length > 0 ? `${t('drv_days', { n: dates.length })} · ` : ''}
             {tr(car.name, locale)}
-            {car.pricing === 'hours' ? ` · ${t('act_trn_hours', { n: hours })}` : ''}
+            {car.pricing === 'hours' ? ` · ${t('act_trn_hours', { n: hire })}` : ''}
           </small>
           {zoneLabel ? <small>{zoneLabel}</small> : null}
           <b dir="ltr">
