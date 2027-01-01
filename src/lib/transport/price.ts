@@ -142,6 +142,23 @@ export function zoneNear(lat: number, lon: number): string | null {
 export const HOURLY_OPTIONS = [5, 6, 8, 10] as const
 export const DAY = 0
 
+/**
+ * True when no car's price depends on where the traveller stays: each car is
+ * priced in every zone, and at the same price in each (Ziad, 2 Jan 2027: the
+ * company's one price for all Bali — then the traveller isn't asked for a
+ * zone at all).
+ */
+export function sameInEveryZone(
+  cars: readonly { byZone: Record<string, Partial<Record<number, number>>> }[],
+): boolean {
+  return cars.every((car) => {
+    const zones = TRANSPORT_ZONE_KEYS.map((z) => car.byZone[z])
+    if (zones.some((p) => !p)) return false
+    const first = JSON.stringify(zones[0])
+    return zones.every((p) => JSON.stringify(p) === first)
+  })
+}
+
 /** The hire lengths this hourly car is priced for somewhere, shortest first. */
 export function carHours(car: {
   byZone: Record<string, Partial<Record<number, number>>>
@@ -228,12 +245,15 @@ export function carPriceMinor(
 
 /** Cars a party needs (an hourly car carries its capacity only); null = cannot. */
 export function carsFor(
-  car: Pick<TransportCar, 'capacity' | 'pricing'>,
+  car: Pick<TransportCar, 'capacity' | 'pricing' | 'luxury'>,
   people: number,
 ): number | null {
   const cap = Math.max(1, Math.trunc(car.capacity))
   if (!Number.isInteger(people) || people < 1) return null
-  if (car.pricing === 'hours') return people <= cap ? 1 : null
+  // A luxury hourly car (S400, the classic) seats one party only. Since
+  // 1 Jan 2027 the everyday cars are hourly too (6 or 10 hours): a big group
+  // still gets as many as it needs.
+  if (car.pricing === 'hours' && car.luxury) return people <= cap ? 1 : null
   return Math.ceil(people / cap)
 }
 
@@ -335,14 +355,17 @@ export function offersFor(
   return out
 }
 
-/** The car picked for a party before the traveller chooses: the cheapest day car for them. */
+/** The car picked for a party before the traveller chooses: the cheapest everyday car for them. */
 export function autoPick(offers: readonly TransportOffer[], people: number): TransportOffer | null {
   let best: { offer: TransportOffer; total: number } | null = null
   for (const offer of offers) {
-    if (offer.status !== 'active' || offer.pricing !== 'day' || offer.dayMinor === null) continue
+    if (offer.status !== 'active' || offer.luxury) continue
+    // A day car's day, or an everyday hourly car's full day (10 hours).
+    const unit = offer.pricing === 'day' ? offer.dayMinor : (offer.hourMinor[10] ?? null)
+    if (unit === null) continue
     const cars = carsFor(offer, people)
     if (cars === null) continue
-    const total = offer.dayMinor * cars
+    const total = unit * cars
     if (!best || total < best.total) best = { offer, total }
   }
   return best?.offer ?? null

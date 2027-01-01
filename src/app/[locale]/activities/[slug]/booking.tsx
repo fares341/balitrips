@@ -65,7 +65,14 @@ import {
   type PackageRule,
   type PriceLine,
 } from '@/lib/booking/price'
-import { carHours, carsFor, HOURLY_OPTIONS, tripPrice, zoneNear } from '@/lib/transport/price'
+import {
+  carHours,
+  carsFor,
+  HOURLY_OPTIONS,
+  sameInEveryZone,
+  tripPrice,
+  zoneNear,
+} from '@/lib/transport/price'
 import type { SeasonalPrice } from '@/lib/booking/seasonal'
 import {
   checkAvailability,
@@ -176,6 +183,8 @@ export type BookingCar = {
   dayMinor: number | null
   hourMinor: Partial<Record<number, number>>
   overtimeMinor: number | null
+  /** In «السيارات الفاخرة»: one party per car, never picked automatically. */
+  luxury?: boolean
   /** Prices in every zone (`{ zone: { hours: minor } }`, 0 = a day), for the trip price. */
   byZone: Record<string, Partial<Record<number, number>>>
 }
@@ -280,7 +289,8 @@ type CarState = {
   /** Hotel or address the driver picks them up at (the meeting point). */
   pickup: string
 }
-const NO_CAR: CarState = { on: false, id: null, hours: 8, stay: null, pickup: '' }
+// 10 hours: a full day, the length every everyday car is sold for (1 Jan 2027).
+const NO_CAR: CarState = { on: false, id: null, hours: 10, stay: null, pickup: '' }
 
 /** The car the booking carries now: the one picked, else the cheapest that fits the party. */
 type CarChoice = {
@@ -319,10 +329,12 @@ function carChoice(state: Pick<State, 'car' | 'people'>, data: BookingData): Car
   const picked = state.car.id ? data.transport.cars.find((c) => c.id === state.car.id) : undefined
   const own = picked ? priced(picked) : null
   if (own) return own
-  // Picked for the party: the cheapest day car that seats everyone.
+  // Picked for the party: the cheapest everyday car that seats everyone
+  // (since 1 Jan 2027 the everyday cars are hired for 6 or 10 hours; a
+  // luxury car is never picked for them).
   let best: CarChoice | null = null
   for (const car of data.transport.cars) {
-    if (car.pricing !== 'day') continue
+    if (car.luxury) continue
     const choice = priced(car)
     if (choice && (!best || choice.unitMinor * choice.cars < best.unitMinor * best.cars)) {
       best = choice
@@ -3553,6 +3565,8 @@ function TransportStep() {
   const stay = state.car.stay ?? transport.zone
   const pickedHours = car?.car.pricing === 'hours' ? car.hours : null
   const zoneLabel = (key: string) => transport.zones.find((z) => z.key === key)?.label ?? key
+  // One price for all Bali (2 Jan 2027): the traveller isn't asked where they stay.
+  const flat = sameInEveryZone(transport.cars.filter((c) => c.status === 'active'))
   // The car's price from the cheapest hours it is sold for (an hourly car).
   const lowest = (c: BookingCar): { minor: number; hours: number } | null => {
     if (c.pricing !== 'hours') {
@@ -3581,43 +3595,49 @@ function TransportStep() {
       </div>
       {on ? (
         <div className="trn-stay">
-          <label className="trn-h" htmlFor={`${uid}-stay`}>
-            {t('act_trn_stay')}
-          </label>
-          <select
-            id={`${uid}-stay`}
-            className="trn-in"
-            value={stay}
-            onChange={(event) =>
-              setCar({ stay: event.target.value === transport.zone ? null : event.target.value })
-            }
-          >
-            {transport.zones.map((zone) => (
-              <option key={zone.key} value={zone.key}>
-                {zone.label}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            className="trn-loc"
-            onClick={locate}
-            disabled={geo === 'asking'}
-            aria-describedby={geo !== 'idle' && geo !== 'asking' ? `${uid}-geo` : undefined}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"
-                fill="currentColor"
-                fillOpacity=".18"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
-              />
-              <circle cx="12" cy="10" r="2.4" fill="currentColor" />
-            </svg>
-            {geo === 'asking' ? t('act_trn_locating') : t('act_trn_locate')}
-          </button>
+          {flat ? null : (
+            <>
+              <label className="trn-h" htmlFor={`${uid}-stay`}>
+                {t('act_trn_stay')}
+              </label>
+              <select
+                id={`${uid}-stay`}
+                className="trn-in"
+                value={stay}
+                onChange={(event) =>
+                  setCar({
+                    stay: event.target.value === transport.zone ? null : event.target.value,
+                  })
+                }
+              >
+                {transport.zones.map((zone) => (
+                  <option key={zone.key} value={zone.key}>
+                    {zone.label}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="trn-loc"
+                onClick={locate}
+                disabled={geo === 'asking'}
+                aria-describedby={geo !== 'idle' && geo !== 'asking' ? `${uid}-geo` : undefined}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"
+                    fill="currentColor"
+                    fillOpacity=".18"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinejoin="round"
+                  />
+                  <circle cx="12" cy="10" r="2.4" fill="currentColor" />
+                </svg>
+                {geo === 'asking' ? t('act_trn_locating') : t('act_trn_locate')}
+              </button>
+            </>
+          )}
           <label className="trn-h" htmlFor={`${uid}-pickup`}>
             {t('act_trn_pickup')}
           </label>
@@ -3631,7 +3651,7 @@ function TransportStep() {
             aria-invalid={errors.driver && !state.car.pickup.trim() ? true : undefined}
             onChange={(event) => setCar({ pickup: event.target.value })}
           />
-          {geo === 'ok' || geo === 'denied' || geo === 'far' ? (
+          {!flat && (geo === 'ok' || geo === 'denied' || geo === 'far') ? (
             <small
               id={`${uid}-geo`}
               className={`trn-note${geo === 'ok' ? '' : ' warn'}`}
@@ -3646,11 +3666,13 @@ function TransportStep() {
               )}
             </small>
           ) : null}
-          <small className="trn-note">
-            {stay === transport.zone
-              ? t('act_trn_stay_same')
-              : t('act_trn_stay_far', { stay: zoneLabel(stay), zone: zoneLabel(transport.zone) })}
-          </small>
+          {flat ? null : (
+            <small className="trn-note">
+              {stay === transport.zone
+                ? t('act_trn_stay_same')
+                : t('act_trn_stay_far', { stay: zoneLabel(stay), zone: zoneLabel(transport.zone) })}
+            </small>
+          )}
         </div>
       ) : null}
       {on && car ? (
