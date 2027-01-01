@@ -96,9 +96,10 @@ export function DriverPicker({ cars }: { cars: TransportOffer[] }) {
     if (next.status !== 'active') return
     setCarId(next.id)
     setError(null)
-    // An hourly car seats one party only, and starts on its shortest hire.
+    // A luxury car seats one party only; an hourly car starts on its
+    // shortest hire when the one picked isn't sold.
+    if (next.luxury) setPeople((n) => Math.min(n, next.capacity))
     if (next.pricing === 'hours') {
-      setPeople((n) => Math.min(n, next.capacity))
       const first = carHours(next)[0]
       if (first !== undefined && !carHours(next).includes(hours)) setHours(first)
     }
@@ -402,7 +403,7 @@ export function DriverPicker({ cars }: { cars: TransportOffer[] }) {
                     type="button"
                     aria-label={t('drv_more')}
                     onClick={() =>
-                      setPeople((n) => Math.min(car.pricing === 'hours' ? car.capacity : 30, n + 1))
+                      setPeople((n) => Math.min(car.luxury ? car.capacity : 30, n + 1))
                     }
                   >
                     +

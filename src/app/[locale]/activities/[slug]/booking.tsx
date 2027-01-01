@@ -176,6 +176,8 @@ export type BookingCar = {
   dayMinor: number | null
   hourMinor: Partial<Record<number, number>>
   overtimeMinor: number | null
+  /** In «السيارات الفاخرة»: one party per car, never picked automatically. */
+  luxury?: boolean
   /** Prices in every zone (`{ zone: { hours: minor } }`, 0 = a day), for the trip price. */
   byZone: Record<string, Partial<Record<number, number>>>
 }
@@ -280,7 +282,8 @@ type CarState = {
   /** Hotel or address the driver picks them up at (the meeting point). */
   pickup: string
 }
-const NO_CAR: CarState = { on: false, id: null, hours: 8, stay: null, pickup: '' }
+// 10 hours: a full day, the length every everyday car is sold for (1 Jan 2027).
+const NO_CAR: CarState = { on: false, id: null, hours: 10, stay: null, pickup: '' }
 
 /** The car the booking carries now: the one picked, else the cheapest that fits the party. */
 type CarChoice = {
@@ -319,10 +322,12 @@ function carChoice(state: Pick<State, 'car' | 'people'>, data: BookingData): Car
   const picked = state.car.id ? data.transport.cars.find((c) => c.id === state.car.id) : undefined
   const own = picked ? priced(picked) : null
   if (own) return own
-  // Picked for the party: the cheapest day car that seats everyone.
+  // Picked for the party: the cheapest everyday car that seats everyone
+  // (since 1 Jan 2027 the everyday cars are hired for 6 or 10 hours; a
+  // luxury car is never picked for them).
   let best: CarChoice | null = null
   for (const car of data.transport.cars) {
-    if (car.pricing !== 'day') continue
+    if (car.luxury) continue
     const choice = priced(car)
     if (choice && (!best || choice.unitMinor * choice.cars < best.unitMinor * best.cars)) {
       best = choice

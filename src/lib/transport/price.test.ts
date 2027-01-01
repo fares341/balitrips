@@ -31,6 +31,7 @@ const classic = car({
   key: 'classic',
   capacity: 2,
   pricing: 'hours',
+  luxury: true,
   costCurrency: 'IDR',
   markupPct: 15,
   costs: {
@@ -56,11 +57,24 @@ describe('transport prices (owner, Dec 2026)', () => {
     expect(carPriceMinor(classic, 'south', 3, 4800)).toBeNull()
   })
 
-  it('books as many day cars as the party needs; an hourly car carries its seats only', () => {
+  it('books as many everyday cars as the party needs; a luxury car carries its seats only', () => {
     expect(carsFor(car({}), 5)).toBe(1)
     expect(carsFor(car({}), 6)).toBe(2)
+    expect(carsFor(car({ pricing: 'hours' }), 6)).toBe(2)
     expect(carsFor(classic, 2)).toBe(1)
     expect(carsFor(classic, 3)).toBeNull()
+  })
+
+  it('auto-picks an everyday hourly car by its 10-hour price, never a luxury one', () => {
+    const avanza = car({
+      id: 'av',
+      key: 'midori-avanza',
+      pricing: 'hours',
+      costs: { south: { '6': 19_900, '10': 21_400 } },
+    })
+    const offers = offersFor([classic, avanza], 'south', 4800)
+    expect(autoPick(offers, 4)?.id).toBe('av')
+    expect(autoPick(offersFor([classic], 'south', 4800), 2)).toBeNull()
   })
 
   it('picks the cheapest day car for the party', () => {

@@ -221,6 +221,7 @@ export async function ActivityView({
               dayMinor: car.dayMinor,
               hourMinor: car.hourMinor,
               overtimeMinor: car.overtimeMinor,
+              luxury: car.luxury,
               byZone: car.byZone,
             })),
           }
