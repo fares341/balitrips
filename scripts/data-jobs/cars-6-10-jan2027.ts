@@ -1,25 +1,25 @@
 /**
- * One-time data job (Ziad, 1 Jan 2027: «دي أسعارنا … في الموقع يبقى فيه 6
- * ساعات ويبقى فيه 10 ساعات … بناء على السيارات اللي موجودة في الموقع بس»):
- * every car already on the site is hired for 6 or 10 hours, nothing else,
- * the same price in every zone. No car is added or removed.
+ * One-time data job (Ziad, 1–2 Jan 2027: «في الموقع يبقى فيه 6 ساعات ويبقى
+ * فيه 10 ساعات … بناء على السيارات اللي موجودة في الموقع بس», then the
+ * company's price sheet «أسعار الشركة لتأجير السيارات (Agent Rate)» and its
+ * «أسعار Balitrips (+10%)» — the earlier Midori sheet «سعر عالي وثابت» is
+ * dropped): every car already on the site is hired for 6 or 10 hours,
+ * nothing else, the same price in every zone. No car is added or removed.
  *
- *  - Avanza (both cards) and the Hiace: «سعرنا» on the Bali Midori sheet
- *    (24 Dec 2026, their price + 10%), SAR, no further markup —
- *    Avanza 199 / 214, Hiace 281 / 321;
- *  - Alphard 2020–2022 and the new Alphard hybrid: the Bali Midori agreement
- *    (agent rates, IDR): 6 hours = half a day (5 h) + one extra hour, 10
- *    hours = the full day, +10% like the sheet, at the Studio rate —
- *    Alphard Transformer 2,570,000 / 2,700,000, Alphard 2024 (the closest
- *    the agreement names to the hybrid) 4,220,000 / 5,200,000;
- *  - Mercedes S400: the owner's post, 10 hours SAR 3,350, 6 hours = 5 hours
- *    (2,233) + one extra hour (335) = 2,568;
- *  - the Marvia classic: its 6 hours stay; 10 hours = its 8 hours + two
- *    extra hours (its overtime cost); the 8-hour option goes.
+ * The company's agent rates (IDR) with the site's +10% markup, converted at
+ * the Studio rate like every IDR car (the sheet's «+10%» column):
  *
- * Each extra hour is 10% of the 10-hour price (the agreement's rule). Cars
- * missing from the table are skipped. Runs once (marker row), advisory lock,
- * one transaction, audit rows, never fails the deploy.
+ *   Avanza (both cards)          750,000 /   900,000, extra hour  90,000
+ *   Hiace                      1,050,000 / 1,350,000, extra hour 135,000
+ *   Alphard 2020–2022 (Transformer) 2,300,000 / 2,700,000, extra 270,000
+ *   Alphard hybrid (Facelift 2024)  3,700,000 / 5,200,000, extra 520,000
+ *   Red Marvia classic         4,800,000 / 6,000,000 (its extra hour kept)
+ *
+ * The Mercedes S400 is not on the sheet: the owner's post, 10 hours SAR
+ * 3,350, 6 hours = 5 hours (2,233) + one extra hour (335) = 2,568.
+ *
+ * Cars missing from the table are skipped. Runs once (marker row), advisory
+ * lock, one transaction, audit rows, never fails the deploy.
  *
  *   tsx --conditions=react-server --require ./scripts/data-jobs/server-only-shim.cjs \
  *     scripts/data-jobs/cars-6-10-jan2027.ts [--dry-run] [--strict]
@@ -57,59 +57,30 @@ type Plan = {
   costCurrency: 'SAR' | 'IDR'
   markupPct: number
   costs: Costs
-  overtimeCostMinor: number
+  overtimeCostMinor: number | null
 }
 
-/** Minor units: SAR halalas, IDR ×100. */
-export const FLAT: Record<string, Plan> = {
-  standard: {
-    costCurrency: 'SAR',
-    markupPct: 0,
-    costs: everyZone(199_00, 214_00),
-    overtimeCostMinor: 22_00,
-  },
-  'midori-avanza': {
-    costCurrency: 'SAR',
-    markupPct: 0,
-    costs: everyZone(199_00, 214_00),
-    overtimeCostMinor: 22_00,
-  },
-  hiace: {
-    costCurrency: 'SAR',
-    markupPct: 0,
-    costs: everyZone(281_00, 321_00),
-    overtimeCostMinor: 33_00,
-  },
-  alphard: {
-    costCurrency: 'IDR',
-    markupPct: 10,
-    costs: everyZone(2_570_000_00, 2_700_000_00),
-    overtimeCostMinor: 270_000_00,
-  },
-  'alphard-hybrid': {
-    costCurrency: 'IDR',
-    markupPct: 10,
-    costs: everyZone(4_220_000_00, 5_200_000_00),
-    overtimeCostMinor: 520_000_00,
-  },
+const idr = (six: number, ten: number, extra: number | null): Plan => ({
+  costCurrency: 'IDR',
+  markupPct: 10,
+  costs: everyZone(six * 100, ten * 100),
+  overtimeCostMinor: extra === null ? null : extra * 100,
+})
+
+/** Minor units: SAR halalas, IDR ×100. `null` overtime = keep the car's. */
+export const PLANS: Record<string, Plan> = {
+  standard: idr(750_000, 900_000, 90_000),
+  'midori-avanza': idr(750_000, 900_000, 90_000),
+  hiace: idr(1_050_000, 1_350_000, 135_000),
+  alphard: idr(2_300_000, 2_700_000, 270_000),
+  'alphard-hybrid': idr(3_700_000, 5_200_000, 520_000),
+  classic: idr(4_800_000, 6_000_000, null),
   s400: {
     costCurrency: 'SAR',
     markupPct: 0,
     costs: everyZone(2_568_00, 3_350_00),
     overtimeCostMinor: 335_00,
   },
-}
-
-/** The classic: 6 hours kept, 10 hours = 8 hours + two extra hours. */
-export function classic6and10(costs: Costs, overtime: number): Costs | null {
-  const out: Costs = {}
-  for (const [zone, byHours] of Object.entries(costs)) {
-    const six = byHours['6']
-    const eight = byHours['8']
-    if (typeof six !== 'number' || typeof eight !== 'number') return null
-    out[zone] = { '6': six, '10': eight + 2 * overtime }
-  }
-  return Object.keys(out).length > 0 ? out : null
 }
 
 type Row = {
@@ -137,26 +108,15 @@ async function main(): Promise<number> {
         from transport_vehicles`
       const changes: { row: Row; plan: Plan }[] = []
       for (const row of rows) {
-        const flat = FLAT[row.key]
-        if (flat) {
-          changes.push({ row, plan: flat })
+        const plan = PLANS[row.key]
+        if (!plan) {
+          log(`left alone: ${row.key}`)
           continue
         }
-        if (row.key === 'classic' && row.overtime_cost_minor) {
-          const costs = classic6and10(row.costs, row.overtime_cost_minor)
-          if (costs)
-            changes.push({
-              row,
-              plan: {
-                costCurrency: row.cost_currency as 'SAR' | 'IDR',
-                markupPct: row.markup_pct,
-                costs,
-                overtimeCostMinor: row.overtime_cost_minor,
-              },
-            })
-          continue
-        }
-        log(`left alone: ${row.key}`)
+        changes.push({
+          row,
+          plan: { ...plan, overtimeCostMinor: plan.overtimeCostMinor ?? row.overtime_cost_minor },
+        })
       }
       log(`cars to change: ${changes.map((c) => c.row.key).join(', ') || 'none'}`)
       if (dryRun) {

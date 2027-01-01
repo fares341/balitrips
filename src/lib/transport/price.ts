@@ -142,6 +142,23 @@ export function zoneNear(lat: number, lon: number): string | null {
 export const HOURLY_OPTIONS = [5, 6, 8, 10] as const
 export const DAY = 0
 
+/**
+ * True when no car's price depends on where the traveller stays: each car is
+ * priced in every zone, and at the same price in each (Ziad, 2 Jan 2027: the
+ * company's one price for all Bali — then the traveller isn't asked for a
+ * zone at all).
+ */
+export function sameInEveryZone(
+  cars: readonly { byZone: Record<string, Partial<Record<number, number>>> }[],
+): boolean {
+  return cars.every((car) => {
+    const zones = TRANSPORT_ZONE_KEYS.map((z) => car.byZone[z])
+    if (zones.some((p) => !p)) return false
+    const first = JSON.stringify(zones[0])
+    return zones.every((p) => JSON.stringify(p) === first)
+  })
+}
+
 /** The hire lengths this hourly car is priced for somewhere, shortest first. */
 export function carHours(car: {
   byZone: Record<string, Partial<Record<number, number>>>

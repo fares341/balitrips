@@ -21,6 +21,7 @@ import {
   carHours,
   TRANSPORT_ZONES,
   carsFor,
+  sameInEveryZone,
   zoneNear,
   type TransportOffer,
 } from '@/lib/transport/price'
@@ -58,7 +59,10 @@ export function DriverPicker({ cars }: { cars: TransportOffer[] }) {
   const [mode, setMode] = useState<'single' | 'multi'>('single')
   const [single, setSingle] = useState<string | null>(null)
   const [multi, setMulti] = useState<string[]>([])
-  const [zone, setZone] = useState<string | null>(null)
+  const [picked, setZone] = useState<string | null>(null)
+  // One price for all Bali: no zone to pick, any zone prices the car.
+  const flat = useMemo(() => sameInEveryZone(cars.filter((c) => c.status === 'active')), [cars])
+  const zone = picked ?? (flat ? (TRANSPORT_ZONES[0]?.key ?? null) : null)
   const [geo, setGeo] = useState<Geo>('idle')
   const [pickup, setPickup] = useState('')
   const [people, setPeople] = useState(2)
@@ -422,21 +426,23 @@ export function DriverPicker({ cars }: { cars: TransportOffer[] }) {
 
         {/* 3 — where they stay */}
         <section className="drv-step">
-          {head(3, t('drv_s3_t'), whereDone, t('drv_s3_b'))}
-          <div className="drv-zones" role="radiogroup" aria-label={t('drv_s3_t')}>
-            {TRANSPORT_ZONES.map((z) => (
-              <button
-                key={z.key}
-                type="button"
-                role="radio"
-                aria-checked={zone === z.key}
-                className={zone === z.key ? 'on' : ''}
-                onClick={() => setZone(z.key)}
-              >
-                {tr(z.label, locale)}
-              </button>
-            ))}
-          </div>
+          {head(3, t('drv_s3_t'), whereDone, flat ? undefined : t('drv_s3_b'))}
+          {flat ? null : (
+            <div className="drv-zones" role="radiogroup" aria-label={t('drv_s3_t')}>
+              {TRANSPORT_ZONES.map((z) => (
+                <button
+                  key={z.key}
+                  type="button"
+                  role="radio"
+                  aria-checked={zone === z.key}
+                  className={zone === z.key ? 'on' : ''}
+                  onClick={() => setZone(z.key)}
+                >
+                  {tr(z.label, locale)}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="drv-where">
             <label className="drv-field drv-pickup">
               <small>{t('drv_pickup')}</small>
@@ -457,7 +463,7 @@ export function DriverPicker({ cars }: { cars: TransportOffer[] }) {
               {geo === 'asking' ? t('act_trn_locating') : t('drv_locate')}
             </button>
           </div>
-          {geo === 'ok' || geo === 'far' || geo === 'denied' ? (
+          {(geo === 'ok' && !flat) || geo === 'far' || geo === 'denied' ? (
             <p className="drv-hint" role="status">
               {t(
                 geo === 'ok'
@@ -499,7 +505,7 @@ export function DriverPicker({ cars }: { cars: TransportOffer[] }) {
           {car.pricing === 'hours'
             ? row(t('act_trn_duration'), t('act_trn_hours', { n: hire }))
             : null}
-          {row(t('drv_sum_zone'), zoneLabel || null)}
+          {flat ? null : row(t('drv_sum_zone'), zoneLabel || null)}
         </dl>
         <div className="drv-foot">
           <div>

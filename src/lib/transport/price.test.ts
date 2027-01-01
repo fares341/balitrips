@@ -4,6 +4,8 @@ import {
   autoPick,
   carPriceMinor,
   carsFor,
+  sameInEveryZone,
+  TRANSPORT_ZONE_KEYS,
   offersFor,
   transportLine,
   type TransportCar,
@@ -131,5 +133,13 @@ describe('transport prices (owner, Dec 2026)', () => {
     expect(zoneNear(-8.5069, 115.2625)).toBe('ubud') // Ubud
     expect(zoneNear(-8.2415, 115.3752)).toBe('batur')
     expect(zoneNear(-6.2, 106.82)).toBeNull() // Jakarta
+  })
+
+  it('knows when no car price depends on the zone', () => {
+    const all = (p: Partial<Record<number, number>>) =>
+      Object.fromEntries(TRANSPORT_ZONE_KEYS.map((z) => [z, p]))
+    expect(sameInEveryZone([{ byZone: all({ 6: 100, 10: 120 }) }])).toBe(true)
+    expect(sameInEveryZone([{ byZone: { ...all({ 6: 100 }), south: { 6: 90 } } }])).toBe(false)
+    expect(sameInEveryZone([{ byZone: { south: { 6: 100 } } }])).toBe(false)
   })
 })
